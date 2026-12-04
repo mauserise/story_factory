@@ -1,0 +1,76 @@
+{
+  "episode_id": "ep02_survival",
+  "title": "EP02: Survival — Prehistoric Fire & Hypothermia",
+  "era": "Late Autumn Prehistoric / Paleolithic Survival",
+  "total_scenes": 69,
+  "style_lock": "2D minimalist stick-figure explainer illustration with crisp black ink outlines, flat muted earthy autumn colors, subtle matte paper grain, and layered natural environmental depth (never blank or empty beige backgrounds); expressive minimalist stick-figure posture and gestures, zero text, zero labels, zero numbers",
+  "main_character_lock": "Kora, a lean medium-height prehistoric stick-figure hunter-gatherer with a round white head, minimal black dot eyes and expressive ink brows, unkempt shoulder-length dark brown hair tied back loosely with a sinew cord, a rough tan rawhide waist wrap secured by a sinew belt, a small grease-darkened leather pouch hanging from a leather thong around the neck, bare feet, and a ragged brown deerskin shoulder cloak (worn soaked in scenes 1-7, pulled off and carried wrung-out from scene 8 onward, draped on a forked wooden stick near the campfire from scene 64)",
+  "secondary_characters": {
+    "other_humans_headcount": 0,
+    "group_notes": "Solo survival story. Zero other humans, companions, or tribe members ever appear in any scene.",
+    "wildlife": [
+      {
+        "name": "wild_hare",
+        "headcount": 1,
+        "visual_traits": "A single lean wild brown late-autumn hare with tall dark-tipped ears, flat muted earthy brown fur, and crisp black ink outlines; appears only briefly fleeing on the far riverbank in Scene 6 and resting peacefully in autumn brush in Scene 69."
+      }
+    ]
+  },
+  "props_continuity": {
+    "flint_spear": "Wooden spear with lashed flint point; carried in scenes 1-3, released into the icy river in scene 4, absent from scene 5 onward.",
+    "deerskin_cloak": "Ragged brown deerskin shoulder cloak; soaked on Kora's shoulders in scenes 1-7, removed in scene 8, wrung onto pebbles in scene 9, tucked under arm in scene 11, resting beside shelter rock in scenes 12-63, draped on a forked stick beside the campfire in scenes 64-69.",
+    "grease_leather_pouch": "Small grease-waterproofed leather pouch suspended on a leather thong around Kora's neck throughout; holds a sharp flint flake and pre-shredded inner linden bark plus tinder fungus.",
+    "limestone_overhang": "Tall pale-gray limestone cliff overhang forming a wind-sheltered hollow on the rocky slope above the autumn river valley (scenes 11-69).",
+    "leaf_and_moss_bed": "Thick insulating mattress of dry fallen autumn leaves and pale green moss dragged from the back of the overhang onto a flat stone (scenes 15-69), scooted closer to the fire in scene 64.",
+    "bow_drill_kit": "Curved flexible hazel branch strung with sinew cord, split dry weathered willow hearth with triangular notch resting over a dry autumn leaf, dry wooden drill spindle, and flat river-stone socket held in palm (scenes 40-51)."
+  },
+  "forbidden_anachronisms": [
+    "metal knife",
+    "steel blade",
+    "lighter",
+    "matches",
+    "flashlight",
+    "backpack",
+    "tent",
+    "sleeping bag",
+    "jacket",
+    "boots",
+    "thermometer",
+    "modern plank",
+    "fireplace",
+    "shelf",
+    "woven fabric"
+  ],
+  "lighting_timeline": [
+    {
+      "start_scene": 1,
+      "end_scene": 12,
+      "lighting": "late-autumn sunset slipping behind mountain ridge, pale amber horizon and cold slate-blue shadows"
+    },
+    {
+      "start_scene": 13,
+      "end_scene": 23,
+      "lighting": "fading post-sunset dusk outside, cool blue-gray shadow inside the limestone overhang"
+    },
+    {
+      "start_scene": 24,
+      "end_scene": 39,
+      "lighting": "deepening autumn twilight with long indigo valley shadows and dim steel-blue light under the overhang"
+    },
+    {
+      "start_scene": 40,
+      "end_scene": 48,
+      "lighting": "dark blue-violet late dusk under the limestone overhang, faint cold horizon light outside"
+    },
+    {
+      "start_scene": 49,
+      "end_scene": 59,
+      "lighting": "near-night indigo dusk under the limestone overhang, pierced by a small intensifying orange-cherry ember glow"
+    },
+    {
+      "start_scene": 60,
+      "end_scene": 69,
+      "lighting": "full night darkness in the valley outside, warm flickering orange-amber firelight illuminating the limestone overhang"
+    }
+  ]
+}
