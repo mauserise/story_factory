@@ -7,10 +7,10 @@ Outputs: `critique.json`, `02_story_final.md`
 
 ## Phase A — Critic (Score Only, Do NOT Rewrite Yet)
 Score `02_story_draft.md` on a strict 0–100 scale (`>= 90` = PASS) with hard penalty caps:
-- Slow Hook (crisis starts after 15 seconds / ~45 words): MAX score 70.
-- Factual error, invented physics, or anachronism: MAX score 75.
-- Repeated sentence/beat or Wikipedia-style lecture block (>2 consecutive explanatory sentences): MAX score 75.
-- Flat pacing / weak ending punchline: -10 points.
+- Missing relatable "You"/mystery opener OR missing central curiosity question in the first 30 seconds (~75 words): MAX score 70.
+- Factual error or invented history/physics: MAX score 75.
+- Too many long sentences (>15% of sentences exceed 13 words, which slows down visual cut pacing): MAX score 78.
+- Repeated beat or dry textbook tone: MAX score 75.
 
 Write `critique.json` with:
 - `score` (0–100)

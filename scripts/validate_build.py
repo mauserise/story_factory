@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 VALID_SFX = {"none", "rain_loop", "wind_loop", "hiss", "spark", "wood_snap", "fire_whoosh", "footsteps", "heartbeat"}
-VALID_CAMERA = {"zoom_in", "zoom_out", "pan_lr", "pan_rl", "static_punch"}
+VALID_CAMERA = {"zoom_in", "zoom_out", "pan_lr", "pan_rl", "static_punch", "static"}
 RATE_RE = re.compile(r"^[+-]\d+%$")
 
 
@@ -99,8 +99,8 @@ def main():
                     errors.append(f"Scene {s_num}: duplicate narration (same as Scene {seen_narr[norm_n]})")
                 seen_narr[norm_n] = s_num
                 wc = len(narr.split())
-                if wc < 4 or wc > 28:
-                    warnings.append(f"Scene {s_num}: word count = {wc} (target 6-22)")
+                if wc < 3 or wc > 15:
+                    warnings.append(f"Scene {s_num}: word count = {wc} (target 5-12)")
 
             prompt_low = v_prompt.lower()
             for bad in forbidden:

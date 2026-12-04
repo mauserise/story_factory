@@ -4,8 +4,9 @@ Output: `02_story_draft.md`
 
 ## Hard Rules
 - Output language: English ONLY (even if the user prompt or brief is written in Georgian).
-- First 15 seconds (first 35–45 words) MUST open In Media Res at peak crisis with clear human stakes. Zero slow exposition or backstory at 00:00.
-- Sentence length: 6–22 words per sentence, one clear beat per sentence (ready for 1 sentence = 1 visual scene).
-- Science/history facts: integrate MAX 1 short factual sentence directly inside physical action. Zero "Wikipedia" or textbook paragraphs.
-- Style: dry, grounded, ironic survival storytelling. No "Rule of Three" filler lists, no clichés ("in a world where", "little did he know"), no repeated beats or duplicated phrasing.
-- Output plain story prose only (no scene numbers, no stage directions, no markdown headings inside the narration).
+- Format: "How Did Humans Invent / Build / Solve X?" intellectual explainer storytelling (NOT fictional survival drama).
+- First 20–30 seconds (first 50–75 words) MUST open with EITHER a relatable everyday second-person scene ("You...") OR a real historical mystery/detail, and immediately pose ONE big central curiosity question that the video answers step by step.
+- Sentence length: SHORT, punchy, complete sentences of **5–12 words each** (target average: 7–9 words). Every single sentence = 1 visual cut (~2–2.5 seconds). Never write 18–25 word run-on sentences.
+- Total target length: ~900–1,150 words (~120–150 short sentences = ~6–7 minutes).
+- Tone: warm, conversational, clear, slightly witty. Zero textbook/Wikipedia lecture blocks, zero clichés ("in a world where", "little did they know"), zero repeated beats.
+- Output plain narration prose only (no headings, no scene numbers, no stage directions).
