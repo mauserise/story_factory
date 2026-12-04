@@ -1,0 +1,200 @@
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+
+VALID_SFX = {"none", "rain_loop", "wind_loop", "hiss", "spark", "wood_snap", "fire_whoosh", "footsteps", "heartbeat"}
+VALID_CAMERA = {"zoom_in", "zoom_out", "pan_lr", "pan_rl", "static_punch"}
+RATE_RE = re.compile(r"^[+-]\d+%$")
+
+
+def sanitize_text(text: str) -> str:
+    if not text:
+        return ""
+    text = re.sub(r"[\u2010-\u2015\u2212]", "-", text)
+    text = re.sub(r"(\d),(\d)", r"\1.\2", text)
+    text = text.replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def normalize_for_compare(text: str) -> str:
+    text = sanitize_text(text).lower()
+    text = re.sub(r"[^a-z0-9'\s]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def expected_lighting(scene_num: int, timeline: list):
+    for block in timeline:
+        if block["start_scene"] <= scene_num <= block["end_scene"]:
+            return block["lighting"].strip().lower()
+    return None
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: python scripts/validate_build.py episodes/ep02_topic")
+        sys.exit(1)
+
+    ep_dir = Path(sys.argv[1])
+    story_path = ep_dir / "02_story_final.md"
+    bible_path = ep_dir / "03_story_bible.json"
+    csv_path = ep_dir / "04_scenes.csv"
+    grids_out = ep_dir / "05_3x3_grids.md"
+
+    for p in (story_path, bible_path, csv_path):
+        if not p.exists():
+            print(f"[ERROR] Missing required file: {p}")
+            sys.exit(1)
+
+    story_text = story_path.read_text(encoding="utf-8")
+    bible = json.loads(bible_path.read_text(encoding="utf-8"))
+
+    style_lock = sanitize_text(
+        bible.get("style_lock", "2D minimalist stick-figure explainer illustration, crisp black ink outlines, flat muted colors")
+    )
+    char_lock = sanitize_text(bible.get("main_character_lock", ""))
+    forbidden = [w.strip().lower() for w in bible.get("forbidden_anachronisms", []) if w.strip()]
+    timeline = bible.get("lighting_timeline", [])
+
+    errors, warnings, rows = [], [], []
+    required_cols = {
+        "global_scene_number", "narration_part", "visual_prompt",
+        "has_main_character", "lighting", "pause_ms", "tts_rate", "sfx_tag", "camera_motion"
+    }
+
+    with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        missing_cols = required_cols - set(reader.fieldnames or [])
+        if missing_cols:
+            print(f"[ERROR] CSV missing columns: {sorted(missing_cols)}")
+            sys.exit(1)
+
+        seen_nums, seen_narr = set(), {}
+
+        for idx, row in enumerate(reader, start=1):
+            raw_num = (row.get("global_scene_number") or "").strip()
+            if not raw_num.isdigit():
+                errors.append(f"Row {idx}: invalid global_scene_number '{raw_num}'")
+                continue
+            s_num = int(raw_num)
+            if s_num in seen_nums:
+                errors.append(f"Scene {s_num}: duplicate global_scene_number")
+            seen_nums.add(s_num)
+
+            narr = sanitize_text(row.get("narration_part", ""))
+            v_prompt = sanitize_text(row.get("visual_prompt", ""))
+            has_mc = str(row.get("has_main_character", "false")).strip().lower() in {"true", "1", "yes"}
+            lighting = sanitize_text(row.get("lighting", "")).lower()
+            pause_ms = (row.get("pause_ms") or "0").strip()
+            tts_rate = (row.get("tts_rate") or "+5%").strip()
+            sfx_tag = (row.get("sfx_tag") or "none").strip().lower()
+            cam = (row.get("camera_motion") or "zoom_in").strip().lower()
+
+            if not narr:
+                errors.append(f"Scene {s_num}: empty narration_part")
+            else:
+                norm_n = normalize_for_compare(narr)
+                if norm_n in seen_narr:
+                    errors.append(f"Scene {s_num}: duplicate narration (same as Scene {seen_narr[norm_n]})")
+                seen_narr[norm_n] = s_num
+                wc = len(narr.split())
+                if wc < 4 or wc > 28:
+                    warnings.append(f"Scene {s_num}: word count = {wc} (target 6-22)")
+
+            prompt_low = v_prompt.lower()
+            for bad in forbidden:
+                if re.search(rf"\b{re.escape(bad)}\b", prompt_low):
+                    errors.append(f"Scene {s_num}: forbidden anachronism '{bad}' in visual_prompt")
+
+            exp_light = expected_lighting(s_num, timeline)
+            if exp_light and exp_light not in lighting and exp_light not in prompt_low:
+                errors.append(f"Scene {s_num}: lighting mismatch (expected '{exp_light}', got '{lighting}')")
+
+            if not pause_ms.isdigit() or int(pause_ms) > 2000:
+                errors.append(f"Scene {s_num}: invalid pause_ms '{pause_ms}' (use 0-2000)")
+            if not RATE_RE.match(tts_rate):
+                errors.append(f"Scene {s_num}: invalid tts_rate '{tts_rate}' (e.g. +5%, +9%, +0%)")
+            if sfx_tag not in VALID_SFX:
+                warnings.append(f"Scene {s_num}: unknown sfx_tag '{sfx_tag}'")
+            if cam not in VALID_CAMERA:
+                errors.append(f"Scene {s_num}: invalid camera_motion '{cam}'")
+
+            row.update({
+                "narration_part": narr,
+                "visual_prompt": v_prompt,
+                "has_main_character": "true" if has_mc else "false",
+                "lighting": lighting,
+                "pause_ms": pause_ms,
+                "tts_rate": tts_rate,
+                "sfx_tag": sfx_tag,
+                "camera_motion": cam,
+            })
+            rows.append((s_num, row, has_mc))
+
+    rows.sort(key=lambda x: x[0])
+
+    if [r[0] for r in rows] != list(range(1, len(rows) + 1)):
+        errors.append(f"Scene numbering gap/mismatch: expected 1..{len(rows)}")
+
+    norm_story = normalize_for_compare(story_text)
+    norm_joined = normalize_for_compare(" ".join(r[1]["narration_part"] for r in rows))
+    if norm_story != norm_joined:
+        s_words, c_words = set(norm_story.split()), set(norm_joined.split())
+        warnings.append(
+            f"Story vs CSV mismatch (story={len(norm_story.split())}w, csv={len(norm_joined.split())}w). "
+            f"Missing: {list(s_words - c_words)[:10]} | Extra: {list(c_words - s_words)[:10]}"
+        )
+
+    fieldnames = [
+        "global_scene_number", "narration_part", "visual_prompt",
+        "has_main_character", "lighting", "pause_ms", "tts_rate", "sfx_tag", "camera_motion"
+    ]
+    with csv_path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        for _, r, _ in rows:
+            writer.writerow({k: r.get(k, "") for k in fieldnames})
+
+    grid_blocks = []
+    for g_idx in range(0, len(rows), 9):
+        chunk = list(rows[g_idx:g_idx + 9])
+        grid_num = g_idx // 9 + 1
+        any_mc = any(has_mc for _, _, has_mc in chunk)
+        lines = [
+            f"## Grid {grid_num:02d} (Scenes {chunk[0][0]}–{chunk[-1][0]})",
+            "```text",
+            f"Create a clean 3x3 storyboard grid (9 equal 16:9 panels, thin black dividers, NO text, NO labels, NO numbers). Style: {style_lock}.",
+        ]
+        if any_mc and char_lock:
+            lines.append(f"Main Character Lock (apply ONLY to panels mentioning [MAIN CHAR]): {char_lock}.")
+        lines.append("")
+        for p_idx, (s_num, r, has_mc) in enumerate(chunk, start=1):
+            tag = "[MAIN CHAR] " if has_mc else ""
+            lines.append(f"Panel {p_idx} (Scene {s_num}, Lighting: {r['lighting']}): {tag}{r['visual_prompt']}")
+        while len(chunk) < 9:
+            p_idx = len(chunk) + 1
+            lines.append(f"Panel {p_idx}: Solid matte dark neutral background, empty frame.")
+            chunk.append((0, {}, False))
+        lines.append("```")
+        lines.append("")
+        grid_blocks.append("\n".join(lines))
+
+    grids_out.write_text("\n".join(grid_blocks), encoding="utf-8")
+
+    print(f"=== VALIDATION REPORT ({ep_dir.name}) ===")
+    print(f"Total scenes: {len(rows)} | Grids generated: {len(grid_blocks)} -> {grids_out}")
+    if warnings:
+        print(f"\nWARNINGS ({len(warnings)}):")
+        for w in warnings:
+            print("  -", w)
+    if errors:
+        print(f"\nERRORS ({len(errors)}):")
+        for e in errors:
+            print("  -", e)
+        sys.exit(2)
+    print("\nSTATUS: PASS (0 errors)")
+
+
+if __name__ == "__main__":
+    main()
