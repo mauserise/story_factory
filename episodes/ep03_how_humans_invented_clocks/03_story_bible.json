@@ -1,0 +1,132 @@
+{
+  "episode_id": "ep03_how_humans_invented_clocks",
+  "title": "EP03: How Did Humans Invent Clocks?",
+  "era": "Multi-Era Historical Explainer (1500 BCE Ancient Egypt & Babylon through Modern GPS & Atomic Clocks)",
+  "total_scenes": 128,
+  "style_lock": "Clean bright 2D minimalist explainer illustration, white round-headed stick figures with crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO dark muddy autumn palettes, NO heavy shadows.",
+  "character_ref_handle": "@CHAR_REF",
+  "character_sheet_prompt": "Clean white-background 2D Character Reference Sheet for a minimalist stick-figure explainer host named Sam, rendered in clean bright 2D minimalist explainer illustration style with crisp black ink outlines, vibrant contrasting flat colors, and zero text or labels. Protagonist design: medium-height slim white round-headed stick figure with clean black dot eyes, expressive curved ink eyebrows, simple minimalist line mouth, fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers. Arrange cleanly into 3 neat horizontal rows on a solid bright white background: Row 1 TURNAROUND VIEWS showing 6 evenly spaced full-body standing poses of the same fully clothed figure (Front view, 3/4 Front view, Left Profile, Right Profile, 3/4 Back view, Back view); Row 2 ACTION POSES showing 9 full-body minimalist poses of the same fully clothed figure matching the episode actions (glancing down at a sleek smartphone, pointing upward toward the sky, pouring water from a pitcher into a stone bowl, leaning in curiously with hands on knees, holding up an index finger in an aha moment, balancing arms wide like a scale, inspecting a tiny sparkling crystal in palm, shivering gently with crossed arms, walking briskly while looking forward); Row 3 EXPRESSION GUIDE showing 9 large round white head close-ups with varied expressive faces (Neutral, Curious, Surprised, Worried, Shocked, Confused, Determined, Exhausted, Delighted). Consistent proportions, clean flat vector color fills, every full-body figure completely dressed in the identical cobalt-blue sweater, charcoal trousers, and white sneakers.",
+  "main_character_lock": "Sam (@CHAR_REF), a medium-height slim white round-headed stick-figure explainer host with crisp black outlines, clean black dot eyes, expressive curved eyebrows, and simple minimalist mouth, always fully clothed in a vibrant cobalt-blue crewneck sweater with cuffed sleeves, dark charcoal straight-leg trousers, and crisp white sneakers.",
+  "secondary_characters": {
+    "ancient_egyptian_builders": {
+      "headcount": 2,
+      "visual_traits": "Two white round-headed stick figures fully clothed in crisp white knee-length linen kilts, bright teal short-sleeved linen tunics with golden collar trim, and brown leather sandals."
+    },
+    "babylonian_astronomer": {
+      "headcount": 1,
+      "visual_traits": "One white round-headed stick figure fully clothed in a warm ochre long-sleeved pleated tunic with a crimson waist sash, flat woven dark cap, and sandals."
+    },
+    "greek_court_pair": {
+      "headcount": 2,
+      "visual_traits": "Two white round-headed stick figures: one animated speaker fully clothed in a draped cream tunic with navy trim, and one seated magistrate fully clothed in a sage-green long-sleeved tunic holding a small wooden gavel."
+    },
+    "chinese_incense_maker": {
+      "headcount": 1,
+      "visual_traits": "One white round-headed stick figure fully clothed in a bright jade-green crossed-collar traditional robe with a gold belt sash and dark cloth shoes."
+    },
+    "medieval_monks": {
+      "headcount": 2,
+      "visual_traits": "Two white round-headed stick figures fully clothed in warm chestnut-brown hooded wool robes belted with light rope cords and simple dark shoes."
+    },
+    "medieval_ironworkers": {
+      "headcount": 2,
+      "visual_traits": "Two white round-headed stick figures fully clothed in slate-gray long-sleeved tunics, sturdy tan leather workshop aprons, dark trousers, and brown work boots."
+    },
+    "galileo_and_son": {
+      "headcount": 2,
+      "visual_traits": "Galileo Galilei as an older white round-headed stick figure with a tidy short white beard, fully clothed in a deep burgundy Renaissance scholar robe with crisp white collar; accompanied by his adult son fully clothed in an olive-green long-sleeved doublet, dark trousers, and dark shoes."
+    },
+    "huygens_and_clockmaker": {
+      "headcount": 2,
+      "visual_traits": "Christiaan Huygens fully clothed in a neat navy 17th-century coat, crisp white cravat, dark breeches, and buckled shoes; working beside a Dutch master clockmaker fully clothed in a white collared shirt, tan vest, brown leather apron, and dark trousers."
+    },
+    "bell_labs_engineers": {
+      "headcount": 2,
+      "visual_traits": "Two 1920s engineers as white round-headed stick figures fully clothed in crisp white collared shirts with rolled sleeves, dark neckties, charcoal vests, dark trousers, and polished dark shoes."
+    },
+    "atomic_physicists": {
+      "headcount": 2,
+      "visual_traits": "Louis Essen and Jack Parry as two 1950s British scientists fully clothed in bright white laboratory coats over sky-blue collared shirts, dark neckties, charcoal trousers, and dark shoes."
+    }
+  },
+  "props_continuity": {
+    "modern_smartphone": "Sleek slate-gray handheld smartphone with a bright glowing screen displaying clean abstract time-bar graphics (zero written digits or letters); held by @CHAR_REF in scenes 1, 124, 126, 127, 128.",
+    "egyptian_shadow_clock": "Pale limestone T-shaped horizontal bar with an upright crossbar casting a crisp shadow across five carved notch marks (scenes 9, 14, 15, 20).",
+    "stone_clepsydra_bowl": "Smooth tapered pale-sandstone water bowl with a tiny base spout hole and subtle painted turquoise horizontal level bands inside, resting over a catch basin (scenes 24-39).",
+    "notched_wax_candle": "Tall cream-white beeswax candle with clean carved horizontal groove notches, brass pins embedded in the side wax, standing in a polished tin catch dish (scenes 42-47, 51-54).",
+    "chinese_incense_burner": "Shallow bronze tray filled with pale ash holding a neat geometric winding spiral trail of red-brown incense with thin silk threads holding two brass spheres above a miniature bronze gong (scenes 41, 48-49).",
+    "medieval_verge_escapement": "Large wrought-iron toothed crown wheel linked by hemp rope to a suspended gray stone block, engaging a vertical iron rod with two flat metal pallets and a weighted horizontal crossbar (scenes 63-76).",
+    "pendulum_clock": "Clean brass-and-walnut mechanical pendulum clock with a gleaming circular brass bob, crisp toothed escapement gear, and a bright white dial showing clean tick marks with both hour and minute hands once upgraded (scenes 88-96).",
+    "quartz_tuning_fork": "Luminous translucent sky-blue miniature quartz crystal shaped like a sleek two-pronged tuning fork mounted on a clean mint-green circuit board with tiny gold traces (scenes 98-107).",
+    "cesium_atomic_clock": "Clean mid-century laboratory horizontal vacuum tube chamber in brushed steel and teal enamel with copper microwave waveguides and clean dial gauges (scenes 110-118)."
+  },
+  "forbidden_anachronisms": [
+    "neon sign",
+    "television",
+    "helicopter",
+    "skateboard",
+    "laser beam",
+    "robot",
+    "spacesuit",
+    "traffic light",
+    "sunglasses",
+    "headphones",
+    "laptop",
+    "plastic bottle",
+    "sports car",
+    "fireworks",
+    "vending machine"
+  ],
+  "lighting_timeline": [
+    {
+      "start_scene": 1,
+      "end_scene": 6,
+      "lighting": "bright clean modern daylight, crisp airy white-and-sky-blue indoor studio illumination"
+    },
+    {
+      "start_scene": 7,
+      "end_scene": 15,
+      "lighting": "bright clear desert midday sunlight, vibrant golden-blue sky with crisp clean directional shadows"
+    },
+    {
+      "start_scene": 16,
+      "end_scene": 23,
+      "lighting": "soft shifting sky light transitioning from crisp cool overcast daylight to calm twilight blue with bright studio clarity"
+    },
+    {
+      "start_scene": 24,
+      "end_scene": 39,
+      "lighting": "clean well-lit Mediterranean stone interior lighting with bright crisp visibility and soft cool sky tones outside"
+    },
+    {
+      "start_scene": 40,
+      "end_scene": 56,
+      "lighting": "bright warm indoor workshop lighting with lively golden candle glow and crisp clean daylight through arched windows"
+    },
+    {
+      "start_scene": 57,
+      "end_scene": 78,
+      "lighting": "bright crisp daylight streaming into a clean stone bell-tower workshop, vibrant flat colors with clear mechanical visibility"
+    },
+    {
+      "start_scene": 79,
+      "end_scene": 96,
+      "lighting": "bright luminous European daylight through tall sunlit studio windows, clean warm parchment and sky-blue tones"
+    },
+    {
+      "start_scene": 97,
+      "end_scene": 106,
+      "lighting": "bright crisp laboratory daylight with clean overhead studio illumination and vibrant electric-cyan accent highlights"
+    },
+    {
+      "start_scene": 107,
+      "end_scene": 118,
+      "lighting": "bright crisp mid-century science laboratory lighting, clean radiant teal-and-white studio clarity"
+    },
+    {
+      "start_scene": 119,
+      "end_scene": 128,
+      "lighting": "bright crisp modern daylight with clean vibrant sky-blue clarity and luminous graphic contrast"
+    }
+  ]
+}
