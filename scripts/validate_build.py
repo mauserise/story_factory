@@ -8,6 +8,22 @@ VALID_SFX = {"none", "rain_loop", "wind_loop", "hiss", "spark", "wood_snap", "fi
 VALID_CAMERA = {"zoom_in", "zoom_out", "pan_lr", "pan_rl", "static_punch", "static"}
 RATE_RE = re.compile(r"^[+-]\d+%$")
 
+POLICY_BLOCKLIST = [
+    "naked", "nude", "unclothed", "bare", "shirtless", "topless", "underwear", "bathing",
+    "blood", "bleed", "bleeding", "bloody", "gore", "gory", "wound", "wounded", "injury",
+    "flesh", "corpse", "dead body", "kill", "killing", "murder", "stab", "shoot", "shooting",
+    "gun", "pistol", "rifle", "weapon", "torture", "suicide", "hang", "drown", "drowning",
+    "choke", "severed", "burn victim", "violent", "violence", "bruise", "scar",
+]
+POLICY_PATTERNS = [
+    (term, re.compile(rf"\b{re.escape(term)}\b", re.IGNORECASE))
+    for term in POLICY_BLOCKLIST
+]
+SAFETY_FOOTER = (
+    "Safety: Clean family-friendly PG educational 2D vector illustration, "
+    "all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+)
+
 
 def sanitize_text(text: str) -> str:
     if not text:
@@ -29,6 +45,27 @@ def expected_lighting(scene_num: int, timeline: list):
         if block["start_scene"] <= scene_num <= block["end_scene"]:
             return block["lighting"].strip().lower()
     return None
+
+
+def find_policy_matches(text: str) -> list:
+    if not text:
+        return []
+    return [term for term, pattern in POLICY_PATTERNS if pattern.search(text)]
+
+
+def scan_bible_policy(obj, path: str = "") -> list:
+    hits = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            sub_path = f"{path}.{k}" if path else str(k)
+            hits.extend(scan_bible_policy(v, sub_path))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            hits.extend(scan_bible_policy(v, f"{path}[{i}]"))
+    elif isinstance(obj, str):
+        for term in find_policy_matches(obj):
+            hits.append((path, term))
+    return hits
 
 
 def main():
@@ -53,11 +90,28 @@ def main():
     style_lock = sanitize_text(
         bible.get("style_lock", "2D minimalist stick-figure explainer illustration, crisp black ink outlines, flat muted colors")
     )
-    char_lock = sanitize_text(bible.get("main_character_lock", ""))
+    char_ref_handle = sanitize_text(str(bible.get("character_ref_handle") or ""))
+    char_sheet_prompt = sanitize_text(str(bible.get("character_sheet_prompt") or ""))
     forbidden = [w.strip().lower() for w in bible.get("forbidden_anachronisms", []) if w.strip()]
     timeline = bible.get("lighting_timeline", [])
 
     errors, warnings, rows = [], [], []
+
+    if not char_ref_handle:
+        errors.append("03_story_bible.json: missing required field 'character_ref_handle' (expected '@CHAR_REF')")
+    elif char_ref_handle != "@CHAR_REF":
+        warnings.append(f"03_story_bible.json: character_ref_handle is '{char_ref_handle}' (expected '@CHAR_REF')")
+    if not char_sheet_prompt:
+        errors.append("03_story_bible.json: missing required field 'character_sheet_prompt'")
+
+    ref_handle = char_ref_handle or "@CHAR_REF"
+
+    for field_path, term in scan_bible_policy(bible):
+        errors.append(
+            f"03_story_bible.json ({field_path}): policy trigger word '{term}' — "
+            "rewrite using PG-13 cartoon/explainer metaphors"
+        )
+
     required_cols = {
         "global_scene_number", "narration_part", "visual_prompt",
         "has_main_character", "lighting", "pause_ms", "tts_rate", "sfx_tag", "camera_motion"
@@ -106,6 +160,21 @@ def main():
             for bad in forbidden:
                 if re.search(rf"\b{re.escape(bad)}\b", prompt_low):
                     errors.append(f"Scene {s_num}: forbidden anachronism '{bad}' in visual_prompt")
+
+            for term in find_policy_matches(v_prompt):
+                errors.append(
+                    f"Scene {s_num}: policy trigger word '{term}' in visual_prompt — "
+                    "rewrite using PG-13 cartoon/explainer metaphors"
+                )
+
+            if has_mc and ref_handle not in v_prompt:
+                errors.append(
+                    f"Scene {s_num}: has_main_character=true but '{ref_handle}' is missing from visual_prompt"
+                )
+            elif not has_mc and ref_handle.lower() in prompt_low:
+                errors.append(
+                    f"Scene {s_num}: has_main_character=false but '{ref_handle}' appears in visual_prompt"
+                )
 
             exp_light = expected_lighting(s_num, timeline)
             if exp_light and exp_light not in lighting and exp_light not in prompt_low:
@@ -156,6 +225,16 @@ def main():
         for _, r, _ in rows:
             writer.writerow({k: r.get(k, "") for k in fieldnames})
 
+    grid_00 = "\n".join([
+        f"## Grid 00 — Character Reference Sheet (Generate ONCE & upload to Flow as {ref_handle})",
+        "```text",
+        char_sheet_prompt if char_sheet_prompt else "[MISSING character_sheet_prompt in 03_story_bible.json]",
+        "",
+        SAFETY_FOOTER,
+        "```",
+        "",
+    ])
+
     grid_blocks = []
     for g_idx in range(0, len(rows), 9):
         chunk = list(rows[g_idx:g_idx + 9])
@@ -164,26 +243,35 @@ def main():
         lines = [
             f"## Grid {grid_num:02d} (Scenes {chunk[0][0]}–{chunk[-1][0]})",
             "```text",
-            f"Create a clean 3x3 storyboard grid (9 equal 16:9 panels, thin black dividers, NO text, NO labels, NO numbers). Style: {style_lock}.",
         ]
-        if any_mc and char_lock:
-            lines.append(f"Main Character Lock (apply ONLY to panels mentioning [MAIN CHAR]): {char_lock}.")
+        if any_mc:
+            lines.append(
+                f"CHARACTER REFERENCE: Strictly match {ref_handle} for the protagonist "
+                "(identical head shape, face, proportions, and outfit from the reference sheet)."
+            )
+        lines.append(
+            f"Create a clean 3x3 storyboard grid (9 equal 16:9 panels, thin black dividers, NO text, NO labels, NO numbers). Style: {style_lock}."
+        )
         lines.append("")
         for p_idx, (s_num, r, has_mc) in enumerate(chunk, start=1):
-            tag = "[MAIN CHAR] " if has_mc else ""
-            lines.append(f"Panel {p_idx} (Scene {s_num}, Lighting: {r['lighting']}): {tag}{r['visual_prompt']}")
+            panel_prompt = r["visual_prompt"]
+            if has_mc and ref_handle not in panel_prompt:
+                panel_prompt = f"{ref_handle} {panel_prompt}"
+            lines.append(f"Panel {p_idx} (Scene {s_num}, Lighting: {r['lighting']}): {panel_prompt}")
         while len(chunk) < 9:
             p_idx = len(chunk) + 1
             lines.append(f"Panel {p_idx}: Solid matte dark neutral background, empty frame.")
             chunk.append((0, {}, False))
+        lines.append("")
+        lines.append(SAFETY_FOOTER)
         lines.append("```")
         lines.append("")
         grid_blocks.append("\n".join(lines))
 
-    grids_out.write_text("\n".join(grid_blocks), encoding="utf-8")
+    grids_out.write_text("\n".join([grid_00] + grid_blocks), encoding="utf-8")
 
     print(f"=== VALIDATION REPORT ({ep_dir.name}) ===")
-    print(f"Total scenes: {len(rows)} | Grids generated: {len(grid_blocks)} -> {grids_out}")
+    print(f"Total scenes: {len(rows)} | Grids generated: Grid 00 + {len(grid_blocks)} 3x3 grids -> {grids_out}")
     if warnings:
         print(f"\nWARNINGS ({len(warnings)}):")
         for w in warnings:
@@ -192,6 +280,7 @@ def main():
         print(f"\nERRORS ({len(errors)}):")
         for e in errors:
             print("  -", e)
+        print(f"\nSTATUS: FAIL ({len(errors)} errors)")
         sys.exit(2)
     print("\nSTATUS: PASS (0 errors)")
 

@@ -23,3 +23,24 @@ Column rules:
 - `tts_rate`: `+6%` default, `+9%` fast momentum beats, `+2%` big reveal/question.
 - `sfx_tag`: `none` by default (only mark major moments if needed, using `none, rain_loop, wind_loop, hiss, spark, wood_snap, fire_whoosh, footsteps, heartbeat`).
 - `camera_motion`: ALWAYS `static` (zero zoom/pan — visual energy comes from fast 2-second cuts).
+
+## Step 3 — Character Reference Sheet & `@CHAR_REF` Lock (Mandatory)
+- In `03_story_bible.json`, add two required fields:
+  - `"character_ref_handle": "@CHAR_REF"`
+  - `"character_sheet_prompt"`: A single-image prompt for Google Flow generating a clean white-background 2D Character Reference Sheet with 3 horizontal rows:
+    1) **TURNAROUND VIEWS** (Front, 3/4 Front, Left Profile, Right Profile, 3/4 Back, Back)
+    2) **ACTION POSES** (8–10 minimalist poses matching the episode's key actions)
+    3) **EXPRESSION GUIDE** (8–10 round head expressions: Neutral, Curious, Surprised, Worried, Shocked, Confused, Determined, Exhausted)
+    Every figure MUST be fully clothed in the exact locked outfit.
+- In `04_scenes.csv` (`visual_prompt`):
+  - Whenever `has_main_character` is `true`, refer to the protagonist strictly as `@CHAR_REF` + pose/action/expression (do NOT rewrite long anatomical or clothing descriptions that conflict with the reference sheet).
+  - Whenever `has_main_character` is `false`, NEVER mention `@CHAR_REF` or the protagonist.
+
+## Step 4 — Google Flow Policy Safety Shield (ZERO Manual Fixes)
+- **Clothing Lock:** Every stick figure or human character MUST ALWAYS be fully clothed (simple shirt/pants, jacket, or historical tunic/robe). NEVER generate unclothed, shirtless, or bare stick figures.
+- **Forbidden Words (NEVER use in any prompt or bible):** `naked`, `nude`, `unclothed`, `bare`, `shirtless`, `topless`, `underwear`, `bathing`, `blood`, `bleed`, `bleeding`, `bloody`, `gore`, `gory`, `wound`, `wounded`, `injury`, `flesh`, `corpse`, `dead body`, `kill`, `killing`, `murder`, `stab`, `shoot`, `shooting`, `gun`, `pistol`, `rifle`, `weapon`, `torture`, `suicide`, `hang`, `drown`, `drowning`, `choke`, `severed`, `burn victim`, `violent`, `violence`, `bruise`, `scar`.
+- **Mandatory PG-13 Explainer Substitutions:**
+  - **Injury/pain** → white adhesive bandage, comic exclamation lines, dizzy stars above head.
+  - **Death/defeat** → fainted cartoon figure with comic X-eyes, simple stone tombstone icon, or red X diagram marker.
+  - **Danger/cold/heat/water** → blue frost zig-zag shivering lines, cartoon water splash rings, wavy orange heat lines, soot smudges.
+  - **Weapons/conflict** → abstract map arrows, stylized historical icon, cartoon smoke puff.
