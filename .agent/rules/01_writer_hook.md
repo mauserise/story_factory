@@ -3,6 +3,7 @@ Input: `01_brief.md`
 Output: `02_story_draft.md`
 
 ## Hard Rules
+- Output language: English ONLY (even if the user prompt or brief is written in Georgian).
 - First 15 seconds (first 35–45 words) MUST open In Media Res at peak crisis with clear human stakes. Zero slow exposition or backstory at 00:00.
 - Sentence length: 6–22 words per sentence, one clear beat per sentence (ready for 1 sentence = 1 visual scene).
 - Science/history facts: integrate MAX 1 short factual sentence directly inside physical action. Zero "Wikipedia" or textbook paragraphs.

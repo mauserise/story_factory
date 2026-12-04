@@ -2,6 +2,9 @@
 Inputs: `01_brief.md`, `02_story_draft.md`
 Outputs: `critique.json`, `02_story_final.md`
 
+## Hard Rules
+- Output language: English ONLY (even if the user prompt or brief is written in Georgian).
+
 ## Phase A — Critic (Score Only, Do NOT Rewrite Yet)
 Score `02_story_draft.md` on a strict 0–100 scale (`>= 90` = PASS) with hard penalty caps:
 - Slow Hook (crisis starts after 15 seconds / ~45 words): MAX score 70.
