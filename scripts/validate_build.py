@@ -20,7 +20,7 @@ def sanitize_text(text: str) -> str:
 
 def normalize_for_compare(text: str) -> str:
     text = sanitize_text(text).lower()
-    text = re.sub(r"[^a-z0-9'\s]", " ", text)
+    text = re.sub(r"[^\w'\s]|_", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -151,7 +151,7 @@ def main():
         "has_main_character", "lighting", "pause_ms", "tts_rate", "sfx_tag", "camera_motion"
     ]
     with csv_path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         for _, r, _ in rows:
             writer.writerow({k: r.get(k, "") for k in fieldnames})
