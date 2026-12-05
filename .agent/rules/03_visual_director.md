@@ -57,3 +57,14 @@ Run `python scripts/validate_build.py <episode_folder>` to validate `03_story_bi
   - `CHARACTER REFERENCE` (`@CHAR_REF`) instruction is included automatically on any 4-panel grid where at least one panel has `has_main_character=true`.
   - `SAFETY_FOOTER` is appended automatically to `Grid 00` and every `2×2` grid.
   - Keep visual lighting/environment transitions clean across each 4-scene grid block (unused slots on the final grid, if any, are auto-filled with solid matte dark neutral frames).
+
+## Step 6 — Hybrid Motion Scenes (HTML/SVG)
+- **Optional `visual_type` column in `04_scenes.csv`:**
+  - Supports `grid` (default when column is absent) or `motion`.
+  - Mark **~15–20%** of scenes as `motion` **ONLY** when they are pure diagrams, abstract concepts, timelines, arcs, gears, or geometric infographics.
+  - **NEVER** mark scenes with `@CHAR_REF` or complex character acting as `motion`.
+- **Self-contained offline HTML/SVG clip per `motion` scene:**
+  - For every scene `N` with `visual_type=motion`, generate a completely self-contained offline file at `episodes/<ep>/motion/motion_{N:03d}.html` (zero external CDNs, scripts, images, or web fonts).
+  - **Viewport:** Fixed `1920x1080` canvas (`margin:0; overflow:hidden; width:1920px; height:1080px;`).
+  - **Visual Aesthetic (*Quill Explains* 2D flat vector):** Soft pastel/cream or muted sky-blue background matching the episode palette, crisp `#1E293B` dark-slate outlines (`3px–5px`), clean geometric SVG shapes, zero text clutter.
+  - **Deterministic Frame Renderer:** MUST expose `window.renderFrame = function(p) { ... }` where `p` is a float from `0.0` to `1.0` controlling the entire animation deterministically (smooth easing, zero `requestAnimationFrame` dependency). Call `window.renderFrame(0)` on initial load.

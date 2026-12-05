@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 004 — Invisible and Silent Time</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #EEF7FC;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Soft sky-blue to warm cream studio background -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E3F2FB"/>
+      <stop offset="58%" stop-color="#F2F8FC"/>
+      <stop offset="100%" stop-color="#FAF5EA"/>
+    </linearGradient>
+
+    <linearGradient id="floorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EFE9DB"/>
+      <stop offset="100%" stop-color="#E7DFCD"/>
+    </linearGradient>
+
+    <radialGradient id="centerAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="68%" stop-color="#E0F2FE" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Mask that reveals the primary dashed circle progressively via stroke-dashoffset -->
+    <mask id="dashRevealMask">
+      <rect x="0" y="0" width="1920" height="1080" fill="#000000"/>
+      <circle
+        id="revealStroke"
+        cx="960"
+        cy="510"
+        r="175"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="24"
+        stroke-linecap="round"
+        transform="rotate(-90 960 510)"
+      />
+    </mask>
+  </defs>
+
+  <!-- Studio backdrop -->
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+
+  <!-- Subtle architectural studio wall lines -->
+  <g stroke="#CBD5E1" stroke-width="2.5" opacity="0.55">
+    <line x1="260" y1="0" x2="260" y2="785"/>
+    <line x1="1660" y1="0" x2="1660" y2="785"/>
+    <line x1="0" y1="185" x2="1920" y2="185" stroke-dasharray="10 14" opacity="0.45"/>
+  </g>
+
+  <!-- Studio floor & clean architectural horizon line -->
+  <rect x="0" y="785" width="1920" height="295" fill="url(#floorGrad)"/>
+  <line x1="0" y1="785" x2="1920" y2="785" stroke="#1E293B" stroke-width="3.5" opacity="0.28"/>
+
+  <!-- Soft ambient aura behind hero circle -->
+  <circle id="ambientAura" cx="960" cy="510" r="340" fill="url(#centerAura)"/>
+
+  <!-- Soft ground shadow ellipse directly beneath floating circle -->
+  <ellipse id="groundShadow" cx="960" cy="852" rx="148" ry="18" fill="#1E293B" opacity="0.11"/>
+
+  <!-- Expanding concentric water/air ripple rings -->
+  <g id="ripplesGroup" fill="none">
+    <circle id="ripple0" cx="960" cy="510" r="180" stroke="#38BDF8" stroke-width="4"/>
+    <circle id="ripple1" cx="960" cy="510" r="180" stroke="#7DD3FC" stroke-width="3.5"/>
+    <circle id="ripple2" cx="960" cy="510" r="180" stroke="#0EA5E9" stroke-width="3.5"/>
+    <circle id="ripple3" cx="960" cy="510" r="180" stroke="#93C5FD" stroke-width="3"/>
+    <circle id="ripple4" cx="960" cy="510" r="180" stroke="#1E293B" stroke-width="2.5" stroke-dasharray="14 22"/>
+    <circle id="ripple5" cx="960" cy="510" r="180" stroke="#38BDF8" stroke-width="3" stroke-dasharray="28 24"/>
+  </g>
+
+  <!-- Subtle drifting silent air motes -->
+  <g id="motesGroup" stroke="#1E293B" stroke-width="2.5">
+    <circle id="mote0" cx="520" cy="340" r="7" fill="#BAE6FD"/>
+    <circle id="mote1" cx="1410" cy="310" r="6" fill="#FFFDF7"/>
+    <circle id="mote2" cx="460" cy="640" r="5.5" fill="#FFFDF7"/>
+    <circle id="mote3" cx="1450" cy="635" r="7.5" fill="#BAE6FD"/>
+    <circle id="mote4" cx="690" cy="240" r="5" fill="#7DD3FC"/>
+    <circle id="mote5" cx="1240" cy="720" r="5.5" fill="#7DD3FC"/>
+  </g>
+
+  <!-- Central floating dashed-circle assembly -->
+  <g id="heroGroup">
+    <!-- Translucent inner glass-like cream/sky disc -->
+    <circle cx="960" cy="510" r="168" fill="#FFFDF7" fill-opacity="0.58"/>
+
+    <!-- Inner counter-drifting sky-blue dashed ring -->
+    <circle
+      id="innerDashRing"
+      cx="960"
+      cy="510"
+      r="128"
+      fill="none"
+      stroke="#38BDF8"
+      stroke-width="3.5"
+      stroke-linecap="round"
+      stroke-dasharray="14 16"
+    />
+
+    <!-- Fine pale inner guide ring -->
+    <circle
+      cx="960"
+      cy="510"
+      r="84"
+      fill="none"
+      stroke="#CBD5E1"
+      stroke-width="2.5"
+      stroke-dasharray="6 12"
+      opacity="0.8"
+    />
+
+    <!-- Primary crisp #1E293B dashed circle: draws in via stroke-dashoffset mask & rotates slowly -->
+    <g id="primaryDashRot">
+      <circle
+        id="primaryDashCircle"
+        cx="960"
+        cy="510"
+        r="175"
+        fill="none"
+        stroke="#1E293B"
+        stroke-width="5"
+        stroke-linecap="round"
+        stroke-dasharray="22 18"
+        mask="url(#dashRevealMask)"
+      />
+    </g>
+
+    <!-- 4 minimalist cardinal tick pills around the perimeter (no text/numbers) -->
+    <g id="cardinalTicks" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round">
+      <line id="tickTop" x1="960" y1="305" x2="960" y2="321"/>
+      <line id="tickRight" x1="1165" y1="510" x2="1149" y2="510"/>
+      <line id="tickBottom" x1="960" y1="715" x2="960" y2="699"/>
+      <line id="tickLeft" x1="755" y1="510" x2="771" y2="510"/>
+    </g>
+
+    <!-- Serene center geometric dot -->
+    <circle id="centerPulse" cx="960" cy="510" r="24" fill="#BAE6FD" opacity="0.45"/>
+    <circle cx="960" cy="510" r="10" fill="#38BDF8" stroke="#1E293B" stroke-width="3.5"/>
+  </g>
+</svg>
+
+<script>
+(function () {
+  const CX = 960;
+  const CY = 510;
+  const MAIN_R = 175;
+  const MAIN_CIRC = 2 * Math.PI * MAIN_R;
+
+  const revealStroke = document.getElementById("revealStroke");
+  const primaryDashRot = document.getElementById("primaryDashRot");
+  const innerDashRing = document.getElementById("innerDashRing");
+  const heroGroup = document.getElementById("heroGroup");
+  const groundShadow = document.getElementById("groundShadow");
+  const ambientAura = document.getElementById("ambientAura");
+  const centerPulse = document.getElementById("centerPulse");
+
+  revealStroke.setAttribute("stroke-dasharray", MAIN_CIRC.toFixed(2));
+
+  const ripples = [
+    { el: document.getElementById("ripple0"), phase: 0.00, speed: 1.35, minR: 175, maxR: 545, maxOp: 0.72, baseW: 4.5 },
+    { el: document.getElementById("ripple1"), phase: 0.22, speed: 1.35, minR: 175, maxR: 545, maxOp: 0.60, baseW: 3.8 },
+    { el: document.getElementById("ripple2"), phase: 0.44, speed: 1.35, minR: 175, maxR: 545, maxOp: 0.55, baseW: 3.5 },
+    { el: document.getElementById("ripple3"), phase: 0.66, speed: 1.35, minR: 175, maxR: 545, maxOp: 0.48, baseW: 3.0 },
+    { el: document.getElementById("ripple4"), phase: 0.14, speed: 1.05, minR: 200, maxR: 610, maxOp: 0.30, baseW: 2.5 },
+    { el: document.getElementById("ripple5"), phase: 0.58, speed: 1.05, minR: 200, maxR: 610, maxOp: 0.42, baseW: 3.0 }
+  ];
+
+  const ticks = [
+    { el: document.getElementById("tickTop"), start: 0.02, end: 0.12 },
+    { el: document.getElementById("tickRight"), start: 0.14, end: 0.25 },
+    { el: document.getElementById("tickBottom"), start: 0.27, end: 0.39 },
+    { el: document.getElementById("tickLeft"), start: 0.41, end: 0.54 }
+  ];
+
+  const motes = [
+    { el: document.getElementById("mote0"), x: 520, y: 340, ax: 18, ay: 22, phase: 0.3 },
+    { el: document.getElementById("mote1"), x: 1410, y: 310, ax: -16, ay: 18, phase: 1.4 },
+    { el: document.getElementById("mote2"), x: 460, y: 640, ax: 14, ay: -20, phase: 2.6 },
+    { el: document.getElementById("mote3"), x: 1450, y: 635, ax: -20, ay: -16, phase: 3.8 },
+    { el: document.getElementById("mote4"), x: 690, y: 240, ax: 12, ay: 16, phase: 4.9 },
+    { el: document.getElementById("mote5"), x: 1240, y: 720, ax: -14, ay: 14, phase: 5.5 }
+  ];
+
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, v));
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function easeOutQuad(t) {
+    return 1 - (1 - t) * (1 - t);
+  }
+
+  window.renderFrame = function (p) {
+    const t = clamp01(Number(p) || 0);
+
+    // 1. Gentle vertical floating of the central dashed circle
+    const floatY = Math.sin(t * Math.PI * 2) * 14;
+    heroGroup.setAttribute("transform", "translate(0 " + floatY.toFixed(2) + ")");
+
+    // Synchronized subtle breathing on ground shadow & ambient aura
+    const shadowScale = 1 - (floatY / 14) * 0.08;
+    groundShadow.setAttribute("rx", (148 * shadowScale).toFixed(2));
+    groundShadow.setAttribute("opacity", (0.11 * shadowScale).toFixed(3));
+    ambientAura.setAttribute("cy", (CY + floatY).toFixed(2));
+
+    // 2. Primary dashed circle draws smoothly via stroke-dashoffset (0 -> 0.58)
+    //    and rotates gently clockwise across the entire clip
+    const drawProg = easeInOutCubic(clamp01(t / 0.58));
+    // Start with a small visible arc at p=0 (18%) so the opening frame looks poised and intentional
+    const effectiveDraw = 0.18 + 0.82 * drawProg;
+    const dashOffset = MAIN_CIRC * (1 - effectiveDraw);
+    revealStroke.setAttribute("stroke-dashoffset", dashOffset.toFixed(2));
+
+    const rotDeg = 90 * easeInOutCubic(t);
+    primaryDashRot.setAttribute("transform", "rotate(" + rotDeg.toFixed(2) + " " + CX + " " + CY + ")");
+
+    // 3. Inner dashed ring glides silently counter-clockwise via stroke-dashoffset
+    const innerOffset = 180 * t;
+    innerDashRing.setAttribute("stroke-dashoffset", innerOffset.toFixed(2));
+    const innerRot = -45 * t;
+    innerDashRing.setAttribute("transform", "rotate(" + innerRot.toFixed(2) + " " + CX + " " + CY + ")");
+
+    // 4. Center soft pulse
+    const pulseR = 20 + 10 * Math.sin(t * Math.PI * 4);
+    centerPulse.setAttribute("r", pulseR.toFixed(2));
+    centerPulse.setAttribute("opacity", (0.35 + 0.2 * Math.sin(t * Math.PI * 4)).toFixed(3));
+
+    // 5. Cardinal ticks fade in cleanly as the circle draws past each quadrant
+    for (let i = 0; i < ticks.length; i++) {
+      const tk = ticks[i];
+      const local = easeOutCubic(clamp01((t - tk.start) / (tk.end - tk.start)));
+      tk.el.setAttribute("opacity", (0.12 + 0.88 * local).toFixed(3));
+    }
+
+    // 6. Concentric water/air ripples blooming softly outward
+    for (let i = 0; i < ripples.length; i++) {
+      const rp = ripples[i];
+      const cycle = (t * rp.speed + rp.phase) % 1;
+      const easedR = easeOutQuad(cycle);
+      const radius = rp.minR + (rp.maxR - rp.minR) * easedR;
+      // Smooth bell-shaped envelope: fades in quickly, dissolves smoothly to 0
+      const env = Math.sin(Math.PI * Math.pow(cycle, 0.78));
+      const opacity = rp.maxOp * env;
+      const sw = rp.baseW * (1 - 0.45 * cycle);
+
+      rp.el.setAttribute("cy", (CY + floatY * 0.4).toFixed(2));
+      rp.el.setAttribute("r", radius.toFixed(2));
+      rp.el.setAttribute("opacity", opacity.toFixed(3));
+      rp.el.setAttribute("stroke-width", sw.toFixed(2));
+    }
+
+    // 7. Silent floating air motes
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      const angle = t * Math.PI * 2 + m.phase;
+      const mx = m.x + Math.cos(angle) * m.ax;
+      const my = m.y + Math.sin(angle) * m.ay;
+      const mop = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(angle));
+      m.el.setAttribute("cx", mx.toFixed(2));
+      m.el.setAttribute("cy", my.toFixed(2));
+      m.el.setAttribute("opacity", mop.toFixed(3));
+    }
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

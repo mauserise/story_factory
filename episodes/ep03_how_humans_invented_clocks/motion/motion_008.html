@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 008 — Sun Arc & Obelisk Shadow</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #C5E8FA;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Vibrant bright azure desert sky -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop id="skyTop" offset="0%" stop-color="#8FD2F6"/>
+      <stop id="skyMid" offset="60%" stop-color="#D5EFFC"/>
+      <stop id="skyLow" offset="100%" stop-color="#FCF3DF"/>
+    </linearGradient>
+
+    <radialGradient id="sunHaloGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#FEF08A" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="groundGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F6E0AF"/>
+      <stop offset="100%" stop-color="#EBC886"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky backdrop -->
+  <rect x="0" y="0" width="1920" height="760" fill="url(#skyGrad)"/>
+
+  <!-- Minimalist soft drifting flat-vector clouds -->
+  <g id="cloudLeft" opacity="0.92">
+    <path d="M 270,220 L 420,220 C 436,220 448,208 448,194 C 448,180 436,168 421,168 C 417,148 398,134 375,134 C 354,134 336,146 330,164 C 325,161 319,160 312,160 C 292,160 276,174 274,193 C 260,195 252,206 256,216 C 258,219 264,220 270,220 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+  <g id="cloudRight" opacity="0.9">
+    <path d="M 1430,275 L 1595,275 C 1612,275 1624,263 1624,249 C 1624,235 1612,223 1597,223 C 1592,202 1572,188 1548,188 C 1525,188 1506,201 1500,220 C 1493,217 1485,215 1477,215 C 1456,215 1439,230 1437,249 C 1422,251 1414,262 1418,271 C 1420,274 1425,275 1430,275 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ==================== DASHED SEMICIRCULAR SUN ARC ==================== -->
+  <g id="sunArcGroup">
+    <!-- Full subtle dashed semicircle arc from East (left) to West (right) -->
+    <path
+      id="arcGuide"
+      d="M 240,740 A 720,530 0 0,1 1680,740"
+      fill="none"
+      stroke="#1E293B"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-dasharray="16 18"
+      opacity="0.28"
+    />
+
+    <!-- Active traced golden arc following smoothly behind the sun -->
+    <path
+      id="arcProgress"
+      d="M 240,740 A 720,530 0 0,1 1680,740"
+      fill="none"
+      stroke="#D97706"
+      stroke-width="4.5"
+      stroke-linecap="round"
+      opacity="0.72"
+    />
+
+    <!-- Subtle interval tick marks along the sky arc (populated cleanly via JS) -->
+    <g id="arcTicks" stroke="#1E293B" stroke-width="3" stroke-linecap="round" opacity="0.35"></g>
+  </g>
+
+  <!-- ==================== MOVING WARM SUN ==================== -->
+  <g id="sunGroup" transform="translate(263 608)">
+    <!-- Soft outer glow halo -->
+    <circle cx="0" cy="0" r="128" fill="url(#sunHaloGrad)"/>
+    <!-- Crisp geometric rotating rays -->
+    <g id="sunRays" stroke="#1E293B" stroke-width="4" stroke-linecap="round">
+      <line x1="0" y1="-72" x2="0" y2="-92"/>
+      <line x1="0" y1="72" x2="0" y2="92"/>
+      <line x1="-72" y1="0" x2="-92" y2="0"/>
+      <line x1="72" y1="0" x2="92" y2="0"/>
+      <line x1="-51" y1="-51" x2="-65" y2="-65"/>
+      <line x1="51" y1="-51" x2="65" y2="-65"/>
+      <line x1="-51" y1="51" x2="-65" y2="65"/>
+      <line x1="51" y1="51" x2="65" y2="65"/>
+    </g>
+    <!-- Sun body -->
+    <circle cx="0" cy="0" r="56" fill="#FBBF24" stroke="#1E293B" stroke-width="4.5"/>
+    <circle cx="-14" cy="-14" r="18" fill="#FEF08A" opacity="0.82"/>
+  </g>
+
+  <!-- ==================== MINIMALIST DESERT HORIZON & MESAS ==================== -->
+  <!-- Distant flat-topped mesas -->
+  <g id="mesas" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M -10,742 L 85,742 L 135,664 L 295,664 L 348,742 Z" fill="#DFB87A"/>
+    <path d="M 1555,742 L 1615,650 L 1775,650 L 1830,742 L 1930,742 Z" fill="#DFB87A"/>
+    <path d="M 1350,742 L 1405,692 L 1515,692 L 1565,742 Z" fill="#E6C48B"/>
+  </g>
+
+  <!-- Smooth layered rolling dunes -->
+  <path d="M -10,746 Q 320,688 680,736 T 1340,732 T 1930,744 L 1930,780 L -10,780 Z" fill="#ECC985" stroke="#1E293B" stroke-width="3.5"/>
+
+  <!-- Foreground sunlit desert ground plane -->
+  <rect x="0" y="742" width="1920" height="338" fill="url(#groundGrad)"/>
+  <line x1="0" y1="742" x2="1920" y2="742" stroke="#1E293B" stroke-width="4"/>
+
+  <!-- Minimalist carved ground sundial arc & radial notch marks around obelisk base -->
+  <g id="groundDial" fill="none" stroke="#1E293B" stroke-linecap="round" opacity="0.22">
+    <path d="M 520,836 A 440,126 0 0,0 1400,836" stroke-width="3.5" stroke-dasharray="10 12"/>
+    <path d="M 660,834 A 300,86 0 0,0 1260,834" stroke-width="3"/>
+    <g id="groundNotches" stroke-width="3"></g>
+  </g>
+
+  <!-- ==================== DYNAMIC OBELISK SHADOW ==================== -->
+  <!-- Synchronously updates angle, length, and opacity with sun position -->
+  <polygon id="obeliskShadow" points="938,832 982,832 1620,860 1580,850" fill="#1E293B" opacity="0.28"/>
+
+  <!-- ==================== CENTRAL LIMESTONE OBELISK ==================== -->
+  <g id="obeliskGroup">
+    <!-- Stepped stone plinth base -->
+    <polygon points="914,844 1006,844 996,826 924,826" fill="#E8DAC0" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="928,826 992,826 986,812 934,812" fill="#F4EAD5" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+
+    <!-- Tapered limestone obelisk shaft -->
+    <polygon points="938,812 982,812 972,588 948,588" fill="#FAF4E6" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+
+    <!-- Dynamic left/right shaded facets shifting smoothly with sun angle -->
+    <polygon id="facetLeft" points="938,812 960,812 960,588 948,588" fill="#D9C7A3" opacity="0.05"/>
+    <polygon id="facetRight" points="960,812 982,812 972,588 960,588" fill="#D9C7A3" opacity="0.55"/>
+
+    <!-- Center vertical edge ridge -->
+    <line x1="960" y1="588" x2="960" y2="812" stroke="#1E293B" stroke-width="3" opacity="0.55"/>
+
+    <!-- Golden pyramidion cap -->
+    <polygon points="948,588 972,588 960,546" fill="#F4C44E" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+    <line x1="960" y1="546" x2="960" y2="588" stroke="#1E293B" stroke-width="2.5" opacity="0.5"/>
+  </g>
+</svg>
+
+<script>
+(function () {
+  const CX = 960;
+  const ARC_CY = 740;
+  const RX = 720;
+  const RY = 530;
+
+  const BASE_X = 960;
+  const BASE_Y = 834;
+  const HALF_BASE = 22;
+
+  const arcProgress = document.getElementById("arcProgress");
+  const arcTicks = document.getElementById("arcTicks");
+  const groundNotches = document.getElementById("groundNotches");
+  const sunGroup = document.getElementById("sunGroup");
+  const sunRays = document.getElementById("sunRays");
+  const obeliskShadow = document.getElementById("obeliskShadow");
+  const facetLeft = document.getElementById("facetLeft");
+  const facetRight = document.getElementById("facetRight");
+  const cloudLeft = document.getElementById("cloudLeft");
+  const cloudRight = document.getElementById("cloudRight");
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // Populate clean minimal interval tick marks along the semicircular sky arc
+  for (let i = 1; i <= 11; i++) {
+    const ang = Math.PI * (1 - i / 12);
+    const x1 = CX + (RX - 10) * Math.cos(ang);
+    const y1 = ARC_CY - (RY - 10) * Math.sin(ang);
+    const x2 = CX + (RX + 10) * Math.cos(ang);
+    const y2 = ARC_CY - (RY + 10) * Math.sin(ang);
+    const line = document.createElementNS(SVG_NS, "line");
+    line.setAttribute("x1", x1.toFixed(1));
+    line.setAttribute("y1", y1.toFixed(1));
+    line.setAttribute("x2", x2.toFixed(1));
+    line.setAttribute("y2", y2.toFixed(1));
+    arcTicks.appendChild(line);
+  }
+
+  // Populate carved radial sundial ground notches in front of the obelisk
+  for (let i = 1; i <= 9; i++) {
+    const ang = Math.PI * (i / 10);
+    const x1 = BASE_X + 286 * Math.cos(ang);
+    const y1 = BASE_Y + 82 * Math.sin(ang);
+    const x2 = BASE_X + 318 * Math.cos(ang);
+    const y2 = BASE_Y + 91 * Math.sin(ang);
+    const line = document.createElementNS(SVG_NS, "line");
+    line.setAttribute("x1", x1.toFixed(1));
+    line.setAttribute("y1", y1.toFixed(1));
+    line.setAttribute("x2", x2.toFixed(1));
+    line.setAttribute("y2", y2.toFixed(1));
+    groundNotches.appendChild(line);
+  }
+
+  // Compute exact path length of the elliptical sky arc
+  // (Fallback analytical Ramanujan approximation if getTotalLength is unavailable in non-DOM envs)
+  let ARC_LEN = 1988;
+  try {
+    const measured = arcProgress.getTotalLength();
+    if (measured > 0) ARC_LEN = measured;
+  } catch (e) {
+    // Keep analytical half-ellipse length fallback
+  }
+  arcProgress.setAttribute("stroke-dasharray", ARC_LEN.toFixed(2));
+
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, v));
+  }
+
+  function easeInOutSine(t) {
+    return -(Math.cos(Math.PI * t) - 1) / 2;
+  }
+
+  window.renderFrame = function (p) {
+    const t = clamp01(Number(p) || 0);
+
+    // Smooth stately blend of linear + sine easing so sun marches naturally East -> West
+    const eased = 0.55 * t + 0.45 * easeInOutSine(t);
+
+    // Angle from East (left: 0.91*pi) through Midday Zenith (0.5*pi) to West (right: 0.09*pi)
+    const startAng = Math.PI * 0.91;
+    const endAng = Math.PI * 0.09;
+    const theta = startAng + (endAng - startAng) * eased;
+
+    const u = Math.cos(theta); // -0.96 (East/left) -> 0 (Midday) -> +0.96 (West/right)
+    const h = Math.sin(theta); //  0.28 (low)       -> 1 (Zenith) ->  0.28 (low)
+
+    // 1. Position sun along the dashed semicircular arc
+    const sx = CX + RX * u;
+    const sy = ARC_CY - RY * h;
+    sunGroup.setAttribute("transform", "translate(" + sx.toFixed(2) + " " + sy.toFixed(2) + ")");
+
+    // Gentle continuous rotation of sun rays
+    sunRays.setAttribute("transform", "rotate(" + (75 * t).toFixed(2) + ")");
+
+    // 2. Progressively trace active arc up to the sun's current position
+    const arcFrac = clamp01((Math.PI - theta) / Math.PI);
+    arcProgress.setAttribute("stroke-dashoffset", (ARC_LEN * (1 - arcFrac)).toFixed(2));
+
+    // 3. Synchronized obelisk shadow on the desert ground
+    //    Opposite horizontal direction from the sun; long at low elevation, compact & forward at midday
+    const reachX = (-u) * (440 / (0.42 + 0.88 * h));
+    const reachY = 20 + 68 * Math.pow(h, 1.35);
+
+    const tipX = BASE_X + reachX;
+    const tipY = BASE_Y + reachY;
+
+    // Build clean strictly-convex tapered obelisk shadow polygon (base -> shoulders -> pointed tip)
+    const vx = tipX - BASE_X;
+    const vy = tipY - BASE_Y;
+    const len = Math.hypot(vx, vy) || 1;
+
+    // Right-hand perpendicular aligned with (b1 -> b2) since vy > 0 throughout the arc
+    const wx = vy / len;
+    const wy = -vx / len;
+
+    const b1x = BASE_X - HALF_BASE;
+    const b2x = BASE_X + HALF_BASE;
+    const shoulderT = 0.84;
+    const shCenterX = BASE_X + vx * shoulderT;
+    const shCenterY = BASE_Y + vy * shoulderT;
+    const shHalfW = 11;
+
+    const s1x = shCenterX - wx * shHalfW;
+    const s1y = shCenterY - wy * shHalfW;
+    const s2x = shCenterX + wx * shHalfW;
+    const s2y = shCenterY + wy * shHalfW;
+
+    const pts = [
+      b1x.toFixed(1) + "," + BASE_Y.toFixed(1),
+      b2x.toFixed(1) + "," + BASE_Y.toFixed(1),
+      s2x.toFixed(1) + "," + s2y.toFixed(1),
+      tipX.toFixed(1) + "," + tipY.toFixed(1),
+      s1x.toFixed(1) + "," + s1y.toFixed(1)
+    ].join(" ");
+    obeliskShadow.setAttribute("points", pts);
+
+    // Crisp midday shadow, slightly softer at dawn/dusk
+    const shadowOp = 0.24 + 0.16 * h;
+    obeliskShadow.setAttribute("opacity", shadowOp.toFixed(3));
+
+    // 4. Synchronized light/shade crossfade on the obelisk's left & right stone facets
+    const rightShade = clamp01(0.28 - 0.35 * u);
+    const leftShade = clamp01(0.28 + 0.35 * u);
+    facetRight.setAttribute("opacity", rightShade.toFixed(3));
+    facetLeft.setAttribute("opacity", leftShade.toFixed(3));
+
+    // 5. Subtle gentle cloud drift
+    cloudLeft.setAttribute("transform", "translate(" + (38 * t).toFixed(2) + " 0)");
+    cloudRight.setAttribute("transform", "translate(" + (-32 * t).toFixed(2) + " 0)");
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

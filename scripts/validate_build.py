@@ -6,6 +6,7 @@ from pathlib import Path
 
 VALID_SFX = {"none", "rain_loop", "wind_loop", "hiss", "spark", "wood_snap", "fire_whoosh", "footsteps", "heartbeat"}
 VALID_CAMERA = {"zoom_in", "zoom_out", "pan_lr", "pan_rl", "static_punch", "static"}
+VALID_VISUAL_TYPES = {"grid", "motion"}
 RATE_RE = re.compile(r"^[+-]\d+%$")
 GRID_SIZE = 4
 PANEL_POSITIONS = ("Top-Left", "Top-Right", "Bottom-Left", "Bottom-Right")
@@ -121,10 +122,12 @@ def main():
 
     with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
-        missing_cols = required_cols - set(reader.fieldnames or [])
+        field_set = set(reader.fieldnames or [])
+        missing_cols = required_cols - field_set
         if missing_cols:
             print(f"[ERROR] CSV missing columns: {sorted(missing_cols)}")
             sys.exit(1)
+        has_visual_type = "visual_type" in field_set
 
         seen_nums, seen_narr = set(), {}
 
@@ -146,6 +149,10 @@ def main():
             tts_rate = (row.get("tts_rate") or "+5%").strip()
             sfx_tag = (row.get("sfx_tag") or "none").strip().lower()
             cam = (row.get("camera_motion") or "zoom_in").strip().lower()
+            if has_visual_type:
+                v_type = (row.get("visual_type") or "").strip().lower() or "grid"
+            else:
+                v_type = "grid"
 
             if not narr:
                 errors.append(f"Scene {s_num}: empty narration_part")
@@ -190,6 +197,12 @@ def main():
                 warnings.append(f"Scene {s_num}: unknown sfx_tag '{sfx_tag}'")
             if cam not in VALID_CAMERA:
                 errors.append(f"Scene {s_num}: invalid camera_motion '{cam}'")
+            if has_visual_type and v_type not in VALID_VISUAL_TYPES:
+                errors.append(f"Scene {s_num}: invalid visual_type '{v_type}' (use 'grid' or 'motion')")
+            elif v_type == "motion" and has_mc:
+                warnings.append(
+                    f"Scene {s_num}: visual_type='motion' has has_main_character=true (avoid @CHAR_REF in motion scenes)"
+                )
 
             row.update({
                 "narration_part": narr,
@@ -201,7 +214,9 @@ def main():
                 "sfx_tag": sfx_tag,
                 "camera_motion": cam,
             })
-            rows.append((s_num, row, has_mc))
+            if has_visual_type:
+                row["visual_type"] = v_type
+            rows.append((s_num, row, has_mc, v_type))
 
     rows.sort(key=lambda x: x[0])
 
@@ -221,10 +236,12 @@ def main():
         "global_scene_number", "narration_part", "visual_prompt",
         "has_main_character", "lighting", "pause_ms", "tts_rate", "sfx_tag", "camera_motion"
     ]
+    if has_visual_type:
+        fieldnames.append("visual_type")
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
-        for _, r, _ in rows:
+        for _, r, _, _ in rows:
             writer.writerow({k: r.get(k, "") for k in fieldnames})
 
     grid_00 = "\n".join([
@@ -237,14 +254,22 @@ def main():
         "",
     ])
 
+    grid_rows = [(s_num, r, has_mc) for s_num, r, has_mc, v_type in rows if v_type == "grid"]
+    motion_count = sum(1 for _, _, _, v_type in rows if v_type == "motion")
+
     grid_blocks = []
     style_str = style_lock.rstrip(".")
-    for g_idx in range(0, len(rows), GRID_SIZE):
-        chunk = list(rows[g_idx:g_idx + GRID_SIZE])
+    for g_idx in range(0, len(grid_rows), GRID_SIZE):
+        chunk = list(grid_rows[g_idx:g_idx + GRID_SIZE])
         grid_num = g_idx // GRID_SIZE + 1
         any_mc = any(has_mc for _, _, has_mc in chunk)
+        scene_nums = [s_num for s_num, _, _ in chunk]
+        if len(scene_nums) == 1 or scene_nums == list(range(scene_nums[0], scene_nums[-1] + 1)):
+            scene_label = f"Scenes {scene_nums[0]}–{scene_nums[-1]}"
+        else:
+            scene_label = f"Scenes {', '.join(str(s) for s in scene_nums)}"
         lines = [
-            f"## Grid {grid_num:02d} (Scenes {chunk[0][0]}–{chunk[-1][0]})",
+            f"## Grid {grid_num:02d} ({scene_label})",
             "```text",
         ]
         if any_mc:
@@ -276,7 +301,13 @@ def main():
     grids_out.write_text("\n".join([grid_00] + grid_blocks), encoding="utf-8")
 
     print(f"=== VALIDATION REPORT ({ep_dir.name}) ===")
-    print(f"Total scenes: {len(rows)} | Grids generated: Grid 00 + {len(grid_blocks)} 2x2 grids -> {grids_out}")
+    if motion_count:
+        print(
+            f"Total scenes: {len(rows)} (grid={len(grid_rows)}, motion={motion_count}) | "
+            f"Grids generated: Grid 00 + {len(grid_blocks)} 2x2 grids -> {grids_out}"
+        )
+    else:
+        print(f"Total scenes: {len(rows)} | Grids generated: Grid 00 + {len(grid_blocks)} 2x2 grids -> {grids_out}")
     if warnings:
         print(f"\nWARNINGS ({len(warnings)}):")
         for w in warnings:
