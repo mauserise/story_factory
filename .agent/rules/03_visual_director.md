@@ -48,7 +48,7 @@ Column rules:
 ## Step 5 — `2×2` Storyboard Grid Output (`05_2x2_grids.md`)
 Run `python scripts/validate_build.py <episode_folder>` to validate `03_story_bible.json` and `04_scenes.csv` and compile `05_2x2_grids.md`:
 - **Structure:** `Grid 00 — Character Reference Sheet` (generate once and upload to Google Flow as `@CHAR_REF`) followed by `Grid 01..XX`.
-- **Layout:** Each storyboard grid is a **`2×2` grid of 4 equal `16:9` panels** (thin black dividers, NO text, NO labels, NO numbers) ordered strictly as:
+- **Layout:** Each storyboard grid is a **clean borderless `2×2` collage of 4 equal `16:9` panels** (edge-to-edge seamless layout, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers) ordered strictly as:
   1. `Panel 1 Top-Left`
   2. `Panel 2 Top-Right`
   3. `Panel 3 Bottom-Left`

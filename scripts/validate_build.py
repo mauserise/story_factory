@@ -253,7 +253,7 @@ def main():
                 "(identical head shape, face, proportions, and outfit from the reference sheet)."
             )
         lines.append(
-            f"Create a clean 2x2 storyboard grid (4 equal 16:9 panels: Top-Left, Top-Right, Bottom-Left, Bottom-Right; thin black dividers, NO text, NO labels, NO numbers). Style: {style_str}."
+            f"Create a clean borderless 2x2 storyboard collage (4 equal 16:9 panels: Top-Left, Top-Right, Bottom-Left, Bottom-Right; edge-to-edge seamless layout, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers). Style: {style_str}."
         )
         lines.append("")
         for p_idx, (s_num, r, has_mc) in enumerate(chunk, start=1):
