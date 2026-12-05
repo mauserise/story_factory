@@ -7,6 +7,8 @@ from pathlib import Path
 VALID_SFX = {"none", "rain_loop", "wind_loop", "hiss", "spark", "wood_snap", "fire_whoosh", "footsteps", "heartbeat"}
 VALID_CAMERA = {"zoom_in", "zoom_out", "pan_lr", "pan_rl", "static_punch", "static"}
 RATE_RE = re.compile(r"^[+-]\d+%$")
+GRID_SIZE = 4
+PANEL_POSITIONS = ("Top-Left", "Top-Right", "Bottom-Left", "Bottom-Right")
 
 POLICY_BLOCKLIST = [
     "naked", "nude", "unclothed", "bare", "shirtless", "topless", "underwear", "bathing",
@@ -77,7 +79,7 @@ def main():
     story_path = ep_dir / "02_story_final.md"
     bible_path = ep_dir / "03_story_bible.json"
     csv_path = ep_dir / "04_scenes.csv"
-    grids_out = ep_dir / "05_3x3_grids.md"
+    grids_out = ep_dir / "05_2x2_grids.md"
 
     for p in (story_path, bible_path, csv_path):
         if not p.exists():
@@ -236,9 +238,10 @@ def main():
     ])
 
     grid_blocks = []
-    for g_idx in range(0, len(rows), 9):
-        chunk = list(rows[g_idx:g_idx + 9])
-        grid_num = g_idx // 9 + 1
+    style_str = style_lock.rstrip(".")
+    for g_idx in range(0, len(rows), GRID_SIZE):
+        chunk = list(rows[g_idx:g_idx + GRID_SIZE])
+        grid_num = g_idx // GRID_SIZE + 1
         any_mc = any(has_mc for _, _, has_mc in chunk)
         lines = [
             f"## Grid {grid_num:02d} (Scenes {chunk[0][0]}–{chunk[-1][0]})",
@@ -250,17 +253,19 @@ def main():
                 "(identical head shape, face, proportions, and outfit from the reference sheet)."
             )
         lines.append(
-            f"Create a clean 3x3 storyboard grid (9 equal 16:9 panels, thin black dividers, NO text, NO labels, NO numbers). Style: {style_lock}."
+            f"Create a clean 2x2 storyboard grid (4 equal 16:9 panels: Top-Left, Top-Right, Bottom-Left, Bottom-Right; thin black dividers, NO text, NO labels, NO numbers). Style: {style_str}."
         )
         lines.append("")
         for p_idx, (s_num, r, has_mc) in enumerate(chunk, start=1):
+            pos = PANEL_POSITIONS[p_idx - 1]
             panel_prompt = r["visual_prompt"]
             if has_mc and ref_handle not in panel_prompt:
                 panel_prompt = f"{ref_handle} {panel_prompt}"
-            lines.append(f"Panel {p_idx} (Scene {s_num}, Lighting: {r['lighting']}): {panel_prompt}")
-        while len(chunk) < 9:
+            lines.append(f"Panel {p_idx} {pos} (Scene {s_num}, Lighting: {r['lighting']}): {panel_prompt}")
+        while len(chunk) < GRID_SIZE:
             p_idx = len(chunk) + 1
-            lines.append(f"Panel {p_idx}: Solid matte dark neutral background, empty frame.")
+            pos = PANEL_POSITIONS[p_idx - 1]
+            lines.append(f"Panel {p_idx} {pos}: Solid matte dark neutral background, empty frame.")
             chunk.append((0, {}, False))
         lines.append("")
         lines.append(SAFETY_FOOTER)
@@ -271,7 +276,7 @@ def main():
     grids_out.write_text("\n".join([grid_00] + grid_blocks), encoding="utf-8")
 
     print(f"=== VALIDATION REPORT ({ep_dir.name}) ===")
-    print(f"Total scenes: {len(rows)} | Grids generated: Grid 00 + {len(grid_blocks)} 3x3 grids -> {grids_out}")
+    print(f"Total scenes: {len(rows)} | Grids generated: Grid 00 + {len(grid_blocks)} 2x2 grids -> {grids_out}")
     if warnings:
         print(f"\nWARNINGS ({len(warnings)}):")
         for w in warnings:

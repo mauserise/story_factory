@@ -44,3 +44,16 @@ Column rules:
   - **Death/defeat** → fainted cartoon figure with comic X-eyes, simple stone tombstone icon, or red X diagram marker.
   - **Danger/cold/heat/water** → blue frost zig-zag shivering lines, cartoon water splash rings, wavy orange heat lines, soot smudges.
   - **Weapons/conflict** → abstract map arrows, stylized historical icon, cartoon smoke puff.
+
+## Step 5 — `2×2` Storyboard Grid Output (`05_2x2_grids.md`)
+Run `python scripts/validate_build.py <episode_folder>` to validate `03_story_bible.json` and `04_scenes.csv` and compile `05_2x2_grids.md`:
+- **Structure:** `Grid 00 — Character Reference Sheet` (generate once and upload to Google Flow as `@CHAR_REF`) followed by `Grid 01..XX`.
+- **Layout:** Each storyboard grid is a **`2×2` grid of 4 equal `16:9` panels** (thin black dividers, NO text, NO labels, NO numbers) ordered strictly as:
+  1. `Panel 1 Top-Left`
+  2. `Panel 2 Top-Right`
+  3. `Panel 3 Bottom-Left`
+  4. `Panel 4 Bottom-Right`
+- **Per-Grid Locks:**
+  - `CHARACTER REFERENCE` (`@CHAR_REF`) instruction is included automatically on any 4-panel grid where at least one panel has `has_main_character=true`.
+  - `SAFETY_FOOTER` is appended automatically to `Grid 00` and every `2×2` grid.
+  - Keep visual lighting/environment transitions clean across each 4-scene grid block (unused slots on the final grid, if any, are auto-filled with solid matte dark neutral frames).
