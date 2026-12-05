@@ -24,6 +24,10 @@ Column rules:
 - `sfx_tag`: `none` by default (only mark major moments if needed, using `none, rain_loop, wind_loop, hiss, spark, wood_snap, fire_whoosh, footsteps, heartbeat`).
 - `camera_motion`: ALWAYS `static` (zero zoom/pan — visual energy comes from fast 2-second cuts).
 
+### Hook Visual Sync Rule (Scenes 1–2)
+- Scenes 1–2 must visually depict the exact concrete object, anomaly, or contrast stated in the narration (e.g., if narration mentions a sticker on a stop sign or a specific clock mechanism, show that exact visual literally—never generic backgrounds or abstract filler).
+- Scene 1's visual composition should align cleanly with the episode's Thumbnail promise.
+
 ## Step 3 — Character Reference Sheet & `@CHAR_REF` Lock (Mandatory)
 - In `03_story_bible.json`, add two required fields:
   - `"character_ref_handle": "@CHAR_REF"`
