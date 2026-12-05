@@ -1,11 +1,20 @@
 {
   "status": "PASS",
-  "score": 96,
+  "score": 97,
   "cap_triggered": null,
+  "hook_audit": {
+    "cap_65_warmup_cliche": "PASS — Zero warm-up or passive phone-checking clichés; opens immediately on concrete clock error + 300m GPS pin anomaly.",
+    "cap_70_curiosity_gap_and_how_why": "PASS — Clean 70/30 curiosity gap with zero premature reveal before Scene 6; triggers immediate 'How?' mental loop.",
+    "cap_75_concrete_anchors": "PASS — Multiple concrete numbers and objects (one clock error, GPS pin, 300 meters, one millionth of a second, early mechanical clocks, 15 minutes/day, phone maps, power grids) plus sharp contrast.",
+    "hook_visual_sync": "PASS — Scenes 1-2 visually show the exact clock-slip / 300m GPS pin jump and microsecond hairline tick gap."
+  },
   "must_fix": [],
   "preserve_exact": [
-    "You glance at your phone to check the hour.",
-    "You cannot hold it or weigh it on a scale.",
+    "One clock error shifts your GPS pin three hundred meters.",
+    "That slip lasts just one millionth of a second.",
+    "Yet early mechanical clocks drifted fifteen minutes each day.",
+    "Today, phone maps and power grids demand flawless timing.",
+    "Somehow, we tamed a silent force nobody can hold.",
     "So how did humans turn invisible time into steady, exact seconds?",
     "Long summer days stretched those same hours wide.",
     "Greeks later called these bowls clepsydras, meaning water thieves.",
@@ -16,15 +25,17 @@
     "They found their answer locked inside individual atoms."
   ],
   "metrics_final": {
-    "word_count": 1098,
+    "word_count": 1102,
     "sentence_count": 128,
-    "avg_sentence_words": 8.58,
-    "hook_first_paragraph_words": 53,
+    "avg_sentence_words": 8.61,
+    "hook_scenes_1_to_5_words": 46,
+    "hook_first_paragraph_words": 57,
     "min_sentence_words": 5,
     "max_sentence_words": 12,
     "sentences_over_12_words": 0,
     "sentences_over_13_words_pct": 0.0,
     "sentences_under_5_words": 0,
+    "unicode_dash_violations": 0,
     "rule_of_three_violations": 0,
     "zombie_noun_violations": 0,
     "duplicate_sentences": 0
@@ -162,7 +173,7 @@
     },
     {
       "round": 3,
-      "stage": "Phase B — Refinement Iteration 3 (Final)",
+      "stage": "Phase B — Refinement Iteration 3 (Legacy Baseline)",
       "score": 96,
       "previous_score": 92,
       "regression_guard": "PASS (96 >= 92, kept)",
@@ -175,6 +186,43 @@
         "max_sentence_words": 12,
         "sentences_over_12_words": 0,
         "sentences_under_5_words": 0,
+        "rule_of_three_violations": 0,
+        "zombie_noun_violations": 0
+      },
+      "must_fix": []
+    },
+    {
+      "round": 4,
+      "stage": "Stage 4 Hook Audit — Legacy Scenes 1–5 Re-scored Under Updated 02_critic_refiner.md",
+      "score": 65,
+      "previous_score": null,
+      "regression_guard": "new_rubric_baseline",
+      "cap_triggered": "CAP 65/100 (AUTO-FAIL) — Legacy Scene 1 opened with banned passive intro ('You glance at your phone to check the hour.') and lacked concrete contrast/stakes.",
+      "must_fix": [
+        {
+          "quote": "You glance at your phone to check the hour. Every screen nearby agrees down to the exact second. We rarely wonder what powers those glowing digits. Time itself stays invisible and silent. You cannot hold it or weigh it on a scale.",
+          "why_it_fails": "Triggers CAP 65/100 (passive phone-checking cliché) and CAP 75/100 (zero concrete numbers, dates, or sharp contrast in Scenes 1–5).",
+          "concrete_fix": "Rewrite Scenes 1–5 using the 3-Part Micro-Structure: open on a concrete clock error shifting a GPS pin 300 meters (Scene 1), reveal the 1-millionth-of-a-second scale (Scene 2), contrast against early mechanical clocks drifting 15 minutes daily (Scene 3), ground stakes in phone maps and power grids (Scene 4), and leave an open 70/30 curiosity loop without revealing the mechanism before Scene 6 (Scene 5)."
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "stage": "Stage 4 Hook Upgrade — Final Re-Audit (02_story_final.md)",
+      "score": 97,
+      "previous_score": 65,
+      "regression_guard": "PASS (97 >= 65, kept)",
+      "cap_triggered": null,
+      "metrics": {
+        "word_count": 1102,
+        "sentence_count": 128,
+        "avg_sentence_words": 8.61,
+        "hook_scenes_1_to_5_words": 46,
+        "min_sentence_words": 5,
+        "max_sentence_words": 12,
+        "sentences_over_12_words": 0,
+        "sentences_under_5_words": 0,
+        "unicode_dash_violations": 0,
         "rule_of_three_violations": 0,
         "zombie_noun_violations": 0
       },

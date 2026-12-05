@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 055 — Smooth Nonstop Flow</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #FAF3E3;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDF8EC"/>
+      <stop offset="100%" stop-color="#F2E7CF"/>
+    </linearGradient>
+    <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <clipPath id="leftBowlClip">
+      <polygon points="414,292 626,292 580,468 460,468"/>
+    </clipPath>
+  </defs>
+
+  <!-- Warm bright studio backdrop -->
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+
+  <!-- Two Clean Framed Explainer Cards -->
+  <!-- Left Card: Flowing Water Clock -->
+  <g id="leftCard">
+    <rect x="180" y="130" width="680" height="530" rx="34" fill="#FFFDF7" stroke="#1E293B" stroke-width="5"/>
+    <rect x="200" y="150" width="640" height="490" rx="22" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="3"/>
+
+    <!-- Sandstone clepsydra bowl -->
+    <polygon points="396,280 644,280 594,480 446,480" fill="#EBDAC0" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+    <g clip-path="url(#leftBowlClip)">
+      <rect id="leftWater" x="400" y="315" width="240" height="170" fill="#38BDF8"/>
+      <ellipse id="leftWaterTop" cx="520" cy="315" rx="95" ry="9" fill="#7DD3FC" stroke="#1E293B" stroke-width="3"/>
+    </g>
+    <ellipse cx="520" cy="280" rx="124" ry="14" fill="#F5EBDA" stroke="#1E293B" stroke-width="4"/>
+
+    <!-- Continuous unbroken aqua flow stream into catch dish -->
+    <line x1="520" y1="480" x2="520" y2="578" stroke="#0EA5E9" stroke-width="14" stroke-linecap="round"/>
+    <line id="waterFlowDash" x1="520" y1="482" x2="520" y2="578" stroke="#E0F2FE" stroke-width="5" stroke-dasharray="14 14"/>
+    <ellipse cx="520" cy="582" rx="92" ry="14" fill="#38BDF8" stroke="#1E293B" stroke-width="4"/>
+    <ellipse id="leftRipple" cx="520" cy="582" rx="32" ry="5" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+  </g>
+
+  <!-- Right Card: Melting Notched Candle -->
+  <g id="rightCard">
+    <rect x="1060" y="130" width="680" height="530" rx="34" fill="#FFFDF7" stroke="#1E293B" stroke-width="5"/>
+    <rect x="1080" y="150" width="640" height="490" rx="22" fill="#FEF9E7" stroke="#FDE68A" stroke-width="3"/>
+
+    <!-- Tin candle dish -->
+    <ellipse cx="1400" cy="586" rx="115" ry="16" fill="#CBD5E1" stroke="#1E293B" stroke-width="4.5"/>
+    <rect x="1310" y="566" width="180" height="20" rx="6" fill="#E2E8F0" stroke="#1E293B" stroke-width="4"/>
+
+    <!-- Shrinking notched cream beeswax candle -->
+    <rect id="candleBody" x="1352" y="290" width="96" height="276" rx="10" fill="#FFFDF5" stroke="#1E293B" stroke-width="4.5"/>
+    <!-- Carved horizontal hour notches on candle -->
+    <g id="candleNotches" stroke="#D97706" stroke-width="4" stroke-linecap="round">
+      <line x1="1354" y1="365" x2="1386" y2="365"/>
+      <line x1="1354" y1="425" x2="1386" y2="425"/>
+      <line x1="1354" y1="485" x2="1386" y2="485"/>
+      <line x1="1354" y1="535" x2="1386" y2="535"/>
+    </g>
+
+    <!-- Moving Flame Assembly riding top of candle smoothly downward -->
+    <g id="flameGroup" transform="translate(1400 290)">
+      <circle cx="0" cy="-42" r="56" fill="#FDE047" opacity="0.28"/>
+      <line x1="0" y1="0" x2="0" y2="-16" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 0,-74 C 24,-44 26,-20 0,-12 C -26,-20 -24,-44 0,-74 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M 0,-54 C 12,-36 12,-22 0,-18 C -12,-22 -12,-36 0,-54 Z" fill="#FEF08A"/>
+    </g>
+  </g>
+
+  <!-- Plus/Equals Link Connector between the two panels -->
+  <circle cx="960" cy="395" r="42" fill="#FFFDF7" stroke="#1E293B" stroke-width="4.5"/>
+  <line x1="940" y1="384" x2="980" y2="384" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+  <line x1="940" y1="406" x2="980" y2="406" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Bottom Smooth Unbroken Wavy Continuous Flow Arrow Linking Both Panels -->
+  <g id="flowArrowGroup">
+    <!-- Subtle dashed wave track -->
+    <path
+      d="M 220,840 C 420,760 620,920 860,840 C 1100,760 1300,920 1580,840 L 1665,840"
+      fill="none"
+      stroke="#CBD5E1"
+      stroke-width="18"
+      stroke-linecap="round"
+    />
+    <!-- Animated solid smooth gradient wave drawing left to right -->
+    <path
+      id="wavePath"
+      d="M 220,840 C 420,760 620,920 860,840 C 1100,760 1300,920 1580,840 L 1665,840"
+      fill="none"
+      stroke="url(#ribbonGrad)"
+      stroke-width="18"
+      stroke-linecap="round"
+    />
+    <!-- Crisp outline overlay dashed flow pulse -->
+    <path
+      id="waveOutline"
+      d="M 220,840 C 420,760 620,920 860,840 C 1100,760 1300,920 1580,840 L 1665,840"
+      fill="none"
+      stroke="#1E293B"
+      stroke-width="4"
+      stroke-dasharray="18 22"
+      stroke-linecap="round"
+    />
+    <!-- Arrowhead riding wave tip -->
+    <g id="waveHead">
+      <polygon points="-8,-24 38,0 -8,24 4,0" fill="#F59E0B" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+
+<script>
+(function () {
+  const leftWater = document.getElementById("leftWater");
+  const leftWaterTop = document.getElementById("leftWaterTop");
+  const waterFlowDash = document.getElementById("waterFlowDash");
+  const leftRipple = document.getElementById("leftRipple");
+  const candleBody = document.getElementById("candleBody");
+  const flameGroup = document.getElementById("flameGroup");
+  const wavePath = document.getElementById("wavePath");
+  const waveOutline = document.getElementById("waveOutline");
+  const waveHead = document.getElementById("waveHead");
+
+  let WAVE_LEN = 1520;
+  try {
+    const m = wavePath.getTotalLength();
+    if (m > 0) WAVE_LEN = m;
+  } catch (e) {}
+  wavePath.setAttribute("stroke-dasharray", WAVE_LEN.toFixed(1));
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  window.renderFrame = function (p) {
+    const t = clamp01(Number(p) || 0);
+
+    // 1. Left panel: smooth continuous water sinking + flowing dash
+    const wy = 315 + 115 * t;
+    leftWater.setAttribute("y", wy.toFixed(1));
+    leftWater.setAttribute("height", (475 - wy).toFixed(1));
+    leftWaterTop.setAttribute("cy", wy.toFixed(1));
+    leftWaterTop.setAttribute("rx", (95 - 26 * t).toFixed(1));
+    waterFlowDash.setAttribute("stroke-dashoffset", (-220 * t).toFixed(1));
+
+    const rip = (t * 2.5) % 1;
+    leftRipple.setAttribute("rx", (18 + 64 * rip).toFixed(1));
+    leftRipple.setAttribute("opacity", (Math.sin(Math.PI * rip) * 0.9).toFixed(3));
+
+    // 2. Right panel: smooth continuous candle melting downward
+    const cy = 290 + 130 * t;
+    candleBody.setAttribute("y", cy.toFixed(1));
+    candleBody.setAttribute("height", (566 - cy).toFixed(1));
+    const sway = Math.sin(t * Math.PI * 10) * 5;
+    flameGroup.setAttribute("transform", "translate(1400 " + cy.toFixed(1) + ") rotate(" + sway.toFixed(2) + ")");
+
+    // 3. Bottom smooth unbroken wavy arrow draws continuously left -> right
+    const prog = 0.08 + 0.92 * easeInOutCubic(t);
+    wavePath.setAttribute("stroke-dashoffset", (WAVE_LEN * (1 - prog)).toFixed(1));
+    waveOutline.setAttribute("stroke-dashoffset", (-260 * t).toFixed(1));
+
+    // Position arrowhead smoothly along the wave
+    try {
+      const pt = wavePath.getPointAtLength(WAVE_LEN * prog);
+      const ptPrev = wavePath.getPointAtLength(Math.max(0, WAVE_LEN * prog - 4));
+      const ang = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
+      waveHead.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ") rotate(" + ang.toFixed(1) + ")");
+    } catch (e) {
+      waveHead.setAttribute("transform", "translate(" + (220 + 1445 * prog).toFixed(1) + " 840)");
+    }
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

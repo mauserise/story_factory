@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 073 — Catch and Push, Then Swing in Reverse</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #F4EFE4;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E7F2FA"/>
+      <stop offset="55%" stop-color="#F7F2E7"/>
+      <stop offset="100%" stop-color="#EAE0CD"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Crisp sunlit bell-tower workshop backdrop -->
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+
+  <!-- Clean timber frame rails -->
+  <rect x="240" y="92" width="1440" height="36" rx="8" fill="#C99B63" stroke="#1E293B" stroke-width="5"/>
+  <rect x="240" y="948" width="1440" height="36" rx="8" fill="#C99B63" stroke="#1E293B" stroke-width="5"/>
+  <rect x="280" y="128" width="38" height="820" fill="#BA8A52" stroke="#1E293B" stroke-width="5"/>
+  <rect x="1602" y="128" width="38" height="820" fill="#BA8A52" stroke="#1E293B" stroke-width="5"/>
+
+  <!-- ==================== TOOTHED CROWN WHEEL (CENTER-LEFT) ==================== -->
+  <!-- Steps forward one half-tooth per alternating tick-tock beat! -->
+  <g id="wheelGroup" transform="translate(960 610)">
+    <g id="wheelRot">
+      <path id="crownWheelPath" fill="#475569" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="0" cy="0" r="176" fill="#64748B" stroke="#1E293B" stroke-width="4.5"/>
+      <circle cx="0" cy="0" r="144" fill="#F7F2E7" stroke="#1E293B" stroke-width="4"/>
+      <g stroke="#1E293B" stroke-width="18" stroke-linecap="round">
+        <line x1="-144" y1="0" x2="144" y2="0"/>
+        <line x1="0" y1="-144" x2="0" y2="144"/>
+      </g>
+      <g stroke="#64748B" stroke-width="10" stroke-linecap="round">
+        <line x1="-144" y1="0" x2="144" y2="0"/>
+        <line x1="0" y1="-144" x2="0" y2="144"/>
+      </g>
+      <circle cx="0" cy="0" r="34" fill="#334155" stroke="#1E293B" stroke-width="4.5"/>
+      <circle cx="0" cy="0" r="12" fill="#F59E0B" stroke="#1E293B" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- ==================== VERTICAL VERGE SPINDLE & DUAL PALLETS ==================== -->
+  <!-- Upper & lower brackets holding vertical verge rod -->
+  <rect x="932" y="128" width="56" height="24" rx="5" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+  <rect x="932" y="924" width="56" height="24" rx="5" fill="#475569" stroke="#1E293B" stroke-width="4"/>
+
+  <!-- Central vertical iron verge rod -->
+  <rect x="948" y="152" width="24" height="772" rx="6" fill="#334155" stroke="#1E293B" stroke-width="4.5"/>
+
+  <!-- Upper Cobalt Pallet Tab (catches top crown teeth, swings horizontally in 2.5D projection) -->
+  <g id="upperPallet" transform="translate(960 392)">
+    <rect id="upTabRect" x="-16" y="-22" width="88" height="44" rx="8" fill="#0EA5E9" stroke="#1E293B" stroke-width="4.5"/>
+    <circle id="upSpark" cx="62" cy="0" r="24" fill="#FDE047" stroke="#F59E0B" stroke-width="4" opacity="0"/>
+  </g>
+
+  <!-- Lower Orange Pallet Tab (catches bottom crown teeth on alternate swing) -->
+  <g id="lowerPallet" transform="translate(960 828)">
+    <rect id="loTabRect" x="-72" y="-22" width="88" height="44" rx="8" fill="#F59E0B" stroke="#1E293B" stroke-width="4.5"/>
+    <circle id="loSpark" cx="-62" cy="0" r="24" fill="#7DD3FC" stroke="#0EA5E9" stroke-width="4" opacity="0"/>
+  </g>
+
+  <!-- ==================== WEIGHTED HORIZONTAL FOLIOT CROSSBAR (TOP) ==================== -->
+  <!-- Swings left-right around top of vertical verge rod in rhythmic oscillation -->
+  <g id="foliotGroup" transform="translate(960 240)">
+    <!-- Curved oscillation guide track -->
+    <path d="M -390,32 Q 0,-42 390,32" fill="none" stroke="#94A3B8" stroke-width="4" stroke-dasharray="12 12" opacity="0.6"/>
+
+    <!-- Crossbar beam that scales/foreshortens cleanly in 2D swing perspective -->
+    <g id="foliotBeam">
+      <rect x="-350" y="-12" width="700" height="24" rx="10" fill="#475569" stroke="#1E293B" stroke-width="4.5"/>
+      <!-- Left suspended brass weight -->
+      <line x1="-290" y1="12" x2="-290" y2="56" stroke="#1E293B" stroke-width="4.5"/>
+      <rect x="-318" y="54" width="56" height="62" rx="10" fill="#FBBF24" stroke="#1E293B" stroke-width="4.5"/>
+      <!-- Right suspended brass weight -->
+      <line x1="290" y1="12" x2="290" y2="56" stroke="#1E293B" stroke-width="4.5"/>
+      <rect x="262" y="54" width="56" height="62" rx="10" fill="#FBBF24" stroke="#1E293B" stroke-width="4.5"/>
+      <!-- Center hub cap -->
+      <circle cx="0" cy="0" r="22" fill="#0EA5E9" stroke="#1E293B" stroke-width="4.5"/>
+    </g>
+  </g>
+
+  <!-- ==================== PAIRED ORANGE & CYAN OSCILLATION ARROWS ==================== -->
+  <!-- Left Phase Arrow (Cyan — Reverse / Catch) -->
+  <g id="arrowCyan" transform="translate(540 520)">
+    <path d="M 80,-110 A 150,150 0 0,0 -60,60" fill="none" stroke="#0EA5E9" stroke-width="11" stroke-linecap="round"/>
+    <polygon points="-76,74 -68,36 -38,60" fill="#0EA5E9" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Right Phase Arrow (Orange — Push / Swing) -->
+  <g id="arrowOrange" transform="translate(1380 520)">
+    <path d="M -80,-110 A 150,150 0 0,1 60,60" fill="none" stroke="#F59E0B" stroke-width="11" stroke-linecap="round"/>
+    <polygon points="76,74 68,36 38,60" fill="#F59E0B" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Twin beat indicator rings on left & right of frame -->
+  <circle id="beatLeft" cx="460" cy="240" r="34" fill="#38BDF8" stroke="#1E293B" stroke-width="4.5" opacity="0.25"/>
+  <circle id="beatRight" cx="1460" cy="240" r="34" fill="#F59E0B" stroke="#1E293B" stroke-width="4.5" opacity="0.25"/>
+</svg>
+
+<script>
+(function () {
+  function buildGearPath(teeth, pitchR, add, ded) {
+    const outR = pitchR + add, rootR = pitchR - ded;
+    const step = (Math.PI * 2) / teeth;
+    const pts = [];
+    for (let i = 0; i < teeth; i++) {
+      const b = i * step;
+      pts.push([rootR * Math.cos(b - step * 0.28), rootR * Math.sin(b - step * 0.28)]);
+      pts.push([outR * Math.cos(b - step * 0.14), outR * Math.sin(b - step * 0.14)]);
+      pts.push([outR * Math.cos(b + step * 0.14), outR * Math.sin(b + step * 0.14)]);
+      pts.push([rootR * Math.cos(b + step * 0.28), rootR * Math.sin(b + step * 0.28)]);
+      pts.push([rootR * Math.cos(b + step * 0.50), rootR * Math.sin(b + step * 0.50)]);
+    }
+    let d = "M " + pts[0][0].toFixed(1) + "," + pts[0][1].toFixed(1);
+    for (let i = 1; i < pts.length; i++) d += " L " + pts[i][0].toFixed(1) + "," + pts[i][1].toFixed(1);
+    return d + " Z";
+  }
+
+  document.getElementById("crownWheelPath").setAttribute("d", buildGearPath(15, 212, 26, 16));
+
+  const wheelRot = document.getElementById("wheelRot");
+  const foliotBeam = document.getElementById("foliotBeam");
+  const upTabRect = document.getElementById("upTabRect");
+  const loTabRect = document.getElementById("loTabRect");
+  const upSpark = document.getElementById("upSpark");
+  const loSpark = document.getElementById("loSpark");
+  const arrowCyan = document.getElementById("arrowCyan");
+  const arrowOrange = document.getElementById("arrowOrange");
+  const beatLeft = document.getElementById("beatLeft");
+  const beatRight = document.getElementById("beatRight");
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+  window.renderFrame = function (p) {
+    const t = clamp01(Number(p) || 0);
+
+    // 4 clean tick-tock half-cycles across t in [0, 1] -> 2 full back-and-forth oscillations
+    const beats = 4;
+    const phase = t * beats;
+    const stepIdx = Math.floor(phase);
+    const local = phase - stepIdx;
+    // Crisp escapement step curve (quick push, brief dwell at catch)
+    const smoothStep = Math.sin((local * Math.PI) / 2);
+
+    // 1. Crown wheel advances rhythmically one step per tick-tock (12 deg per beat)
+    const wheelDeg = (stepIdx + Math.pow(smoothStep, 1.4)) * 12;
+    wheelRot.setAttribute("transform", "rotate(" + wheelDeg.toFixed(2) + ")");
+
+    // 2. Foliot crossbar & pallets oscillate back and forth sinusoidally
+    const osc = Math.cos(t * Math.PI * beats); // +1 -> -1 -> +1 -> -1 -> +1
+    const tiltDeg = osc * 11;
+    const shiftX = osc * 48;
+    foliotBeam.setAttribute("transform", "translate(" + shiftX.toFixed(1) + " 0) rotate(" + tiltDeg.toFixed(2) + ")");
+
+    // Upper & lower pallets swing opposite directions around the vertical verge spindle
+    const upX = -16 + osc * 34;
+    const loX = -72 - osc * 34;
+    upTabRect.setAttribute("x", upX.toFixed(1));
+    loTabRect.setAttribute("x", loX.toFixed(1));
+
+    // Spark flashes cleanly at each catch moment (when osc hits +1 or -1)
+    const upHit = Math.max(0, (osc - 0.72) / 0.28);
+    const loHit = Math.max(0, (-osc - 0.72) / 0.28);
+    upSpark.setAttribute("opacity", (upHit * 0.95).toFixed(3));
+    upSpark.setAttribute("r", (14 + 18 * upHit).toFixed(1));
+    loSpark.setAttribute("opacity", (loHit * 0.95).toFixed(3));
+    loSpark.setAttribute("r", (14 + 18 * loHit).toFixed(1));
+
+    // 3. Alternating orange & cyan oscillation arrows pulse in sync with direction of swing
+    const dir = -Math.sin(t * Math.PI * beats); // negative = swinging left, positive = swinging right
+    const leftAct = clamp01(-dir);
+    const rightAct = clamp01(dir);
+
+    arrowCyan.setAttribute("opacity", (0.35 + 0.65 * leftAct).toFixed(3));
+    arrowCyan.setAttribute("transform", "translate(540 520) scale(" + (0.94 + 0.12 * leftAct).toFixed(3) + ")");
+    arrowOrange.setAttribute("opacity", (0.35 + 0.65 * rightAct).toFixed(3));
+    arrowOrange.setAttribute("transform", "translate(1380 520) scale(" + (0.94 + 0.12 * rightAct).toFixed(3) + ")");
+
+    // Beat badges pulse cleanly on tick / tock
+    beatLeft.setAttribute("opacity", (0.25 + 0.75 * upHit).toFixed(3));
+    beatLeft.setAttribute("r", (30 + 14 * upHit).toFixed(1));
+    beatRight.setAttribute("opacity", (0.25 + 0.75 * loHit).toFixed(3));
+    beatRight.setAttribute("r", (30 + 14 * loHit).toFixed(1));
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

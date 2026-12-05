@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 103 — Quartz Tuning Fork Vibrating Rapidly</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #DCFCE7;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="pcbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D1FAE5"/>
+      <stop offset="55%" stop-color="#A7F3D0"/>
+      <stop offset="100%" stop-color="#6EE7B7"/>
+    </linearGradient>
+    <radialGradient id="cellGrad" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="60%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </radialGradient>
+    <radialGradient id="forkGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Bright clean mint-green watch circuit board background -->
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#pcbGrad)"/>
+
+  <!-- Crisp geometric gold PCB traces & solder pads -->
+  <g fill="none" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+    <path d="M 160,210 L 340,210 L 420,290"/>
+    <path d="M 160,860 L 360,860 L 460,760"/>
+    <path d="M 1760,220 L 1540,220 L 1440,320"/>
+    <path d="M 1760,840 L 1540,840 L 1420,720"/>
+    <!-- Main active power traces connecting button cell to quartz tuning fork base -->
+    <path d="M 520,500 L 760,500 L 820,560 L 975,560 L 975,745"/>
+    <path d="M 520,580 L 720,580 L 790,650 L 1065,650 L 1065,745"/>
+  </g>
+  <g fill="#FBBF24" stroke="#1E293B" stroke-width="4">
+    <circle cx="160" cy="210" r="14"/><circle cx="160" cy="860" r="14"/>
+    <circle cx="1760" cy="220" r="14"/><circle cx="1760" cy="840" r="14"/>
+  </g>
+
+  <!-- Animated Cyan Current Pulses racing along both golden power traces -->
+  <g fill="none" stroke="#0EA5E9" stroke-width="8" stroke-linecap="round" stroke-dasharray="28 48">
+    <path id="currTop" d="M 520,500 L 760,500 L 820,560 L 975,560 L 975,745"/>
+    <path id="currBot" d="M 520,580 L 720,580 L 790,650 L 1065,650 L 1065,745"/>
+  </g>
+
+  <!-- Left: Silver Watch Button Cell Battery -->
+  <g id="buttonCell" transform="translate(390 540)">
+    <circle cx="0" cy="14" r="158" fill="#1E293B" opacity="0.14"/>
+    <circle cx="0" cy="0" r="156" fill="url(#cellGrad)" stroke="#1E293B" stroke-width="5.5"/>
+    <circle cx="0" cy="0" r="126" fill="none" stroke="#64748B" stroke-width="4" stroke-dasharray="16 10"/>
+    <circle cx="0" cy="0" r="96" fill="#F1F5F9" stroke="#1E293B" stroke-width="4"/>
+    <!-- Clean '+' emblem -->
+    <g stroke="#0EA5E9" stroke-width="10" stroke-linecap="round">
+      <line x1="-26" y1="0" x2="26" y2="0"/>
+      <line x1="0" y1="-26" x2="0" y2="26"/>
+    </g>
+  </g>
+
+  <!-- Right-Center: Miniature Quartz Tuning Fork Assembly -->
+  <g id="forkStage" transform="translate(1020 560)">
+    <circle id="aura" cx="0" cy="-140" r="320" fill="url(#forkGlow)"/>
+
+    <!-- Expanding electric-blue vibration arcs radiating from both prongs -->
+    <g id="vibArcs" fill="none" stroke-linecap="round">
+      <path id="vibL0" d="M -150,-280 A 210,210 0 0,0 -150,-20" stroke="#0EA5E9" stroke-width="6"/>
+      <path id="vibL1" d="M -210,-320 A 280,280 0 0,0 -210,20" stroke="#38BDF8" stroke-width="4.5"/>
+      <path id="vibL2" d="M -270,-350 A 350,350 0 0,0 -270,50" stroke="#7DD3FC" stroke-width="3.5"/>
+
+      <path id="vibR0" d="M 150,-280 A 210,210 0 0,1 150,-20" stroke="#0EA5E9" stroke-width="6"/>
+      <path id="vibR1" d="M 210,-320 A 280,280 0 0,1 210,20" stroke="#38BDF8" stroke-width="4.5"/>
+      <path id="vibR2" d="M 270,-350 A 350,350 0 0,1 270,50" stroke="#7DD3FC" stroke-width="3.5"/>
+    </g>
+
+    <!-- Gold contact leads soldered to PCB -->
+    <rect x="-56" y="170" width="24" height="105" rx="6" fill="#FBBF24" stroke="#1E293B" stroke-width="4.5"/>
+    <rect x="32" y="170" width="24" height="105" rx="6" fill="#FBBF24" stroke="#1E293B" stroke-width="4.5"/>
+
+    <!-- Translucent Sky-Blue Quartz Tuning Fork Base Block -->
+    <rect x="-92" y="55" width="184" height="125" rx="22" fill="#38BDF8" stroke="#1E293B" stroke-width="5"/>
+    <rect x="-68" y="82" width="136" height="72" rx="12" fill="#BAE6FD" opacity="0.65"/>
+
+    <!-- Ghost motion-blur prong silhouettes for crisp high-frequency feel -->
+    <path id="ghostLeft" fill="#7DD3FC" opacity="0.35"/>
+    <path id="ghostRight" fill="#7DD3FC" opacity="0.35"/>
+
+    <!-- Dynamically flexing Left & Right Quartz Prongs (in anti-phase like a real tuning fork!) -->
+    <path id="prongLeft" fill="#38BDF8" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+    <path id="prongRight" fill="#38BDF8" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+
+    <!-- Crisp high-frequency oscillation waveform ribbon underneath -->
+    <g transform="translate(0 360)">
+      <rect x="-360" y="-44" width="720" height="88" rx="44" fill="#FFFDF7" stroke="#1E293B" stroke-width="4.5"/>
+      <path id="sineWave" fill="none" stroke="#0EA5E9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+
+<script>
+(function () {
+  const currTop = document.getElementById("currTop");
+  const currBot = document.getElementById("currBot");
+  const prongLeft = document.getElementById("prongLeft");
+  const prongRight = document.getElementById("prongRight");
+  const ghostLeft = document.getElementById("ghostLeft");
+  const ghostRight = document.getElementById("ghostRight");
+  const aura = document.getElementById("aura");
+  const sineWave = document.getElementById("sineWave");
+
+  const vibL = [document.getElementById("vibL0"), document.getElementById("vibL1"), document.getElementById("vibL2")];
+  const vibR = [document.getElementById("vibR0"), document.getElementById("vibR1"), document.getElementById("vibR2")];
+
+  function buildProngPath(baseX, bendDx) {
+    // Prong rises from y=65 up to y=-345, width 46px
+    const w = 23;
+    const tipX = baseX + bendDx;
+    const ctrlX = baseX + bendDx * 0.25;
+    return (
+      "M " + (baseX - w) + ",68 " +
+      "Q " + (ctrlX - w).toFixed(1) + ",-130 " + (tipX - w).toFixed(1) + ",-338 " +
+      "A 23,23 0 0,1 " + (tipX + w).toFixed(1) + ",-338 " +
+      "Q " + (ctrlX + w).toFixed(1) + ",-130 " + (baseX + w) + ",68 Z"
+    );
+  }
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+  window.renderFrame = function (p) {
+    const t = clamp01(Number(p) || 0);
+
+    // 1. Rapid electric current marching from button cell to tuning fork
+    currTop.setAttribute("stroke-dashoffset", (-520 * t).toFixed(1));
+    currBot.setAttribute("stroke-dashoffset", (-520 * t).toFixed(1));
+
+    // 2. High-frequency symmetric anti-phase tuning-fork oscillation (9 crisp cycles across [0, 1])
+    const osc = Math.sin(t * Math.PI * 18);
+    const bend = osc * 34;
+
+    prongLeft.setAttribute("d", buildProngPath(-56, -bend));
+    prongRight.setAttribute("d", buildProngPath(56, bend));
+
+    // Ghost trailing blur silhouette slightly phase-lagged
+    const ghostOsc = Math.sin((t - 0.015) * Math.PI * 18);
+    ghostLeft.setAttribute("d", buildProngPath(-56, -ghostOsc * 38));
+    ghostRight.setAttribute("d", buildProngPath(56, ghostOsc * 38));
+
+    // 3. Expanding cyan vibration arcs rippling outward from prongs
+    for (let i = 0; i < 3; i++) {
+      const cyc = (t * 4.5 + i * 0.33) % 1;
+      const sc = 0.85 + 0.38 * cyc;
+      const op = Math.sin(Math.PI * cyc) * 0.92;
+      vibL[i].setAttribute("transform", "translate(" + (-18 * cyc).toFixed(1) + " 0) scale(" + sc.toFixed(3) + ")");
+      vibL[i].setAttribute("opacity", op.toFixed(3));
+      vibR[i].setAttribute("transform", "translate(" + (18 * cyc).toFixed(1) + " 0) scale(" + sc.toFixed(3) + ")");
+      vibR[i].setAttribute("opacity", op.toFixed(3));
+    }
+
+    aura.setAttribute("r", (300 + 36 * Math.abs(osc)).toFixed(1));
+
+    // 4. High-frequency crystal sine wave scrolling cleanly inside bottom capsule
+    let d = "";
+    const samples = 72;
+    for (let i = 0; i <= samples; i++) {
+      const frac = i / samples;
+      const x = -320 + 640 * frac;
+      const y = Math.sin(frac * Math.PI * 16 - t * Math.PI * 18) * 26;
+      d += (i === 0 ? "M " : " L ") + x.toFixed(1) + "," + y.toFixed(1);
+    }
+    sineWave.setAttribute("d", d);
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

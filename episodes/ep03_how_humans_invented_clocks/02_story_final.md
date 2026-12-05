@@ -1,4 +1,4 @@
-You glance at your phone to check the hour. Every screen nearby agrees down to the exact second. We rarely wonder what powers those glowing digits. Time itself stays invisible and silent. You cannot hold it or weigh it on a scale. So how did humans turn invisible time into steady, exact seconds?
+One clock error shifts your GPS pin three hundred meters. That slip lasts just one millionth of a second. Yet early mechanical clocks drifted fifteen minutes each day. Today, phone maps and power grids demand flawless timing. Somehow, we tamed a silent force nobody can hold. So how did humans turn invisible time into steady, exact seconds?
 
 Early humans watched the biggest clock overhead. The sun marched across the sky daily. Around 1500 BCE, Egyptians built T-shaped shadow clocks. Babylonian astronomers planted upright sticks to read ground shadows. Tall stone obelisks worked like giant public sundials. As the sun climbed, each shadow shrank. It crept slowly past carved stone lines. Builders split daylight into twelve tidy hours. That clever plan worked until winter arrived.
 

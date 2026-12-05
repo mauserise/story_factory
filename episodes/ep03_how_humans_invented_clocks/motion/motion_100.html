@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 100 — Send Voltage Into Quartz, and It Bends</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #ECF7FD;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="labBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E2F3FD"/>
+      <stop offset="55%" stop-color="#F3F9FD"/>
+      <stop offset="100%" stop-color="#EBF3F8"/>
+    </linearGradient>
+    <linearGradient id="quartzGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <radialGradient id="elecGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Crisp laboratory daylight studio backdrop -->
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#labBg)"/>
+
+  <!-- Subtle clean lab grid lines -->
+  <g stroke="#CBD5E1" stroke-width="2" opacity="0.45">
+    <line x1="0" y1="220" x2="1920" y2="220"/>
+    <line x1="0" y1="420" x2="1920" y2="420"/>
+    <line x1="0" y1="620" x2="1920" y2="620"/>
+    <line x1="0" y1="820" x2="1920" y2="820"/>
+    <line x1="360" y1="0" x2="360" y2="850"/>
+    <line x1="760" y1="0" x2="760" y2="850"/>
+    <line x1="1160" y1="0" x2="1160" y2="850"/>
+    <line x1="1560" y1="0" x2="1560" y2="850"/>
+  </g>
+
+  <!-- Clean white laboratory bench surface -->
+  <rect x="0" y="850" width="1920" height="230" fill="#E2EBF2"/>
+  <line x1="0" y1="850" x2="1920" y2="850" stroke="#1E293B" stroke-width="4.5"/>
+
+  <!-- Left: Clean Flat-Vector Battery Icon -->
+  <g id="batteryGroup" transform="translate(360 560)">
+    <rect x="-86" y="-140" width="172" height="280" rx="22" fill="#FFFDF7" stroke="#1E293B" stroke-width="5"/>
+    <rect x="-42" y="-168" width="84" height="28" rx="8" fill="#CBD5E1" stroke="#1E293B" stroke-width="4.5"/>
+    <!-- Battery charge bar -->
+    <rect x="-66" y="-114" width="132" height="228" rx="12" fill="#E0F2FE"/>
+    <rect x="-66" y="-20" width="132" height="134" rx="12" fill="#38BDF8" stroke="#1E293B" stroke-width="3.5"/>
+    <!-- Crisp '+' and '-' geometric symbols -->
+    <g stroke="#1E293B" stroke-width="6" stroke-linecap="round">
+      <line x1="-18" y1="-74" x2="18" y2="-74"/>
+      <line x1="0" y1="-92" x2="0" y2="-56"/>
+      <line x1="-18" y1="78" x2="18" y2="78"/>
+    </g>
+    <!-- Glowing lightning icon inside battery -->
+    <polygon id="boltIcon" points="8,-54 -22,6 2,6 -10,54 24,-8 0,-8" fill="#FBBF24" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Copper Wire Connecting Battery to Quartz Crystal Base -->
+  <path d="M 446,560 L 960,560 L 960,720" fill="none" stroke="#1E293B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 446,560 L 960,560 L 960,720" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Animated Electric-Cyan Zigzag Voltage Pulse traveling from Battery -> Crystal -->
+  <g id="pulseGroup">
+    <path
+      id="zigzagPath"
+      d="M 470,560 L 520,520 L 570,600 L 620,520 L 670,600 L 720,520 L 770,600 L 820,520 L 870,560 L 960,560"
+      fill="none"
+      stroke="#0EA5E9"
+      stroke-width="8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <circle id="pulseOrb" cx="470" cy="560" r="20" fill="#38BDF8" stroke="#1E293B" stroke-width="4"/>
+  </g>
+
+  <!-- Right-Center: Flexing Translucent Sky-Blue Quartz Crystal Bar -->
+  <g id="quartzStage">
+    <!-- Subtle electric aura behind flexing crystal -->
+    <circle id="crystalAura" cx="1180" cy="490" r="260" fill="url(#elecGlow)" opacity="0.25"/>
+
+    <!-- Vertical dashed rest-position reference axis -->
+    <line x1="1180" y1="160" x2="1180" y2="750" stroke="#94A3B8" stroke-width="4" stroke-dasharray="12 12"/>
+
+    <!-- Metallic clamping pedestal holding crystal base -->
+    <rect x="942" y="715" width="380" height="36" rx="10" fill="#94A3B8" stroke="#1E293B" stroke-width="4.5"/>
+    <rect x="1105" y="751" width="150" height="99" rx="10" fill="#64748B" stroke="#1E293B" stroke-width="5"/>
+    <!-- Gold electrode pads gripping crystal base -->
+    <rect x="1116" y="688" width="128" height="44" rx="8" fill="#FBBF24" stroke="#1E293B" stroke-width="4.5"/>
+
+    <!-- Dynamically Bending Hexagonal Quartz Crystal Bar (updated per frame via cubic bezier path!) -->
+    <path id="crystalBody" fill="url(#quartzGrad)" stroke="#1E293B" stroke-width="5.5" stroke-linejoin="round"/>
+    <!-- Internal crystal facet ridge highlight -->
+    <path id="crystalFacet" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+    <!-- Crisp geometric crystal lattice nodes along spine -->
+    <g id="latticeNodes" fill="#FFFFFF" stroke="#0284C7" stroke-width="3.5"></g>
+
+    <!-- Dynamic curved flex arrows showing piezoelectric bending -->
+    <g id="bendArrows" fill="none" stroke="#0EA5E9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+      <path d="M 1225,250 Q 1345,250 1390,320"/>
+      <polyline points="1364,312 1390,320 1388,292"/>
+      <path d="M 1255,390 Q 1345,395 1385,445"/>
+      <polyline points="1360,440 1385,445 1382,420"/>
+    </g>
+  </g>
+</svg>
+
+<script>
+(function () {
+  const SVG_NS = document.getElementById("scene").namespaceURI;
+  const zigzagPath = document.getElementById("zigzagPath");
+  const pulseOrb = document.getElementById("pulseOrb");
+  const boltIcon = document.getElementById("boltIcon");
+  const crystalBody = document.getElementById("crystalBody");
+  const crystalFacet = document.getElementById("crystalFacet");
+  const crystalAura = document.getElementById("crystalAura");
+  const latticeNodes = document.getElementById("latticeNodes");
+  const bendArrows = document.getElementById("bendArrows");
+
+  const nodeEls = [];
+  for (let i = 0; i < 6; i++) {
+    const c = document.createElementNS(SVG_NS, "circle");
+    c.setAttribute("r", "8");
+    latticeNodes.appendChild(c);
+    nodeEls.push(c);
+  }
+
+  let ZIG_LEN = 700;
+  try {
+    const m = zigzagPath.getTotalLength();
+    if (m > 0) ZIG_LEN = m;
+  } catch (e) {}
+  zigzagPath.setAttribute("stroke-dasharray", ZIG_LEN.toFixed(1));
+
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function easeOutBack(t) {
+    const c1 = 1.4, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  const BASE_X = 1180, BASE_Y = 700, BAR_H = 490, HALF_W = 46;
+
+  window.renderFrame = function (p) {
+    const t = clamp01(Number(p) || 0);
+
+    // 1. Voltage zigzag pulse zips from battery to crystal base during t: 0.0 -> 0.42
+    const zapProg = easeInOutCubic(clamp01(t / 0.42));
+    zigzagPath.setAttribute("stroke-dashoffset", (ZIG_LEN * (1 - zapProg)).toFixed(1));
+
+    try {
+      const pt = zigzagPath.getPointAtLength(ZIG_LEN * zapProg);
+      pulseOrb.setAttribute("cx", pt.x.toFixed(1));
+      pulseOrb.setAttribute("cy", pt.y.toFixed(1));
+      pulseOrb.setAttribute("r", (14 + 8 * Math.sin(t * Math.PI * 12)).toFixed(1));
+    } catch (e) {}
+
+    const boltScale = 1 + 0.14 * Math.sin(t * Math.PI * 10);
+    boltIcon.setAttribute("transform", "scale(" + boltScale.toFixed(3) + ")");
+
+    // 2. Once voltage hits the crystal (t >= 0.34), quartz crystal smoothly flexes into a clean right-curved arc!
+    const flexT = clamp01((t - 0.34) / 0.42);
+    const flexAmt = flexT > 0 ? easeOutBack(flexT) : 0;
+    const microHum = flexT >= 0.9 ? Math.sin(t * Math.PI * 14) * 6 : 0;
+    const tipDx = 175 * flexAmt + microHum;
+    const tipDy = 36 * Math.abs(flexAmt);
+
+    const tx = BASE_X + tipDx;
+    const ty = BASE_Y - BAR_H + tipDy;
+    const cx = BASE_X + tipDx * 0.28;
+    const cy = BASE_Y - BAR_H * 0.52;
+
+    // Approximate normal at tip for clean pointed hexagonal crystal crown
+    const tangX = tx - cx;
+    const tangY = ty - cy;
+    const tLen = Math.hypot(tangX, tangY) || 1;
+    const ux = tangX / tLen, uy = tangY / tLen;
+    const nx = -uy, ny = ux; // perpendicular right
+
+    const crownX = tx + ux * 58;
+    const crownY = ty + uy * 58;
+
+    const lTipX = tx - nx * HALF_W, lTipY = ty - ny * HALF_W;
+    const rTipX = tx + nx * HALF_W, rTipY = ty + ny * HALF_W;
+
+    const dBody =
+      "M " + (BASE_X - HALF_W) + "," + BASE_Y +
+      " Q " + (cx - HALF_W).toFixed(1) + "," + cy.toFixed(1) + " " + lTipX.toFixed(1) + "," + lTipY.toFixed(1) +
+      " L " + crownX.toFixed(1) + "," + crownY.toFixed(1) +
+      " L " + rTipX.toFixed(1) + "," + rTipY.toFixed(1) +
+      " Q " + (cx + HALF_W).toFixed(1) + "," + cy.toFixed(1) + " " + (BASE_X + HALF_W) + "," + BASE_Y +
+      " Z";
+    crystalBody.setAttribute("d", dBody);
+
+    // Inner specular highlight facet along bent spine
+    const dFacet =
+      "M " + (BASE_X - 16) + "," + (BASE_Y - 14) +
+      " Q " + (cx - 16).toFixed(1) + "," + cy.toFixed(1) + " " + (tx - nx * 16).toFixed(1) + "," + (ty - ny * 16).toFixed(1);
+    crystalFacet.setAttribute("d", dFacet);
+
+    // Position 6 internal atomic crystal nodes cleanly along quadratic Bezier centerline
+    for (let i = 0; i < nodeEls.length; i++) {
+      const s = (i + 0.6) / (nodeEls.length + 0.4);
+      const inv = 1 - s;
+      const px = inv * inv * BASE_X + 2 * inv * s * cx + s * s * tx;
+      const py = inv * inv * BASE_Y + 2 * inv * s * cy + s * s * ty;
+      nodeEls[i].setAttribute("cx", px.toFixed(1));
+      nodeEls[i].setAttribute("cy", py.toFixed(1));
+    }
+
+    // Aura & directional flex arrows bloom as crystal bends
+    crystalAura.setAttribute("cx", (BASE_X + tipDx * 0.45).toFixed(1));
+    crystalAura.setAttribute("opacity", (0.22 + 0.58 * clamp01(flexT)).toFixed(3));
+    bendArrows.setAttribute("opacity", clamp01((t - 0.46) / 0.22).toFixed(3));
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

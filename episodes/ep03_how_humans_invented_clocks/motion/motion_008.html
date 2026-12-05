@@ -20,7 +20,7 @@
 </style>
 </head>
 <body>
-<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080">
   <defs>
     <!-- Vibrant bright azure desert sky -->
     <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -171,7 +171,7 @@
   const cloudLeft = document.getElementById("cloudLeft");
   const cloudRight = document.getElementById("cloudRight");
 
-  const SVG_NS = "http://www.w3.org/2000/svg";
+  const SVG_NS = document.getElementById("scene").namespaceURI;
 
   // Populate clean minimal interval tick marks along the semicircular sky arc
   for (let i = 1; i <= 11; i++) {
