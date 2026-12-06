@@ -1,0 +1,19 @@
+# Competitor Channels List for $0 YouTube Outlier Scanner (YOUTUBE_OUTLIER_ANALYSIS_AND_REMIX_V1)
+#
+# Instructions:
+# 1. Paste 10-20 niche competitor YouTube channel URLs below, one URL per line.
+# 2. Blank lines and lines starting with '#' are ignored.
+# 3. Any channel URL format works (e.g. /@Handle, /@Handle/videos, /channel/UC..., /c/Name);
+#    scripts/outlier_scanner.py automatically targets the long-form /videos tab.
+# 4. Size_Matching_Rule: Prioritize channels within 0.2x-5x of your target subscriber count.
+#    Avoid >1M-subscriber mega-channels for direct topic validation (only include them if you
+#    explicitly intend to extract an abstract cross-niche format).
+#
+# Run locally or in a free Kaggle notebook:
+#   pip install -q yt-dlp
+#   python3 scripts/outlier_scanner.py --channels config/competitor_channels.txt --output outliers_report.json
+#
+# Examples (uncomment and replace with your actual niche competitor channels):
+# https://www.youtube.com/@ExampleExplainerOne/videos
+# https://www.youtube.com/@ExampleHistoryChannel/videos
+# https://www.youtube.com/@ExampleScienceStickman/videos

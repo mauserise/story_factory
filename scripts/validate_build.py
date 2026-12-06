@@ -26,6 +26,19 @@ SAFETY_FOOTER = (
     "Safety: Clean family-friendly PG educational 2D vector illustration, "
     "all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
 )
+PACKAGING_MAX_THUMBNAIL_WORDS = 3
+PACKAGING_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "but", "by", "did", "do", "does",
+    "for", "from", "had", "has", "have", "how", "i", "if", "in", "into", "is",
+    "it", "its", "of", "on", "or", "our", "so", "that", "the", "their", "them",
+    "they", "this", "to", "us", "was", "we", "were", "what", "when", "where",
+    "who", "why", "will", "with", "you", "your",
+}
+NO_TEXT_PLACEHOLDERS = {"", "none", "no text", "n/a", "na", "zero text"}
+BACKTICK_RE = re.compile(r"`([^`]+)`")
+PACK_TITLE_RE = re.compile(r"^\s*-\s*\*\*Exact Title:\*\*\s*(.+)$", re.IGNORECASE)
+PACK_THUMB_RE = re.compile(r"^\s*-\s*\*\*Thumbnail Text:\*\*\s*(.+)$", re.IGNORECASE)
+PACK_RANK_RE = re.compile(r"^\s*###\s*(.+)$")
 
 
 def sanitize_text(text: str) -> str:
@@ -41,6 +54,107 @@ def normalize_for_compare(text: str) -> str:
     text = sanitize_text(text).lower()
     text = re.sub(r"[^\w'\s]|_", " ", text)
     return re.sub(r"\s+", " ", text).strip()
+
+
+def extract_packaging_keywords(text: str) -> set:
+    tokens = normalize_for_compare(text).split()
+    return {
+        tok for tok in tokens
+        if tok not in PACKAGING_STOPWORDS and (len(tok) >= 2 or tok.isdigit())
+    }
+
+
+def _extract_markdown_field_value(raw_value: str) -> str:
+    match = BACKTICK_RE.search(raw_value)
+    if match:
+        return sanitize_text(match.group(1))
+    cleaned = re.sub(r"\*\([^)]*\)\*", "", raw_value)
+    cleaned = re.sub(r"\([^)]*\b(?:words?|chars?)\b[^)]*\)", "", cleaned, flags=re.IGNORECASE)
+    return sanitize_text(cleaned).strip("\"' ")
+
+
+def parse_upload_pack_pairs(pack_path: Path) -> list:
+    pairs = []
+    if not pack_path.exists():
+        return pairs
+    current_label = "youtube_upload_pack.md"
+    current_title = ""
+    current_thumb = ""
+    for line in pack_path.read_text(encoding="utf-8").splitlines():
+        rank_m = PACK_RANK_RE.match(line)
+        if rank_m:
+            if current_title and current_thumb:
+                pairs.append((current_label, current_title, current_thumb))
+            current_label = f"youtube_upload_pack.md / {sanitize_text(rank_m.group(1))}"
+            current_title = ""
+            current_thumb = ""
+            continue
+        title_m = PACK_TITLE_RE.match(line)
+        if title_m:
+            current_title = _extract_markdown_field_value(title_m.group(1))
+            continue
+        thumb_m = PACK_THUMB_RE.match(line)
+        if thumb_m:
+            current_thumb = _extract_markdown_field_value(thumb_m.group(1))
+            if current_title and current_thumb:
+                pairs.append((current_label, current_title, current_thumb))
+                current_title = ""
+                current_thumb = ""
+    if current_title and current_thumb:
+        pairs.append((current_label, current_title, current_thumb))
+    return pairs
+
+
+def collect_optional_packaging_pairs(ep_dir: Path, bible: dict, warnings: list) -> list:
+    pairs = []
+
+    def _collect_from_obj(obj, label: str):
+        if isinstance(obj, dict):
+            thumb = obj.get("thumbnail_text")
+            title = obj.get("title") or obj.get("exact_title") or obj.get("youtube_title")
+            if thumb is not None and title:
+                pairs.append((label, str(title), str(thumb)))
+        elif isinstance(obj, list):
+            for i, item in enumerate(obj, start=1):
+                _collect_from_obj(item, f"{label}[{i}]")
+
+    if "packaging" in bible:
+        _collect_from_obj(bible["packaging"], "03_story_bible.json:packaging")
+    if "thumbnail_text" in bible:
+        top_title = bible.get("packaging_title") or bible.get("youtube_title") or bible.get("title")
+        if top_title and bible.get("thumbnail_text") is not None:
+            pairs.append(("03_story_bible.json", str(top_title), str(bible["thumbnail_text"])))
+
+    packaging_json = ep_dir / "packaging.json"
+    if packaging_json.exists():
+        try:
+            _collect_from_obj(json.loads(packaging_json.read_text(encoding="utf-8")), "packaging.json")
+        except (OSError, json.JSONDecodeError) as exc:
+            warnings.append(f"Packaging (packaging.json): could not parse optional file ({exc})")
+
+    pairs.extend(parse_upload_pack_pairs(ep_dir / "youtube_upload_pack.md"))
+    return pairs
+
+
+def validate_packaging_metadata(ep_dir: Path, bible: dict, warnings: list) -> None:
+    """Optional, non-breaking check for Rule_2_Non_Redundancy (<=3 thumbnail words, no keyword overlap)."""
+    for label, raw_title, raw_thumb in collect_optional_packaging_pairs(ep_dir, bible, warnings):
+        title = sanitize_text(raw_title)
+        thumb = sanitize_text(raw_thumb)
+        if not title or thumb.lower() in NO_TEXT_PLACEHOLDERS:
+            continue
+        thumb_words = thumb.split()
+        if len(thumb_words) > PACKAGING_MAX_THUMBNAIL_WORDS:
+            warnings.append(
+                f"Packaging ({label}): thumbnail text '{thumb}' has {len(thumb_words)} words "
+                f"(max {PACKAGING_MAX_THUMBNAIL_WORDS} words per Rule_2_Non_Redundancy)"
+            )
+        overlap = sorted(extract_packaging_keywords(title) & extract_packaging_keywords(thumb))
+        if overlap:
+            warnings.append(
+                f"Packaging ({label}): thumbnail text '{thumb}' overlaps with title keywords {overlap} "
+                "(violates Rule_2_Non_Redundancy)"
+            )
 
 
 def expected_lighting(scene_num: int, timeline: list):
@@ -299,6 +413,8 @@ def main():
         grid_blocks.append("\n".join(lines))
 
     grids_out.write_text("\n".join([grid_00] + grid_blocks), encoding="utf-8")
+
+    validate_packaging_metadata(ep_dir, bible, warnings)
 
     print(f"=== VALIDATION REPORT ({ep_dir.name}) ===")
     if motion_count:
