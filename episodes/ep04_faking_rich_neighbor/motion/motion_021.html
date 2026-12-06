@@ -49,6 +49,15 @@
     <circle cx="1520" cy="250" r="18" fill="#38BDF8" stroke="#1E293B" stroke-width="4"/>
     <circle cx="1330" cy="120" r="12" fill="#34D399" stroke="#1E293B" stroke-width="4"/>
   </g>
+  <!-- Crisp Numeric Badges -->
+  <g id="badgeDebt" transform="translate(590 965)" opacity="0">
+    <rect x="-135" y="-44" width="270" height="88" rx="22" fill="#FFE4E6" stroke="#1E293B" stroke-width="5"/>
+    <text x="0" y="19" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="52" font-weight="800" fill="#1E293B">-$40K</text>
+  </g>
+  <g id="badgeSave" transform="translate(1330 965)" opacity="0">
+    <rect x="-155" y="-44" width="310" height="88" rx="22" fill="#D1FAE5" stroke="#1E293B" stroke-width="5"/>
+    <text x="0" y="19" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="52" font-weight="800" fill="#1E293B">+$300K</text>
+  </g>
 
 </svg>
 <script>
@@ -62,16 +71,20 @@
   const debtBar = document.getElementById('debtBar');
   const saveBar = document.getElementById('saveBar');
   const sp = document.getElementById('sparkles');
+  const badgeDebt = document.getElementById('badgeDebt');
+  const badgeSave = document.getElementById('badgeSave');
   window.renderFrame = function(p) {
     p = clamp(p, 0, 1);
     const t1 = easeOutCubic(seg(p, 0.05, 0.65));
     const dh = 230 * t1;
     debtBar.setAttribute('height', dh);
+    badgeDebt.setAttribute('opacity', easeOutCubic(seg(p, 0.2, 0.6)));
 
     const t2 = easeOutCubic(seg(p, 0.25, 0.88));
     const sh = 420 * t2;
     saveBar.setAttribute('y', 590 - sh);
     saveBar.setAttribute('height', sh);
+    badgeSave.setAttribute('opacity', easeOutCubic(seg(p, 0.4, 0.82)));
     sp.setAttribute('opacity', easeOutCubic(seg(p, 0.72, 1.0)));
   };
 
