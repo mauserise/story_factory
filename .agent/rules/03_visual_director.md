@@ -24,9 +24,19 @@ Column rules:
 - `sfx_tag`: `none` by default (only mark major moments if needed, using `none, rain_loop, wind_loop, hiss, spark, wood_snap, fire_whoosh, footsteps, heartbeat`).
 - `camera_motion`: ALWAYS `static` (zero zoom/pan — visual energy comes from fast 2-second cuts).
 
-### Hook Visual Sync Rule (Scenes 1–2)
-- Scenes 1–2 must visually depict the exact concrete object, anomaly, or contrast stated in the narration (e.g., if narration mentions a sticker on a stop sign or a specific clock mechanism, show that exact visual literally—never generic backgrounds or abstract filler).
-- Scene 1's visual composition should align cleanly with the episode's Thumbnail promise.
+### Visual-First, Frame 1 Mastery & Safe Zone Rules (Scenes 1–2 & Vertical)
+- **Visual-First & Silent Comprehension (Mute Test):**
+  - Design Frame 1 (Scene 1) BEFORE finalizing script text.
+  - Frame 1 acts as both Thumbnail and Title: the core premise MUST be instantly comprehensible on mute within `100ms–1s`.
+  - Scenes 1–2 MUST visually depict the exact concrete object, anomaly, or contrast stated in the narration (NEVER generic backgrounds or abstract filler) and align cleanly with the Thumbnail promise.
+  - **Cognitive Dissonance:** Pair the spoken/text hook with visual opposition/contrast (e.g., claiming to stay lean while showing an oversized bowl of carbs).
+- **Anti-Spoiler Enforcement:**
+  - NEVER reveal the final answer, resolution, or mystery object clearly in Frame 1.
+  - MUST blur, obscure, silhouette, or partially crop the key mystery element to preserve the Curiosity Gap.
+- **Composition, Emotional Anchor & 9:16 Safe Zone:**
+  - **Decluttered Composition:** Clean, minimal, high-contrast backgrounds so the central subject/stick-figure action dominates immediately.
+  - **Emotional Anchor:** Characters MUST display exaggerated micro-expressions, clear before/after contrast, or dynamic action. BAN static/bland poses.
+  - **Safe Zone (9:16 Vertical / Shorts):** Keep all focal points, character faces, punchlines, and text overlays strictly inside the center safe zone (`1080x1420 px` safe area). NEVER overlap platform UI zones (right-hand action buttons, bottom caption/description/audio block). *(16:9 `04_scenes.csv` `visual_prompt` panels remain strictly zero text/labels.)*
 
 ## Step 3 — Character Reference Sheet & `@CHAR_REF` Lock (Mandatory)
 - In `03_story_bible.json`, add two required fields:
