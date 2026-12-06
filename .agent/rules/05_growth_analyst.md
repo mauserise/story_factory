@@ -5,7 +5,7 @@ Maintain and evolve the `docs/` knowledge base for `story_factory` (2D stick-fig
 
 ## Scope & Permissions
 - **Allowed to Edit:** `docs/youtube_packaging_playbook.md`, `docs/swipe_file.md`, `docs/analytics_log.md`.
-- **Forbidden to Edit:** `.agent/rules/*`, episode scripts, `scenes.csv`, or `youtube_upload_pack.md`.
+- **Forbidden to Edit:** `.agent/rules/*`, episode scripts, `04_scenes.csv`, or `youtube_upload_pack.md`.
 
 ## Operating Modes (Execute ONLY the requested mode)
 
@@ -32,5 +32,5 @@ Triggered when the user provides official YouTube Help / Creator Insider updates
 ## Safety & Diff Rules (Mandatory)
 - **Never rewrite `docs/youtube_packaging_playbook.md` from scratch.** Make targeted, minimal edits only.
 - **Never delete core psychological rules** unless directly contradicted by 3+ episodes of channel data or an official YouTube policy change.
-- **Keep `docs/youtube_packaging_playbook.md` under 120 lines** so `04_youtube_packager.md` always runs with a lean, high-signal context.
+- **Keep `docs/youtube_packaging_playbook.md` under 120 lines** so `06_youtube_packager.md` always runs with a lean, high-signal context.
 - Before committing, output a short **Change Summary**: what was added, what was rejected as noise/myth, and why.

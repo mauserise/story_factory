@@ -7,7 +7,7 @@ Run when asked to package an episode for YouTube (e.g., "Package ep03 for YouTub
 1. `docs/youtube_packaging_playbook.md`
 2. `docs/swipe_file.md`
 3. `docs/analytics_log.md`
-4. Target episode's final script AND `scenes.csv` / `04_scenes.csv` inside `episodes/<ep_name>/`
+4. Target episode's final script AND `04_scenes.csv` inside `episodes/<ep_name>/`
 
 ## Internal Process (Do NOT print draft scratchpad to final file)
 1. **Extract Hook & Core Tension:** Read the first 3 scenes and identify the central question/payoff.
@@ -19,7 +19,7 @@ Run when asked to package an episode for YouTube (e.g., "Package ep03 for YouTub
    - Alignment with First 15s Hook (0–20)
    - **Hard Cap (<= 60):** Any pair containing banned AI-slop words, repeating text across title & thumbnail, or exceeding 65 chars.
 4. **Select Top 3 Pairs** scoring >= 85.
-5. **Estimate Chapters:** Group `scenes.csv` into 4–7 logical narrative chapters. Calculate approximate timestamps assuming **2.4 words/second** plus `pause_ms` values, starting strictly at `00:00`. Mark timestamps with `[Est.]`.
+5. **Estimate Chapters:** Group `04_scenes.csv` into 4–7 logical narrative chapters. Calculate approximate timestamps assuming **2.4 words/second** plus `pause_ms` values, starting strictly at `00:00`. Mark timestamps with `[Est.]`.
 
 ## Output Deliverable
 Create or overwrite `episodes/<ep_name>/youtube_upload_pack.md` containing:
