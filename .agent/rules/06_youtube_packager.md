@@ -22,29 +22,34 @@
    - **MVP Thumbnail Template:**
      - Repeatable, recognizable visual template across episodes.
      - Max **3 visual elements** (Focal Subject + Visual Proof/Contrast + Minimal Text).
-     - Max **2–4 high-impact words** (zero text preferred if visual tells the story).
+     - Max **0–3 high-impact words** (zero text preferred if visual tells the story; see `Rule_2_Non_Redundancy`).
      - **Typography Contrast:** Heavy bold weight for focal trigger words, regular/medium weight for connectors, max **2 high-contrast accent colors**. BAN rainbow palettes or chaotic fonts.
    - **Brand Design Utility:** Mobile clarity (`320px` viewport) and CTR supersede brand aesthetics. Immediately REMOVE any recurring frame, watermark, or badge that adds visual friction.
 3. **Algorithmic Gates:**
    - **Scrollback Trigger Test:** Frame 1 visual + Title/Overlay MUST create enough friction to break autopilot scrolling.
    - **Sharability Gate:** Every episode MUST include an explicit DM-share trigger (`"I thought of you"` resonance, counter-intuitive insight proving a friend wrong, or shared niche pain point).
+4. **Hard Packaging Constraints (Non-Negotiable):**
+   - **`Rule_1_No_Cloning`:** NEVER copy competitor/outlier titles verbatim; transfer the proven format and psychology natively to our niche.
+   - **`Rule_2_Non_Redundancy`:** Thumbnail text MUST be **0–3 words max** and MUST NOT duplicate prominent words from the Title.
+   - **`Rule_3_Curiosity_Twist`:** For comparison/split thumbnails (`Before/After`, `No/Yes`), prefer counter-intuitive framing that creates cognitive dissonance.
+   - **`Rule_4_Lower_Barrier_Framing`:** Prefer relatable, believable numbers/thresholds in titles over absurdly inflated numbers.
 
 ## Internal Process (Do NOT Print Draft Scratchpad to Final File)
 1. **Extract Hook & Core Tension:** Verify Scenes 1–3 fulfill the locked packaging contract and central question/payoff.
-2. **Draft 8–10 Title + Thumbnail Pairs:** Apply Retention Relay, Viewer Language, and varied angles inspired by `swipe_file.md` and `analytics_log.md`.
+2. **Draft 8–10 Title + Thumbnail Pairs:** Apply Retention Relay, Viewer Language, Hard Packaging Constraints (`Rule_1`–`Rule_4`), and varied angles inspired by `swipe_file.md` and `analytics_log.md`.
 3. **Self-Critique (0–100 Scale):**
    - Curiosity Gap & Scrollback/Sharability Trigger (0–30)
    - Mobile Clarity (`320px`), Viewer Language & Title Length `45–60` chars (0–25)
    - Title-Thumbnail Non-Duplication / Relay Synergy & MVP `<=3`-Element Discipline (0–25)
    - Alignment with Opening Hook Validator (`<=15s` Long / `<=3s` Short) (0–20)
-   - **Hard Cap (`<= 60`):** Any pair containing banned AI-slop words, insider jargon, verbatim Title/Thumbnail text overlap, `>65` chars, `>3` thumbnail elements, or failing Scrollback/Sharability Gates.
+   - **Hard Cap (`<= 60`):** Any pair containing banned AI-slop words, insider jargon, verbatim title cloning (`Rule_1_No_Cloning`), `>3` thumbnail words or prominent Title/Thumbnail word overlap (`Rule_2_Non_Redundancy`), absurdly inflated title numbers (`Rule_4_Lower_Barrier_Framing`), `>65` chars, `>3` thumbnail elements, or failing Scrollback/Sharability Gates.
 4. **Select Top 3 Pairs** scoring `>= 85`.
 5. **Estimate Chapters:** Group `04_scenes.csv` into 4–7 logical narrative chapters. Calculate approximate timestamps assuming **2.4 words/second** plus `pause_ms` values, starting strictly at `00:00`. Mark timestamps with `[Est.]`.
 
 ## Output Deliverable
 Create or overwrite `episodes/<ep_name>/youtube_upload_pack.md` containing:
 1. **Recommended Filename:** `kebab-case-keyword-filename.mp4`
-2. **Top 3 Title + Thumbnail Packages (For A/B Testing):** Rank #1, #2, #3 with Exact Title (char count), Thumbnail Visual Brief (`<=3` elements, `320px` mobile-clear), Thumbnail Text (0–4 words, zero overlap with Title), DM-Share Trigger, Score (/100), and 1-line rationale.
+2. **Top 3 Title + Thumbnail Packages (For A/B Testing):** Rank #1, #2, #3 with Exact Title (char count), Thumbnail Visual Brief (`<=3` elements, `320px` mobile-clear), Thumbnail Text (0–3 words, zero prominent word overlap with Title), DM-Share Trigger, Score (/100), and 1-line rationale.
 3. **Ready-to-Paste Description:** First 2 SEO/hook lines + `Chapters:` starting at `00:00`.
 4. **Ready-to-Paste Tags:** 8–12 comma-separated tags on a single line.
 5. **Pinned Comment:** 1 short, specific question tied to the episode's twist.

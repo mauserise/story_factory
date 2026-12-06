@@ -1,0 +1,3 @@
+__pycache__/
+*.pyc
+outliers_report.json

@@ -1,5 +1,5 @@
 # Niche Outlier Swipe File (2D Explainer / History / Science)
-Add 2–3 high-performing videos per month (5x–10x channel average views) seen in feed or Viewstats.
+Add 2–3 high-performing videos per month (5x–10x channel average views) seen in feed or outliers_report.json.
 
 | Date Added | Channel / Style | Exact Title | Thumbnail Concept (Visual + Text) | Formula Type | Why It Worked (1 sentence) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
