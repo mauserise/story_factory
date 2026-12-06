@@ -29,6 +29,14 @@ Triggered when the user provides official YouTube Help / Creator Insider updates
 1. Filter strictly for changes affecting Packaging, Thumbnails (e.g., Test & Compare), Chapters, AI/Synthetic disclosure, or Studio upload compliance.
 2. Patch only the affected section in `docs/youtube_packaging_playbook.md` and update `Last Updated`.
 
+## Packaging, Retention Relay & Sharability Standards (Audit Baseline)
+Apply these mandatory standards when extracting Swipe File patterns (Mode A) or auditing channel metrics (Mode B):
+- **Packaging-First:** Title concept + Thumbnail visual logic MUST lock BEFORE scripting or `04_scenes.csv` — NEVER evaluate or endorse retroactive packaging.
+- **Retention Relay & Anti-Redundancy:** Thumbnail (Interrupt: scroll-stop, emotion, paradox/FOMO) -> Title (Frame & Filter: NEW context + self-selection to protect AVD) -> Hook (Validator: confirms click in `<=15s` Long / `<=3s` Short, launches Quest 1). Enforce **zero verbatim word overlap** between Thumbnail text and Title.
+- **Viewer Language & Single Question:** Use viewer's felt problem language (`"Would a frustrated viewer click this at 2 AM?"`); BAN insider jargon or abstract framework names. Seed 1 unresolved question (`"Challenge a Common Belief"` or `"Simple Problem, Complex Reality"`).
+- **MVP Thumbnail & Brand Utility:** Repeatable template; max 3 visual elements (Focal Subject + Visual Proof/Contrast + Minimal Text); max 2–4 high-impact words (0 preferred); heavy bold focal triggers vs. regular connectors, max 2 high-contrast accent colors (BAN rainbow/chaotic fonts). Mobile clarity (`320px` viewport) & CTR supersede brand aesthetics — REMOVE recurring frames, watermarks, or badges adding friction.
+- **Algorithmic Gates:** Verify **Scrollback Trigger** (Frame 1 + Title/Overlay breaks autopilot scrolling) and **Sharability Gate** (explicit DM-share trigger: `"I thought of you"` resonance, counter-intuitive insight proving a friend wrong, or shared niche pain point).
+
 ## Safety & Diff Rules (Mandatory)
 - **Never rewrite `docs/youtube_packaging_playbook.md` from scratch.** Make targeted, minimal edits only.
 - **Never delete core psychological rules** unless directly contradicted by 3+ episodes of channel data or an official YouTube policy change.
