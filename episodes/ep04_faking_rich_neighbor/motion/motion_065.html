@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 065 — Compounding Credit Card Interest Waves</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #ECF6FC;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ECF6FC"/>
+      <stop offset="60%" stop-color="#F7FAFD"/>
+      <stop offset="100%" stop-color="#FAF4E8"/>
+    </linearGradient>
+
+  </defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+  <g stroke="#CBD5E1" stroke-width="2.5" opacity="0.45">
+    <line x1="200" y1="0" x2="200" y2="860" stroke-dasharray="10 14"/>
+    <line x1="1720" y1="0" x2="1720" y2="860" stroke-dasharray="10 14"/>
+  </g>
+  <rect x="0" y="860" width="1920" height="220" fill="#EFE6D5"/>
+  <line x1="0" y1="860" x2="1920" y2="860" stroke="#1E293B" stroke-width="4" opacity="0.22"/>
+
+  <g transform="translate(960 510)">
+    <circle id="w1" cx="0" cy="0" r="140" fill="none" stroke="#F43F5E" stroke-width="6" stroke-dasharray="14 10"/>
+    <circle id="w2" cx="0" cy="0" r="140" fill="none" stroke="#FB7185" stroke-width="5" stroke-dasharray="12 10"/>
+    <circle id="w3" cx="0" cy="0" r="140" fill="none" stroke="#FDA4AF" stroke-width="4" stroke-dasharray="10 10"/>
+    <!-- 3 Fanned Credit Cards -->
+    <g id="cardL" transform="rotate(-18) translate(-120 -30)">
+      <rect x="-150" y="-95" width="300" height="190" rx="20" fill="#334155" stroke="#1E293B" stroke-width="5"/>
+      <rect x="-150" y="-50" width="300" height="36" fill="#0F172A"/>
+      <rect x="-118" y="18" width="52" height="38" rx="6" fill="#FACC15" stroke="#1E293B" stroke-width="3"/>
+    </g>
+    <g id="cardR" transform="rotate(18) translate(120 -30)">
+      <rect x="-150" y="-95" width="300" height="190" rx="20" fill="#0284C7" stroke="#1E293B" stroke-width="5"/>
+      <rect x="-150" y="-50" width="300" height="36" fill="#0369A1"/>
+      <rect x="-118" y="18" width="52" height="38" rx="6" fill="#FACC15" stroke="#1E293B" stroke-width="3"/>
+    </g>
+    <g id="cardC" transform="translate(0 15)">
+      <rect x="-155" y="-98" width="310" height="196" rx="20" fill="#F43F5E" stroke="#1E293B" stroke-width="5.5"/>
+      <rect x="-155" y="-52" width="310" height="36" fill="#9F1239"/>
+      <rect x="-120" y="18" width="54" height="40" rx="6" fill="#FEF08A" stroke="#1E293B" stroke-width="3.5"/>
+    </g>
+  </g>
+
+</svg>
+<script>
+(function() {
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+
+  const ws = ['w1','w2','w3'].map(id => document.getElementById(id));
+  const cL = document.getElementById('cardL');
+  const cR = document.getElementById('cardR');
+  window.renderFrame = function(p) {
+    p = clamp(p, 0, 1);
+    const fan = easeOutCubic(seg(p, 0.0, 0.45));
+    cL.setAttribute('transform', `rotate(${lerp(-4, -22, fan)}) translate(${lerp(-30, -135, fan)} -25)`);
+    cR.setAttribute('transform', `rotate(${lerp(4, 22, fan)}) translate(${lerp(30, 135, fan)} -25)`);
+    ws.forEach((w, i) => {
+      const wp = (p * 1.4 + i * 0.33) % 1;
+      w.setAttribute('r', lerp(150, 440, wp));
+      w.setAttribute('opacity', (1 - wp) * 0.9);
+    });
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 061 — Five Harmless Plans Stacking Heavy</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #E7F4FC;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E7F4FC"/>
+      <stop offset="60%" stop-color="#F5F9FC"/>
+      <stop offset="100%" stop-color="#FAF5EA"/>
+    </linearGradient>
+
+  </defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+  <g stroke="#CBD5E1" stroke-width="2.5" opacity="0.45">
+    <line x1="200" y1="0" x2="200" y2="860" stroke-dasharray="10 14"/>
+    <line x1="1720" y1="0" x2="1720" y2="860" stroke-dasharray="10 14"/>
+  </g>
+  <rect x="0" y="860" width="1920" height="220" fill="#EFE7D6"/>
+  <line x1="0" y1="860" x2="1920" y2="860" stroke="#1E293B" stroke-width="4" opacity="0.22"/>
+
+  <path id="floorCurve" d="M 320 840 Q 960 840 1600 840" fill="none" stroke="#1E293B" stroke-width="7" stroke-linecap="round"/>
+  <g id="cards">
+    <rect id="c1" x="680" y="720" width="560" height="96" rx="16" fill="#FCA5A5" stroke="#1E293B" stroke-width="5"/>
+    <rect id="c2" x="680" y="610" width="560" height="96" rx="16" fill="#FB7185" stroke="#1E293B" stroke-width="5"/>
+    <rect id="c3" x="680" y="500" width="560" height="96" rx="16" fill="#F43F5E" stroke="#1E293B" stroke-width="5"/>
+    <rect id="c4" x="680" y="390" width="560" height="96" rx="16" fill="#E11D48" stroke="#1E293B" stroke-width="5"/>
+    <rect id="c5" x="680" y="280" width="560" height="96" rx="16" fill="#BE123C" stroke="#1E293B" stroke-width="5"/>
+  </g>
+
+</svg>
+<script>
+(function() {
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+
+  const cs = ['c1','c2','c3','c4','c5'].map(id => document.getElementById(id));
+  const fc = document.getElementById('floorCurve');
+  window.renderFrame = function(p) {
+    p = clamp(p, 0, 1);
+    let landed = 0;
+    cs.forEach((c, i) => {
+      const t = easeOutCubic(seg(p, i * 0.16, i * 0.16 + 0.24));
+      const fromX = i % 2 === 0 ? -620 : 620;
+      const targetY = 720 - i * 108;
+      c.setAttribute('transform', `translate(${lerp(fromX, 0, t)} ${lerp(-180, 0, t)})`);
+      c.setAttribute('opacity', t > 0.02 ? 1 : 0);
+      landed += t;
+    });
+    const bow = landed * 10;
+    fc.setAttribute('d', `M 320 840 Q 960 ${840 + bow} 1600 840`);
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

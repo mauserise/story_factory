@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 056 — 84-Month Stretching Payment Ribbon</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #E9F5FC;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E9F5FC"/>
+      <stop offset="60%" stop-color="#F6FAFD"/>
+      <stop offset="100%" stop-color="#FAF6EC"/>
+    </linearGradient>
+
+  </defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+  <g stroke="#CBD5E1" stroke-width="2.5" opacity="0.45">
+    <line x1="200" y1="0" x2="200" y2="860" stroke-dasharray="10 14"/>
+    <line x1="1720" y1="0" x2="1720" y2="860" stroke-dasharray="10 14"/>
+  </g>
+  <rect x="0" y="860" width="1920" height="220" fill="#ECE5D4"/>
+  <line x1="0" y1="860" x2="1920" y2="860" stroke="#1E293B" stroke-width="4" opacity="0.22"/>
+
+  <g id="tiles"></g>
+  <line id="horizon" x1="160" y1="680" x2="1760" y2="680" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+
+</svg>
+<script>
+(function() {
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+
+  const container = document.getElementById('tiles');
+  const cols = 14, rows = 6; // 84 blocks!
+  const rects = [];
+  for (let i = 0; i < 84; i++) {
+    const c = i % cols;
+    const r = Math.floor(i / cols);
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    el.setAttribute('x', 190 + c * 112);
+    el.setAttribute('y', 190 + r * 74);
+    el.setAttribute('width', 94);
+    el.setAttribute('height', 56);
+    el.setAttribute('rx', 10);
+    el.setAttribute('fill', i === 0 ? '#38BDF8' : (i < 28 ? '#FDE68A' : '#FDA4AF'));
+    el.setAttribute('stroke', '#1E293B');
+    el.setAttribute('stroke-width', '3.5');
+    el.setAttribute('opacity', '0');
+    container.appendChild(el);
+    rects.push(el);
+  }
+  window.renderFrame = function(p) {
+    p = clamp(p, 0, 1);
+    const active = Math.floor(easeOutCubic(p) * 84);
+    for (let i = 0; i < 84; i++) {
+      rects[i].setAttribute('opacity', i <= active ? 1 : 0.08);
+    }
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

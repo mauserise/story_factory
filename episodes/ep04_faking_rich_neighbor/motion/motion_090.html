@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 090 — One Upgrade Domino Tipping Five Larger Purchases</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #FEF6E4;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FEF6E4"/>
+      <stop offset="60%" stop-color="#FAF8F2"/>
+      <stop offset="100%" stop-color="#EEF6FC"/>
+    </linearGradient>
+
+  </defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+  <g stroke="#CBD5E1" stroke-width="2.5" opacity="0.45">
+    <line x1="200" y1="0" x2="200" y2="860" stroke-dasharray="10 14"/>
+    <line x1="1720" y1="0" x2="1720" y2="860" stroke-dasharray="10 14"/>
+  </g>
+  <rect x="0" y="860" width="1920" height="220" fill="#EAE2D0"/>
+  <line x1="0" y1="860" x2="1920" y2="860" stroke="#1E293B" stroke-width="4" opacity="0.22"/>
+
+  <g id="dominoes"></g>
+
+</svg>
+<script>
+(function() {
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+
+  const g = document.getElementById('dominoes');
+  const specs = [
+    {x: 340, w: 62, h: 170, fill: '#E11D48'},
+    {x: 560, w: 72, h: 230, fill: '#F97316'},
+    {x: 800, w: 84, h: 300, fill: '#FACC15'},
+    {x: 1070, w: 96, h: 375, fill: '#38BDF8'},
+    {x: 1370, w: 110, h: 455, fill: '#818CF8'},
+    {x: 1690, w: 124, h: 535, fill: '#F43F5E'},
+  ];
+  const els = specs.map(s => {
+    const grp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r.setAttribute('x', -s.w / 2);
+    r.setAttribute('y', -s.h);
+    r.setAttribute('width', s.w);
+    r.setAttribute('height', s.h);
+    r.setAttribute('rx', 14);
+    r.setAttribute('fill', s.fill);
+    r.setAttribute('stroke', '#1E293B');
+    r.setAttribute('stroke-width', '5');
+    grp.appendChild(r);
+    g.appendChild(grp);
+    return {grp, ...s};
+  });
+  window.renderFrame = function(p) {
+    p = clamp(p, 0, 1);
+    els.forEach((d, i) => {
+      const start = i * 0.13;
+      const t = easeInOutCubic(seg(p, start, start + 0.28));
+      const maxAng = i === els.length - 1 ? 66 : 56;
+      d.grp.setAttribute('transform', `translate(${d.x} 860) rotate(${t * maxAng})`);
+    });
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

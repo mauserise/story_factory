@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 115 — 72-Hour Cooling Pause Dial</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #E4F7F2;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E4F7F2"/>
+      <stop offset="60%" stop-color="#F2FAF8"/>
+      <stop offset="100%" stop-color="#EEF7FD"/>
+    </linearGradient>
+
+  </defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+  <g stroke="#CBD5E1" stroke-width="2.5" opacity="0.45">
+    <line x1="200" y1="0" x2="200" y2="860" stroke-dasharray="10 14"/>
+    <line x1="1720" y1="0" x2="1720" y2="860" stroke-dasharray="10 14"/>
+  </g>
+  <rect x="0" y="860" width="1920" height="220" fill="#E6EEEB"/>
+  <line x1="0" y1="860" x2="1920" y2="860" stroke="#1E293B" stroke-width="4" opacity="0.22"/>
+
+  <g transform="translate(960 470)">
+    <circle cx="0" cy="0" r="280" fill="#FFFDF7" stroke="#1E293B" stroke-width="6"/>
+    <!-- 3 Day Arc Ring -->
+    <circle id="arcRing" cx="0" cy="0" r="245" fill="none" stroke="#38BDF8" stroke-width="24" stroke-linecap="round" transform="rotate(-90)"/>
+    <!-- Clock Hand -->
+    <g id="hand">
+      <line x1="0" y1="20" x2="0" y2="-195" stroke="#1E293B" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="0" cy="0" r="18" fill="#10B981" stroke="#1E293B" stroke-width="4.5"/>
+    </g>
+    <!-- Impulse Button Cooling Below -->
+    <rect id="btn" x="-150" y="325" width="300" height="84" rx="42" fill="#F43F5E" stroke="#1E293B" stroke-width="5"/>
+    <circle id="btnDot" cx="0" cy="367" r="16" fill="#FFFDF7"/>
+  </g>
+
+</svg>
+<script>
+(function() {
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+
+  const ring = document.getElementById('arcRing');
+  const hand = document.getElementById('hand');
+  const btn = document.getElementById('btn');
+  const circ = 2 * Math.PI * 245;
+  ring.setAttribute('stroke-dasharray', circ);
+  window.renderFrame = function(p) {
+    p = clamp(p, 0, 1);
+    const t = easeInOutCubic(p);
+    ring.setAttribute('stroke-dashoffset', circ * (1 - t));
+    hand.setAttribute('transform', `rotate(${t * 1080})`);
+    // Interpolate button color from hot coral (#F43F5E) to calm slate-mint (#94A3B8)
+    const r = Math.round(lerp(244, 148, t));
+    const g = Math.round(lerp(63, 163, t));
+    const b = Math.round(lerp(94, 184, t));
+    btn.setAttribute('fill', `rgb(${r},${g},${b})`);
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

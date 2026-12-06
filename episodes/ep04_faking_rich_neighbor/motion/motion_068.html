@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 068 — Paycheck Draining 90 Percent by Tuesday</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #E7F4FC;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E7F4FC"/>
+      <stop offset="60%" stop-color="#F4F9FD"/>
+      <stop offset="100%" stop-color="#FAF6EC"/>
+    </linearGradient>
+
+  </defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+  <g stroke="#CBD5E1" stroke-width="2.5" opacity="0.45">
+    <line x1="200" y1="0" x2="200" y2="860" stroke-dasharray="10 14"/>
+    <line x1="1720" y1="0" x2="1720" y2="860" stroke-dasharray="10 14"/>
+  </g>
+  <rect x="0" y="860" width="1920" height="220" fill="#ECE5D4"/>
+  <line x1="0" y1="860" x2="1920" y2="860" stroke="#1E293B" stroke-width="4" opacity="0.22"/>
+
+  <!-- Top Paycheck Reservoir -->
+  <rect x="280" y="220" width="1360" height="150" rx="26" fill="#E2E8F0" stroke="#1E293B" stroke-width="6"/>
+  <rect id="payFluid" x="292" y="232" width="1336" height="126" rx="18" fill="#10B981" stroke="#1E293B" stroke-width="4.5"/>
+  <!-- 5 Coral Drain Pipes -->
+  <g stroke="#1E293B" stroke-width="5">
+    <rect x="380" y="370" width="60" height="390" rx="12" fill="#FFFDF7"/>
+    <rect x="650" y="370" width="60" height="390" rx="12" fill="#FFFDF7"/>
+    <rect x="930" y="370" width="60" height="390" rx="12" fill="#FFFDF7"/>
+    <rect x="1210" y="370" width="60" height="390" rx="12" fill="#FFFDF7"/>
+    <rect x="1480" y="370" width="60" height="390" rx="12" fill="#FFFDF7"/>
+  </g>
+  <g id="pipeFills">
+    <rect id="pf1" x="388" y="374" width="44" height="0" rx="8" fill="#F43F5E"/>
+    <rect id="pf2" x="658" y="374" width="44" height="0" rx="8" fill="#F43F5E"/>
+    <rect id="pf3" x="938" y="374" width="44" height="0" rx="8" fill="#F43F5E"/>
+    <rect id="pf4" x="1218" y="374" width="44" height="0" rx="8" fill="#F43F5E"/>
+    <rect id="pf5" x="1488" y="374" width="44" height="0" rx="8" fill="#F43F5E"/>
+  </g>
+
+</svg>
+<script>
+(function() {
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+
+  const pay = document.getElementById('payFluid');
+  const pfs = ['pf1','pf2','pf3','pf4','pf5'].map(id => document.getElementById(id));
+  window.renderFrame = function(p) {
+    p = clamp(p, 0, 1);
+    const d = easeInOutCubic(seg(p, 0.08, 0.88));
+    pay.setAttribute('width', lerp(1336, 134, d));
+    pay.setAttribute('fill', d > 0.65 ? '#F43F5E' : (d > 0.35 ? '#F59E0B' : '#10B981'));
+    pfs.forEach((pf, i) => {
+      const pt = easeOutCubic(seg(p, 0.08 + i * 0.08, 0.55 + i * 0.08));
+      pf.setAttribute('height', 378 * pt);
+    });
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

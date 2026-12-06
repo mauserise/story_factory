@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 014 — Identical Monthly Paychecks</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #E5F4FC;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E5F4FC"/>
+      <stop offset="60%" stop-color="#F4FAF8"/>
+      <stop offset="100%" stop-color="#FAF6EB"/>
+    </linearGradient>
+
+  </defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+  <g stroke="#CBD5E1" stroke-width="2.5" opacity="0.45">
+    <line x1="200" y1="0" x2="200" y2="860" stroke-dasharray="10 14"/>
+    <line x1="1720" y1="0" x2="1720" y2="860" stroke-dasharray="10 14"/>
+  </g>
+  <rect x="0" y="860" width="1920" height="220" fill="#EFE7D6"/>
+  <line x1="0" y1="860" x2="1920" y2="860" stroke="#1E293B" stroke-width="4" opacity="0.22"/>
+
+  <line x1="960" y1="140" x2="960" y2="860" stroke="#94A3B8" stroke-width="4" stroke-dasharray="14 12"/>
+  <line id="eqLine" x1="340" y1="280" x2="1580" y2="280" stroke="#0EA5E9" stroke-width="5" stroke-dasharray="16 10" opacity="0"/>
+  <!-- Left Paycheck Stack -->
+  <g id="leftCol">
+    <rect x="420" y="280" width="280" height="580" rx="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="5"/>
+    <rect id="leftFill" x="430" y="850" width="260" height="0" rx="14" fill="#10B981" stroke="#1E293B" stroke-width="4"/>
+  </g>
+  <!-- Right Paycheck Stack -->
+  <g id="rightCol">
+    <rect x="1220" y="280" width="280" height="580" rx="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="5"/>
+    <rect id="rightFill" x="1230" y="850" width="260" height="0" rx="14" fill="#10B981" stroke="#1E293B" stroke-width="4"/>
+  </g>
+  <!-- Equal badge center -->
+  <g id="eqBadge" transform="translate(960 520) scale(0.1)" opacity="0">
+    <circle cx="0" cy="0" r="68" fill="#FEF08A" stroke="#1E293B" stroke-width="5"/>
+    <line x1="-28" y1="-14" x2="28" y2="-14" stroke="#1E293B" stroke-width="10" stroke-linecap="round"/>
+    <line x1="-28" y1="14" x2="28" y2="14" stroke="#1E293B" stroke-width="10" stroke-linecap="round"/>
+  </g>
+
+</svg>
+<script>
+(function() {
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+
+  const lf = document.getElementById('leftFill');
+  const rf = document.getElementById('rightFill');
+  const eqLine = document.getElementById('eqLine');
+  const eqBadge = document.getElementById('eqBadge');
+  window.renderFrame = function(p) {
+    p = clamp(p, 0, 1);
+    const t = easeOutCubic(seg(p, 0.05, 0.72));
+    const h = 560 * t;
+    lf.setAttribute('y', 850 - h);
+    lf.setAttribute('height', h);
+    rf.setAttribute('y', 850 - h);
+    rf.setAttribute('height', h);
+    const b = easeOutCubic(seg(p, 0.65, 0.95));
+    eqLine.setAttribute('opacity', b);
+    eqBadge.setAttribute('opacity', b);
+    eqBadge.setAttribute('transform', `translate(960 520) scale(${lerp(0.4, 1, b)})`);
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>
