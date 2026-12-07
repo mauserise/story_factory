@@ -53,7 +53,7 @@ Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`
   - Linear `"and then..."` chains, `>7` unfocused talking points, or a flat 2-minute span with zero mini-payoffs.
   - Factual error, invented history/physics, repeated beat, or dry textbook tone.
 - **Cap at 78/100 (AUTO-FAIL):**
-  - Too many long sentences (`>15%` of sentences exceed 13 words, slowing visual cut pacing).
+  - Too many over-long sentences (`>15%` of sentences exceed 15 words; target **6–14 words per sentence**, flagging `>15` words as over-long, to keep visual cut pacing crisp).
 
 Write `critique.json` with:
 - `score` (0–100)
