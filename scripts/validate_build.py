@@ -87,6 +87,52 @@ PACK_LOCK_FIELD_PATTERNS = {
 }
 HEX_COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 
+THUMB_MIN_WORDS = 50
+THUMB_MAX_WORDS = 135
+THUMB_REQUIRED_VARIANTS = ("A", "B", "C")
+THUMB_VARIANT_HEADING_RE = re.compile(r"^\s*#{2,3}\s+(?:Variant|Option)\s+([ABC])\b(.*)$", re.IGNORECASE)
+THUMB_H1_TITLE_RE = re.compile(r"^\s*#\s+Thumbnail\s+Prompts?\s*(?:[—–\-:]\s*(?:EP\d+\s*:\s*)?)?(.+)$", re.IGNORECASE)
+THUMB_CODE_BLOCK_RE = re.compile(r"```(?:[a-zA-Z0-9_-]*)?\s*\n(.*?)\n```", re.DOTALL)
+THUMB_TARGET_TITLE_RE = re.compile(
+    r"^\s*-\s*\*\*(?:Target|Exact|Paired)\s+Title:?\*\*\s*:?\s*(.+)$",
+    re.IGNORECASE,
+)
+THUMB_TEXT_META_RE = re.compile(
+    r"^\s*-\s*\*\*Thumbnail\s+Text:?\*\*\s*:?\s*(.+)$",
+    re.IGNORECASE,
+)
+THUMB_QUOTED_TEXT_RE = re.compile(r'"([^"\n]+)"')
+THUMB_AVOID_RE = re.compile(r"\bAvoid\s*:\s*(.+)", re.IGNORECASE | re.DOTALL)
+THUMB_STYLE_2D_RE = re.compile(r"\b2d\b", re.IGNORECASE)
+THUMB_STYLE_STICK_RE = re.compile(r"\b(?:stick[-\s]?figures?|stickman|stickmen)\b", re.IGNORECASE)
+THUMB_SPATIAL_ZONE_RE = re.compile(r"\b(?:left|right|foreground)\b", re.IGNORECASE)
+THUMB_BG_CONTRAST_RE = re.compile(
+    r"\b(?:desaturated|muted|high[-\s]?contrast|rim\s+lighting)\b",
+    re.IGNORECASE,
+)
+THUMB_CAMERA_ANGLE_RE = re.compile(
+    r"\b(?:low[-\s]?angle|high[-\s]?angle|eye[-\s]?level|close[-\s]?up)\b",
+    re.IGNORECASE,
+)
+THUMB_FORBIDDEN_CLI_FLAGS = [
+    ("--ar", re.compile(r"(?:^|\s)--ar(?:\s|$|=)", re.IGNORECASE)),
+    ("--no", re.compile(r"(?:^|\s)--no(?:\s|$|=)", re.IGNORECASE)),
+    ("--chaos", re.compile(r"(?:^|\s)--chaos(?:\s|$|=)", re.IGNORECASE)),
+    ("--weird", re.compile(r"(?:^|\s)--weird(?:\s|$|=)", re.IGNORECASE)),
+    ("--stylize", re.compile(r"(?:^|\s)--stylize(?:\s|$|=)", re.IGNORECASE)),
+    ("--repeat", re.compile(r"(?:^|\s)--repeat(?:\s|$|=)", re.IGNORECASE)),
+    ("--v", re.compile(r"(?:^|\s)--v(?:\s+\S|$)", re.IGNORECASE)),
+]
+THUMB_FORBIDDEN_META_NOISE = [
+    ("Dimensions:", re.compile(r"\bDimensions\s*:", re.IGNORECASE)),
+    ("Background guidelines:", re.compile(r"\bBackground\s+guidelines\s*:", re.IGNORECASE)),
+    ("Engagement Prediction:", re.compile(r"\bEngagement\s+Prediction\s*:", re.IGNORECASE)),
+    ("Title Synergy:", re.compile(r"\bTitle\s+Synergy\s*:", re.IGNORECASE)),
+    ("CTR notes/label", re.compile(r"\bCTR\s*(?:notes?|prediction|rationale|score)\s*:", re.IGNORECASE)),
+    ("Aspect Ratio label", re.compile(r"\bAspect\s+Ratio\s*:", re.IGNORECASE)),
+    ("1280x720 pixel spec", re.compile(r"\b1280\s*[x×]\s*720\b", re.IGNORECASE)),
+]
+
 
 def sanitize_text(text: str) -> str:
     if not text:
@@ -238,12 +284,13 @@ def collect_optional_packaging_locks(ep_dir: Path, bible: dict) -> list:
 
     _extract_dict(bible, "03_story_bible.json")
 
-    packaging_json = ep_dir / "packaging.json"
-    if packaging_json.exists():
-        try:
-            _extract_dict(json.loads(packaging_json.read_text(encoding="utf-8")), "packaging.json")
-        except (OSError, json.JSONDecodeError):
-            pass
+    for lock_fname in ("00_packaging_lock.json", "packaging.json"):
+        lock_json = ep_dir / lock_fname
+        if lock_json.exists():
+            try:
+                _extract_dict(json.loads(lock_json.read_text(encoding="utf-8")), lock_fname)
+            except (OSError, json.JSONDecodeError):
+                pass
 
     pack_md = ep_dir / "youtube_upload_pack.md"
     if pack_md.exists():
@@ -294,6 +341,229 @@ def validate_packaging_metadata(ep_dir: Path, bible: dict, warnings: list) -> No
                 f"Packaging ({label}): thumbnail text '{thumb}' overlaps with title keywords {overlap} "
                 "(violates Rule_2_Non_Redundancy)"
             )
+
+
+def _load_locked_title(ep_dir: Path) -> str:
+    lock_path = ep_dir / "00_packaging_lock.json"
+    if not lock_path.exists():
+        return ""
+    try:
+        data = json.loads(lock_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return sanitize_text(str(data.get("locked_title") or data.get("title") or ""))
+    except (OSError, json.JSONDecodeError):
+        pass
+    return ""
+
+
+def parse_thumbnail_prompt_variants(thumb_path: Path) -> tuple:
+    """Parse H1 fallback title and A/B/C variant blocks from a thumbnail prompt markdown file."""
+    content = thumb_path.read_text(encoding="utf-8")
+    lines = content.splitlines()
+    h1_title = ""
+    raw_sections = []
+    current_letter = None
+    current_lines = []
+
+    for line in lines:
+        if not h1_title:
+            h1_m = THUMB_H1_TITLE_RE.match(line)
+            if h1_m:
+                h1_title = sanitize_text(h1_m.group(1))
+        var_m = THUMB_VARIANT_HEADING_RE.match(line)
+        if var_m:
+            if current_letter is not None:
+                raw_sections.append((current_letter, "\n".join(current_lines)))
+            current_letter = var_m.group(1).upper()
+            current_lines = []
+            continue
+        if current_letter is not None:
+            if re.match(r"^\s*##\s+", line):
+                raw_sections.append((current_letter, "\n".join(current_lines)))
+                current_letter = None
+                current_lines = []
+                continue
+            current_lines.append(line)
+
+    if current_letter is not None:
+        raw_sections.append((current_letter, "\n".join(current_lines)))
+
+    variants = []
+    for letter, body in raw_sections:
+        code_matches = THUMB_CODE_BLOCK_RE.findall(body)
+        prompt_text = code_matches[0].strip() if code_matches else ""
+        outside_text = THUMB_CODE_BLOCK_RE.sub("", body)
+        target_title = ""
+        meta_thumb_text = ""
+        for o_line in outside_text.splitlines():
+            t_m = THUMB_TARGET_TITLE_RE.match(o_line)
+            if t_m and not target_title:
+                target_title = _extract_markdown_field_value(t_m.group(1))
+                continue
+            th_m = THUMB_TEXT_META_RE.match(o_line)
+            if th_m and not meta_thumb_text:
+                meta_thumb_text = _extract_markdown_field_value(th_m.group(1))
+        variants.append({
+            "letter": letter,
+            "prompt": prompt_text,
+            "target_title": target_title,
+            "meta_thumb_text": meta_thumb_text,
+        })
+
+    return h1_title, variants
+
+
+def validate_thumbnail_prompts(
+    thumb_path: Path,
+    ep_dir: Path,
+    bible: dict,
+    record_issue,
+) -> int:
+    """Validate 06_thumbnail_prompt.md against Google Flow 7-trick architecture. Returns variant count."""
+    h1_title, variants = parse_thumbnail_prompt_variants(thumb_path)
+
+    seen_letters = []
+    for v in variants:
+        letter = v["letter"]
+        if letter in seen_letters:
+            record_issue(f"Thumbnail Prompts ({thumb_path.name}): duplicate Variant {letter} section")
+        else:
+            seen_letters.append(letter)
+
+    missing_variants = [v for v in THUMB_REQUIRED_VARIANTS if v not in seen_letters]
+    if missing_variants:
+        record_issue(
+            f"Thumbnail Prompts ({thumb_path.name}): missing required variant(s) {missing_variants} "
+            "(must provide all 3 A/B/C variants)"
+        )
+
+    pack_titles = [t for _, t, _ in parse_upload_pack_pairs(ep_dir / "youtube_upload_pack.md")]
+    locked_title = _load_locked_title(ep_dir)
+    bible_title = sanitize_text(
+        str(bible.get("packaging_title") or bible.get("youtube_title") or bible.get("title") or "")
+    )
+    variant_index_map = {"A": 0, "B": 1, "C": 2}
+
+    for v in variants:
+        letter = v["letter"]
+        prompt_text = v["prompt"]
+        prefix = f"Thumbnail Variant {letter}"
+
+        if not prompt_text:
+            record_issue(f"{prefix}: missing clean copy-paste prompt code block")
+            continue
+
+        # Check 3: Forbidden Midjourney CLI flags & meta-noise inside the clean prompt block
+        for flag_label, flag_pat in THUMB_FORBIDDEN_CLI_FLAGS:
+            if flag_pat.search(prompt_text):
+                record_issue(
+                    f"{prefix}: forbidden Midjourney CLI flag '{flag_label}' inside clean prompt block"
+                )
+        for noise_label, noise_pat in THUMB_FORBIDDEN_META_NOISE:
+            if noise_pat.search(prompt_text):
+                record_issue(
+                    f"{prefix}: forbidden meta-noise ('{noise_label}') inside clean prompt block"
+                )
+
+        # Split prompt before/after Avoid: so positive checks cannot falsely match inside Avoid:
+        avoid_m = THUMB_AVOID_RE.search(prompt_text)
+        if avoid_m:
+            positive_part = prompt_text[:avoid_m.start()].strip()
+            avoid_body = sanitize_text(avoid_m.group(1)).strip(" .")
+            avoid_items = [item.strip() for item in re.split(r"[,;]+", avoid_body) if item.strip()]
+            if len(avoid_items) < 3 or len(avoid_body.split()) < 4:
+                record_issue(
+                    f"{prefix}: 'Avoid:' clause is too sparse ('{avoid_body}') — "
+                    "include multiple opposite-word negatives"
+                )
+        else:
+            positive_part = prompt_text
+            record_issue(
+                f"{prefix}: missing 'Avoid:' clause with opposite-word negatives (Trick 5)"
+            )
+
+        # Check 4: Key 7-Trick cues + word count (50-135 words)
+        if not (THUMB_STYLE_2D_RE.search(positive_part) and THUMB_STYLE_STICK_RE.search(positive_part)):
+            record_issue(
+                f"{prefix}: missing 2D stick-figure style lock ('2D' + 'stick-figure'/'stickman') (Trick 6)"
+            )
+        if not THUMB_SPATIAL_ZONE_RE.search(positive_part):
+            record_issue(
+                f"{prefix}: missing explicit spatial zone cue ('left'/'right'/'foreground') (Trick 2)"
+            )
+        if not THUMB_BG_CONTRAST_RE.search(positive_part):
+            record_issue(
+                f"{prefix}: missing background desaturation/contrast cue "
+                "('desaturated'/'muted'/'high-contrast'/'rim lighting') (Trick 3)"
+            )
+        if not THUMB_CAMERA_ANGLE_RE.search(positive_part):
+            record_issue(
+                f"{prefix}: missing psychological camera angle cue "
+                "('low-angle'/'high-angle'/'eye-level'/'close-up') (Trick 4)"
+            )
+
+        word_count = len(prompt_text.split())
+        if word_count < THUMB_MIN_WORDS or word_count > THUMB_MAX_WORDS:
+            record_issue(
+                f"{prefix}: prompt length is {word_count} words "
+                f"(required {THUMB_MIN_WORDS}-{THUMB_MAX_WORDS} words; target 60-115) (Trick 6)"
+            )
+
+        # Check 2: On-thumbnail text <= 3 words and zero video title duplication
+        candidate_texts = []
+        seen_norm_texts = set()
+        raw_candidates = []
+        if v["meta_thumb_text"]:
+            raw_candidates.append(v["meta_thumb_text"])
+        raw_candidates.extend(THUMB_QUOTED_TEXT_RE.findall(positive_part))
+
+        for raw_txt in raw_candidates:
+            cleaned_txt = sanitize_text(raw_txt).strip("\"' ")
+            if not cleaned_txt or cleaned_txt.lower() in NO_TEXT_PLACEHOLDERS:
+                continue
+            norm_txt = normalize_for_compare(cleaned_txt)
+            if norm_txt and norm_txt not in seen_norm_texts:
+                seen_norm_texts.add(norm_txt)
+                candidate_texts.append(cleaned_txt)
+
+        paired_titles = []
+        if v["target_title"]:
+            paired_titles.append(v["target_title"])
+        idx = variant_index_map.get(letter, -1)
+        if not paired_titles and 0 <= idx < len(pack_titles):
+            paired_titles.append(pack_titles[idx])
+        if letter == "A" and locked_title and locked_title not in paired_titles:
+            paired_titles.append(locked_title)
+        if not paired_titles:
+            fallback_title = locked_title or bible_title or h1_title
+            if fallback_title:
+                paired_titles.append(fallback_title)
+
+        for thumb_txt in candidate_texts:
+            thumb_words = thumb_txt.split()
+            if len(thumb_words) > PACKAGING_MAX_THUMBNAIL_WORDS:
+                record_issue(
+                    f"{prefix}: on-thumbnail text '{thumb_txt}' has {len(thumb_words)} words "
+                    f"(max {PACKAGING_MAX_THUMBNAIL_WORDS} words)"
+                )
+            norm_thumb = normalize_for_compare(thumb_txt)
+            thumb_kws = extract_packaging_keywords(thumb_txt)
+            for title in paired_titles:
+                norm_title = normalize_for_compare(title)
+                overlap = sorted(extract_packaging_keywords(title) & thumb_kws)
+                if overlap:
+                    record_issue(
+                        f"{prefix}: on-thumbnail text '{thumb_txt}' duplicates title '{title}' "
+                        f"via overlapping keywords {overlap}"
+                    )
+                    break
+                if len(norm_thumb) >= 4 and norm_thumb in norm_title:
+                    record_issue(
+                        f"{prefix}: on-thumbnail text '{thumb_txt}' duplicates substring of title '{title}'"
+                    )
+                    break
+
+    return len(variants)
 
 
 def validate_intro_and_visual_locks(
@@ -430,13 +700,21 @@ def scan_bible_policy(obj, path: str = "") -> list:
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
-        description="Validate episode story bible and scenes CSV, and compile 2x2 storyboard grids."
+        description="Validate episode story bible, scenes CSV, and thumbnail prompts, and compile 2x2 storyboard grids."
     )
-    parser.add_argument("episode_dir", help="Path to episode folder (e.g. episodes/ep05_topic)")
+    parser.add_argument(
+        "episode_dir",
+        help="Path to episode folder (e.g. episodes/ep05_topic) or standalone thumbnail prompt .md file",
+    )
     parser.add_argument(
         "--strict-intro",
         action="store_true",
         help="Enforce intro pacing, 0:00-0:30 subscribe ban, Scene 1 logo/bumper ban, and optional visual lock checks as ERRORs (auto-enabled for ep05+).",
+    )
+    parser.add_argument(
+        "--strict-thumbnails",
+        action="store_true",
+        help="Enforce 7-trick Google Flow thumbnail prompt QA checks on 06_thumbnail_prompt.md as ERRORs (auto-enabled for ep05+ and standalone .md files).",
     )
     return parser.parse_args(argv)
 
@@ -445,6 +723,27 @@ def main():
     args = parse_args()
 
     ep_dir = Path(args.episode_dir)
+    if ep_dir.is_file() and ep_dir.suffix.lower() == ".md":
+        sibling_bible = {}
+        sibling_bible_path = ep_dir.parent / "03_story_bible.json"
+        if sibling_bible_path.exists():
+            try:
+                sibling_bible = json.loads(sibling_bible_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                sibling_bible = {}
+        errors = []
+        variant_count = validate_thumbnail_prompts(ep_dir, ep_dir.parent, sibling_bible, errors.append)
+        print(f"=== THUMBNAIL PROMPT VALIDATION REPORT ({ep_dir.name}) | Mode: STRICT ===")
+        print(f"Variants parsed: {variant_count}")
+        if errors:
+            print(f"\nERRORS ({len(errors)}):")
+            for e in errors:
+                print("  -", e)
+            print(f"\nSTATUS: FAIL ({len(errors)} errors)")
+            sys.exit(2)
+        print("\nSTATUS: PASS (0 errors)")
+        return
+
     story_path = ep_dir / "02_story_final.md"
     bible_path = ep_dir / "03_story_bible.json"
     csv_path = ep_dir / "04_scenes.csv"
@@ -468,6 +767,7 @@ def main():
 
     ep_num = detect_episode_number(ep_dir, bible)
     strict_intro = bool(args.strict_intro or (ep_num is not None and ep_num >= 5))
+    strict_thumbnails = bool(args.strict_thumbnails or (ep_num is not None and ep_num >= 5))
 
     errors, warnings, rows = [], [], []
 
@@ -679,8 +979,16 @@ def main():
     record_intro_issue = errors.append if strict_intro else warnings.append
     validate_intro_and_visual_locks(ep_dir, bible, rows, record_intro_issue)
 
+    thumb_path = ep_dir / "06_thumbnail_prompt.md"
+    record_thumb_issue = errors.append if strict_thumbnails else warnings.append
+    if thumb_path.exists():
+        validate_thumbnail_prompts(thumb_path, ep_dir, bible, record_thumb_issue)
+    elif args.strict_thumbnails:
+        errors.append(f"Thumbnail Prompts: missing required file {thumb_path}")
+
     mode_label = "STRICT (ep05+ / --strict-intro)" if strict_intro else "LEGACY (warnings only)"
-    print(f"=== VALIDATION REPORT ({ep_dir.name}) | Intro Gate: {mode_label} ===")
+    thumb_mode_label = "STRICT (ep05+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
+    print(f"=== VALIDATION REPORT ({ep_dir.name}) | Intro Gate: {mode_label} | Thumbnail Gate: {thumb_mode_label} ===")
     if motion_count:
         print(
             f"Total scenes: {len(rows)} (grid={len(grid_rows)}, motion={motion_count}) | "

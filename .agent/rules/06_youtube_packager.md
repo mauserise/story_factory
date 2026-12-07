@@ -2,7 +2,7 @@
 
 ## Trigger & Packaging-First Mandate
 - **Stage 1 (Pre-Production Lock — MANDATORY):** Lock and approve Title concept + Thumbnail visual logic BEFORE drafting the full script (`02_story_draft.md`) or generating `04_scenes.csv`. Save the locked contract to `episodes/<ep>/00_packaging_lock.json` containing `locked_title`, `thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`, `expectation_contract`, and `exceed_mechanism`. The script MUST be engineered to fulfill this packaging contract — NEVER extract packaging retroactively.
-- **Stage 2 (Final Upload Pack):** Run when asked to package an episode for YouTube (e.g., `"Package ep03 for YouTube"`) to verify contract fulfillment and generate `youtube_upload_pack.md`.
+- **Stage 2 (Final Upload Pack & Thumbnails):** Run when asked to package an episode for YouTube (e.g., `"Package ep05 for YouTube"`) to verify contract fulfillment and generate `youtube_upload_pack.md` + `06_thumbnail_prompt.md`.
 
 ## Required Context (Read Before Generating)
 1. `docs/youtube_packaging_playbook.md`
@@ -16,15 +16,14 @@
    - **Phase 2 — Title (The Frame & Filter):** Adds NEW context + personal relevance. Acts as a self-selection filter (attracts target viewers, repels non-target viewers to protect watch duration).
    - **Phase 3 — Hook (The Validator):** Confirms the click within `<=15s` (Long) / `<=3s` (Short) and launches Quest 1.
    - **STRICT ANTI-REDUNDANCY:** NEVER duplicate identical words between Thumbnail text overlay and Title. Zero verbatim overlap allowed.
-2. **Viewer Language, Single Question & MVP Thumbnails:**
+2. **Viewer Language, Single Question & Thumbnail Contract (Google Flow Only):**
    - **Viewer Language:** Phrase titles/overlays in the viewer's explicit, felt problem language (`"Would a frustrated viewer click this at 2 AM?"`). BAN insider jargon or abstract framework names.
    - **Single Question & Framing:** Seed exactly ONE unresolved question. Prioritize `"Challenge a Common Belief"` or `"Simple Problem, Complex Reality"`.
-   - **MVP Thumbnail Template:**
-     - Repeatable, recognizable visual template across episodes.
-     - Max **3 visual elements** (Focal Subject + Visual Proof/Contrast + Minimal Text).
-     - Max **0–3 high-impact words** (zero text preferred if visual tells the story; see `Rule_2_Non_Redundancy`).
-     - **Typography Contrast:** Heavy bold weight for focal trigger words, regular/medium weight for connectors, max **2 high-contrast accent colors**. BAN rainbow palettes or chaotic fonts.
-   - **Brand Design Utility:** Mobile clarity (`320px` viewport) and CTR supersede brand aesthetics. Immediately REMOVE any recurring frame, watermark, or badge that adds visual friction.
+   - **Mandatory 3-Variant A/B/C Google Flow Thumbnail Contract:**
+     - Deliver **3 synchronized A/B/C thumbnail variants** (`Variant A`, `Variant B`, `Variant C`) tied to the episode's core story conflict, `00_packaging_lock.json`, and Top 3 titles.
+     - Enforce `<= 3` visual elements, **`0–3 words max`** on-thumbnail text, **zero title keyword duplication** (`Rule_2_Non_Redundancy`), and `320px` mobile clarity (immediately drop any recurring badge or frame that adds visual friction).
+     - Output each variant as a **clean Google Flow copy-paste prompt block** (`06_thumbnail_prompt.md`) — natural-language 2D stick-figure prompts only, **zero meta-noise**, **zero Midjourney CLI flags** (`--ar`, `--no`, `--v`, etc.), and **zero external design tools**.
+     - **On-Demand Playbook (MANDATORY):** Whenever generating, auditing, or revising thumbnail prompts, load and enforce all 7 mandatory tricks from `.agent/skills/thumbnail-prompt-architect/SKILL.md`.
 3. **Algorithmic Gates:**
    - **Scrollback Trigger Test:** Frame 1 visual + Title/Overlay MUST create enough friction to break autopilot scrolling.
    - **Sharability Gate:** Every episode MUST include an explicit DM-share trigger (`"I thought of you"` resonance, counter-intuitive insight proving a friend wrong, or shared niche pain point).
@@ -54,15 +53,16 @@
 4. **Select Top 3 Pairs** scoring `>= 85`.
 5. **Estimate Chapters:** Group `04_scenes.csv` into 4–7 logical narrative chapters. Calculate approximate timestamps assuming **2.4 words/second** plus `pause_ms` values, starting strictly at `00:00`. Mark timestamps with `[Est.]`.
 
-## Output Deliverable
-Create or overwrite `episodes/<ep_name>/youtube_upload_pack.md` containing:
-1. **Recommended Filename:** `kebab-case-keyword-filename.mp4`
-2. **Top 3 Title + Thumbnail Packages (For A/B Testing):** Rank #1, #2, #3 with Exact Title (char count), Thumbnail Visual Brief (`<=3` elements, `320px` mobile-clear), Thumbnail Text (0–3 words, zero prominent word overlap with Title), `expectation_contract` (`0:00–0:05`), `exceed_mechanism` (`0:05–0:25` Input Bias), Thumbnail Visual Handoff (`thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`), DM-Share Trigger, Score (/100), and 1-line rationale.
-3. **Ready-to-Paste Description:** First 2 SEO/hook lines + `Chapters:` starting at `00:00`.
-4. **Ready-to-Paste Tags:** 8–12 comma-separated tags on a single line.
-5. **Pinned Comment:** 1 short, specific question tied to the episode's twist.
-6. **Pre-Upload Checklist:** Rename MP4, verify `[Est.]` timestamps on rendered video, check `320px` mobile thumbnail legibility, select `"No, it's not made for kids"`, check `"Altered or synthetic content"`, upload Unlisted → HD/Checks → Public, post Pinned Comment, log 48h metrics in `docs/analytics_log.md`.
+## Output Deliverables
+1. **Create or overwrite `episodes/<ep_name>/youtube_upload_pack.md`** containing:
+   - **Recommended Filename:** `kebab-case-keyword-filename.mp4`
+   - **Top 3 Title + Thumbnail Packages (For A/B Testing):** Rank #1, #2, #3 with Exact Title (char count), Thumbnail Visual Brief (`<=3` elements, `320px` mobile-clear), Thumbnail Text (0–3 words, zero prominent word overlap with Title), `expectation_contract` (`0:00–0:05`), `exceed_mechanism` (`0:05–0:25` Input Bias), Thumbnail Visual Handoff (`thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`), DM-Share Trigger, Score (/100), and 1-line rationale.
+   - **Ready-to-Paste Description:** First 2 SEO/hook lines + `Chapters:` starting at `00:00`.
+   - **Ready-to-Paste Tags:** 8–12 comma-separated tags on a single line.
+   - **Pinned Comment:** 1 short, specific question tied to the episode's twist.
+   - **Pre-Upload Checklist:** Rename MP4, verify `[Est.]` timestamps on rendered video, check `320px` mobile thumbnail legibility, select `"No, it's not made for kids"`, check `"Altered or synthetic content"`, upload Unlisted → HD/Checks → Public, post Pinned Comment, log 48h metrics in `docs/analytics_log.md`.
+2. **Create or overwrite `episodes/<ep_name>/06_thumbnail_prompt.md`** using `.agent/skills/thumbnail-prompt-architect/SKILL.md`: 3 synchronized A/B/C clean Google Flow copy-paste prompt blocks (all 7 mandatory tricks enforced, `0–3` words max, zero title duplication, zero meta-noise, zero `--` CLI flags). Verify with `python3 scripts/validate_build.py episodes/<ep_name>`.
 
 ## Strict Constraints
 - NEVER modify `docs/*`, `.agent/rules/*`, or script files during a packaging run.
-- Output MUST be in natural, punchy English ready for direct copy-paste into YouTube Studio.
+- Output MUST be in natural, punchy English ready for direct copy-paste into YouTube Studio and Google Flow.
