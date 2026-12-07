@@ -35,10 +35,74 @@ Enforce high-retention YouTube explainer pacing (*Quill Explains* / *Kurzgesagt*
 - **Duration Nuance:** Shorts `<30s` -> engineer for `>100%` retention via ultra-tight pacing and seamless loop. Shorts `~30–35s` (`~34s` sweet spot) -> prioritize full story arc and payoff clarity.
 
 ### C. Banned Opening Anti-Patterns (STRICT)
-- BAN greetings (`"Hi guys, welcome back"`, `"Welcome"`), channel intros, logo animations, rhetorical preambles, or meta-commentary.
-- BAN generic openers & clichés (`"Who can relate?"`, `"Have you ever wondered?"`, `"Wait till the end"`, `"Today we will talk about"`, `"You glance at your phone..."`, `"In today's world..."`, `"Time is everywhere..."`).
+- BAN greetings (`"Hi guys, welcome back"`, `"Welcome"`), channel intros, logo animations, generic rhetorical preambles, or meta-commentary.
+- BAN generic openers & cliché questions (`"Who can relate?"`, `"Have you ever wondered?"`, `"Wait till the end"`, `"Today we will talk about"`, `"You glance at your phone..."`, `"In today's world..."`, `"Time is everywhere..."`). *(Refined Question Nuance: specific, personal, high-tension hypothetical or assumption-challenging questions tied directly to the video's core payoff ARE ALLOWED — see Archetype 9 below.)*
 - BAN dead filler bridges (`"Let's get started"`, `"Now let me show you"`, `"Here is why"`).
 - BAN vague clickbait unfulfilled by the script, or revealing the core mystery/answer before Scene 6.
+- BAN subscribe pitches or channel-growth asks during `0:00–0:30`, and NEVER mimic 2-minute podcast intros.
+
+### D. 16:9 Long-Form Intro Architecture, Input Bias & 9-Hook Matrix
+
+1. **FIRST 5 SECONDS — VERBAL TITLE MIRROR (`0:00–0:05`)**
+   - Sentence 1 MUST explicitly mirror the Title's core keywords, premise, or tension within `0:00–0:05` to eliminate clickbait anxiety immediately.
+   - Coordinate with `03_visual_director.md` and `06_youtube_packager.md` so Scene 1 visually mirrors the Thumbnail's primary subject, key prop, and dominant color palette.
+
+2. **POST-5s INTRO SEQUENCE & HARD LENGTH CALIBRATION**
+   - Mandatory Flow: `[0:00–0:05 Dual Mirror + Tension]` -> `[Primary Curiosity Gap / Open Loop]` -> `[1–2 Sentence Cold-Viewer Context Setup]` -> `[Input Bias Proof]` -> `[Quest 1 Launch]`.
+   - **Cold-Viewer Context Setup:** Define the core mechanic, rule, or stakes for zero-context viewers in `<= 2` crisp sentences.
+   - **INTRO LENGTH CAPS (HARD LIMITS — NEVER mimic 2-hour podcast intros):**
+     - Fast Tactical / Tool Explainer: `<= 10–15 seconds`.
+     - Standard 10-Min 2D Stickman Explainer: `15–30 seconds MAX` (`60–75` words).
+     - Complex Investigation / Experiment Story: `<= 45 seconds MAX`.
+
+3. **INPUT BIAS MANDATE (EXCEEDING EXPECTATIONS, `0:05–0:25`)**
+   - An intro MUST NOT merely meet Title/Thumbnail expectations — it MUST EXCEED them by signaling disproportionate effort early.
+   - For `$0` faceless 2D Stickman episodes, inject credible, fact-checked effort signals: research depth (e.g., behavioral economics studies, 5,000-household datasets, exact financial math, historical records) or dense custom visual proof.
+   - NEVER fabricate fake budgets or unverifiable claims (must pass Fact-Check).
+
+4. **9-ARCHETYPE HOOK SELECTOR (PICK 1 PRIMARY PER EPISODE + OBEY SAFETY GUARDRAILS)**
+   - **Archetype 1 (Curiosity Cliffhanger):** Frame the premise as an unresolved high-intrigue outcome; elevate mundane phrasing into narrative tension without revealing the answer.
+   - **Archetype 2 (In Medias Res / Rewind):** Open at peak crisis/mistake with a concrete time or sensory anchor (`"It is 2:00 AM..."`), zero warmup, then rewind to explain how it happened.
+   - **Archetype 3 (Audience Callout + Tough Love Guardrail):** Name the viewer's exact pain immediately. **GUARDRAIL:** Attack the broken habit/system, NEVER insult the viewer *(OK: `"Your budget dies by Friday because of one silent trap"`; BAN: `"You are terrible with money"`)*.
+   - **Archetype 4 (Straight Contract — What/When/Why + Anti-Fake-Stakes):** State exact deliverable, timeframe, and payoff upfront. **ANTI-FAKE-STAKES RULE:** For pure educational/explainer episodes, strictly BAN artificial countdowns or forced synthetic drama (`"I must explain this in 60s or else"`); escalate tension ONLY from real, organic obstacles.
+   - **Archetype 5 (Raised Stakes + Emotional Stakes Override):** State clear consequence for experiments/stories. Prioritize **EMOTIONAL stakes** (fear of ruin, status embarrassment, 3 AM regret) over raw numbers or arbitrary timers alone.
+   - **Archetype 6 (Spiky POV / Contrarian Advice + Payoff Gate):** Open with a counterintuitive claim (`"Wait, what?"`) that breaks mental autopilot. **MANDATE:** Must be backed by concrete logical proof in the body (shock without proof = clickbait).
+   - **Archetype 7 (Unexpected Visual Hook + `"Cat in a Wig"` Anti-Betrayal Rule):** Stop the scroll with bizarre/high-contrast visual juxtaposition. **NO-BETRAYAL RULE:** Every unexpected visual hook MUST receive an explicit narrative explanation and callback later in the episode (`pending_visual_callback: true`).
+   - **Archetype 8 (Surprising Stat Ego-Trigger):** Formula: `[Verified Shocking Stat]` -> `[Binary Ego/Identity Split: Top % vs Bottom %]` -> `[Counterintuitive Twist]` -> `[Solution Bridge]`.
+   - **Archetype 9 (Personal Hypothetical Tension Question — Refined Question Rule):** Generic cliché openers (`"Have you ever wondered?"`, `"Who can relate?"`) remain STRICTLY BANNED. Specific, personal, high-tension hypothetical or assumption-challenging questions tied directly to the video's core payoff ARE ALLOWED.
+
+### E. DOAC-Inspired High-Retention Intro Mechanics (Compressed to 20–30s)
+
+Compress these podcast-tested psychological levers strictly into the `20–30` second (`60–75` words) Stickman intro (deploy `>= 3` levers per episode):
+
+1. **SELF-DIAGNOSIS MIRROR (`0:00–0:05`)**
+   - Open with a hyper-specific, slightly uncomfortable micro-behavior or hidden vicious cycle the target viewer immediately recognizes in themselves (e.g., flinching at a banking app and closing it in 3 seconds).
+   - Optional 4th-wall mirror cue: briefly call out their real-time internal reaction (`"Right now, you are probably thinking that sounds uncomfortably familiar"`).
+
+2. **ANTI-HYPE DISARM & DELAYED AUTHORITY STAMP (`0:05–0:12`)**
+   - NEVER open at `0:00` with credentials, researcher bios, or study titles.
+   - Deploy authority/research proof ONLY AFTER the `0:00–0:05` tension trigger.
+   - Disarm clickbait skepticism calmly (`"This is not another guilt-trip about morning coffee. This is what the math shows."`).
+
+3. **FREE MICRO-PAYOFF (TASTE-TEST RULE)**
+   - Deliver ONE complete, verifiable mini-insight inside the intro (`1–2` sentences) to prove information density before withholding the remaining `3–4` core reveals for the episode body.
+
+4. **INTERNAL SKEPTIC CLASH & TONAL WHIPLASH (`0:12–0:19`)**
+   - Voice the viewer's strongest skeptical objection inside the intro (`1` sentence), then immediately shatter it with a counter-fact or human consequence.
+   - Inject ONE brief **TONAL WHIPLASH**: pivot from cold logic/numbers to a `2–3` second raw human emotion/consequence (e.g., staring at the ceiling at 3 AM over bills) so retention hooks both intellect and empathy.
+
+5. **DREAD-TO-AGENCY PENDULUM**
+   - NEVER end an intro on pure doom, guilt, or helplessness (triggers mood-protection click-off).
+   - Always pair high-stakes pain with a concrete control lever/blueprint before launching Quest 1.
+
+6. **MID-SENTENCE GUILLOTINE (MAX 1 PER INTRO, `0:20–0:27`)**
+   - Immediately before launching Quest 1, cut ONE high-curiosity sentence right before naming the core culprit/secret *(e.g., `"The quiet habit draining forty percent of your paycheck is"` -> `[0.3s HARD CUT + SFX]` — encode via scene break + `pause_ms=0` + `sfx_tag` without em-dashes in TTS prose)*.
+   - **MANDATORY CALLBACK:** You MUST explicitly complete that exact cut sentence in Quest 2 or Quest 3 (unclosed guillotine = viewer betrayal & Auto-Fail). Tag it in continuity tracking as `guillotine_open_loop`.
+
+7. **DATA-DRIVEN MID-ROLL CTA (STRICTLY BANNED IN INTRO `0:00–0:30` & ENDING)**
+   - STRICTLY BAN subscribe pitches or channel-growth asks during `0:00–0:30` (and in the abrupt ending) on 10-minute faceless videos.
+   - **Deliberate Mid-Roll Exception:** Relocate DOAC's frictionless value-exchange CTA to **ONE `5–7` second mid-roll beat (`~3:30–4:30`, immediately AFTER delivering Quest 2's payoff)**:
+     - Formula: `[Specific Unsubscribed Stat or Goal]` + `[Zero-Cost Framing]` + `[Direct Viewer Benefit: funds deeper research & better visuals]`.
 
 ## 4. Body Architecture ("BUT / THEREFORE" + Multi-Quest + 80/20)
 - **Causal Flow:** Every beat MUST connect via causal tension (**BUT** or **THEREFORE**). BAN linear `"and then..."` / `"after that..."` chains.
@@ -52,7 +116,7 @@ Enforce high-retention YouTube explainer pacing (*Quill Explains* / *Kurzgesagt*
 
 ## 5. Abrupt Twist, Payoff & Zero-Dead-Air Ending
 - Deliver the locked payoff + unexpected twist, then **TERMINATE IMMEDIATELY**.
-- BAN all outros, farewells, and CTAs (`"Thanks for watching"`, `"Like & Subscribe"`, `"Comment below"`).
+- BAN all outros, farewells, and ending/intro CTAs (`"Thanks for watching"`, `"Like & Subscribe"`, `"Comment below"`). *(The ONLY permitted subscribe CTA is the single `5–7s` data-driven mid-roll value-exchange beat at `~3:30–4:30` after Quest 2's payoff per Section `3.E` Rule 7 — NEVER in `0:00–0:30` or the ending.)*
 - BAN dead air or trailing frames after the final line (even 1 dead second drops retention ~3%).
 - **Seamless Loop (Shorts):** Syntactically or thematically fuse the final line directly back into the opening hook line.
 
