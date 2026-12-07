@@ -1,0 +1,139 @@
+{
+  "episode_id": "ep05_hidden_money_leaks",
+  "title": "EP05: The Hidden $12 Habits Quietly Draining Your Paycheck",
+  "era": "Modern Everyday Money Psychology Explainer (with brief brain-scan lab and behavioral economics studio segments)",
+  "total_scenes": 158,
+  "style_lock": "Clean bright 2D minimalist explainer illustration, white round-headed stick figures with crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO dark muddy autumn palettes, NO heavy shadows.",
+  "character_ref_handle": "@CHAR_REF",
+  "character_sheet_prompt": "Clean white-background 2D Character Reference Sheet for a minimalist stick-figure explainer host named Sam, rendered in clean bright 2D minimalist explainer illustration style with crisp black ink outlines, vibrant contrasting flat colors, and zero text or labels. Protagonist design: medium-height slim white round-headed stick figure with clean black dot eyes, expressive curved ink eyebrows, simple minimalist line mouth, fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers. Arrange cleanly into 3 neat horizontal rows on a solid bright white background: Row 1 TURNAROUND VIEWS showing 6 evenly spaced full-body standing poses of the same fully clothed figure (Front view, 3/4 Front view, Left Profile, Right Profile, 3/4 Back view, Back view); Row 2 ACTION POSES showing 9 full-body minimalist poses of the same fully clothed figure matching the episode actions (gripping a glowing crimson discount price tag beside a leaking emerald wallet, holding up a calm reassuring palm, debating opposite a skeptical friend, snapping fingers at a hard visual cut, pointing eagerly at a glowing brain scan icon, flipping a crimson sale tag upside down, tapping a smartphone screen thoughtfully, highlighting lines on a long paper bank log, gesturing toward a tall emerald savings column); Row 3 EXPRESSION GUIDE showing 9 large round white head close-ups with varied expressive faces (Neutral, Curious, Surprised, Worried, Shocked, Confused, Skeptical, Determined, Relieved). Consistent proportions, clean flat vector color fills, every full-body figure completely dressed in the identical cobalt-blue sweater, charcoal trousers, and white sneakers.",
+  "main_character_lock": "Sam (@CHAR_REF), a medium-height slim white round-headed stick-figure explainer host with crisp black outlines, clean black dot eyes, expressive curved eyebrows, and simple minimalist mouth, always fully clothed in a vibrant cobalt-blue crewneck sweater with cuffed sleeves, dark charcoal straight-leg trousers, and crisp white sneakers.",
+  "secondary_characters": {
+    "nora_everyday_earner": {
+      "headcount": 1,
+      "visual_traits": "Nora, a white round-headed stick figure fully clothed in a bright teal knit cardigan over a soft cream t-shirt, neat dark-navy straight trousers, and simple white canvas shoes."
+    },
+    "skeptic_friend": {
+      "headcount": 1,
+      "visual_traits": "One white round-headed stick figure fully clothed in a warm mustard crewneck sweater over a white collared shirt, slate-gray trousers, and dark casual sneakers."
+    },
+    "brain_scientist": {
+      "headcount": 1,
+      "visual_traits": "One white round-headed stick figure fully clothed in a crisp white lab coat over a sky-blue collared shirt, charcoal trousers, and tidy dark shoes."
+    },
+    "richard_thaler_economist": {
+      "headcount": 1,
+      "visual_traits": "One white round-headed stick figure economist fully clothed in a tailored warm-tweed jacket over a soft cream collared shirt, neat dark-gray trousers, round minimalist ink glasses, and polished brown shoes."
+    },
+    "store_shoppers": {
+      "headcount": 2,
+      "visual_traits": "Two white round-headed stick-figure shoppers: one fully clothed in a soft coral pullover and navy pants, and one fully clothed in a sage-green jacket and charcoal jeans."
+    },
+    "delivery_driver": {
+      "headcount": 1,
+      "visual_traits": "One white round-headed stick figure fully clothed in a bright amber windbreaker jacket over a charcoal t-shirt, navy work pants, sturdy dark sneakers, carrying a square red insulated food bag."
+    }
+  },
+  "props_continuity": {
+    "crimson_discount_tag": "Oversized vibrant crimson-red rectangular discount price tag attached with a crisp white string, symbolizing fake-savings traps.",
+    "leaking_emerald_wallet": "Bright emerald-green folded leather wallet with tiny golden coins slipping cleanly from its lower seam.",
+    "checkout_smartphone": "Sleek matte slate smartphone displaying bright emerald tap-waves or coral fee bars without readable text.",
+    "plain_blender": "Simple modern white kitchen countertop blender with a clear glass pitcher and gray base on a bright store shelf.",
+    "dusty_yellow_mug": "Chunky pastel-yellow ceramic coffee mug added solely as a free-shipping cart filler.",
+    "foil_burrito": "Compact silver-foil wrapped burrito paired with stacked coral-red fee blocks.",
+    "ghost_bill_envelopes": "Translucent pale-violet and coral-red floating monthly charge icons with soft wavy ghost tails."
+  },
+  "forbidden_anachronisms": [
+    "knight armor",
+    "wooden catapult",
+    "pirate ship",
+    "spaceship",
+    "laser cannon",
+    "medieval castle",
+    "dinosaur",
+    "magic wand",
+    "horse carriage",
+    "stone spear",
+    "viking helmet",
+    "steam locomotive",
+    "robot butler",
+    "castle moat",
+    "ancient scroll"
+  ],
+  "guillotine_open_loop": {
+    "cut_scene": 9,
+    "resolved_scene": 48,
+    "unresolved_line": "First, the sneakiest trap disguising spending as saving is.",
+    "resolution_line": "Economists call that mental trick fake savings math."
+  },
+  "packaging": {
+    "title": "The Hidden $12 Habits Quietly Draining Your Paycheck",
+    "thumbnail_text": "FAKE SAVINGS",
+    "thumb_primary_subject": "Clothed stick figure in cobalt-blue sweater gripping a glowing crimson discount tag on the left foreground while an emerald wallet leaks coins on the right",
+    "thumb_color_palette": "Cobalt blue (#2563EB), vibrant crimson red (#EF4444), and bright emerald green (#10B981) against muted sky-gray",
+    "thumb_key_prop": "Crimson discount price tag clipped to a leaking emerald leather wallet",
+    "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that tiny twelve-dollar habits and fake discounts quietly drain a normal paycheck without a single luxury purchase.",
+    "exceed_mechanism": "Within 0:05-0:25, cite Carnegie Mellon and MIT pain-of-paying brain scans plus C&R Research household billing data showing people underestimate recurring small charges by over double, backed by custom 2D SVG financial leak animations."
+  },
+  "lighting_timeline": [
+    {
+      "start_scene": 1,
+      "end_scene": 6,
+      "lighting": "bright crisp studio explainer daylight, clean sky-blue backdrop with vibrant flat contrast"
+    },
+    {
+      "start_scene": 7,
+      "end_scene": 7,
+      "lighting": "dim cool midnight bedroom blue glow with soft moonlight window tint and crisp readable outlines"
+    },
+    {
+      "start_scene": 8,
+      "end_scene": 9,
+      "lighting": "bright crisp studio explainer daylight, clean sky-blue backdrop with vibrant flat contrast"
+    },
+    {
+      "start_scene": 10,
+      "end_scene": 21,
+      "lighting": "bright sunlit morning apartment daylight, clean warm cream walls and airy window glow"
+    },
+    {
+      "start_scene": 22,
+      "end_scene": 38,
+      "lighting": "bright clean lab and studio explainer daylight, crisp white-and-sky-blue illumination"
+    },
+    {
+      "start_scene": 39,
+      "end_scene": 46,
+      "lighting": "bright clear daytime cafe and studio daylight, crisp pastel sky-blue and cream clarity"
+    },
+    {
+      "start_scene": 47,
+      "end_scene": 68,
+      "lighting": "bright crisp retail aisle and studio daylight, clean overhead store lighting with vibrant flat colors"
+    },
+    {
+      "start_scene": 69,
+      "end_scene": 85,
+      "lighting": "bright clean indoor desk daylight with soft sky-blue screen glow and crisp studio clarity"
+    },
+    {
+      "start_scene": 86,
+      "end_scene": 107,
+      "lighting": "warm early-evening indoor kitchen light with soft amber lamp glow and clear crisp flat colors"
+    },
+    {
+      "start_scene": 108,
+      "end_scene": 123,
+      "lighting": "soft cool twilight-to-studio explainer light with clear bright pastel visibility and crisp outlines"
+    },
+    {
+      "start_scene": 124,
+      "end_scene": 146,
+      "lighting": "bright airy Sunday morning daylight, clean cream-and-mint studio clarity with vibrant flat contrast"
+    },
+    {
+      "start_scene": 147,
+      "end_scene": 158,
+      "lighting": "warm luminous autumn morning daylight with crisp sky-blue window light and calm emerald highlights"
+    }
+  ]
+}
