@@ -33,23 +33,31 @@
    - **`Rule_2_Non_Redundancy`:** Thumbnail text MUST be **0–3 words max** and MUST NOT duplicate prominent words from the Title.
    - **`Rule_3_Curiosity_Twist`:** For comparison/split thumbnails (`Before/After`, `No/Yes`), prefer counter-intuitive framing that creates cognitive dissonance.
    - **`Rule_4_Lower_Barrier_Framing`:** Prefer relatable, believable numbers/thresholds in titles over absurdly inflated numbers.
+5. **90% Click Confidence Gate & Thumbnail-to-Scene-1 Visual Handoff (Mandatory):**
+   - **90% Click Confidence Gate:** Before locking any package, verify a cold target viewer has `>= 90%` confidence they know the exact value/payoff they are clicking for (without spoiling the answer). Every locked package MUST declare:
+     - `expectation_contract` (`0:00–0:05`): Exact verbal + visual promise Scene 1 MUST confirm immediately to eliminate clickbait anxiety.
+     - `exceed_mechanism` (`0:05–0:25` Input Bias): Specific fact-checked effort/research/visual proof signal that EXCEEDS initial Title/Thumbnail expectations (never fabricated budgets).
+   - **Thumbnail-to-Scene-1 Visual Handoff (For `03_visual_director.md` & `scripts/validate_build.py`):** Every locked Thumbnail concept (in `01_brief.md`, optional `03_story_bible.json:packaging`, and `youtube_upload_pack.md`) MUST declare 3 explicit handoff keys so Scene 1 mirrors the Thumbnail silently within `0:00–0:05`:
+     - `thumb_primary_subject`: Dominant focal subject/figure and spatial layout.
+     - `thumb_color_palette`: Exact `2–3` dominant high-contrast colors.
+     - `thumb_key_prop`: Single signature prop/visual anchor that reappears in Scene 1.
 
 ## Internal Process (Do NOT Print Draft Scratchpad to Final File)
-1. **Extract Hook & Core Tension:** Verify Scenes 1–3 fulfill the locked packaging contract and central question/payoff.
-2. **Draft 8–10 Title + Thumbnail Pairs:** Apply Retention Relay, Viewer Language, Hard Packaging Constraints (`Rule_1`–`Rule_4`), and varied angles inspired by `swipe_file.md` and `analytics_log.md`.
+1. **Extract Hook & Core Tension:** Verify Scenes 1–3 fulfill the locked packaging contract (`expectation_contract`, `exceed_mechanism`, and Thumbnail Visual Handoff) and central question/payoff.
+2. **Draft 8–10 Title + Thumbnail Pairs:** Apply Retention Relay, Viewer Language, Hard Packaging Constraints (`Rule_1`–`Rule_4`), 90% Click Confidence Gate, and varied angles inspired by `swipe_file.md` and `analytics_log.md`.
 3. **Self-Critique (0–100 Scale):**
    - Curiosity Gap & Scrollback/Sharability Trigger (0–30)
    - Mobile Clarity (`320px`), Viewer Language & Title Length `45–60` chars (0–25)
    - Title-Thumbnail Non-Duplication / Relay Synergy & MVP `<=3`-Element Discipline (0–25)
-   - Alignment with Opening Hook Validator (`<=15s` Long / `<=3s` Short) (0–20)
-   - **Hard Cap (`<= 60`):** Any pair containing banned AI-slop words, insider jargon, verbatim title cloning (`Rule_1_No_Cloning`), `>3` thumbnail words or prominent Title/Thumbnail word overlap (`Rule_2_Non_Redundancy`), absurdly inflated title numbers (`Rule_4_Lower_Barrier_Framing`), `>65` chars, `>3` thumbnail elements, or failing Scrollback/Sharability Gates.
+   - Alignment with Opening Hook Validator (`0:00–0:05` Dual Mirror + `0:05–0:25` Input Bias) (0–20)
+   - **Hard Cap (`<= 60`):** Any pair containing banned AI-slop words, insider jargon, verbatim title cloning (`Rule_1_No_Cloning`), `>3` thumbnail words or prominent Title/Thumbnail word overlap (`Rule_2_Non_Redundancy`), absurdly inflated title numbers (`Rule_4_Lower_Barrier_Framing`), `>65` chars, `>3` thumbnail elements, missing `expectation_contract` / `exceed_mechanism` / Thumbnail Visual Handoff keys, or failing Scrollback/Sharability Gates.
 4. **Select Top 3 Pairs** scoring `>= 85`.
 5. **Estimate Chapters:** Group `04_scenes.csv` into 4–7 logical narrative chapters. Calculate approximate timestamps assuming **2.4 words/second** plus `pause_ms` values, starting strictly at `00:00`. Mark timestamps with `[Est.]`.
 
 ## Output Deliverable
 Create or overwrite `episodes/<ep_name>/youtube_upload_pack.md` containing:
 1. **Recommended Filename:** `kebab-case-keyword-filename.mp4`
-2. **Top 3 Title + Thumbnail Packages (For A/B Testing):** Rank #1, #2, #3 with Exact Title (char count), Thumbnail Visual Brief (`<=3` elements, `320px` mobile-clear), Thumbnail Text (0–3 words, zero prominent word overlap with Title), DM-Share Trigger, Score (/100), and 1-line rationale.
+2. **Top 3 Title + Thumbnail Packages (For A/B Testing):** Rank #1, #2, #3 with Exact Title (char count), Thumbnail Visual Brief (`<=3` elements, `320px` mobile-clear), Thumbnail Text (0–3 words, zero prominent word overlap with Title), `expectation_contract` (`0:00–0:05`), `exceed_mechanism` (`0:05–0:25` Input Bias), Thumbnail Visual Handoff (`thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`), DM-Share Trigger, Score (/100), and 1-line rationale.
 3. **Ready-to-Paste Description:** First 2 SEO/hook lines + `Chapters:` starting at `00:00`.
 4. **Ready-to-Paste Tags:** 8–12 comma-separated tags on a single line.
 5. **Pinned Comment:** 1 short, specific question tied to the episode's twist.

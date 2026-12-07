@@ -1,3 +1,4 @@
+import argparse
 import csv
 import json
 import re
@@ -35,10 +36,56 @@ PACKAGING_STOPWORDS = {
     "who", "why", "will", "with", "you", "your",
 }
 NO_TEXT_PLACEHOLDERS = {"", "none", "no text", "n/a", "na", "zero text"}
+EMPTY_FIELD_PLACEHOLDERS = {"", "none", "n/a", "na", "tbd", "todo", "null"}
 BACKTICK_RE = re.compile(r"`([^`]+)`")
 PACK_TITLE_RE = re.compile(r"^\s*-\s*\*\*Exact Title:\*\*\s*(.+)$", re.IGNORECASE)
 PACK_THUMB_RE = re.compile(r"^\s*-\s*\*\*Thumbnail Text:\*\*\s*(.+)$", re.IGNORECASE)
 PACK_RANK_RE = re.compile(r"^\s*###\s*(.+)$")
+
+INTRO_FAST_WINDOW_SEC = 20.0
+INTRO_MAX_SCENE_SEC = 2.5
+INTRO_NO_CTA_WINDOW_SEC = 30.0
+BASE_WORDS_PER_SEC = 2.4
+EPISODE_NUM_RE = re.compile(r"(?:^|[_\-/])ep0*(\d+)(?:[_\-]|$)", re.IGNORECASE)
+MICROCUT_PROMPT_RE = re.compile(r"\b(?:micro[-\s]?cut|micro[-\s]?beat|sub[-\s]?panel|split[-\s]?panel)\b", re.IGNORECASE)
+SUBSCRIBE_PITCH_PATTERNS = [
+    ("subscribe", re.compile(r"\b(?:subscribe|subscribing|subscribers?)\b", re.IGNORECASE)),
+    ("like_and_subscribe", re.compile(r"\blike\s+(?:and|&)\s+subscribe\b", re.IGNORECASE)),
+    ("hit_bell_or_subscribe", re.compile(r"\b(?:hit|click|smash|tap|press)\s+(?:the\s+)?(?:like|bell|subscribe|notification)\b", re.IGNORECASE)),
+    ("notification_bell", re.compile(r"\b(?:notification\s+bell|turn\s+on\s+notifications)\b", re.IGNORECASE)),
+    ("drop_a_like", re.compile(r"\bdrop\s+a\s+like\b", re.IGNORECASE)),
+    ("channel_growth_cta", re.compile(r"\b(?:join|support)\s+(?:this|the|our)\s+channel\b", re.IGNORECASE)),
+]
+SCENE1_BUMPER_PATTERNS = [
+    ("channel_logo", re.compile(r"\bchannel\s+logo\b", re.IGNORECASE)),
+    ("logo_bumper_or_sting", re.compile(r"\blogo\s+(?:animation|reveal|intro|sting|bumper|splash|screen|overlay|watermark)\b", re.IGNORECASE)),
+    ("brand_sting_or_bumper", re.compile(r"\bbrand\s+(?:sting|bumper|intro|logo|splash)\b", re.IGNORECASE)),
+    ("intro_bumper_or_sting", re.compile(r"\b(?:intro|opening|channel|video)\s+(?:bumper|sting|animation|trailer|splash)\b", re.IGNORECASE)),
+    ("bumper_clip", re.compile(r"\bbumper\s+(?:animation|clip|screen|sting|intro|card)\b", re.IGNORECASE)),
+    ("title_card_bumper", re.compile(r"\btitle\s+card\s+(?:bumper|intro|sting)\b", re.IGNORECASE)),
+    ("channel_intro", re.compile(r"\bchannel\s+intro\b", re.IGNORECASE)),
+    ("paid_intro_saas", re.compile(r"\b(?:placeit|videohive)\b", re.IGNORECASE)),
+    ("welcome_back_channel", re.compile(r"\bwelcome\s+back\s+to\s+(?:the\s+|my\s+|our\s+)?channel\b", re.IGNORECASE)),
+    ("standalone_logo", re.compile(r"(?<!no\s)(?<!zero\s)(?<!without\s)\blogo\b", re.IGNORECASE)),
+]
+VISUAL_LOCK_KEYS = (
+    "thumb_primary_subject",
+    "thumb_color_palette",
+    "thumb_key_prop",
+)
+CLICK_CONFIDENCE_KEYS = (
+    "expectation_contract",
+    "exceed_mechanism",
+)
+ALL_PACKAGING_LOCK_KEYS = VISUAL_LOCK_KEYS + CLICK_CONFIDENCE_KEYS
+PACK_LOCK_FIELD_PATTERNS = {
+    key: re.compile(
+        rf"^\s*-\s*\*\*(?:`?{re.escape(key)}`?|{re.escape(key.replace('_', ' '))}):?\*\*\s*:?\s*(.+)$",
+        re.IGNORECASE,
+    )
+    for key in ALL_PACKAGING_LOCK_KEYS
+}
+HEX_COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 
 
 def sanitize_text(text: str) -> str:
@@ -62,6 +109,43 @@ def extract_packaging_keywords(text: str) -> set:
         tok for tok in tokens
         if tok not in PACKAGING_STOPWORDS and (len(tok) >= 2 or tok.isdigit())
     }
+
+
+def detect_episode_number(ep_dir: Path, bible: dict):
+    for candidate in (ep_dir.name, str(bible.get("episode_id") or "")):
+        match = EPISODE_NUM_RE.search(candidate.strip())
+        if match:
+            return int(match.group(1))
+    return None
+
+
+def estimate_scene_duration_sec(row: dict, narr: str, pause_ms: str, tts_rate: str) -> float:
+    for col in ("duration_sec", "duration_s", "est_duration_s"):
+        raw = (row.get(col) or "").strip()
+        if raw:
+            try:
+                val = float(raw)
+                if val > 0:
+                    return val
+            except ValueError:
+                pass
+    words = len(narr.split()) if narr else 0
+    rate_mult = 1.0
+    if RATE_RE.match(tts_rate):
+        rate_mult = max(0.5, 1.0 + int(tts_rate[:-1]) / 100.0)
+    pause_sec = int(pause_ms) / 1000.0 if pause_ms.isdigit() else 0.0
+    return (words / (BASE_WORDS_PER_SEC * rate_mult)) + pause_sec
+
+
+def is_scene_flagged_microcut_or_motion(row: dict, v_type: str, cam: str, v_prompt: str) -> bool:
+    if v_type == "motion" or cam == "static_punch":
+        return True
+    for col in ("micro_cut", "has_micro_cut"):
+        if str(row.get(col) or "").strip().lower() in {"true", "1", "yes"}:
+            return True
+    if MICROCUT_PROMPT_RE.search(v_prompt or ""):
+        return True
+    return False
 
 
 def _extract_markdown_field_value(raw_value: str) -> str:
@@ -136,6 +220,61 @@ def collect_optional_packaging_pairs(ep_dir: Path, bible: dict, warnings: list) 
     return pairs
 
 
+def collect_optional_packaging_locks(ep_dir: Path, bible: dict) -> list:
+    """Collect optional visual-handoff / click-confidence lock dicts if present."""
+    locks = []
+
+    def _extract_dict(obj, label: str):
+        if isinstance(obj, dict):
+            found = {k: obj.get(k) for k in ALL_PACKAGING_LOCK_KEYS if k in obj}
+            if found:
+                locks.append((label, found))
+            for sub_key in ("thumbnail_handoff", "visual_handoff", "packaging"):
+                if isinstance(obj.get(sub_key), (dict, list)):
+                    _extract_dict(obj[sub_key], f"{label}:{sub_key}")
+        elif isinstance(obj, list):
+            for i, item in enumerate(obj, start=1):
+                _extract_dict(item, f"{label}[{i}]")
+
+    _extract_dict(bible, "03_story_bible.json")
+
+    packaging_json = ep_dir / "packaging.json"
+    if packaging_json.exists():
+        try:
+            _extract_dict(json.loads(packaging_json.read_text(encoding="utf-8")), "packaging.json")
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    pack_md = ep_dir / "youtube_upload_pack.md"
+    if pack_md.exists():
+        current_label = "youtube_upload_pack.md"
+        current_fields = {}
+        for line in pack_md.read_text(encoding="utf-8").splitlines():
+            rank_m = PACK_RANK_RE.match(line)
+            if rank_m:
+                if current_fields:
+                    locks.append((current_label, current_fields))
+                current_label = f"youtube_upload_pack.md / {sanitize_text(rank_m.group(1))}"
+                current_fields = {}
+                continue
+            for key, pat in PACK_LOCK_FIELD_PATTERNS.items():
+                m = pat.match(line)
+                if m:
+                    current_fields[key] = _extract_markdown_field_value(m.group(1))
+                    break
+        if current_fields:
+            locks.append((current_label, current_fields))
+    return locks
+
+
+def _stringify_lock_value(val) -> str:
+    if isinstance(val, list):
+        return sanitize_text(" ".join(str(x) for x in val if x is not None))
+    if val is None:
+        return ""
+    return sanitize_text(str(val))
+
+
 def validate_packaging_metadata(ep_dir: Path, bible: dict, warnings: list) -> None:
     """Optional, non-breaking check for Rule_2_Non_Redundancy (<=3 thumbnail words, no keyword overlap)."""
     for label, raw_title, raw_thumb in collect_optional_packaging_pairs(ep_dir, bible, warnings):
@@ -155,6 +294,110 @@ def validate_packaging_metadata(ep_dir: Path, bible: dict, warnings: list) -> No
                 f"Packaging ({label}): thumbnail text '{thumb}' overlaps with title keywords {overlap} "
                 "(violates Rule_2_Non_Redundancy)"
             )
+
+
+def validate_intro_and_visual_locks(
+    ep_dir: Path,
+    bible: dict,
+    rows: list,
+    record_issue,
+) -> None:
+    """Validate 0:00-0:20 pacing, 0:00-0:30 subscribe ban, Scene 1 logo/bumper ban, and optional visual locks."""
+    elapsed_sec = 0.0
+    scene1_row = None
+
+    for s_num, row, _has_mc, v_type in rows:
+        narr = row.get("narration_part", "")
+        v_prompt = row.get("visual_prompt", "")
+        pause_ms = row.get("pause_ms", "0")
+        tts_rate = row.get("tts_rate", "+6%")
+        cam = row.get("camera_motion", "static")
+        dur_sec = estimate_scene_duration_sec(row, narr, pause_ms, tts_rate)
+        scene_start = elapsed_sec
+        elapsed_sec += dur_sec
+
+        if s_num == 1:
+            scene1_row = row
+            for tag, pat in SCENE1_BUMPER_PATTERNS:
+                if pat.search(v_prompt) or pat.search(narr):
+                    record_issue(
+                        f"Intro Scene 1: forbidden logo/bumper cue ('{tag}') detected — "
+                        "ban logo animations and brand bumpers at 0:00"
+                    )
+
+        if scene_start < INTRO_FAST_WINDOW_SEC:
+            if dur_sec > INTRO_MAX_SCENE_SEC and not is_scene_flagged_microcut_or_motion(row, v_type, cam, v_prompt):
+                record_issue(
+                    f"Intro Scene {s_num} ({scene_start:.1f}s): estimated duration {dur_sec:.2f}s exceeds "
+                    f"{INTRO_MAX_SCENE_SEC:.1f}s 0:00-0:20 pre-fullscreen pacing limit "
+                    "(trim sentence, set visual_type='motion', or flag micro_cut=true / static_punch)"
+                )
+
+        if scene_start < INTRO_NO_CTA_WINDOW_SEC:
+            for tag, pat in SUBSCRIBE_PITCH_PATTERNS:
+                if pat.search(narr):
+                    record_issue(
+                        f"Intro Scene {s_num} ({scene_start:.1f}s): forbidden 0:00-0:30 subscribe/CTA pitch "
+                        f"('{tag}') — relocate data-driven CTA to mid-roll (~3:30-4:30 after Quest 2 payoff)"
+                    )
+
+    # Optional visual callback & guillotine continuity tracking checks (if present in bible)
+    if bible.get("pending_visual_callback") is True:
+        cb_scene = bible.get("visual_callback_scene")
+        if not isinstance(cb_scene, int) or cb_scene <= 3 or cb_scene > len(rows):
+            record_issue(
+                "03_story_bible.json: pending_visual_callback=true requires a valid later "
+                "'visual_callback_scene' (>3) to prevent 'Cat in a Wig' viewer betrayal"
+            )
+
+    if "guillotine_open_loop" in bible and bible["guillotine_open_loop"]:
+        g_obj = bible["guillotine_open_loop"]
+        if isinstance(g_obj, dict):
+            res_scene = g_obj.get("resolved_scene") or g_obj.get("callback_scene")
+            if not isinstance(res_scene, int) or res_scene <= 5 or res_scene > len(rows):
+                record_issue(
+                    "03_story_bible.json: guillotine_open_loop requires a valid later "
+                    "'resolved_scene' (>5) in Quest 2/3"
+                )
+
+    # Optional packaging visual lock & 90% click confidence checks (only when fields are present)
+    scene1_text = ""
+    if scene1_row is not None:
+        scene1_text = f"{scene1_row.get('visual_prompt', '')} {scene1_row.get('lighting', '')}"
+    scene1_keywords = extract_packaging_keywords(scene1_text)
+
+    for label, lock_fields in collect_optional_packaging_locks(ep_dir, bible):
+        for key, raw_val in lock_fields.items():
+            val_str = _stringify_lock_value(raw_val)
+            if val_str.lower() in EMPTY_FIELD_PLACEHOLDERS:
+                record_issue(f"Packaging Visual Lock ({label}): optional field '{key}' is empty/placeholder")
+
+        present_visual_keys = [k for k in VISUAL_LOCK_KEYS if k in lock_fields]
+        if present_visual_keys:
+            missing_visual = [k for k in VISUAL_LOCK_KEYS if k not in lock_fields]
+            if missing_visual:
+                record_issue(
+                    f"Packaging Visual Lock ({label}): partial Thumbnail-to-Scene-1 handoff missing {missing_visual}"
+                )
+
+        if scene1_row is not None:
+            for key in ("thumb_primary_subject", "thumb_key_prop"):
+                if key in lock_fields:
+                    val_str = _stringify_lock_value(lock_fields[key])
+                    kws = extract_packaging_keywords(val_str)
+                    if kws and not (kws & scene1_keywords):
+                        record_issue(
+                            f"Packaging Visual Lock ({label}): Scene 1 visual_prompt does not mirror "
+                            f"{key} ('{val_str}')"
+                        )
+            if "thumb_color_palette" in lock_fields:
+                palette_str = HEX_COLOR_RE.sub(" ", _stringify_lock_value(lock_fields["thumb_color_palette"]))
+                palette_kws = extract_packaging_keywords(palette_str)
+                if palette_kws and not (palette_kws & scene1_keywords):
+                    record_issue(
+                        f"Packaging Visual Lock ({label}): Scene 1 visual_prompt/lighting does not mirror "
+                        f"thumb_color_palette ('{_stringify_lock_value(lock_fields['thumb_color_palette'])}')"
+                    )
 
 
 def expected_lighting(scene_num: int, timeline: list):
@@ -185,12 +428,23 @@ def scan_bible_policy(obj, path: str = "") -> list:
     return hits
 
 
-def main():
-    if len(sys.argv) < 2:
-        print("Usage: python scripts/validate_build.py episodes/ep02_topic")
-        sys.exit(1)
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Validate episode story bible and scenes CSV, and compile 2x2 storyboard grids."
+    )
+    parser.add_argument("episode_dir", help="Path to episode folder (e.g. episodes/ep05_topic)")
+    parser.add_argument(
+        "--strict-intro",
+        action="store_true",
+        help="Enforce intro pacing, 0:00-0:30 subscribe ban, Scene 1 logo/bumper ban, and optional visual lock checks as ERRORs (auto-enabled for ep05+).",
+    )
+    return parser.parse_args(argv)
 
-    ep_dir = Path(sys.argv[1])
+
+def main():
+    args = parse_args()
+
+    ep_dir = Path(args.episode_dir)
     story_path = ep_dir / "02_story_final.md"
     bible_path = ep_dir / "03_story_bible.json"
     csv_path = ep_dir / "04_scenes.csv"
@@ -211,6 +465,9 @@ def main():
     char_sheet_prompt = sanitize_text(str(bible.get("character_sheet_prompt") or ""))
     forbidden = [w.strip().lower() for w in bible.get("forbidden_anachronisms", []) if w.strip()]
     timeline = bible.get("lighting_timeline", [])
+
+    ep_num = detect_episode_number(ep_dir, bible)
+    strict_intro = bool(args.strict_intro or (ep_num is not None and ep_num >= 5))
 
     errors, warnings, rows = [], [], []
 
@@ -236,7 +493,8 @@ def main():
 
     with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
-        field_set = set(reader.fieldnames or [])
+        orig_fieldnames = list(reader.fieldnames or [])
+        field_set = set(orig_fieldnames)
         missing_cols = required_cols - field_set
         if missing_cols:
             print(f"[ERROR] CSV missing columns: {sorted(missing_cols)}")
@@ -352,6 +610,9 @@ def main():
     ]
     if has_visual_type:
         fieldnames.append("visual_type")
+    for col in orig_fieldnames:
+        if col and col not in fieldnames:
+            fieldnames.append(col)
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
@@ -415,8 +676,11 @@ def main():
     grids_out.write_text("\n".join([grid_00] + grid_blocks), encoding="utf-8")
 
     validate_packaging_metadata(ep_dir, bible, warnings)
+    record_intro_issue = errors.append if strict_intro else warnings.append
+    validate_intro_and_visual_locks(ep_dir, bible, rows, record_intro_issue)
 
-    print(f"=== VALIDATION REPORT ({ep_dir.name}) ===")
+    mode_label = "STRICT (ep05+ / --strict-intro)" if strict_intro else "LEGACY (warnings only)"
+    print(f"=== VALIDATION REPORT ({ep_dir.name}) | Intro Gate: {mode_label} ===")
     if motion_count:
         print(
             f"Total scenes: {len(rows)} (grid={len(grid_rows)}, motion={motion_count}) | "

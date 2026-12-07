@@ -22,7 +22,7 @@ Column rules:
 - `pause_ms`: `0` on normal cuts, `400` ONLY on major chapter/topic transitions and the final punchline.
 - `tts_rate`: `+6%` default, `+9%` fast momentum beats, `+2%` big reveal/question.
 - `sfx_tag`: `none` by default (only mark major moments if needed, using `none, rain_loop, wind_loop, hiss, spark, wood_snap, fire_whoosh, footsteps, heartbeat`).
-- `camera_motion`: ALWAYS `static` (zero zoom/pan — visual energy comes from fast 2-second cuts).
+- `camera_motion`: `static` by default for body grid scenes (visual energy comes from fast cuts); during `0:00–0:20` pre-fullscreen intro beats, `static_punch` or subtle push-in (`zoom_in`) is allowed alongside micro-cuts and `$0` HyperFrames/SVG `motion` overlays.
 
 ### Visual-First, Frame 1 Mastery & Safe Zone Rules (Scenes 1–2 & Vertical)
 - **Visual-First & Silent Comprehension (Mute Test):**
@@ -37,6 +37,21 @@ Column rules:
   - **Decluttered Composition:** Clean, minimal, high-contrast backgrounds so the central subject/stick-figure action dominates immediately.
   - **Emotional Anchor:** Characters MUST display exaggerated micro-expressions, clear before/after contrast, or dynamic action. BAN static/bland poses.
   - **Safe Zone (9:16 Vertical / Shorts):** Keep all focal points, character faces, punchlines, and text overlays strictly inside the center safe zone (`1080x1420 px` safe area). NEVER overlap platform UI zones (right-hand action buttons, bottom caption/description/audio block). *(16:9 `04_scenes.csv` `visual_prompt` panels remain strictly zero text/labels.)*
+
+### 16:9 Stickman Intro Visual Mastery, Pre-Fullscreen Pacing & DOAC Mechanics (`0:00–0:30`)
+- **Scene 1 Thumbnail Mirror (`0:00–0:05`):** Scene 1 `visual_prompt` MUST mirror the locked Thumbnail's primary subject (`thumb_primary_subject`), signature prop (`thumb_key_prop`), spatial layout, and `2–3` dominant colors (`thumb_color_palette`) from `06_youtube_packager.md` for instant silent/mute click validation.
+- **Pre-Fullscreen Pacing (`0:00–0:20`):** Strictly BAN `4–6s` static holds in the first 20 seconds. Target **`1.5–2.5s` visual stimulus changes** via micro-beats, sub-panel cuts (`2×2` / `3×3` grid panels), push-ins (`zoom_in` / `static_punch`), or `$0` HyperFrames/SVG `motion` overlays (flag any `>2.5s` intro scene explicitly for micro-cut or `visual_type=motion`). Return to standard pacing after `0:20` (static holds `>8s` strictly BANNED).
+- **Show-Don't-Tell & Silent Autoplay (`0:00–0:30`):** Every intro beat MUST depict active visual motion, cause-and-effect, or expressive physical action (strictly BAN passive standing stick figures lecturing) and remain completely clear on mute autoplay.
+- **Unexpected Visual Callback (`"Cat in a Wig"` Rule):** Whenever an absurd, surreal, or unexpected visual hook appears in Scenes 1–3, set `pending_visual_callback: true` in `03_story_bible.json` (with `visual_callback_scene` once locked) and require an explicit visual + verbal payoff/explanation later in the episode.
+- **DOAC Visual Mechanics (`$0` 2D Stickman Execution):**
+  - **2-Stickman Skeptic Clash (`0:12–0:19`):** Frame `@CHAR_REF` opposite a distinct skeptical secondary stick figure (or split visual clash) to dramatize the viewer's objection and instant rebuttal.
+  - **Tonal Whiplash Palette Shift:** Support a brief `2–3s` lighting/palette pivot (e.g., bright explainer daylight -> dim cool `3 AM` ceiling-stare anxiety beat, cleanly logged in `lighting_timeline`) for the emotional consequence beat.
+  - **Blurred/Silhouetted Tease (`1.5–2.5s`):** Render obscured diagrams, charts, or mystery props via `$0` HyperFrames/SVG `motion` clips or dedicated grid panels to signal Input Bias without spoiling the answer.
+  - **Mid-Sentence Guillotine Cut (`0:20–0:27`):** Execute the cut beat as a `0.3s` hard visual cut paired with a `0ms` lead-silence SFX sting (`pause_ms=0` + punchy `sfx_tag`) immediately before Quest 1 opens.
+- **Brand Sting / Bumper & `$0` Tooling Rule:**
+  - Strictly BAN any logo animation, watermark splash, or channel bumper at `0:00`.
+  - Default to **no brand sting** on faceless 2D Stickman episodes; if a micro-transition is ever placed *after* the hook (`>=0:20`), compress strictly to `<= 1.5–2.0s` via `$0` code rendering (HTML/SVG/FFmpeg/Kaggle).
+  - Strictly BAN paid stock intro SaaS (`Placeit`, `VideoHive`) and heavy local editors (`DaVinci Resolve`, `After Effects`) to stay within the `4 GB RAM` local / `<= $10/month` budget workflow.
 
 ## Step 3 — Character Reference Sheet & `@CHAR_REF` Lock (Mandatory)
 - In `03_story_bible.json`, add two required fields:

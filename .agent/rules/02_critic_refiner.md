@@ -25,15 +25,26 @@ Audit strictly from Tier 1 down. Failure at an upper tier halts approval immedia
 - [ ] **Readability:** Strictly `<= Grade 5` level (zero corporate/abstract jargon)?
 - [ ] **Hook Envelope:** Shorts Hook+Foreshadow `<=3.0s`; Long-form first 20–30s word-for-word with click confirmation in `<=15s`?
 - [ ] **Body Flow:** Strict `BUT / THEREFORE` progression (zero `"and then"`), `<=5` core points, 80/20 front-loaded in `0:00–2:00`, mini-payoff every `60–120s`?
-- [ ] **Clean Ending:** Abrupt twist/payoff, zero outro/CTA, zero dead air after last line?
+- [ ] **Clean Ending:** Abrupt twist/payoff, zero outro/ending CTA, zero dead air after last line? *(Single `5–7s` data-driven mid-roll CTA at `~3:30–4:30` after Quest 2 payoff is the ONLY permitted subscribe ask.)*
+- [ ] **0–5s Dual Mirror & Input Bias:** Scene 1 mirrors Title verbally + Thumbnail visually (`thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`) within `0:00–0:05`, and `0:05–0:25` delivers credible, fact-checked Input Bias effort proof (`exceed_mechanism`)?
+- [ ] **0:00–0:20 Pre-Fullscreen Pacing:** Zero `4–6s` static holds in `0:00–0:20` (visual stimulus change every `1.5–2.5s` via micro-cuts/motion/push-ins), active Show-Don't-Tell motion (zero passive lecturing stick figure), and zero `0:00` logo/brand bumper?
+- [ ] **Hook Safety Guardrails:** Tough Love attacks the habit/system (never insults the viewer); zero fake tutorial countdowns or synthetic drama; Spiky POV backed by concrete proof in the body; every Unexpected Visual Hook (`pending_visual_callback`) and Mid-Sentence Guillotine (`guillotine_open_loop`) explicitly closed/paid off later?
+- [ ] **DOAC Intro Compression & Dread->Agency:** Intro compressed to `<= 30s` (`60–75` words; `<= 45s` only for complex investigations; never 2-min podcast length), deploys `>= 3` DOAC levers, balances dread with a concrete Dread->Agency control lever before Quest 1, and contains ZERO subscribe asks in `0:00–0:30`?
+- [ ] **3-Filter Intro Stress Test:** Passes (1) **Mute Autoplay** (visual premise readable silently), (2) **Noisy Environment** (core tension clear via crisp visual beats + tight phrasing), and (3) **7-Year-Old Attention Filter** (zero boring/lecture-y intro lines remaining — flag any weak line `CUT_OR_UPGRADE`)?
 
 ### 3. Immediate Auto-Fail & Hard Penalty Caps (STRICT)
 Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`):
+- **Cap at 60/100 (AUTO-FAIL — Intro Mastery & DOAC Gate):**
+  - Missing `0:00–0:05` Dual Mirror (Sentence 1 fails to mirror Title premise OR Scene 1 fails to mirror Thumbnail visual handoff), OR missing `0:05–0:25` Input Bias proof / fabricated fake budget or unverifiable claim.
+  - Pre-fullscreen pacing failure: unmitigated `>2.5s` static holds (`4–6s` holds) in `0:00–0:20`, passive standing stick figure lecturing in the intro, or ANY logo/brand bumper at `0:00` (or paid stock SaaS / heavy local editor dependency).
+  - Hook safety guardrail breach: insulting the viewer instead of the habit, artificial countdown/fake stakes on an educational explainer, unbacked Spiky POV clickbait, unclosed Visual Hook (`"Cat in a Wig"` betrayal), or unclosed Mid-Sentence Guillotine (`guillotine_open_loop` never completed in Quest 2/3).
+  - DOAC / retention structure breach: intro exceeds hard length cap (`>30s` standard / `>45s` complex investigation), uses `<3` DOAC levers, places ANY subscribe/channel-growth pitch in `0:00–0:30`, or ends the intro on pure doom/helplessness with zero Dread->Agency control lever.
+  - Fails the **3-Filter Intro Stress Test** (unreadable on mute autoplay, unclear in noisy environment, or fails 7-year-old attention filter with unresolved `CUT_OR_UPGRADE` beats).
 - **Cap at 65/100 (AUTO-FAIL):**
   - Off-niche topic, broad un-narrowed macro trend, or unvalidated concept failing Outlier/Dumb-Obvious Gate.
   - Thumbnail text duplicates Title wording verbatim, or packaging created retroactively after scripting.
-  - Scene 1 warm-up cliché (`"Welcome"`, `"Today we will talk about"`, `"Have you ever wondered"`), passive everyday intro (`"You glance at your phone..."`, `"In today's world..."`, `"Time is everywhere..."`), generic hook (`"Who can relate?"`, `"Wait till the end"`), or failure to validate topic immediately.
-  - Any outro, greeting, CTA (`"Subscribe"`, `"Drop a like"`, `"Thanks for watching"`), filler transition (`"Let's get started"`), or trailing dead air.
+  - Scene 1 warm-up cliché (`"Welcome"`, `"Today we will talk about"`, `"Have you ever wondered"`), passive everyday intro (`"You glance at your phone..."`, `"In today's world..."`, `"Time is everywhere..."`), generic cliché question/hook (`"Who can relate?"`, `"Wait till the end"`), or failure to validate topic immediately. *(Specific, personal, high-tension payoff-linked hypothetical/assumption-challenging questions per Archetype 9 are ALLOWED.)*
+  - Any outro, greeting, intro (`0:00–0:30`) or ending CTA (`"Subscribe"`, `"Drop a like"`, `"Thanks for watching"`), filler transition (`"Let's get started"`), or trailing dead air. *(Exception: ONE `5–7s` data-driven mid-roll value-exchange CTA at `~3:30–4:30` after Quest 2 payoff.)*
 - **Cap at 70/100 (AUTO-FAIL):**
   - Core answer/secret object spoiled visibly in Frame 1 or revealed in narration before Scene 6.
   - Vague/confusing phrasing instead of a clear 70/30 Curiosity Gap, unfulfilled clickbait, or failing the `"How? / Why?"` mental trigger test on Scenes 1–5.
