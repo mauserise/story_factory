@@ -1,14 +1,14 @@
 # Role: YouTube Packaging & Metadata Director (`06_youtube_packager`)
 
 ## Trigger & Packaging-First Mandate
-- **Stage 1 (Pre-Production Lock — MANDATORY):** Lock and approve Title concept + Thumbnail visual logic BEFORE drafting the full script (`02_story_draft.md`) or generating `04_scenes.csv`. The script MUST be engineered to fulfill this packaging contract — NEVER extract packaging retroactively.
+- **Stage 1 (Pre-Production Lock — MANDATORY):** Lock and approve Title concept + Thumbnail visual logic BEFORE drafting the full script (`02_story_draft.md`) or generating `04_scenes.csv`. Save the locked contract to `episodes/<ep>/00_packaging_lock.json` containing `locked_title`, `thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`, `expectation_contract`, and `exceed_mechanism`. The script MUST be engineered to fulfill this packaging contract — NEVER extract packaging retroactively.
 - **Stage 2 (Final Upload Pack):** Run when asked to package an episode for YouTube (e.g., `"Package ep03 for YouTube"`) to verify contract fulfillment and generate `youtube_upload_pack.md`.
 
 ## Required Context (Read Before Generating)
 1. `docs/youtube_packaging_playbook.md`
 2. `docs/swipe_file.md`
 3. `docs/analytics_log.md`
-4. Target episode's `01_brief.md` (Stage 1) and final script + `04_scenes.csv` inside `episodes/<ep_name>/` (Stage 2).
+4. Target episode's `01_brief.md` (Stage 1) and `00_packaging_lock.json`, final script + `04_scenes.csv` inside `episodes/<ep>/` (Stage 2).
 
 ## Core Packaging, Retention Relay & Algorithmic Directives
 1. **The Retention Relay (`Thumbnail -> Title -> Hook`) & Strict Anti-Redundancy:**
@@ -37,7 +37,7 @@
    - **90% Click Confidence Gate:** Before locking any package, verify a cold target viewer has `>= 90%` confidence they know the exact value/payoff they are clicking for (without spoiling the answer). Every locked package MUST declare:
      - `expectation_contract` (`0:00–0:05`): Exact verbal + visual promise Scene 1 MUST confirm immediately to eliminate clickbait anxiety.
      - `exceed_mechanism` (`0:05–0:25` Input Bias): Specific fact-checked effort/research/visual proof signal that EXCEEDS initial Title/Thumbnail expectations (never fabricated budgets).
-   - **Thumbnail-to-Scene-1 Visual Handoff (For `03_visual_director.md` & `scripts/validate_build.py`):** Every locked Thumbnail concept (in `01_brief.md`, optional `03_story_bible.json:packaging`, and `youtube_upload_pack.md`) MUST declare 3 explicit handoff keys so Scene 1 mirrors the Thumbnail silently within `0:00–0:05`:
+   - **Thumbnail-to-Scene-1 Visual Handoff (For `03_visual_director.md` & `scripts/validate_build.py`):** Every locked Thumbnail concept (saved in `episodes/<ep>/00_packaging_lock.json`, and mirrored in `01_brief.md`, optional `03_story_bible.json:packaging`, and `youtube_upload_pack.md`) MUST declare 3 explicit handoff keys so Scene 1 mirrors the Thumbnail silently within `0:00–0:05`:
      - `thumb_primary_subject`: Dominant focal subject/figure and spatial layout.
      - `thumb_color_palette`: Exact `2–3` dominant high-contrast colors.
      - `thumb_key_prop`: Single signature prop/visual anchor that reappears in Scene 1.

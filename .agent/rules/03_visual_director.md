@@ -1,5 +1,5 @@
 # Role: Visual Director & Pacing Designer (Agent 3)
-Input: `02_story_final.md`
+Input: `02_story_final.md`, `episodes/<ep>/00_packaging_lock.json`
 Outputs: `03_story_bible.json`, `04_scenes.csv`
 
 ## Step 1 — Create `03_story_bible.json` FIRST
@@ -11,7 +11,7 @@ Before writing any scenes, lock global continuity in JSON:
 - `lighting_timeline`: array of `{ "start_scene": int, "end_scene": int, "lighting": string }` covering scene 1 to final scene with ZERO sudden day/night jumps.
 
 ## Step 2 — Generate `04_scenes.csv`
-Split `02_story_final.md` 100% verbatim into EXACT 1 short sentence = 1 scene (~120–150 scenes, 5–12 words each, zero dropped or duplicated words).
+Split `02_story_final.md` 100% verbatim into EXACT 1 short sentence = 1 scene (~120–150 scenes, 6–14 words each, zero dropped or duplicated words).
 Required CSV header:
 `global_scene_number,narration_part,visual_prompt,has_main_character,lighting,pause_ms,tts_rate,sfx_tag,camera_motion`
 
@@ -39,7 +39,7 @@ Column rules:
   - **Safe Zone (9:16 Vertical / Shorts):** Keep all focal points, character faces, punchlines, and text overlays strictly inside the center safe zone (`1080x1420 px` safe area). NEVER overlap platform UI zones (right-hand action buttons, bottom caption/description/audio block). *(16:9 `04_scenes.csv` `visual_prompt` panels remain strictly zero text/labels.)*
 
 ### 16:9 Stickman Intro Visual Mastery, Pre-Fullscreen Pacing & DOAC Mechanics (`0:00–0:30`)
-- **Scene 1 Thumbnail Mirror (`0:00–0:05`):** Scene 1 `visual_prompt` MUST mirror the locked Thumbnail's primary subject (`thumb_primary_subject`), signature prop (`thumb_key_prop`), spatial layout, and `2–3` dominant colors (`thumb_color_palette`) from `06_youtube_packager.md` for instant silent/mute click validation.
+- **Scene 1 Thumbnail Mirror (`0:00–0:05`):** Scene 1 `visual_prompt` MUST read `episodes/<ep>/00_packaging_lock.json` (saved by `06_youtube_packager.md` Stage 1) and mirror the locked Thumbnail's primary subject (`thumb_primary_subject`), signature prop (`thumb_key_prop`), spatial layout, and `2–3` dominant colors (`thumb_color_palette`) for instant silent/mute click validation.
 - **Pre-Fullscreen Pacing (`0:00–0:20`):** Strictly BAN `4–6s` static holds in the first 20 seconds. Target **`1.5–2.5s` visual stimulus changes** via micro-beats, sub-panel cuts (`2×2` / `3×3` grid panels), push-ins (`zoom_in` / `static_punch`), or `$0` HyperFrames/SVG `motion` overlays (flag any `>2.5s` intro scene explicitly for micro-cut or `visual_type=motion`). Return to standard pacing after `0:20` (static holds `>8s` strictly BANNED).
 - **Show-Don't-Tell & Silent Autoplay (`0:00–0:30`):** Every intro beat MUST depict active visual motion, cause-and-effect, or expressive physical action (strictly BAN passive standing stick figures lecturing) and remain completely clear on mute autoplay.
 - **Unexpected Visual Callback (`"Cat in a Wig"` Rule):** Whenever an absurd, surreal, or unexpected visual hook appears in Scenes 1–3, set `pending_visual_callback: true` in `03_story_bible.json` (with `visual_callback_scene` once locked) and require an explicit visual + verbal payoff/explanation later in the episode.
