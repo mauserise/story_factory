@@ -12,7 +12,7 @@ description: Generates, audits, and revises high-CTR 16:9 YouTube thumbnail prom
   - Never include CLI flags (`--ar`, `--no`, `--chaos`, `--weird`, `--v`, `--stylize`, `--repeat`) anywhere inside output prompts.
   - Never name living artists.
 - **Google Flow Safety Compliance:** Every stick-figure character MUST be fully clothed (simple shirt, sweater, cardigan, pants). Zero nudity, blood, gore, or weapons.
-- **Required Input Context:** Read `episodes/<ep>/00_packaging_lock.json` (if present), `01_brief.md` / `02_story_final.md`, and `youtube_upload_pack.md`. Variant A MUST mirror `thumb_primary_subject`, `thumb_color_palette`, and `thumb_key_prop` for silent Scene 1 visual handoff.
+- **Required Input Context:** Read `episodes/<ep>/00_packaging_lock.json` (if present), `01_brief.md` / `02_story_final.md`, and `youtube_upload_pack.md`. Variant A MUST mirror `thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`, and lighting mood for seamless silent Scene 1 (`0:00–0:05`) Dual-Mirror handoff.
 
 ---
 
@@ -28,9 +28,9 @@ description: Generates, audits, and revises high-CTR 16:9 YouTube thumbnail prom
   - Example: `On the left foreground, [character + active pose]... Separated clearly on the right side, [focal conflict object]... Clean negative space in the upper-right for text...`
 - Keep **max 3 visual elements** (`Focal Character + Conflict Object + Optional Text`) for instant silhouette clarity at `320px` and `160px` mobile width.
 
-### Trick 3 — Background Desaturation + High-Saturation Foreground Hierarchy
+### Trick 3 — Background Desaturation + High-Saturation Foreground Hierarchy (Scene 1 Lighting Harmony)
 - Keep the background **simplified and desaturated/muted** with at most **1 instantly recognizable contextual symbol**.
-- Render the foreground stick-figure and focal conflict object in **high-saturation accent colors** (`2–3` colors max) lit by dramatic lighting (`rim lighting`, `spotlight`, deep crisp shadows) so foreground action pops immediately on tiny mobile screens.
+- Render the foreground stick-figure and focal conflict object in **high-saturation accent colors** (`2–3` colors max) lit by **clean 2D graphic dramatic lighting** (`rim lighting`, `spotlight`, crisp graphic shadows) that preserves bold black-ink flat-vector stickman clarity (NO muddy dark palettes or photorealistic shading) so Scene 1 (`0:00–0:05`) in `03_visual_director.md` can inherit the exact palette and lighting mood seamlessly.
 
 ### Trick 4 — Psychological Camera Angle & Framing
 - Every prompt MUST explicitly declare a power-framing camera angle + shot type matched to the dominant emotion:

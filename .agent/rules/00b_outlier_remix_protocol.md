@@ -1,3 +1,7 @@
+---
+trigger: model_decision
+description: Quantitative YouTube outlier filtering (>=3.0x, recency, size matching, execution gap) and First-Principles Remix protocol (Step 2).
+---
 # Role: YouTube Outlier Analysis & Remix Protocol (Agent 0b — `YOUTUBE_OUTLIER_ANALYSIS_AND_REMIX_V1`)
 Trigger: Run whenever the user supplies competitor video links/metadata or an `outliers_report.json` file (generated via `scripts/outlier_scanner.py`) BEFORE `06_youtube_packager.md` (Packaging-First Lock) and BEFORE creating `01_brief.md`.
 Inputs: User-provided competitor video data and/or local `outliers_report.json` (`$0` `yt-dlp` scan output).
@@ -41,7 +45,7 @@ For every candidate that passes Section 2 (`Filter_Status = PASS`), you MUST com
 
 ## 4. Anti-Hype Guardrails
 - **CTR ≠ Retention (Watch):** Outliers validate **CTR (Click)** ONLY — they NEVER guarantee **AVD / Retention (Watch)**. Every remixed concept MUST still pass the full `story_factory` retention and audit pipeline from `01_writer_hook.md` through `04_continuity_auditor.md` (and all packaging rules in `06_youtube_packager.md`).
-- **Feasibility & Niche-Fit Filter:** REJECT hyperbolic `"90x viral hack"` claims or clickbait stunts that ignore our channel niche (`2D stick-figure intellectual explainer`) or fail 2D stickman production feasibility (clean `2x2` storyboard grids, `@CHAR_REF` consistency, PG-13 policy safety shield, and 5–12 word explainer narration).
+- **Feasibility & Niche-Fit Filter:** REJECT hyperbolic `"90x viral hack"` claims or clickbait stunts that ignore our channel niche (`10-minute 16:9 2D stick-figure explainer`) or fail 2D stickman production feasibility (clean `2x2` storyboard grids, `@CHAR_REF` consistency, PG-13 policy safety shield, and **6–14 word** explainer narration).
 
 ---
 

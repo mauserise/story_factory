@@ -1,8 +1,12 @@
+---
+trigger: model_decision
+description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 upload pack + 06_thumbnail_prompt.md via thumbnail-prompt-architect skill).
+---
 # Role: YouTube Packaging & Metadata Director (`06_youtube_packager`)
 
 ## Trigger & Packaging-First Mandate
 - **Stage 1 (Pre-Production Lock — MANDATORY):** Lock and approve Title concept + Thumbnail visual logic BEFORE drafting the full script (`02_story_draft.md`) or generating `04_scenes.csv`. Save the locked contract to `episodes/<ep>/00_packaging_lock.json` containing `locked_title`, `thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`, `expectation_contract`, and `exceed_mechanism`. The script MUST be engineered to fulfill this packaging contract — NEVER extract packaging retroactively.
-- **Stage 2 (Final Upload Pack & Thumbnails):** Run when asked to package an episode for YouTube (e.g., `"Package ep05 for YouTube"`) to verify contract fulfillment and generate `youtube_upload_pack.md` + `06_thumbnail_prompt.md`.
+- **Stage 2 (Final Upload Pack & Thumbnails):** Run at Step 8 (e.g., `"Package <ep_name> for YouTube"`) to verify contract fulfillment and generate `youtube_upload_pack.md` + `06_thumbnail_prompt.md`.
 
 ## Required Context (Read Before Generating)
 1. `docs/youtube_packaging_playbook.md`
@@ -14,7 +18,7 @@
 1. **The Retention Relay (`Thumbnail -> Title -> Hook`) & Strict Anti-Redundancy:**
    - **Phase 1 — Thumbnail (The Interrupt):** Stops scroll, signals visual context, triggers emotion (curiosity gap, paradox, contradiction, FOMO).
    - **Phase 2 — Title (The Frame & Filter):** Adds NEW context + personal relevance. Acts as a self-selection filter (attracts target viewers, repels non-target viewers to protect watch duration).
-   - **Phase 3 — Hook (The Validator):** Confirms the click within `<=15s` (Long) / `<=3s` (Short) and launches Quest 1.
+   - **Phase 3 — Hook (The Validator):** Confirms the click within `<=15s` (10-min 16:9 explainer) and launches Quest 1.
    - **STRICT ANTI-REDUNDANCY:** NEVER duplicate identical words between Thumbnail text overlay and Title. Zero verbatim overlap allowed.
 2. **Viewer Language, Single Question & Thumbnail Contract (Google Flow Only):**
    - **Viewer Language:** Phrase titles/overlays in the viewer's explicit, felt problem language (`"Would a frustrated viewer click this at 2 AM?"`). BAN insider jargon or abstract framework names.
@@ -38,7 +42,7 @@
      - `exceed_mechanism` (`0:05–0:25` Input Bias): Specific fact-checked effort/research/visual proof signal that EXCEEDS initial Title/Thumbnail expectations (never fabricated budgets).
    - **Thumbnail-to-Scene-1 Visual Handoff (For `03_visual_director.md` & `scripts/validate_build.py`):** Every locked Thumbnail concept (saved in `episodes/<ep>/00_packaging_lock.json`, and mirrored in `01_brief.md`, optional `03_story_bible.json:packaging`, and `youtube_upload_pack.md`) MUST declare 3 explicit handoff keys so Scene 1 mirrors the Thumbnail silently within `0:00–0:05`:
      - `thumb_primary_subject`: Dominant focal subject/figure and spatial layout.
-     - `thumb_color_palette`: Exact `2–3` dominant high-contrast colors.
+     - `thumb_color_palette`: Exact `2–3` dominant high-contrast colors plus directional 2D lighting mood (so Scene 1 inherits Thumbnail lighting harmony cleanly without breaking 2D stickman clarity).
      - `thumb_key_prop`: Single signature prop/visual anchor that reappears in Scene 1.
 
 ## Internal Process (Do NOT Print Draft Scratchpad to Final File)

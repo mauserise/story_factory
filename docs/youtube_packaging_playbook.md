@@ -1,5 +1,5 @@
-# YouTube Packaging Playbook (2D Stick-Figure Explainer)
-Last Updated: 2026-12-06
+# YouTube Packaging Playbook (10-Min 16:9 2D Stick-Figure Explainer)
+Last Updated: 2026-12-08
 
 ## 1. Core Algorithm Reality
 - Optimize strictly for **CTR (Click-Through Rate)**, **First 30s Retention**, and **AVD (Average View Duration)**.
@@ -8,12 +8,12 @@ Last Updated: 2026-12-06
 ## 2. Title + Thumbnail Synergy (DO / DON'T)
 - **DO:** Create a Curiosity Gap. The title raises a tension/question; the thumbnail shows the visual proof, contrast, or consequence.
 - **DO:** Keep Titles between **45–60 characters** so they never truncate on mobile.
-- **DO:** Limit Thumbnail text to **0–4 punchy words** (large, high-contrast, readable at 160px width).
+- **DO:** Limit Thumbnail text to **0–3 punchy words** (0 preferred; large, high-contrast, readable at 160px width).
 - **DON'T:** Never repeat the exact same words in both the Title and the Thumbnail.
-- **DON'T:** Never use generic academic titles ("The History of Clocks"). Use tension, paradox, or hidden mechanisms ("How One Wrong Clock Sank an Entire Fleet").
+- **DON'T:** Never use generic academic titles (`"The History of Everyday Pricing"`). Use tension, paradox, or hidden mechanisms (`"Why One Hidden Clause Quietly Doubles Your Bill"`).
 
 ## 3. Promise → Payoff Alignment
-- The opening 15 seconds of the script (`01_writer_hook.md`) must directly validate the Title's promise.
+- Scene 1 (`0:00–0:05`) must verbally and visually mirror the Title and Thumbnail (including palette & directional lighting mood), and the opening 15 seconds (`01_writer_hook.md`) must directly validate the Title's promise.
 - If the title promises a specific mystery or failure, do not open with broad background history.
 
 ## 4. Description, Chapters & Tags

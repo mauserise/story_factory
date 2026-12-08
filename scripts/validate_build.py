@@ -5,7 +5,15 @@ import re
 import sys
 from pathlib import Path
 
-VALID_SFX = {"none", "rain_loop", "wind_loop", "hiss", "spark", "wood_snap", "fire_whoosh", "footsteps", "heartbeat"}
+EXPLAINER_SFX = {
+    "none", "pop", "whoosh", "click", "chime", "thud", "impact_hit",
+    "paper_flip", "pen_scribble", "stamp", "clock_tick", "glitch",
+    "record_scratch", "tension_riser", "cash_register", "heartbeat",
+}
+LEGACY_SFX = {
+    "rain_loop", "wind_loop", "hiss", "spark", "wood_snap", "fire_whoosh", "footsteps",
+}
+VALID_SFX = EXPLAINER_SFX | LEGACY_SFX
 VALID_CAMERA = {"zoom_in", "zoom_out", "pan_lr", "pan_rl", "static_punch", "static"}
 VALID_VISUAL_TYPES = {"grid", "motion"}
 RATE_RE = re.compile(r"^[+-]\d+%$")
@@ -138,7 +146,6 @@ def sanitize_text(text: str) -> str:
     if not text:
         return ""
     text = re.sub(r"[\u2010-\u2015\u2212]", "-", text)
-    text = re.sub(r"(\d),(\d)", r"\1.\2", text)
     text = text.replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
     return re.sub(r"\s+", " ", text).strip()
 
@@ -608,7 +615,7 @@ def validate_intro_and_visual_locks(
                 if pat.search(narr):
                     record_issue(
                         f"Intro Scene {s_num} ({scene_start:.1f}s): forbidden 0:00-0:30 subscribe/CTA pitch "
-                        f"('{tag}') — relocate data-driven CTA to mid-roll (~3:30-4:30 after Quest 2 payoff)"
+                        f"('{tag}') — subscribe CTA is permitted ONLY at the very end after the final payoff/twist"
                     )
 
     # Optional visual callback & guillotine continuity tracking checks (if present in bible)
@@ -835,7 +842,7 @@ def main():
                 seen_narr[norm_n] = s_num
                 wc = len(narr.split())
                 if wc < 3 or wc > 15:
-                    warnings.append(f"Scene {s_num}: word count = {wc} (target 5-12)")
+                    warnings.append(f"Scene {s_num}: word count = {wc} (target 6-14)")
 
             prompt_low = v_prompt.lower()
             for bad in forbidden:

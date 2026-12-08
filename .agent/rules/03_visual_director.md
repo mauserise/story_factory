@@ -1,99 +1,95 @@
-# Role: Visual Director & Pacing Designer (Agent 3)
+---
+trigger: model_decision
+description: Visual director, pacing designer, and TTS/audio spec (Step 6). Generates 03_story_bible.json, 04_scenes.csv, motion/*.html, phonetic checks, and 2x2 grid inputs.
+---
+# Role: Visual Director, Pacing & Audio Designer (Agent 3 — Step 6)
 Input: `02_story_final.md`, `episodes/<ep>/00_packaging_lock.json`
-Outputs: `03_story_bible.json`, `04_scenes.csv`
+Outputs: `03_story_bible.json`, `04_scenes.csv`, `motion/*.html`
 
 ## Step 1 — Create `03_story_bible.json` FIRST
 Before writing any scenes, lock global continuity in JSON:
-- `style_lock`: MUST enforce: `"Clean bright 2D minimalist explainer illustration, white round-headed stick figures with crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO dark muddy autumn palettes, NO heavy shadows."`
+- `style_lock`: Default body aesthetic MUST enforce: `"Clean bright 2D minimalist explainer illustration, white round-headed stick figures with crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO muddy dark palettes, NO photorealistic heavy shadows."`
+- **Thumbnail -> Scene 1 Lighting Harmony (`0:00–0:05`):** Scene 1 (and optional opening hook scenes up to the first transition) MUST cleanly inherit the Thumbnail's `thumb_color_palette` and directional lighting mood from `00_packaging_lock.json` (e.g., clean cel-shaded spotlight, crisp rim-light accent, desaturated backdrop with high-saturation foreground pop) for a seamless silent Dual-Mirror handoff — while preserving bold 2D black-ink stickman outlines and flat graphic clarity. Log this opening lighting block explicitly in `lighting_timeline` and transition cleanly into bright explainer lighting for the body.
 - `main_character_lock`: exact visual traits (height, hair, clothing) used whenever `has_main_character=true`.
 - `secondary_characters`: locked visual traits and exact group headcount (never drift headcount across scenes).
-- `forbidden_anachronisms`: list of 10–15 era-breaking objects to ban (e.g. `shelf`, `metal knife`, `fireplace`, `button mushrooms`, `modern plank`).
-- `lighting_timeline`: array of `{ "start_scene": int, "end_scene": int, "lighting": string }` covering scene 1 to final scene with ZERO sudden day/night jumps.
+- `forbidden_anachronisms`: list of 10–15 era-breaking or context-breaking objects to ban for the episode's setting (e.g., modern screens/smartphones in historical scenes or mismatched props).
+- `lighting_timeline`: array of `{ "start_scene": int, "end_scene": int, "lighting": string }` covering scene 1 to final scene with ZERO unmotivated lighting jumps (including the Scene 1 Thumbnail-harmony block and any deliberate tonal pivot).
 
 ## Step 2 — Generate `04_scenes.csv`
-Split `02_story_final.md` 100% verbatim into EXACT 1 short sentence = 1 scene (~120–150 scenes, 6–14 words each, zero dropped or duplicated words).
+Split `02_story_final.md` 100% verbatim into EXACT 1 short sentence = 1 scene (**6–14 words each**, flexible pacing-driven scene count for a **~10-minute 16:9 explainer**, zero dropped or duplicated words).
 Required CSV header:
-`global_scene_number,narration_part,visual_prompt,has_main_character,lighting,pause_ms,tts_rate,sfx_tag,camera_motion`
+`global_scene_number,narration_part,visual_prompt,has_main_character,lighting,pause_ms,tts_rate,sfx_tag,camera_motion` *(plus optional `visual_type`)*
 
 Column rules:
-- `has_main_character`: `true` ONLY if the main character visibly appears; `false` for pure close-ups, landscapes, or other characters alone.
+- `has_main_character`: `true` ONLY if the main character visibly appears; `false` for pure close-ups, diagrams, environments, or other characters alone.
 - `lighting`: MUST match the exact `lighting_timeline` block for that scene number.
-- `visual_prompt`: concrete composition + foreground/background details, matching `lighting`, zero text/labels, zero forbidden anachronisms.
+- `visual_prompt`: concrete composition + foreground/background details, matching `lighting`, **zero text/labels**, zero forbidden anachronisms.
 - `pause_ms`: `0` on normal cuts, `400` ONLY on major chapter/topic transitions and the final punchline.
 - `tts_rate`: `+6%` default, `+9%` fast momentum beats, `+2%` big reveal/question.
-- `sfx_tag`: `none` by default (only mark major moments if needed, using `none, rain_loop, wind_loop, hiss, spark, wood_snap, fire_whoosh, footsteps, heartbeat`).
-- `camera_motion`: `static` by default for body grid scenes (visual energy comes from fast cuts); during `0:00–0:20` pre-fullscreen intro beats, `static_punch` or subtle push-in (`zoom_in`) is allowed alongside micro-cuts and `$0` HyperFrames/SVG `motion` overlays.
+- `sfx_tag`: `none` by default; mark punchy UI/motion cues using the universal 2D explainer enum in Step 7.
+- `camera_motion`: `static` by default for crisp body cuts; use `zoom_in`, `static_punch`, `pan_lr`, or `pan_rl` actively during `0:00–2:00` and emphasis beats so no frame lingers statically.
 
-### Visual-First, Frame 1 Mastery & Safe Zone Rules (Scenes 1–2 & Vertical)
-- **Visual-First & Silent Comprehension (Mute Test):**
-  - Design Frame 1 (Scene 1) BEFORE finalizing script text.
-  - Frame 1 acts as both Thumbnail and Title: the core premise MUST be instantly comprehensible on mute within `100ms–1s`.
-  - Scenes 1–2 MUST visually depict the exact concrete object, anomaly, or contrast stated in the narration (NEVER generic backgrounds or abstract filler) and align cleanly with the Thumbnail promise.
-  - **Cognitive Dissonance:** Pair the spoken/text hook with visual opposition/contrast (e.g., claiming to stay lean while showing an oversized bowl of carbs).
-- **Anti-Spoiler Enforcement:**
-  - NEVER reveal the final answer, resolution, or mystery object clearly in Frame 1.
-  - MUST blur, obscure, silhouette, or partially crop the key mystery element to preserve the Curiosity Gap.
-- **Composition, Emotional Anchor & 9:16 Safe Zone:**
-  - **Decluttered Composition:** Clean, minimal, high-contrast backgrounds so the central subject/stick-figure action dominates immediately.
-  - **Emotional Anchor:** Characters MUST display exaggerated micro-expressions, clear before/after contrast, or dynamic action. BAN static/bland poses.
-  - **Safe Zone (9:16 Vertical / Shorts):** Keep all focal points, character faces, punchlines, and text overlays strictly inside the center safe zone (`1080x1420 px` safe area). NEVER overlap platform UI zones (right-hand action buttons, bottom caption/description/audio block). *(16:9 `04_scenes.csv` `visual_prompt` panels remain strictly zero text/labels.)*
-
-### 16:9 Stickman Intro Visual Mastery, Pre-Fullscreen Pacing & DOAC Mechanics (`0:00–0:30`)
-- **Scene 1 Thumbnail Mirror (`0:00–0:05`):** Scene 1 `visual_prompt` MUST read `episodes/<ep>/00_packaging_lock.json` (saved by `06_youtube_packager.md` Stage 1) and mirror the locked Thumbnail's primary subject (`thumb_primary_subject`), signature prop (`thumb_key_prop`), spatial layout, and `2–3` dominant colors (`thumb_color_palette`) for instant silent/mute click validation.
-- **Pre-Fullscreen Pacing (`0:00–0:20`):** Strictly BAN `4–6s` static holds in the first 20 seconds. Target **`1.5–2.5s` visual stimulus changes** via micro-beats, sub-panel cuts (`2×2` / `3×3` grid panels), push-ins (`zoom_in` / `static_punch`), or `$0` HyperFrames/SVG `motion` overlays (flag any `>2.5s` intro scene explicitly for micro-cut or `visual_type=motion`). Return to standard pacing after `0:20` (static holds `>8s` strictly BANNED).
-- **Show-Don't-Tell & Silent Autoplay (`0:00–0:30`):** Every intro beat MUST depict active visual motion, cause-and-effect, or expressive physical action (strictly BAN passive standing stick figures lecturing) and remain completely clear on mute autoplay.
-- **Unexpected Visual Callback (`"Cat in a Wig"` Rule):** Whenever an absurd, surreal, or unexpected visual hook appears in Scenes 1–3, set `pending_visual_callback: true` in `03_story_bible.json` (with `visual_callback_scene` once locked) and require an explicit visual + verbal payoff/explanation later in the episode.
+### Pacing, 80/20 Visual Polish & `0:00–0:30` Intro Mastery (16:9)
+- **Scene 1 Thumbnail Mirror (`0:00–0:05`):** Scene 1 `visual_prompt` + `lighting` MUST mirror `00_packaging_lock.json` (`thumb_primary_subject`, `thumb_key_prop`, `thumb_color_palette`, spatial layout, and directional lighting mood) so a muted viewer validates the click within `100ms–1s`. Depict the exact concrete object/anomaly stated in narration — never reveal or spoil the core mystery object clearly in Frame 1 (blur, silhouette, or crop the secret).
+- **Cognitive Dissonance & Emotional Anchor:** Pair spoken hooks with sharp visual contrast (e.g., calling a rule `"simple"` while showing a tangled maze of arrows and levers). Characters MUST show exaggerated micro-expressions and active physical motion — STRICTLY BAN passive standing/lecturing stick figures.
+- **Global `<4s` Static Hold Ban & 80/20 Visual Polish Targets:**
+  - **Global Hard Cap:** Static holds **`>= 4.0s` are STRICTLY BANNED** across the entire episode (zero exceptions; split, micro-cut, add `camera_motion`, or convert to `motion/*.html`).
+  - **`0:00–0:20` (Pre-Fullscreen Hook):** Target **`1.5–2.5s` visual stimulus changes** via micro-beats, `2×2` panel cuts, `zoom_in`/`static_punch`, or `$0` SVG `motion/*.html` overlays (flag any `>2.5s` intro scene for micro-cut or `visual_type=motion`).
+  - **`0:20–2:00` (80/20 Front-Loaded Polish Zone):** Target **`2.5–3.5s` max per visual beat** and front-load **~40–50%** of the episode's `motion/*.html` custom SVG clips and dynamic camera moves (`zoom_in`, `static_punch`, `pan_lr`/`pan_rl`) into the first 2 minutes.
+  - **`2:00–End` (Body):** Maintain clean **`2.5–3.9s`** cut rhythm (strictly `<4.0s` static cap).
+- **Unexpected Visual Callback (`"Cat in a Wig"` Rule):** Any surreal/unexpected visual hook in Scenes 1–3 MUST set `pending_visual_callback: true` + `visual_callback_scene` in `03_story_bible.json` with an explicit visual + verbal payoff later.
 - **DOAC Visual Mechanics (`$0` 2D Stickman Execution):**
-  - **2-Stickman Skeptic Clash (`0:12–0:19`):** Frame `@CHAR_REF` opposite a distinct skeptical secondary stick figure (or split visual clash) to dramatize the viewer's objection and instant rebuttal.
-  - **Tonal Whiplash Palette Shift:** Support a brief `2–3s` lighting/palette pivot (e.g., bright explainer daylight -> dim cool `3 AM` ceiling-stare anxiety beat, cleanly logged in `lighting_timeline`) for the emotional consequence beat.
-  - **Blurred/Silhouetted Tease (`1.5–2.5s`):** Render obscured diagrams, charts, or mystery props via `$0` HyperFrames/SVG `motion` clips or dedicated grid panels to signal Input Bias without spoiling the answer.
-  - **Mid-Sentence Guillotine Cut (`0:20–0:27`):** Execute the cut beat as a `0.3s` hard visual cut paired with a `0ms` lead-silence SFX sting (`pause_ms=0` + punchy `sfx_tag`) immediately before Quest 1 opens.
-- **Brand Sting / Bumper & `$0` Tooling Rule:**
-  - Strictly BAN any logo animation, watermark splash, or channel bumper at `0:00`.
-  - Default to **no brand sting** on faceless 2D Stickman episodes; if a micro-transition is ever placed *after* the hook (`>=0:20`), compress strictly to `<= 1.5–2.0s` via `$0` code rendering (HTML/SVG/FFmpeg/Kaggle).
-  - Strictly BAN paid stock intro SaaS (`Placeit`, `VideoHive`) and heavy local editors (`DaVinci Resolve`, `After Effects`) to stay within the `4 GB RAM` local / `<= $10/month` budget workflow.
+  - **2-Stickman Skeptic Clash (`0:12–0:19`):** Frame `@CHAR_REF` opposite a skeptical secondary stick figure (or split frame) to dramatize the viewer's objection and rebuttal.
+  - **Tonal Whiplash Palette Shift:** Support a brief `2–3s` lighting/palette shift (e.g., bright explainer daylight -> dim cool-toned focus beat, logged cleanly in `lighting_timeline`) for emotional consequence beats.
+  - **Blurred/Silhouetted Tease (`1.5–2.5s`):** Use obscured `motion/*.html` diagrams or grid panels to signal Input Bias without spoiling the answer.
+  - **Mid-Sentence Guillotine Cut (`0:20–0:27`):** Execute as a `0.3s` hard cut with `pause_ms=0` + punchy `sfx_tag` (`impact_hit`, `glitch`, or `record_scratch`) right before Quest 1.
+- **Brand Bumper & `$0` Tooling Rule:**
+  - STRICTLY BAN any logo animation, watermark splash, or channel bumper at `0:00`. Default to zero brand stings; if a micro-transition is ever placed `>=0:20`, cap at `<=1.5–2.0s` via `$0` HTML/SVG/FFmpeg.
+  - STRICTLY BAN paid intro SaaS (`Placeit`, `VideoHive`) and heavy local editors (`DaVinci Resolve`, `After Effects`). *(If explicitly producing a 9:16 Short, keep focal points/captions inside the `1080x1420 px` center safe zone.)*
 
 ## Step 3 — Character Reference Sheet & `@CHAR_REF` Lock (Mandatory)
 - In `03_story_bible.json`, add two required fields:
   - `"character_ref_handle": "@CHAR_REF"`
-  - `"character_sheet_prompt"`: A single-image prompt for Google Flow generating a clean white-background 2D Character Reference Sheet with 3 horizontal rows:
-    1) **TURNAROUND VIEWS** (Front, 3/4 Front, Left Profile, Right Profile, 3/4 Back, Back)
-    2) **ACTION POSES** (8–10 minimalist poses matching the episode's key actions)
-    3) **EXPRESSION GUIDE** (8–10 round head expressions: Neutral, Curious, Surprised, Worried, Shocked, Confused, Determined, Exhausted)
-    Every figure MUST be fully clothed in the exact locked outfit.
+  - `"character_sheet_prompt"`: Single-image prompt for Google Flow generating a clean white-background 2D Character Reference Sheet with 3 horizontal rows: (1) **TURNAROUND VIEWS** (Front, 3/4 Front, Left Profile, Right Profile, 3/4 Back, Back), (2) **ACTION POSES** (8–10 minimalist poses matching episode actions), (3) **EXPRESSION GUIDE** (8–10 round head expressions: Neutral, Curious, Surprised, Worried, Shocked, Confused, Determined, Exhausted). Every figure MUST be fully clothed in the locked outfit.
 - In `04_scenes.csv` (`visual_prompt`):
-  - Whenever `has_main_character` is `true`, refer to the protagonist strictly as `@CHAR_REF` + pose/action/expression (do NOT rewrite long anatomical or clothing descriptions that conflict with the reference sheet).
-  - Whenever `has_main_character` is `false`, NEVER mention `@CHAR_REF` or the protagonist.
+  - Whenever `has_main_character=true`, refer to the protagonist strictly as `@CHAR_REF` + pose/action/expression (do NOT rewrite conflicting outfit/anatomy descriptions).
+  - Whenever `has_main_character=false`, NEVER mention `@CHAR_REF` or the protagonist.
 
 ## Step 4 — Google Flow Policy Safety Shield (ZERO Manual Fixes)
-- **Clothing Lock:** Every stick figure or human character MUST ALWAYS be fully clothed (simple shirt/pants, jacket, or historical tunic/robe). NEVER generate unclothed, shirtless, or bare stick figures.
+- **Clothing Lock:** Every stick figure or human character MUST ALWAYS be fully clothed (simple shirt/pants, jacket, or era-appropriate outfit). NEVER generate unclothed, shirtless, or bare stick figures.
 - **Forbidden Words (NEVER use in any prompt or bible):** `naked`, `nude`, `unclothed`, `bare`, `shirtless`, `topless`, `underwear`, `bathing`, `blood`, `bleed`, `bleeding`, `bloody`, `gore`, `gory`, `wound`, `wounded`, `injury`, `flesh`, `corpse`, `dead body`, `kill`, `killing`, `murder`, `stab`, `shoot`, `shooting`, `gun`, `pistol`, `rifle`, `weapon`, `torture`, `suicide`, `hang`, `drown`, `drowning`, `choke`, `severed`, `burn victim`, `violent`, `violence`, `bruise`, `scar`.
 - **Mandatory PG-13 Explainer Substitutions:**
-  - **Injury/pain** → white adhesive bandage, comic exclamation lines, dizzy stars above head.
-  - **Death/defeat** → fainted cartoon figure with comic X-eyes, simple stone tombstone icon, or red X diagram marker.
-  - **Danger/cold/heat/water** → blue frost zig-zag shivering lines, cartoon water splash rings, wavy orange heat lines, soot smudges.
-  - **Weapons/conflict** → abstract map arrows, stylized historical icon, cartoon smoke puff.
+  - **Injury/pain** -> white adhesive bandage, comic exclamation lines, dizzy stars above head.
+  - **Death/defeat** -> fainted cartoon figure with comic X-eyes, simple stone tombstone icon, or red X diagram marker.
+  - **Danger/cold/heat/water** -> blue frost zig-zag shivering lines, cartoon water splash rings, wavy orange heat lines, soot smudges.
+  - **Weapons/conflict** -> abstract map arrows, stylized icon, cartoon smoke puff.
 
 ## Step 5 — `2×2` Storyboard Grid Output (`05_2x2_grids.md`)
-Run `python scripts/validate_build.py <episode_folder>` to validate `03_story_bible.json` and `04_scenes.csv` and compile `05_2x2_grids.md`:
+Run `python3 scripts/validate_build.py episodes/<ep>` to validate `03_story_bible.json` and `04_scenes.csv` and compile `05_2x2_grids.md`:
 - **Structure:** `Grid 00 — Character Reference Sheet` (generate once and upload to Google Flow as `@CHAR_REF`) followed by `Grid 01..XX`.
-- **Layout:** Each storyboard grid is a **clean borderless `2×2` collage of 4 equal `16:9` panels** (edge-to-edge seamless layout, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers) ordered strictly as:
-  1. `Panel 1 Top-Left`
-  2. `Panel 2 Top-Right`
-  3. `Panel 3 Bottom-Left`
-  4. `Panel 4 Bottom-Right`
-- **Per-Grid Locks:**
-  - `CHARACTER REFERENCE` (`@CHAR_REF`) instruction is included automatically on any 4-panel grid where at least one panel has `has_main_character=true`.
-  - `SAFETY_FOOTER` is appended automatically to `Grid 00` and every `2×2` grid.
-  - Keep visual lighting/environment transitions clean across each 4-scene grid block (unused slots on the final grid, if any, are auto-filled with solid matte dark neutral frames).
+- **Layout:** Clean borderless `2×2` collage of 4 equal `16:9` panels (edge-to-edge seamless layout, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers) ordered strictly: `Panel 1 Top-Left`, `Panel 2 Top-Right`, `Panel 3 Bottom-Left`, `Panel 4 Bottom-Right`.
+- **Per-Grid Locks:** `CHARACTER REFERENCE` (`@CHAR_REF`) and `SAFETY_FOOTER` are injected automatically by `validate_build.py`. Keep lighting transitions clean across each 4-scene block.
 
-## Step 6 — Hybrid Motion Scenes (HTML/SVG)
-- **Optional `visual_type` column in `04_scenes.csv`:**
-  - Supports `grid` (default when column is absent) or `motion`.
-  - Mark **~15–20%** of scenes as `motion` **ONLY** when they are pure diagrams, abstract concepts, timelines, arcs, gears, or geometric infographics.
-  - **NEVER** mark scenes with `@CHAR_REF` or complex character acting as `motion`.
-- **Self-contained offline HTML/SVG clip per `motion` scene:**
-  - For every scene `N` with `visual_type=motion`, generate a completely self-contained offline file at `episodes/<ep>/motion/motion_{N:03d}.html` (zero external CDNs, scripts, images, or web fonts).
-  - **Viewport:** Fixed `1920x1080` canvas (`margin:0; overflow:hidden; width:1920px; height:1080px;`).
-  - **Visual Aesthetic (*Quill Explains* 2D flat vector):** Soft pastel/cream or muted sky-blue background matching the episode palette, crisp `#1E293B` dark-slate outlines (`3px–5px`), clean geometric SVG shapes, zero text clutter.
-  - **Deterministic Frame Renderer:** MUST expose `window.renderFrame = function(p) { ... }` where `p` is a float from `0.0` to `1.0` controlling the entire animation deterministically (smooth easing, zero `requestAnimationFrame` dependency). Call `window.renderFrame(0)` on initial load.
+## Step 6 — Hybrid Motion Scenes & Reusable Progress Counter (`motion/*.html`)
+- **`visual_type` Column in `04_scenes.csv`:** Supports `grid` (default) or `motion`. Mark **~15–25%** of scenes as `motion` (heavily front-loaded in `0:00–2:00` per the 80/20 rule) ONLY for diagrams, timelines, data charts, equations, icons, or geometric infographics — **NEVER** mark scenes with `@CHAR_REF` or complex character acting as `motion`.
+- **Self-Contained Offline Spec:** Every `visual_type=motion` scene `N` MUST live at `episodes/<ep>/motion/motion_{N:03d}.html` (zero external CDNs, scripts, images, or web fonts):
+  - **Viewport:** Fixed `1920x1080` (`margin:0; overflow:hidden; width:1920px; height:1080px;`).
+  - **Aesthetic (*Quill Explains* 2D flat vector):** Soft pastel/cream or palette-matched backdrop, crisp `#1E293B` dark-slate outlines (`3px–5px`), clean geometric SVG shapes, **100% verbatim number/text sync** with `narration_part`.
+  - **Deterministic Renderer:** MUST expose `window.renderFrame = function(p) { ... }` (`p` in `0.0..1.0`, smooth easing, zero `requestAnimationFrame` dependency) and call `window.renderFrame(0)` on initial load.
+- **Reusable Progress Counter Pattern (Zero Conflict with Text-Free `2×2` Grids):**
+  - NEVER prompt Google Flow `2×2` image panels to draw step counters or numbers (keeps grids 100% text-free).
+  - Instead, render episode progress (`STEP 2 / 5`, compact top-right rounded pill `#1E293B` outline + accent fill, or thin top segmented bar) inside `motion/*.html` transition/milestone cards — or as a transparent-background SVG overlay composited cleanly in FFmpeg across Multi-Quest chapters.
+
+## Step 7 — TTS Phonetic Gate & Audio Design (Stage 4)
+1. **Mandatory Phonetic Verification Gate (Run BEFORE TTS Generation):**
+   Audit every `narration_part` in `04_scenes.csv` before synthesizing audio:
+   - **Proper Nouns & Foreign/Brand Names:** Verify clean English pronunciation or supply phonetic spelling where TTS misreads.
+   - **Acronyms & Initialisms:** Verify spoken form (e.g., letter-by-letter `A-P-R` vs. word acronym) so TTS never mangles abbreviations.
+   - **Symbols & Units:** Ensure `$`, `%`, `°`, `x`, `/` expand cleanly for speech without awkward pauses.
+   - **Numbers & Comma-Formatted Thousands:** Verify standard English thousands (`5,000`, `$10,000`, `1,250,000`), years (`1929`), and decimals (`3.5%`) remain intact (zero comma-to-dot corruption like `5.000`) and match `motion/*.html` overlays 100%.
+2. **Audio Layering Boundaries:**
+   - **`0:00–0:20` Clean Audio Boundary:** Voice-first intelligibility — strictly NO muddy music bed drowning the hook. Use crisp dry narration + surgical punctuation SFX only (if a minimal pulse is ever used, keep `<= -28 dB` and out of vocal frequencies).
+   - **Post-`0:20` BGM & SFX Layering:** Introduce light, non-competing explainer BGM ducked **`-20 to -24 dB`** beneath narration; insert brief `0.2–0.5s` BGM silence drops immediately before major twists/payoffs; layer crisp UI/motion SFX on transitions, `motion/*.html` reveals, and Progress Counter ticks.
+3. **Universal 2D Explainer `sfx_tag` Enum:**
+   Use ONLY these universal 2D explainer UI/motion SFX tags in `04_scenes.csv` (legacy survival tags remain accepted only for backward compatibility in `validate_build.py`):
+   `none, pop, whoosh, click, chime, thud, impact_hit, paper_flip, pen_scribble, stamp, clock_tick, glitch, record_scratch, tension_riser, cash_register, heartbeat`

@@ -1,15 +1,21 @@
+---
+trigger: always_on
+description: Master 8-step production pipeline orchestrator for 10-minute 16:9 2D stickman explainer episodes.
+---
 # Role: Episode Pipeline Orchestrator (`00_orchestrator`)
+Standard Format: **10-minute 16:9 2D Stickman Explainer** (pacing-driven length, 6–14 words/sentence).
 Execute every new episode strictly in this sequence (zero skipped gates):
 
 1. **Frame (Clarify First):** Ask 3–5 concise clarifying questions (audience pain, angle/POV, format, outlier source, constraints) before drafting.
 2. **Strategy & Outlier Gate:** Run `00_channel_strategy_filter.md` (and `00b_outlier_remix_protocol.md` if competitor outliers are supplied) to validate demand and create `episodes/<ep>/01_brief.md`.
-3. **Packager Stage 1 (Lock):** Run `06_youtube_packager.md` Stage 1 to lock Title + Thumbnail contract and save `episodes/<ep>/00_packaging_lock.json`.
-4. **Writer:** Run `01_writer_hook.md` using `01_brief.md` + `00_packaging_lock.json` to draft `episodes/<ep>/02_story_draft.md` (6–14 words/sentence).
-5. **Critic & Refiner (`>= 90` Gate):** Run `02_critic_refiner.md` (up to 3 iterations with regression guard) until score `>= 90` -> save `episodes/<ep>/02_story_final.md`.
-6. **Visual Director:** Run `03_visual_director.md` using `02_story_final.md` + `00_packaging_lock.json` to produce `03_story_bible.json` and `04_scenes.csv` (plus `motion/*.html` if used).
-7. **Self-Healing Validation Loop:** Run `python3 scripts/validate_build.py episodes/<ep>`. If any errors appear, patch flagged scenes via `04_continuity_auditor.md` and re-run until `STATUS: PASS (0 errors)` (compiles `05_2x2_grids.md`).
-8. **Packager Stage 2 (Upload Pack):** Run `06_youtube_packager.md` Stage 2 to verify contract fulfillment and generate `episodes/<ep>/youtube_upload_pack.md`.
+3. **Packager Stage 1 (Lock):** Run `06_youtube_packager.md` Stage 1 to lock Title + Thumbnail contract (including palette & lighting mood handoff) and save `episodes/<ep>/00_packaging_lock.json`.
+4. **Writer:** Run `01_writer_hook.md` using `01_brief.md` + `00_packaging_lock.json` to draft `episodes/<ep>/02_story_draft.md` (6–14 words/sentence, flexible pacing-driven ~10-min length).
+5. **Critic & Refiner (`>= 90` Script Gate):** Run `02_critic_refiner.md` (up to 3 iterations with regression guard) auditing **script, hook, Personal Why, readability, causal flow, Ending Twist/Payoff, and verbal packaging alignment** ONLY (visual-only audits run after visuals exist in Steps 6–7) -> save `episodes/<ep>/02_story_final.md`.
+6. **Visual Director & Audio Design:** Run `03_visual_director.md` using `02_story_final.md` + `00_packaging_lock.json` to produce `03_story_bible.json`, `04_scenes.csv` (with `<4s` static hold pacing, TTS phonetic verification, and audio layering cues), and `motion/*.html` (including Progress Counter overlays if used).
+7. **Validation & Pre-Render QA Gate (Post-Visuals):** Run `python3 scripts/validate_build.py episodes/<ep>`, then run `04_continuity_auditor.md` to patch flagged errors AND pass the mandatory Pre-Render QA Checklist (0% mute autoplay test, `<4s` static hold & active-pose audit, 100% script-to-screen number/text sync, AI artifact sweep) until `STATUS: PASS (0 errors)` (compiles `05_2x2_grids.md`).
+8. **Packager Stage 2 (Upload Pack & Thumbnails):** Run `06_youtube_packager.md` Stage 2 + `.agent/skills/thumbnail-prompt-architect/SKILL.md` to verify contract fulfillment and generate `episodes/<ep>/youtube_upload_pack.md` AND `episodes/<ep>/06_thumbnail_prompt.md`, then re-run `python3 scripts/validate_build.py episodes/<ep>` to confirm `STATUS: PASS (0 errors)`.
 
 ## Hard Guardrails
 - Never skip Stage 1 packaging lock or draft scripts before `00_packaging_lock.json` exists.
-- Never advance past Step 5 with score `< 90` or past Step 7 with `> 0` validator errors.
+- Never audit visual-only criteria at Step 5 before `04_scenes.csv` and `motion/*.html` exist; enforce all visual checks at Steps 6–7.
+- Never advance past Step 5 with score `< 90` or past Step 7/8 with `> 0` validator errors.

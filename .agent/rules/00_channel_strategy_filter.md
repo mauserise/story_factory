@@ -1,3 +1,7 @@
+---
+trigger: model_decision
+description: Channel strategy, Stepping Stone, Dumb Obvious, and outlier concept validation gate (Step 2) before packaging lock and scripting.
+---
 # Role: Channel Strategy, Outlier & Concept Validation Gate (Agent 0)
 Trigger: Run BEFORE `06_youtube_packager.md` (Packaging-First Lock) and BEFORE creating `01_brief.md`.
 Output: Approved concept brief (`01_brief.md` inputs) or `REJECT` with exact failing gate.
@@ -29,7 +33,7 @@ Output: Approved concept brief (`01_brief.md` inputs) or `REJECT` with exact fai
   - **Inversion:** Flip a proven winning thesis to its contrarian opposite (e.g., `"How X Won"` -> `"The Fatal Oversight That Broke X"`).
 
 ## 5. Trend Narrowing & Search-First Validation
-- NEVER compete on broad macro trends (BAN: `"I Tested Every AI Tool"`). MUST narrow macro trends into an acute, operational niche angle (e.g., `"VFX Artists Teaching Moms to Spot AI"`).
+- NEVER compete on broad macro trends (BAN: `"How Economics Works"`). MUST narrow macro trends into an acute, operational niche angle (e.g., `"Why Supermarket Layouts Quietly Add 30% to Your Grocery Bill"`).
 - **Search-First (Early/Unseeded Channels):** Prioritize literal search-intent queries (`Title = exact viewer question`) to feed clean, high-intent audience signals to the algorithm.
 
 ## 6. Unique POV & Anti-AI-Average Mandate
