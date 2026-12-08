@@ -53,9 +53,17 @@ PACK_RANK_RE = re.compile(r"^\s*###\s*(.+)$")
 INTRO_FAST_WINDOW_SEC = 20.0
 INTRO_MAX_SCENE_SEC = 2.5
 INTRO_NO_CTA_WINDOW_SEC = 30.0
+GLOBAL_MAX_STATIC_HOLD_SEC = 4.0
 BASE_WORDS_PER_SEC = 2.4
 EPISODE_NUM_RE = re.compile(r"(?:^|[_\-/])ep0*(\d+)(?:[_\-]|$)", re.IGNORECASE)
 MICROCUT_PROMPT_RE = re.compile(r"\b(?:micro[-\s]?cut|micro[-\s]?beat|sub[-\s]?panel|split[-\s]?panel)\b", re.IGNORECASE)
+STATIC_OVERRIDE_PROMPT_RE = re.compile(
+    r"\b(?:micro[-\s]?cut|micro[-\s]?beat|sub[-\s]?panel|split[-\s]?panel|overlay[-\s]?cut|motion[-\s]?overlay|cutaway)\b",
+    re.IGNORECASE,
+)
+NUMERIC_TOKEN_RE = re.compile(r"\$?\d+(?:[,\.]\d+)*%?")
+CHAR_REF_TOKEN_RE = re.compile(r"@CHAR_REF(?:_[A-Za-z0-9]+)?")
+SECONDARY_CHAR_CSV_COLS = ("character_refs", "secondary_characters", "characters")
 SUBSCRIBE_PITCH_PATTERNS = [
     ("subscribe", re.compile(r"\b(?:subscribe|subscribing|subscribers?)\b", re.IGNORECASE)),
     ("like_and_subscribe", re.compile(r"\blike\s+(?:and|&)\s+subscribe\b", re.IGNORECASE)),
@@ -86,6 +94,7 @@ CLICK_CONFIDENCE_KEYS = (
     "exceed_mechanism",
 )
 ALL_PACKAGING_LOCK_KEYS = VISUAL_LOCK_KEYS + CLICK_CONFIDENCE_KEYS
+REQUIRED_PACKAGING_LOCK_KEYS = ("locked_title",) + ALL_PACKAGING_LOCK_KEYS
 PACK_LOCK_FIELD_PATTERNS = {
     key: re.compile(
         rf"^\s*-\s*\*\*(?:`?{re.escape(key)}`?|{re.escape(key.replace('_', ' '))}):?\*\*\s*:?\s*(.+)$",
@@ -197,6 +206,17 @@ def is_scene_flagged_microcut_or_motion(row: dict, v_type: str, cam: str, v_prom
         if str(row.get(col) or "").strip().lower() in {"true", "1", "yes"}:
             return True
     if MICROCUT_PROMPT_RE.search(v_prompt or ""):
+        return True
+    return False
+
+
+def has_motion_or_cut_directive(row: dict, v_type: str, cam: str, v_prompt: str) -> bool:
+    if v_type == "motion" or cam != "static":
+        return True
+    for col in ("micro_cut", "has_micro_cut", "overlay_cut"):
+        if str(row.get(col) or "").strip().lower() in {"true", "1", "yes"}:
+            return True
+    if STATIC_OVERRIDE_PROMPT_RE.search(v_prompt or ""):
         return True
     return False
 
@@ -573,13 +593,183 @@ def validate_thumbnail_prompts(
     return len(variants)
 
 
+def validate_packaging_lock_file(ep_dir: Path, record_issue) -> None:
+    """Validate mandatory Stage 1 packaging lock file (00_packaging_lock.json) and required fields."""
+    lock_path = ep_dir / "00_packaging_lock.json"
+    if not lock_path.exists():
+        record_issue(
+            "00_packaging_lock.json: missing required Stage 1 packaging lock file "
+            "(lock Title + Thumbnail contract before scripting)"
+        )
+        return
+    try:
+        data = json.loads(lock_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        record_issue(f"00_packaging_lock.json: invalid JSON ({exc})")
+        return
+    if not isinstance(data, dict):
+        record_issue("00_packaging_lock.json: expected top-level JSON object")
+        return
+
+    missing_or_empty = []
+    for key in REQUIRED_PACKAGING_LOCK_KEYS:
+        val = _stringify_lock_value(data.get(key))
+        if not val or val.lower() in EMPTY_FIELD_PLACEHOLDERS:
+            missing_or_empty.append(key)
+    if missing_or_empty:
+        record_issue(
+            f"00_packaging_lock.json: missing or empty required field(s) {missing_or_empty}"
+        )
+
+
+def validate_character_refs(
+    bible: dict,
+    rows: list,
+    ref_handle: str,
+    char_cols: list,
+    errors: list,
+    record_char_issue,
+) -> None:
+    """Validate named/secondary character @CHAR_REF locks and cross-scene reference consistency."""
+    sec_raw = bible.get("secondary_characters")
+    sec_entries = []
+    if isinstance(sec_raw, dict):
+        for key, val in sec_raw.items():
+            if isinstance(val, dict):
+                sec_entries.append((str(key), val))
+    elif isinstance(sec_raw, list):
+        for idx, val in enumerate(sec_raw, start=1):
+            if isinstance(val, dict):
+                key = str(val.get("id") or val.get("name") or f"item_{idx}")
+                sec_entries.append((key, val))
+
+    handle_to_meta = {}
+    key_to_handle = {}
+    name_to_handle = {}
+    unhandled_entries = []
+
+    for key, obj in sec_entries:
+        raw_handle = sanitize_text(
+            str(obj.get("character_ref_handle") or obj.get("ref_handle") or obj.get("handle") or "")
+        )
+        char_name = sanitize_text(str(obj.get("name") or ""))
+        recurring = bool(obj.get("recurring") is True)
+        if raw_handle:
+            if not CHAR_REF_TOKEN_RE.fullmatch(raw_handle):
+                errors.append(
+                    f"03_story_bible.json (secondary_characters.{key}): invalid character_ref_handle "
+                    f"'{raw_handle}' (expected '@CHAR_REF_<ID>')"
+                )
+            elif raw_handle == ref_handle or raw_handle in handle_to_meta:
+                errors.append(
+                    f"03_story_bible.json (secondary_characters.{key}): duplicate character_ref_handle '{raw_handle}'"
+                )
+            else:
+                handle_to_meta[raw_handle] = {"key": key, "name": char_name}
+                key_to_handle[key.lower()] = raw_handle
+                if char_name:
+                    name_to_handle[char_name.lower()] = raw_handle
+        else:
+            unhandled_entries.append((key, char_name, recurring))
+
+    valid_handles = {ref_handle} | set(handle_to_meta.keys())
+    unhandled_counts = {key: 0 for key, _, _ in unhandled_entries}
+
+    for s_num, row, _has_mc, _v_type in rows:
+        v_prompt = row.get("visual_prompt", "")
+        narr = row.get("narration_part", "")
+        prompt_handles = set(CHAR_REF_TOKEN_RE.findall(v_prompt))
+
+        for tok in sorted(prompt_handles):
+            if tok not in valid_handles:
+                errors.append(
+                    f"Scene {s_num}: undeclared character ref '{tok}' in visual_prompt — "
+                    "lock it in 03_story_bible.json"
+                )
+
+        for handle, meta in handle_to_meta.items():
+            c_name = meta["name"]
+            if c_name and re.search(rf"\b{re.escape(c_name)}\b", v_prompt, re.IGNORECASE):
+                if handle not in prompt_handles:
+                    errors.append(
+                        f"Scene {s_num}: named secondary character '{c_name}' appears in visual_prompt "
+                        f"without locked handle '{handle}'"
+                    )
+
+        # If CSV tracks secondary/named characters via optional columns, enforce bidirectional sync
+        if char_cols:
+            listed_tokens = []
+            for col in char_cols:
+                raw_val = sanitize_text(str(row.get(col) or ""))
+                if not raw_val or raw_val.lower() in EMPTY_FIELD_PLACEHOLDERS:
+                    continue
+                for part in re.split(r"[,;|]+", raw_val):
+                    tok = part.strip()
+                    if tok and tok.lower() not in EMPTY_FIELD_PLACEHOLDERS:
+                        listed_tokens.append(tok)
+
+            expected_sec_handles = set()
+            for tok in listed_tokens:
+                if tok.startswith("@CHAR_REF"):
+                    if tok not in valid_handles:
+                        errors.append(
+                            f"Scene {s_num}: CSV character ref '{tok}' is not declared in 03_story_bible.json"
+                        )
+                    elif tok != ref_handle:
+                        expected_sec_handles.add(tok)
+                elif tok.lower() in key_to_handle:
+                    expected_sec_handles.add(key_to_handle[tok.lower()])
+                elif tok.lower() in name_to_handle:
+                    expected_sec_handles.add(name_to_handle[tok.lower()])
+                elif tok in unhandled_counts:
+                    unhandled_counts[tok] += 1
+                else:
+                    matched_key = next((k for k in unhandled_counts if k.lower() == tok.lower()), None)
+                    if matched_key is not None:
+                        unhandled_counts[matched_key] += 1
+                    else:
+                        errors.append(
+                            f"Scene {s_num}: CSV character reference '{tok}' is not defined in 03_story_bible.json"
+                        )
+
+            for exp_h in sorted(expected_sec_handles):
+                if exp_h not in prompt_handles:
+                    errors.append(
+                        f"Scene {s_num}: CSV lists character ref '{exp_h}' but it is missing from visual_prompt"
+                    )
+            for p_h in sorted(prompt_handles):
+                if p_h != ref_handle and p_h in handle_to_meta and p_h not in expected_sec_handles:
+                    errors.append(
+                        f"Scene {s_num}: visual_prompt uses '{p_h}' but it is missing from CSV character column(s) {char_cols}"
+                    )
+
+        for key, c_name, _recurring in unhandled_entries:
+            if c_name and (
+                re.search(rf"\b{re.escape(c_name)}\b", v_prompt, re.IGNORECASE)
+                or re.search(rf"\b{re.escape(c_name)}\b", narr, re.IGNORECASE)
+            ):
+                unhandled_counts[key] += 1
+
+    for key, c_name, recurring in unhandled_entries:
+        seen_n = unhandled_counts[key]
+        if recurring or seen_n >= 2:
+            label = f"'{c_name}' ({key})" if c_name else f"'{key}'"
+            record_char_issue(
+                f"03_story_bible.json (secondary_characters.{key}): recurring/named character {label} "
+                f"(scenes={seen_n}) is missing a locked 'character_ref_handle' (e.g. '@CHAR_REF_<ID>')"
+            )
+
+
 def validate_intro_and_visual_locks(
     ep_dir: Path,
     bible: dict,
     rows: list,
     record_issue,
+    record_static_issue=None,
 ) -> None:
-    """Validate 0:00-0:20 pacing, 0:00-0:30 subscribe ban, Scene 1 logo/bumper ban, and optional visual locks."""
+    """Validate 0:00-0:20 pacing, global >=4.0s static hold ban, 0:00-0:30 subscribe ban, Scene 1 logo/bumper ban, and visual locks."""
+    if record_static_issue is None:
+        record_static_issue = record_issue
     elapsed_sec = 0.0
     scene1_row = None
 
@@ -609,6 +799,13 @@ def validate_intro_and_visual_locks(
                     f"{INTRO_MAX_SCENE_SEC:.1f}s 0:00-0:20 pre-fullscreen pacing limit "
                     "(trim sentence, set visual_type='motion', or flag micro_cut=true / static_punch)"
                 )
+
+        if dur_sec >= GLOBAL_MAX_STATIC_HOLD_SEC and not has_motion_or_cut_directive(row, v_type, cam, v_prompt):
+            record_static_issue(
+                f"Scene {s_num} ({scene_start:.1f}s): estimated duration {dur_sec:.2f}s violates global "
+                f">={GLOBAL_MAX_STATIC_HOLD_SEC:.1f}s static hold ban "
+                "(split scene, set non-static camera_motion, set visual_type='motion', or flag micro_cut=true)"
+            )
 
         if scene_start < INTRO_NO_CTA_WINDOW_SEC:
             for tag, pat in SUBSCRIBE_PITCH_PATTERNS:
@@ -716,12 +913,17 @@ def parse_args(argv=None):
     parser.add_argument(
         "--strict-intro",
         action="store_true",
-        help="Enforce intro pacing, 0:00-0:30 subscribe ban, Scene 1 logo/bumper ban, and optional visual lock checks as ERRORs (auto-enabled for ep05+).",
+        help="Enforce intro pacing, global >=4.0s static hold ban, 0:00-0:30 subscribe ban, Scene 1 logo/bumper ban, and visual lock checks as ERRORs.",
     )
     parser.add_argument(
         "--strict-thumbnails",
         action="store_true",
         help="Enforce 7-trick Google Flow thumbnail prompt QA checks on 06_thumbnail_prompt.md as ERRORs (auto-enabled for ep05+ and standalone .md files).",
+    )
+    parser.add_argument(
+        "--legacy",
+        action="store_true",
+        help="Downgrade pre-hardening checks (00_packaging_lock.json, intro pacing, >=4.0s static holds, thumbnails, missing secondary char handles) to warnings for legacy episodes.",
     )
     return parser.parse_args(argv)
 
@@ -773,10 +975,17 @@ def main():
     timeline = bible.get("lighting_timeline", [])
 
     ep_num = detect_episode_number(ep_dir, bible)
-    strict_intro = bool(args.strict_intro or (ep_num is not None and ep_num >= 5))
-    strict_thumbnails = bool(args.strict_thumbnails or (ep_num is not None and ep_num >= 5))
+    legacy_mode = bool(args.legacy)
+    strict_packaging = bool(not legacy_mode and (ep_num is None or ep_num >= 5))
+    strict_intro = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 5))
+    strict_static_hold = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 6))
+    strict_thumbnails = bool(not legacy_mode and (args.strict_thumbnails or ep_num is None or ep_num >= 5))
+    strict_char_refs = bool(not legacy_mode and (ep_num is None or ep_num >= 6))
 
     errors, warnings, rows = [], [], []
+
+    record_packaging_issue = errors.append if strict_packaging else warnings.append
+    validate_packaging_lock_file(ep_dir, record_packaging_issue)
 
     if not char_ref_handle:
         errors.append("03_story_bible.json: missing required field 'character_ref_handle' (expected '@CHAR_REF')")
@@ -807,6 +1016,7 @@ def main():
             print(f"[ERROR] CSV missing columns: {sorted(missing_cols)}")
             sys.exit(1)
         has_visual_type = "visual_type" in field_set
+        char_cols = [c for c in SECONDARY_CHAR_CSV_COLS if c in field_set]
 
         seen_nums, seen_narr = set(), {}
 
@@ -855,11 +1065,13 @@ def main():
                     "rewrite using PG-13 cartoon/explainer metaphors"
                 )
 
-            if has_mc and ref_handle not in v_prompt:
+            prompt_char_tokens = set(CHAR_REF_TOKEN_RE.findall(v_prompt))
+            prompt_char_tokens_low = {tok.lower() for tok in prompt_char_tokens}
+            if has_mc and ref_handle not in prompt_char_tokens:
                 errors.append(
                     f"Scene {s_num}: has_main_character=true but '{ref_handle}' is missing from visual_prompt"
                 )
-            elif not has_mc and ref_handle.lower() in prompt_low:
+            elif not has_mc and ref_handle.lower() in prompt_char_tokens_low:
                 errors.append(
                     f"Scene {s_num}: has_main_character=false but '{ref_handle}' appears in visual_prompt"
                 )
@@ -903,13 +1115,30 @@ def main():
         errors.append(f"Scene numbering gap/mismatch: expected 1..{len(rows)}")
 
     norm_story = normalize_for_compare(story_text)
-    norm_joined = normalize_for_compare(" ".join(r[1]["narration_part"] for r in rows))
+    joined_narr = " ".join(r[1]["narration_part"] for r in rows)
+    norm_joined = normalize_for_compare(joined_narr)
     if norm_story != norm_joined:
         s_words, c_words = set(norm_story.split()), set(norm_joined.split())
-        warnings.append(
+        errors.append(
             f"Story vs CSV mismatch (story={len(norm_story.split())}w, csv={len(norm_joined.split())}w). "
-            f"Missing: {list(s_words - c_words)[:10]} | Extra: {list(c_words - s_words)[:10]}"
+            f"Missing: {sorted(s_words - c_words)[:10]} | Extra: {sorted(c_words - s_words)[:10]}"
         )
+    story_nums = NUMERIC_TOKEN_RE.findall(sanitize_text(story_text))
+    csv_nums = NUMERIC_TOKEN_RE.findall(joined_narr)
+    if story_nums != csv_nums:
+        diffs = [
+            f"#{i + 1}: story='{a}' vs csv='{b}'"
+            for i, (a, b) in enumerate(zip(story_nums, csv_nums))
+            if a != b
+        ]
+        if len(story_nums) != len(csv_nums):
+            diffs.append(f"count: story={len(story_nums)} vs csv={len(csv_nums)}")
+        errors.append(
+            f"Story vs CSV number mismatch ({'; '.join(diffs[:6])})"
+        )
+
+    record_char_issue = errors.append if strict_char_refs else warnings.append
+    validate_character_refs(bible, rows, ref_handle, char_cols, errors, record_char_issue)
 
     fieldnames = [
         "global_scene_number", "narration_part", "visual_prompt",
@@ -945,6 +1174,12 @@ def main():
         chunk = list(grid_rows[g_idx:g_idx + GRID_SIZE])
         grid_num = g_idx // GRID_SIZE + 1
         any_mc = any(has_mc for _, _, has_mc in chunk)
+        chunk_sec_refs = []
+        for _, r, _ in chunk:
+            for tok in CHAR_REF_TOKEN_RE.findall(r.get("visual_prompt", "")):
+                if tok != ref_handle and tok not in chunk_sec_refs:
+                    chunk_sec_refs.append(tok)
+        chunk_refs = ([ref_handle] if any_mc else []) + chunk_sec_refs
         scene_nums = [s_num for s_num, _, _ in chunk]
         if len(scene_nums) == 1 or scene_nums == list(range(scene_nums[0], scene_nums[-1] + 1)):
             scene_label = f"Scenes {scene_nums[0]}–{scene_nums[-1]}"
@@ -954,9 +1189,11 @@ def main():
             f"## Grid {grid_num:02d} ({scene_label})",
             "```text",
         ]
-        if any_mc:
+        if chunk_refs:
+            refs_str = ", ".join(chunk_refs)
+            target_label = "the protagonist" if chunk_refs == [ref_handle] else "the locked characters"
             lines.append(
-                f"CHARACTER REFERENCE: Strictly match {ref_handle} for the protagonist "
+                f"CHARACTER REFERENCE: Strictly match {refs_str} for {target_label} "
                 "(identical head shape, face, proportions, and outfit from the reference sheet)."
             )
         lines.append(
@@ -966,7 +1203,7 @@ def main():
         for p_idx, (s_num, r, has_mc) in enumerate(chunk, start=1):
             pos = PANEL_POSITIONS[p_idx - 1]
             panel_prompt = r["visual_prompt"]
-            if has_mc and ref_handle not in panel_prompt:
+            if has_mc and ref_handle not in set(CHAR_REF_TOKEN_RE.findall(panel_prompt)):
                 panel_prompt = f"{ref_handle} {panel_prompt}"
             lines.append(f"Panel {p_idx} {pos} (Scene {s_num}, Lighting: {r['lighting']}): {panel_prompt}")
         while len(chunk) < GRID_SIZE:
@@ -984,7 +1221,8 @@ def main():
 
     validate_packaging_metadata(ep_dir, bible, warnings)
     record_intro_issue = errors.append if strict_intro else warnings.append
-    validate_intro_and_visual_locks(ep_dir, bible, rows, record_intro_issue)
+    record_static_issue = errors.append if strict_static_hold else warnings.append
+    validate_intro_and_visual_locks(ep_dir, bible, rows, record_intro_issue, record_static_issue)
 
     thumb_path = ep_dir / "06_thumbnail_prompt.md"
     record_thumb_issue = errors.append if strict_thumbnails else warnings.append
@@ -994,8 +1232,12 @@ def main():
         errors.append(f"Thumbnail Prompts: missing required file {thumb_path}")
 
     mode_label = "STRICT (ep05+ / --strict-intro)" if strict_intro else "LEGACY (warnings only)"
+    static_label = "STRICT (ep06+ / --strict-intro)" if strict_static_hold else "LEGACY (warnings only)"
     thumb_mode_label = "STRICT (ep05+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
-    print(f"=== VALIDATION REPORT ({ep_dir.name}) | Intro Gate: {mode_label} | Thumbnail Gate: {thumb_mode_label} ===")
+    print(
+        f"=== VALIDATION REPORT ({ep_dir.name}) | Intro Gate: {mode_label} | "
+        f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} ==="
+    )
     if motion_count:
         print(
             f"Total scenes: {len(rows)} (grid={len(grid_rows)}, motion={motion_count}) | "
