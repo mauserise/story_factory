@@ -11,7 +11,7 @@ Before writing any scenes, lock global continuity in JSON:
 - `style_lock`: Default body aesthetic MUST enforce: `"Clean bright 2D minimalist explainer illustration, white round-headed stick figures with crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO muddy dark palettes, NO photorealistic heavy shadows."`
 - **Thumbnail -> Scene 1 Lighting Harmony (`0:00–0:05`):** Scene 1 (and optional opening hook scenes up to the first transition) MUST cleanly inherit the Thumbnail's `thumb_color_palette` and directional lighting mood from `00_packaging_lock.json` (e.g., clean cel-shaded spotlight, crisp rim-light accent, desaturated backdrop with high-saturation foreground pop) for a seamless silent Dual-Mirror handoff — while preserving bold 2D black-ink stickman outlines and flat graphic clarity. Log this opening lighting block explicitly in `lighting_timeline` and transition cleanly into bright explainer lighting for the body.
 - `main_character_lock`: exact visual traits (height, hair, clothing) used whenever `has_main_character=true`.
-- `secondary_characters`: locked visual traits and exact group headcount (never drift headcount across scenes).
+- `secondary_characters`: locked visual traits, exact group headcount (never drift headcount across scenes), AND an explicit `character_ref_handle` (`@CHAR_REF_<ID>`) plus reference sheet entry for EVERY named or recurring character.
 - `forbidden_anachronisms`: list of 10–15 era-breaking or context-breaking objects to ban for the episode's setting (e.g., modern screens/smartphones in historical scenes or mismatched props).
 - `lighting_timeline`: array of `{ "start_scene": int, "end_scene": int, "lighting": string }` covering scene 1 to final scene with ZERO unmotivated lighting jumps (including the Scene 1 Thumbnail-harmony block and any deliberate tonal pivot).
 
@@ -47,13 +47,13 @@ Column rules:
   - STRICTLY BAN any logo animation, watermark splash, or channel bumper at `0:00`. Default to zero brand stings; if a micro-transition is ever placed `>=0:20`, cap at `<=1.5–2.0s` via `$0` HTML/SVG/FFmpeg.
   - STRICTLY BAN paid intro SaaS (`Placeit`, `VideoHive`) and heavy local editors (`DaVinci Resolve`, `After Effects`). *(If explicitly producing a 9:16 Short, keep focal points/captions inside the `1080x1420 px` center safe zone.)*
 
-## Step 3 — Character Reference Sheet & `@CHAR_REF` Lock (Mandatory)
-- In `03_story_bible.json`, add two required fields:
+## Step 3 — Character Reference Sheet & `@CHAR_REF` Lock (Mandatory — All Named/Recurring Characters)
+- In `03_story_bible.json`, add two required fields for the protagonist (plus an explicit `character_ref_handle` such as `@CHAR_REF_<ID>` and reference prompt for EVERY named or recurring secondary character):
   - `"character_ref_handle": "@CHAR_REF"`
-  - `"character_sheet_prompt"`: Single-image prompt for Google Flow generating a clean white-background 2D Character Reference Sheet with 3 horizontal rows: (1) **TURNAROUND VIEWS** (Front, 3/4 Front, Left Profile, Right Profile, 3/4 Back, Back), (2) **ACTION POSES** (8–10 minimalist poses matching episode actions), (3) **EXPRESSION GUIDE** (8–10 round head expressions: Neutral, Curious, Surprised, Worried, Shocked, Confused, Determined, Exhausted). Every figure MUST be fully clothed in the locked outfit.
+  - `"character_sheet_prompt"`: Single-image prompt for Google Flow generating a clean white-background 2D Character Reference Sheet with 3 horizontal rows: (1) **TURNAROUND VIEWS** (Front, 3/4 Front, Left Profile, Right Profile, 3/4 Back, Back), (2) **ACTION POSES** (8–10 minimalist poses matching episode actions), (3) **EXPRESSION GUIDE** (8–10 round head expressions: Neutral, Curious, Surprised, Worried, Shocked, Confused, Determined, Exhausted). Every figure MUST be fully clothed in the locked outfit, with zero text, labels, or corner watermarks/icons.
 - In `04_scenes.csv` (`visual_prompt`):
-  - Whenever `has_main_character=true`, refer to the protagonist strictly as `@CHAR_REF` + pose/action/expression (do NOT rewrite conflicting outfit/anatomy descriptions).
-  - Whenever `has_main_character=false`, NEVER mention `@CHAR_REF` or the protagonist.
+  - Whenever `has_main_character=true`, refer to the protagonist strictly as `@CHAR_REF` + pose/action/expression (do NOT rewrite conflicting outfit/anatomy descriptions). Whenever `has_main_character=false`, NEVER mention `@CHAR_REF` or the protagonist.
+  - Whenever ANY named or recurring secondary character appears, refer to them strictly by their locked `@CHAR_REF_<ID>` handle across every scene they appear in (never free-describe shifting outfits/proportions).
 
 ## Step 4 — Google Flow Policy Safety Shield (ZERO Manual Fixes)
 - **Clothing Lock:** Every stick figure or human character MUST ALWAYS be fully clothed (simple shirt/pants, jacket, or era-appropriate outfit). NEVER generate unclothed, shirtless, or bare stick figures.

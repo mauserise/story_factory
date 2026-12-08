@@ -8,12 +8,12 @@ Output: patched `04_scenes.csv` / `motion/*.html` (re-verified via `validate_bui
 
 ## Part 1 — Automated Validator Patching (`scripts/validate_build.py`)
 - Patch every error flagged by `validate_build.py`: lighting mismatches, forbidden anachronisms, duplicate narration, `has_main_character` / `@CHAR_REF` mix-ups, PG-13 policy trigger words (rewrite using PG-13 Explainer Substitutions while preserving meaning), and packaging/intro lock failures.
-- Verify `@CHAR_REF` appears ONLY when `has_main_character=true` (and is present in every `has_main_character=true` scene).
+- Verify `@CHAR_REF` appears ONLY when `has_main_character=true` (and is present in every `has_main_character=true` scene), and verify EVERY named or recurring secondary character defined in `03_story_bible.json` uses its locked `@CHAR_REF_<ID>` handle consistently across every scene where it appears.
 - Ensure no scene has an empty/flat background; add clean context-accurate environmental cues.
 - Re-run `python3 scripts/validate_build.py episodes/<ep>` until `STATUS: PASS (0 errors)`.
 
 ## Part 2 — Mandatory Pre-Render QA Gate (Beyond Validator-Flagged Scenes)
-Run ALL 3 audits below after visuals exist and BEFORE final video render/assembly:
+Run ALL 4 audits below after visuals and TTS exist and BEFORE final video render/assembly:
 
 ### (a) 0% Volume Mute Autoplay Test (Post-Visuals Audit)
 - Review `04_scenes.csv` storyboard sequence and `motion/*.html` completely muted (`0%` volume):
@@ -25,11 +25,17 @@ Run ALL 3 audits below after visuals exist and BEFORE final video render/assembl
 - Cross-check every number, dollar amount, percentage, date, Progress Counter milestone, and chart label inside `motion/*.html` against `04_scenes.csv` `narration_part` — require **100% verbatim match**.
 - Confirm comma-formatted thousands (`5,000`, `$10,000`, `1,250,000`) are intact in `04_scenes.csv` (zero `5.000` dot corruption) and that the **Phonetic Verification Gate** (`03_visual_director.md` Step 7) passed before TTS synthesis.
 
-### (c) AI Artifact Sweep (Post-Generation / Pre-Assembly)
-- Inspect generated `Grid 00` (`@CHAR_REF` sheet) and every `2×2` storyboard panel before final assembly for:
-  - Garbled/unwanted AI text or gibberish inside `2×2` panels (must be 100% text-free).
+### (c) AI Artifact & Named-Character Consistency Sweep (Post-Generation / Pre-Assembly)
+- Inspect generated `Grid 00` (`@CHAR_REF` sheet(s)) and every `2×2` storyboard panel / visual asset before final assembly for:
+  - Stray AI corner watermarks, generator icons/badges, or garbled/unwanted in-scene text/gibberish (`2×2` panels MUST be 100% text-free and watermark-free).
   - Extra or missing limbs, distorted hands, or broken stick-figure anatomy.
   - Panel border bleed, visible grid dividers, or cropped focal subjects.
-  - `@CHAR_REF` outfit, head-shape, or proportion drift across grids.
+  - Outfit, head-shape, or proportion drift across grids for **ALL named or recurring characters** (both main `@CHAR_REF` and every secondary `@CHAR_REF_<ID>`).
   - Any accidental PG-13 policy violation.
 - Regenerate or cleanly patch every failing panel before rendering the final video.
+
+### (d) Post-TTS Audio QA Gate (Post-Synthesis / Pre-Render)
+- Complement the Pre-TTS Phonetic Gate by auditing synthesized TTS clips before final render to catch:
+  - Cross-scene pronunciation drift on character names, proper nouns, or recurring terms.
+  - Standard-word articulation glitches, clipped syllables, or unnatural cadence breaks.
+- Any flagged clip MUST undergo line-level TTS regeneration (phonetic respelling, punctuation tweak, or rate adjustment) and re-verification before final render.

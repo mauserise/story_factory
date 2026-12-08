@@ -7,13 +7,17 @@ Trigger: Run BEFORE `06_youtube_packager.md` (Packaging-First Lock) and BEFORE c
 Output: Approved concept brief (`01_brief.md` inputs) or `REJECT` with exact failing gate.
 
 ## 1. Transformation Lock (Point A -> Point B)
-- Channel MUST operate on a single macro transformation promise: `"I help [Target Audience] achieve [Specific Transformation/Result]"`.
+- **Locked Promise:** Help income-earning but financially stressed viewers (**Point A:** hidden money leaks, impulse spending, status traps, living paycheck-to-paycheck) understand their money psychology and build calm, controllable financial habits without boring spreadsheets (**Point B**).
 - Every episode MUST act as a measurable progression vector from Point A to Point B. REJECT any pitch that does not tangibly move the viewer along this path.
 
 ## 2. Stepping Stone Filter & Tree Method Expansion
-- Every topic MUST directly solve 1 of the channel's 3–4 predefined Core Stepping Stone problems.
+- Every topic MUST directly solve 1 of the channel's **4 Core Stepping Stone Problems**:
+  1. **Status & Image Trap** (spending money just to look rich).
+  2. **Hidden Leaks & Impulse Habits** (unnoticed small expenses and emotional spending).
+  3. **Income Growth Paradox / Lifestyle Creep** (why money still runs out even when income rises).
+  4. **Financial Stress & Lack of System** (building simple, automatic habits without relying on willpower).
 - BAN off-topic vlogs, random experiments, ungrounded opinion rants, or broad generic niches/tutorials.
-- Ideation MUST branch strictly downward from the 3–4 Core Problem trunks using structured formats:
+- Ideation MUST branch strictly downward from these 4 Core Problem trunks using structured formats:
   - **Format A — Fixer / Case Study:** Deconstructing real-world workflows.
   - **Format B — Tool & System Breakdown:** High-efficiency implementations.
   - **Format C — Myth-Busting / Friction Erasure:** Removing common roadblocks.
