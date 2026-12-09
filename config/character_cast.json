@@ -54,10 +54,13 @@
   ],
   "npc_rule": {
     "id": "background_npcs",
-    "name": "Background NPCs",
-    "handle": null,
+    "name": "Background / One-Off Character Blueprint",
+    "handle": "@CHAR_REF_BG",
     "requires_char_ref": false,
-    "role": "Brief passersby, shoppers, office crowds, background extras",
-    "short_visual_lock": "Plain light-gray/white faceless stick figures in simple monochrome light-gray outfits with no hair, no glasses, and no colorful outfits for brief passersby/crowds."
+    "is_style_blueprint": true,
+    "role": "Optional anatomy, head-shape, proportion, and ink line-weight blueprint for unnamed/one-off humans (managers, coworkers, office crowds, passersby). Attach ONLY when a scene depicts unnamed/one-off humans; NEVER attach on pure zero-human prop scenes.",
+    "gender_anatomy_rule": "Female characters MUST have a small simple minimalist nose; male characters MUST have NO nose (eyes and mouth only).",
+    "short_visual_lock": "Unnamed/one-off white round-headed stick figures locked to @CHAR_REF_BG anatomy, head shape, proportions, and thick uniform black ink outlines, adapting gender, hairstyle, and fully clothed outfit per scene prompt (female = small simple minimalist nose; male = NO nose).",
+    "reference_sheet_prompt": "Clean white-background 2D minimalist stick-figure Anatomy & Proportion Blueprint Sheet for unnamed/one-off background characters (@CHAR_REF_BG), rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines, clean flat vector fills, and zero text or labels. Neutral blank mannequin template ONLY (no fixed gender, no hairstyle, no glasses, no bright signature outfit — dressed in a plain monochrome light-gray placeholder crewneck tee, plain light-gray straight-leg trousers, and simple white low-top sneakers strictly as a neutral proportion base so each scene prompt freely adapts gender, hairstyle, and fully clothed outfit). Arrange cleanly into 3 neat horizontal rows on a solid bright white background: Row 1 PROPORTION TURNAROUND showing 6 evenly spaced full-body standing views of the neutral light-gray placeholder stick figure (Front view, 3/4 Front view, Left Profile, Right Profile, 3/4 Back view, Back view) locking exact round white head shape, head-to-body ratio, slim limb geometry, and uniform black ink line weight; Row 2 NEUTRAL POSE TEMPLATES showing 6 full-body dynamic silhouette poses of the neutral placeholder figure (walking briskly, shaking hands warmly, sitting at an office desk, gesturing toward a chart, celebrating with raised arms, conversing casually in a small group); Row 3 FACIAL ANATOMY & EXPRESSION TEMPLATE showing 6 large round white head close-ups with clean black dot eyes, expressive curved ink eyebrows, and simple minimalist line mouths — top three showing female face templates with a small clean minimalist nose (Neutral, Smiling, Surprised) and bottom three showing male face templates with NO nose at all, smooth white face with eyes and mouth only (Neutral, Smiling, Surprised). Identical thick uniform black ink outlines and consistent proportions across every figure, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
   }
 }

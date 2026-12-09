@@ -679,6 +679,40 @@ def load_global_cast(warnings: list = None) -> dict:
     return by_handle
 
 
+def load_global_blueprints(warnings: list = None) -> dict:
+    """Load global style/anatomy blueprint handles (e.g. npc_rule -> @CHAR_REF_BG) from config/character_cast.json."""
+    candidates = [GLOBAL_CAST_PATH, Path.cwd() / "config" / "character_cast.json"]
+    cast_path = next((p for p in candidates if p.exists()), None)
+    if cast_path is None:
+        return {}
+    try:
+        data = json.loads(cast_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        if warnings is not None:
+            warnings.append(f"Global Blueprints ({cast_path.name}): could not parse file ({exc})")
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    blueprints = {}
+    npc_rule = data.get("npc_rule")
+    if isinstance(npc_rule, dict):
+        handle = sanitize_text(
+            str(npc_rule.get("handle") or npc_rule.get("character_ref_handle") or "")
+        )
+        if handle and CHAR_REF_TOKEN_RE.fullmatch(handle):
+            blueprints[handle.upper()] = npc_rule
+    return blueprints
+
+
+def blueprint_grid_suffix(handle: str) -> str:
+    """Derive Grid 00 suffix from a blueprint handle (e.g. '@CHAR_REF_BG' -> 'BG')."""
+    if "_" in handle:
+        suffix = handle.rsplit("_", 1)[-1].upper()
+        if suffix.isalnum():
+            return suffix
+    return "BG"
+
+
 def iter_secondary_characters(bible: dict) -> list:
     """Extract (key, entry_dict) pairs from 03_story_bible.json['secondary_characters']."""
     sec_raw = bible.get("secondary_characters")
@@ -742,8 +776,10 @@ def build_grid_00_blocks(
     ref_handle: str,
     char_sheet_prompt: str,
     global_cast: dict,
+    global_blueprints: dict = None,
+    used_blueprint_handles: list = None,
 ) -> list:
-    """Build Grid 00 (protagonist) + Grid 00B, 00C, ... (every declared secondary character)."""
+    """Build Grid 00 (protagonist) + Grid 00B, 00C, ... (declared secondary cast) + optional Grid 00BG blueprint."""
     blocks = []
 
     protag_lines = [
@@ -794,6 +830,30 @@ def build_grid_00_blocks(
         ]
         blocks.append("\n".join(sec_lines))
 
+    for bp_handle in (used_blueprint_handles or []):
+        bp_meta = (
+            (global_blueprints or {}).get(bp_handle.upper())
+            or (global_blueprints or {}).get(bp_handle)
+            or {}
+        )
+        bp_suffix = blueprint_grid_suffix(bp_handle)
+        bp_prompt, _src = resolve_character_ref_prompt(bp_meta, bp_handle, global_blueprints or {})
+        header = (
+            f"## Grid 00{bp_suffix} — Background/One-Off Character Blueprint "
+            f"(Upload to Flow as {bp_handle})"
+        )
+        missing_msg = (
+            f"[MISSING reference_sheet_prompt for {bp_handle} in config/character_cast.json]"
+        )
+        bp_lines = [
+            header,
+            "```text",
+            *format_ref_sheet_prompt_lines(bp_prompt, missing_msg),
+            "```",
+            "",
+        ]
+        blocks.append("\n".join(bp_lines))
+
     return blocks
 
 
@@ -805,6 +865,7 @@ def validate_character_refs(
     errors: list,
     record_char_issue,
     global_cast: dict = None,
+    global_blueprints: dict = None,
 ) -> None:
     """Validate named/secondary character @CHAR_REF locks, resolvable ref prompts, and cross-scene consistency."""
     sec_entries = iter_secondary_characters(bible)
@@ -851,7 +912,12 @@ def validate_character_refs(
                 f"for {label}{handle_hint} (add prompt in 03_story_bible.json or use a handle from config/character_cast.json)"
             )
 
-    valid_handles = {ref_handle} | set(handle_to_meta.keys())
+    blueprint_handles = {
+        sanitize_text(str(meta.get("handle") or h))
+        for h, meta in (global_blueprints or {}).items()
+        if sanitize_text(str(meta.get("handle") or h))
+    }
+    valid_handles = {ref_handle} | set(handle_to_meta.keys()) | blueprint_handles
     unhandled_counts = {key: 0 for key, _, _ in unhandled_entries}
 
     for s_num, row, _has_mc, _v_type in rows:
@@ -894,7 +960,7 @@ def validate_character_refs(
                         errors.append(
                             f"Scene {s_num}: CSV character ref '{tok}' is not declared in 03_story_bible.json"
                         )
-                    elif tok != ref_handle:
+                    elif tok != ref_handle and tok not in blueprint_handles:
                         expected_sec_handles.add(tok)
                 elif tok.lower() in key_to_handle:
                     expected_sec_handles.add(key_to_handle[tok.lower()])
@@ -1387,6 +1453,7 @@ def main():
 
     errors, warnings, rows = [], [], []
     global_cast = load_global_cast(warnings)
+    global_blueprints = load_global_blueprints(warnings)
 
     record_packaging_issue = errors.append if strict_packaging else warnings.append
     validate_packaging_lock_file(ep_dir, record_packaging_issue)
@@ -1546,7 +1613,16 @@ def main():
         )
 
     record_char_issue = errors.append if strict_char_refs else warnings.append
-    validate_character_refs(bible, rows, ref_handle, char_cols, errors, record_char_issue, global_cast)
+    validate_character_refs(
+        bible,
+        rows,
+        ref_handle,
+        char_cols,
+        errors,
+        record_char_issue,
+        global_cast,
+        global_blueprints,
+    )
 
     fieldnames = [
         "global_scene_number", "narration_part", "visual_prompt",
@@ -1563,11 +1639,33 @@ def main():
         for _, r, _, _ in rows:
             writer.writerow({k: r.get(k, "") for k in fieldnames})
 
-    grid_00_blocks = build_grid_00_blocks(bible, ref_handle, char_sheet_prompt, global_cast)
-
     static_rows = [(s_num, r, has_mc) for s_num, r, has_mc, v_type in rows if v_type in STATIC_VISUAL_TYPES]
     motion_count = sum(1 for _, _, _, v_type in rows if v_type == "motion")
     style_str = style_lock.rstrip(".")
+
+    blueprint_handles_set = {
+        sanitize_text(str(meta.get("handle") or h))
+        for h, meta in global_blueprints.items()
+        if sanitize_text(str(meta.get("handle") or h))
+    }
+    if single_scene_mode:
+        used_blueprint_handles = sorted({
+            tok
+            for _s_num, r, _has_mc in static_rows
+            for tok in CHAR_REF_TOKEN_RE.findall(r.get("visual_prompt", ""))
+            if tok in blueprint_handles_set
+        })
+    else:
+        used_blueprint_handles = []
+
+    grid_00_blocks = build_grid_00_blocks(
+        bible,
+        ref_handle,
+        char_sheet_prompt,
+        global_cast,
+        global_blueprints=global_blueprints,
+        used_blueprint_handles=used_blueprint_handles,
+    )
 
     scene_blocks = []
     grid_blocks = []
@@ -1582,22 +1680,33 @@ def main():
                 ([ref_handle] if ref_handle in raw_handles else [])
                 + sorted(h for h in raw_handles if h != ref_handle)
             )
+            cast_refs = [h for h in scene_refs if h not in blueprint_handles_set]
+            blueprint_refs = [h for h in scene_refs if h in blueprint_handles_set]
             lines = [
                 f"## Scene {s_num:03d}",
                 "```text",
             ]
-            if scene_refs:
-                refs_str = ", ".join(scene_refs)
-                target_label = "the locked character" if len(scene_refs) == 1 else "the locked characters"
+            if cast_refs:
+                refs_str = ", ".join(cast_refs)
+                target_label = "the locked character" if len(cast_refs) == 1 else "the locked characters"
                 lines.append(
                     f"CHARACTER REFERENCE: Strictly match {refs_str} for {target_label} "
                     "(identical head shape, face, proportions, and outfit from the reference sheet)."
+                )
+            if blueprint_refs:
+                bp_str = ", ".join(blueprint_refs)
+                lines.append(
+                    f"BACKGROUND CHARACTER BLUEPRINT: Use {bp_str} ONLY as the 2D stick-figure anatomy, "
+                    "head-shape, proportion, and ink line-weight template for unnamed/one-off characters — "
+                    "adapt their gender, hairstyle, and outfit to match the scene description "
+                    f"(do NOT clone a blank mannequin and do NOT apply {bp_str} to locked named cast)."
                 )
             lines.append(
                 "Create a single standalone 16:9 widescreen 2D illustration "
                 "(ONE unified full-frame scene ONLY — NO split screen, NO multi-panel collage, "
                 "NO 2x2 grid, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers). "
-                f"Style: {style_str}."
+                f"Style: {style_str}. "
+                "Facial rule: female characters MUST have a small simple nose; male characters MUST have NO nose."
             )
             lines.append("")
             lines.append(f"Scene {s_num} (Lighting: {r['lighting']}): {scene_prompt}")
@@ -1677,9 +1786,17 @@ def main():
     static_label = "STRICT (ep04+ / --strict-intro)" if strict_static_hold else "LEGACY (warnings only)"
     thumb_mode_label = "STRICT (ep03+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
     flow_batch_label = "STRICT (ep04+ standalone 16:9)" if require_flow_batch else "SKIPPED (ep01-03 / legacy)"
-    if len(grid_00_blocks) > 1:
-        last_suffix = secondary_grid_suffix(len(grid_00_blocks) - 1)
-        ref_summary = f"Grid 00..00{last_suffix} ({len(grid_00_blocks)} ref sheets)"
+    named_sheet_count = 1 + len(iter_secondary_characters(bible))
+    if named_sheet_count > 1:
+        last_suffix = secondary_grid_suffix(named_sheet_count - 1)
+        named_label = f"Grid 00..00{last_suffix}"
+    else:
+        named_label = "Grid 00"
+    bp_labels = [f"Grid 00{blueprint_grid_suffix(h)}" for h in used_blueprint_handles]
+    if bp_labels:
+        ref_summary = f"{named_label} + {' + '.join(bp_labels)} ({len(grid_00_blocks)} ref sheets)"
+    elif named_sheet_count > 1:
+        ref_summary = f"{named_label} ({len(grid_00_blocks)} ref sheets)"
     else:
         ref_summary = "Grid 00"
     print(
