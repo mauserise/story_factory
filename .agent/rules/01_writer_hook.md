@@ -82,9 +82,10 @@ Compress these psychological levers strictly inside the `20–30s` (`60–75` wo
 - **TTS Punctuation (STRICT):** NEVER use em-dashes (`—`) or Unicode hyphens inside narration; use crisp standalone sentences and `pause_ms` for pacing. Preserve standard comma-formatted thousands (e.g., `5,000`, `$10,000`) for clean TTS reading.
 - **Tone & Safety:** Warm, conversational, clear, slightly witty, PG-13 explainer-safe (zero gore, graphic violence, or policy-trigger phrasing). BAN textbook lecture blocks, clichés (`"in a world where"`, `"little did they know"`), and repeated beats.
 - **Output Format:** Plain narration prose ONLY (no headings, no scene numbers, no stage directions).
-- **Permanent Recurring Cast Mandate (`ep05+`):** Cast all future episodes exclusively from the 6 permanent roles in `config/character_cast.json` plus unnamed faceless background NPCs — do NOT invent random one-off character names when a permanent role fits:
-  - **Sam** (Host / Narrator), **Claire** (Everyday Point A Spender), **Marcus** (Status Chaser / Lifestyle Creep), **Hannah** (Quiet Wealth / Point B Model), **Victor** (System / Antagonist: marketer, banker, dealer, greedy boss), **Ben** (Kind Random Friend / Social Pressure & Humor).
-  - Reserve unnamed faceless NPCs strictly for brief passersby or crowds; never rename or drift cast roles across scenes.
+- **Hard-Locked Global Cast Mandate (`ep06+`):** Strictly FORBID creating or inventing any new named characters. Reuse ONLY the **9 locked active characters** in `config/character_cast.json` (legacy `Marcus` is `legacy_only` / retired for `ep06+`):
+  - **Sam** (Host / Narrator), **Claire** (Everyday Point A Spender), **Victor** (System / Antagonist), **Ben** (Kind Random Friend / Social Pressure & Humor), **Hannah** (Quiet Wealth / Point B Model), **Leo** (Everyday Office Earner), **Clara** (Coworker / Everyday Peer), **Doctor Grant** (Behavioral Economist / Scientist / Expert), **Dealer** (Salesperson / Upgrade Broker).
+  - **Naming Collision Caution:** Avoid casting both **Claire** and **Clara** in the same episode unless strictly needed, to prevent name/tag confusion.
+  - **Unnamed Background / One-Off Humans:** Every other human (baristas, cashiers, managers, shoppers, researchers, crowds, passersby) MUST remain an unnamed background/one-off role (no invented proper name; handled visually via `@CHAR_REF_BG`). Never rename or drift cast roles across scenes.
 
 ## 7. Optional Shorts Addendum (Use ONLY When Explicitly Producing a 9:16 Short)
 - **Hook + Foreshadowing (`<= 3.0s` total):** Zero warm-up; open with a belief challenge, high-curiosity question, or Personal Why, and tease the payoff immediately.

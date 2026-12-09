@@ -71,8 +71,174 @@ STATIC_OVERRIDE_PROMPT_RE = re.compile(
     re.IGNORECASE,
 )
 NUMERIC_TOKEN_RE = re.compile(r"\$?\d+(?:[,\.]\d+)*%?")
-CHAR_REF_TOKEN_RE = re.compile(r"@CHAR_REF(?:_[A-Za-z0-9]+)?")
+CHAR_REF_TOKEN_RE = re.compile(r"@CHAR_REF(?:_[A-Za-z0-9]+)*")
 SECONDARY_CHAR_CSV_COLS = ("character_refs", "secondary_characters", "characters")
+BG_HUMAN_CSV_COLS = (
+    "has_background_humans",
+    "has_unnamed_humans",
+    "unnamed_humans",
+    "background_humans",
+)
+EP06_FALLBACK_ACTIVE_CAST = {
+    "@CHAR_REF": {"sam"},
+    "@CHAR_REF_CLAIRE": {"claire"},
+    "@CHAR_REF_VICTOR": {"victor"},
+    "@CHAR_REF_BEN": {"ben"},
+    "@CHAR_REF_HANNAH": {"hannah"},
+    "@CHAR_REF_LEO": {"leo"},
+    "@CHAR_REF_CLARA": {"clara"},
+    "@CHAR_REF_GRANT": {"doctor grant", "dr. grant", "dr grant", "grant"},
+    "@CHAR_REF_DOCTOR_GRANT": {"doctor grant", "dr. grant", "dr grant", "grant"},
+    "@CHAR_REF_DEALER": {"dealer"},
+}
+EP06_FALLBACK_LEGACY_HANDLES = {"@CHAR_REF_MARCUS"}
+EP06_FALLBACK_LEGACY_NAMES = {"marcus"}
+EP06_NON_NAME_WORDS = {
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+    "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
+    "the", "this", "that", "these", "those", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "he", "she", "they", "we", "you", "it", "his", "her", "their", "our", "your", "both", "each", "every", "some", "many",
+    "several", "few", "another", "other", "all", "most", "none", "zero",
+    "close", "wide", "medium", "extreme", "dynamic", "clean", "bright", "warm", "cool", "soft", "crisp", "bold", "sunny",
+    "sunlit", "dim", "dark", "light", "quiet", "busy", "modern", "simple", "cute", "tall", "short", "small", "large", "big",
+    "tiny", "giant", "sleek", "glossy", "glowing", "floating", "smiling", "frowning", "puzzled", "startled", "cheerful",
+    "friendly", "skeptical", "calm", "happy", "sad", "angry", "worried", "eager", "joyful", "grinning", "clothed",
+    "inside", "outside", "behind", "beside", "across", "above", "below", "around", "between", "beneath", "under", "over",
+    "near", "next", "left", "right", "center", "foreground", "background", "top", "bottom", "front", "back", "side",
+    "first", "second", "third", "last", "final", "now", "then", "here", "there", "meanwhile", "suddenly", "today", "tomorrow",
+    "yesterday", "tonight", "morning", "evening", "night",
+    "scene", "shot", "view", "frame", "panel", "camera", "style", "lighting", "safety", "quest", "step", "rule", "part",
+    "phase", "stage", "level", "point", "zone", "area", "mode", "plan", "method", "system", "law", "effect", "bias", "trap",
+    "loop", "gap", "shift", "switch", "brake", "mirror", "shield", "vault", "alarm", "meter", "timer", "clock", "chart",
+    "graph", "diagram", "infographic", "card", "badge", "icon", "arrow", "line", "bar", "column", "stack", "pile", "row",
+    "split", "unified",
+    "white", "black", "blue", "red", "green", "yellow", "gold", "golden", "silver", "gray", "grey", "brown", "orange",
+    "purple", "pink", "coral", "mint", "teal", "cyan", "navy", "slate", "cream", "beige", "cobalt", "emerald", "crimson",
+    "amber", "mustard", "sage", "terracotta", "plum", "olive", "khaki", "pastel",
+    "paper", "cash", "money", "coins", "bills", "dollar", "dollars", "phone", "smartphone", "screen", "terminal", "wallet",
+    "purse", "bag", "tote", "basket", "cart", "desk", "table", "chair", "bed", "sofa", "couch", "door", "window", "wall",
+    "floor", "shelf", "counter", "car", "hatchback", "truck", "elevator", "treadmill", "gear", "ratchet", "brain", "heart",
+    "hand", "hands", "jar", "bowl", "box", "cup", "coffee", "latte", "croissant", "blender", "receipt", "paycheck", "salary",
+    "raise", "budget", "account", "bank", "store", "shop", "cafe", "diner", "office", "apartment", "kitchen", "room",
+    "bedroom", "home", "house", "building", "street", "sidewalk", "city", "auditorium", "studio", "lab", "showroom",
+    "university", "hospital", "school",
+    "crowd", "people", "shoppers", "workers", "customers", "researchers", "scientists", "doctors", "economists",
+    "psychologists", "students", "friends", "neighbors", "coworkers", "managers", "bosses", "cashiers", "baristas",
+    "drivers", "clerks", "waiters", "waitresses", "passersby", "pedestrians", "audience", "bidders", "viewers", "buyers",
+    "sellers", "earners", "spenders", "savers", "humans", "figures", "characters", "stickmen", "men", "women", "adults",
+    "kids", "children",
+    "america", "europe", "london", "tokyo", "boston", "stanford", "harvard", "carnegie", "mellon", "northwestern", "chicago",
+    "main", "face", "parkinson", "lendingclub", "celtics", "pay", "payment", "pain", "credit", "debit", "debt", "loan",
+    "tax", "fee", "rent", "income", "wealth", "work", "life", "time", "years", "weeks", "days", "months", "hours", "minutes",
+    "seconds",
+}
+EP06_NAMED_CHAR_RE = re.compile(
+    r"\b(?:man|woman|guy|girl|person|friend|coworker|colleague|neighbor|boss|manager|barista|cashier|"
+    r"shopper|earner|worker|buyer|customer|student|teacher|doctor|professor|scientist|economist|clerk|"
+    r"driver|agent|host|spender|saver|character|stick[-\s]?figure|stickman|salesperson|dealer|"
+    r"researcher|narrator|client|patient|partner|founder|ceo|owner|employee|intern)\s+"
+    r"(?:named|called)\s+([A-Z][a-z]{2,15})\b"
+)
+EP06_MEET_CHAR_RE = re.compile(
+    r"\b(?:Meet|Picture|Imagine|Watch|Follow)\s+([A-Z][a-z]{2,15})"
+    r"(?:,|\s+(?:a|an|the|who|at|in|on|with|is|was|earns|spends|buys|taps|pays|gets|has|wants|"
+    r"works|lives|saves|loses|walks|stands|sits|holds|looks|smiles|tries|starts|decides|opens|checks)\b)"
+)
+EP06_VP_SUBJECT_CHAR_RE = re.compile(
+    r"(?:^|[.,;:\s])([A-Z][a-z]{2,15})\s+(?:stands|sits|walks|leans|holds|points|taps|smiles|frowns|"
+    r"looks|stares|reaches|hands|pushes|pulls|carries|grabs|waves|nods|shakes|runs|steps|enters|exits|"
+    r"opens|closes|scrolls|clicks|pays|buys|checks|counts|watches|talks|speaks|laughs|sighs|recoils|"
+    r"shrugs|gestures|pours|serves|claps|cheers|types|writes|reads|drives|rides|lifts|drops|throws|"
+    r"catches|wears|dances|jumps|kneels|crouches|lounges)\b"
+)
+EP06_NEGATED_HUMANS_RE = re.compile(
+    r"\b(?:no|zero|without|empty\s+of)\s+(?:people|humans?|characters?|figures?|stick[-\s]?figures?|"
+    r"crowds?|shoppers?|customers?|workers?|staff|baristas?|cashiers?|passersby|pedestrians?|audience|bidders?)\b",
+    re.IGNORECASE,
+)
+EP06_OBJECT_COMPOUND_RE = re.compile(
+    r"\b(?:empty\s+|vacant\s+|unmanned\s+|unoccupied\s+|clean\s+|bright\s+|wooden\s+|modern\s+)?"
+    r"(?:cashier|barista|clerk|teller|receptionist|checkout|customer|shopper|waiter|waitress|server|"
+    r"chef|baker|manager|boss|doctor|nurse|teacher|professor|student|worker|employee|driver|passenger|"
+    r"banker|dealer|vendor|agent|owner|client|guest|visitor|host)(?:'s|s')?\s+"
+    r"(?:counter|counters|desk|desks|station|stations|register|registers|lane|lanes|line|lines|"
+    r"booth|booths|kiosk|kiosks|window|windows|office|offices|room|rooms|chair|chairs|seat|seats|"
+    r"table|tables|tray|trays|bag|bags|tote|totes|basket|baskets|cart|carts|screen|screens|terminal|"
+    r"terminals|machine|machines|sign|signs|badge|badges|uniform|uniforms|apron|aprons|hat|hats|"
+    r"helmet|helmets|coat|coats|lamp|lamps|license|licenses|door|doors|bell|bells|area|areas|zone|"
+    r"zones|lounge|lounges|parking|space|spaces|spot|spots|menu|menus|receipt|receipts|"
+    r"service\s+desk|service\s+counter)\b",
+    re.IGNORECASE,
+)
+EP06_ICON_METAPHOR_RE = re.compile(
+    r"\b(?:tiny\s+|miniature\s+|small\s+|cartoon\s+)?(?:stick[-\s]?figure|human|person|shopper|people|crowd)\s+"
+    r"(?:icon|icons|dot|dots|pictogram|symbol|symbols|badge|badges|marker|markers|avatar|avatars)\b",
+    re.IGNORECASE,
+)
+EP06_NON_HUMAN_CROWD_RE = re.compile(
+    r"\b(?:speech[-\s]?bubble|thought[-\s]?bubble|bubble|icon|cloud|coin|card|bill|star|box|paper|arrow)\s+crowds?\b",
+    re.IGNORECASE,
+)
+EP06_UNNAMED_HUMAN_RE = re.compile(
+    r"\b(?:"
+    r"baristas?|cashiers?|clerks?|tellers?|waiters?|waitresses?|chefs?|bakers?|bartenders?|"
+    r"managers?|bosses?|coworkers?|colleagues?|employees?|workers?|staffers?|interns?|recruiters?|interviewers?|receptionists?|"
+    r"shoppers?|customers?|buyers?|sellers?|clients?|patrons?|diners|guests?|visitors?|neighbors?|strangers?|peers?|"
+    r"passerby|passersby|pedestrians?|commuters?|passengers?|cyclists?|joggers?|"
+    r"researchers?|scientists?|professors?|teachers?|students?|doctors?|nurses?|economists?|analysts?|bankers?|advisors?|brokers?|"
+    r"salesperson|salespeople|salesman|saleswoman|auctioneers?|bidders?|vendors?|merchants?|landlords?|tenants?|realtors?|"
+    r"mechanics?|plumbers?|contractors?|guards?|officers?|judges?|lawyers?|attorneys?|accountants?|executives?|founders?|"
+    r"couriers?|janitors?|postman|mailman|deliveryman|"
+    r"crowds?|audience|spectators?|onlookers?|bystanders?|people|persons?|humans?|folks|citizens?|voters?|taxpayers?|"
+    r"couple|family|families|parents?|mother|father|mom|dad|child|children|kids?|teenagers?|adults?|"
+    r"men|women|man|woman|guys?|girls?|boys?|"
+    r"lottery\s+winners?|"
+    r"(?:clothed|male|female|smiling|grinning|seated|eating|hungry)\s+diner|"
+    r"(?:tow\s+truck|delivery|taxi|cab|bus|truck|car|smiling|friendly|cheerful|clothed|male|female)\s+driver|drivers|"
+    r"(?:restaurant|cafe|diner|smiling|friendly|cheerful|clothed|male|female|food)\s+server|"
+    r"(?:real\s+estate|travel|insurance|ticket|leasing|sales|support|customer|clothed|male|female|smiling|friendly)\s+agent|"
+    r"(?:peer|office|background|unnamed|one[-\s]?off|extra|other|another|clothed|male|female|smiling|grinning|eager|joyful|friendly|cheerful)(?:\s+[a-z-]+){0,2}\s+(?:stick[-\s]?figures?|stickm[ae]n|figures?|characters?)"
+    r")\b",
+    re.IGNORECASE,
+)
+EP06_SKIN_NEGATION_CLAUSE_RE = re.compile(
+    r"\b(?:strictly\s+)?(?:no|zero|without|never|avoid)\s+"
+    r"(?:(?:realistic|non[-\s]?white|tan|tanned|peach|peachy|brown|beige|olive|bronze|caramel|"
+    r"dark|warm|natural|human|lifelike|tinted|colored|shaded|flesh[-\s]?toned?|flesh[-\s]?colored?|"
+    r"skin[-\s]?toned?|or|and)[,\s/]+){1,12}skin(?:\s+tones?)?\b",
+    re.IGNORECASE,
+)
+EP06_FORBIDDEN_SKIN_TONE_PATTERNS = [
+    (
+        "non-white/realistic skin tone",
+        re.compile(
+            r"\b(?:tan|tanned|peach|peachy|brown|beige|olive|bronze|bronzed|caramel|ebony|ivory|"
+            r"fair|pale\s+peach|rosy|pinkish|pink|yellowish|golden|warm|dark|medium|light|"
+            r"natural|realistic|human|lifelike|shaded|colored|tinted)\s+skin(?:\s+tones?)?\b",
+            re.IGNORECASE,
+        ),
+    ),
+    ("flesh-toned/flesh-colored", re.compile(r"\bflesh[-\s]?(?:ton(?:ed?|es?)|color(?:ed?)?)\b", re.IGNORECASE)),
+    (
+        "skin-toned",
+        re.compile(
+            r"(?<!no\s)(?<!zero\s)(?<!without\s)(?<!white\s)\bskin[-\s]?ton(?:ed?|es?)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "tinted complexion/limbs",
+        re.compile(
+            r"\b(?:tan|peach|brown|beige|olive|bronze|caramel|flesh)[-\s]?"
+            r"(?:faced|complexion|hands?|arms?|legs?|neck)\b",
+            re.IGNORECASE,
+        ),
+    ),
+]
+EP06_PURE_WHITE_SKIN_RE = re.compile(
+    r"\bpure\s+white\s+(?:(?:round\s+)?heads?\s*(?:and|/|&)\s*(?:pure\s+)?(?:white\s+)?)?skin\b",
+    re.IGNORECASE,
+)
 SUBSCRIBE_PITCH_PATTERNS = [
     ("subscribe", re.compile(r"\b(?:subscribe|subscribing|subscribers?)\b", re.IGNORECASE)),
     ("like_and_subscribe", re.compile(r"\blike\s+(?:and|&)\s+subscribe\b", re.IGNORECASE)),
@@ -647,7 +813,7 @@ def validate_packaging_lock_file(ep_dir: Path, record_issue) -> None:
 
 
 def load_global_cast(warnings: list = None) -> dict:
-    """Load config/character_cast.json if present and index entries by uppercase @CHAR_REF handle."""
+    """Load config/character_cast.json if present and index entries by uppercase @CHAR_REF handle and aliases."""
     candidates = [GLOBAL_CAST_PATH, Path.cwd() / "config" / "character_cast.json"]
     cast_path = next((p for p in candidates if p.exists()), None)
     if cast_path is None:
@@ -662,20 +828,19 @@ def load_global_cast(warnings: list = None) -> dict:
         return {}
     by_handle = {}
     chars = data.get("characters")
+    entries = []
     if isinstance(chars, list):
-        for entry in chars:
-            if not isinstance(entry, dict):
-                continue
-            handle = sanitize_text(str(entry.get("handle") or entry.get("character_ref_handle") or ""))
-            if handle:
-                by_handle[handle.upper()] = entry
+        entries = [entry for entry in chars if isinstance(entry, dict)]
     elif isinstance(chars, dict):
-        for entry in chars.values():
-            if not isinstance(entry, dict):
-                continue
-            handle = sanitize_text(str(entry.get("handle") or entry.get("character_ref_handle") or ""))
-            if handle:
-                by_handle[handle.upper()] = entry
+        entries = [entry for entry in chars.values() if isinstance(entry, dict)]
+    for entry in entries:
+        handle = sanitize_text(str(entry.get("handle") or entry.get("character_ref_handle") or ""))
+        if handle:
+            by_handle[handle.upper()] = entry
+        for alias in entry.get("aliases") or []:
+            alias_str = sanitize_text(str(alias or ""))
+            if alias_str:
+                by_handle[alias_str.upper()] = entry
     return by_handle
 
 
@@ -1002,6 +1167,330 @@ def validate_character_refs(
             record_char_issue(
                 f"03_story_bible.json (secondary_characters.{key}): recurring/named character {label} "
                 f"(scenes={seen_n}) is missing a locked 'character_ref_handle' (e.g. '@CHAR_REF_<ID>')"
+            )
+
+
+def build_ep06_cast_allowlist(global_cast: dict) -> tuple:
+    """Return (active_handles, handle_to_allowed_names, legacy_handles, legacy_names) for ep06+."""
+    active_handles = set()
+    handle_to_names = {}
+    legacy_handles = set()
+    legacy_names = set()
+
+    for handle_upper, entry in (global_cast or {}).items():
+        if not isinstance(entry, dict):
+            continue
+        names = set()
+        raw_name = sanitize_text(str(entry.get("name") or "")).lower()
+        if raw_name:
+            names.add(raw_name)
+        for alias_name in entry.get("name_aliases") or []:
+            cleaned_alias = sanitize_text(str(alias_name or "")).lower()
+            if cleaned_alias:
+                names.add(cleaned_alias)
+
+        is_legacy = (
+            str(entry.get("status") or "").strip().lower() == "legacy_only"
+            or entry.get("active_ep06_plus") is False
+        )
+        if is_legacy:
+            legacy_handles.add(handle_upper)
+            legacy_names.update(names)
+        elif entry.get("active_ep06_plus") is True:
+            active_handles.add(handle_upper)
+            handle_to_names[handle_upper] = names
+
+    if not active_handles:
+        active_handles = set(EP06_FALLBACK_ACTIVE_CAST.keys())
+        handle_to_names = {k: set(v) for k, v in EP06_FALLBACK_ACTIVE_CAST.items()}
+        legacy_handles = set(EP06_FALLBACK_LEGACY_HANDLES)
+        legacy_names = set(EP06_FALLBACK_LEGACY_NAMES)
+
+    return active_handles, handle_to_names, legacy_handles, legacy_names
+
+
+def _parse_optional_bool(raw) -> bool | None:
+    val = sanitize_text(str(raw or "")).lower()
+    if val in {"true", "1", "yes"}:
+        return True
+    if val in {"false", "0", "no"}:
+        return False
+    return None
+
+
+def detect_unnamed_human_mentions(v_prompt: str, named_cast_handles_upper: set) -> list:
+    """Detect unnamed/background human cues in a static visual_prompt while avoiding empty-object false positives."""
+    if not v_prompt:
+        return []
+    scan = CHAR_REF_TOKEN_RE.sub(" ", v_prompt)
+    if "@CHAR_REF_GRANT" in named_cast_handles_upper or "@CHAR_REF_DOCTOR_GRANT" in named_cast_handles_upper:
+        scan = re.sub(r"\b(?:doctor|dr\.?)\s+grant\b", " ", scan, flags=re.IGNORECASE)
+    if "@CHAR_REF_DEALER" in named_cast_handles_upper:
+        scan = re.sub(r"\bdealer\b", " ", scan, flags=re.IGNORECASE)
+    if "@CHAR_REF" in named_cast_handles_upper:
+        scan = re.sub(r"\b(?:host|narrator)\b", " ", scan, flags=re.IGNORECASE)
+    if len(named_cast_handles_upper) >= 2:
+        scan = re.sub(r"\btwo[-\s]?stickm[ae]n\b|\btwo\s+stick[-\s]?figures?\b", " ", scan, flags=re.IGNORECASE)
+
+    scan = EP06_NEGATED_HUMANS_RE.sub(" ", scan)
+    scan = EP06_OBJECT_COMPOUND_RE.sub(" ", scan)
+    scan = EP06_ICON_METAPHOR_RE.sub(" ", scan)
+    scan = EP06_NON_HUMAN_CROWD_RE.sub(" ", scan)
+
+    seen = []
+    for m in EP06_UNNAMED_HUMAN_RE.finditer(scan):
+        tok = sanitize_text(m.group(0)).lower()
+        if tok and tok not in seen:
+            seen.append(tok)
+    return seen
+
+
+def find_forbidden_skin_tones(text: str) -> list:
+    """Detect positive realistic/non-white skin-tone terms outside explicit negation clauses."""
+    if not text:
+        return []
+    cleaned = SAFETY_FOOTER_RE.sub(" ", text)
+    cleaned = EP06_SKIN_NEGATION_CLAUSE_RE.sub(" ", cleaned)
+    hits = []
+    for label, pat in EP06_FORBIDDEN_SKIN_TONE_PATTERNS:
+        for m in pat.finditer(cleaned):
+            matched = sanitize_text(m.group(0))
+            if matched:
+                hits.append((label, matched))
+    return hits
+
+
+def scan_bible_skin_tones(obj, path: str = "") -> list:
+    """Recursively scan 03_story_bible.json for forbidden positive realistic/non-white skin-tone wording."""
+    hits = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            sub_path = f"{path}.{k}" if path else str(k)
+            hits.extend(scan_bible_skin_tones(v, sub_path))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            hits.extend(scan_bible_skin_tones(v, f"{path}[{i}]"))
+    elif isinstance(obj, str):
+        for label, matched in find_forbidden_skin_tones(obj):
+            hits.append((path, label, matched))
+    return hits
+
+
+def validate_ep06_rules(
+    bible: dict,
+    rows: list,
+    ref_handle: str,
+    char_cols: list,
+    bg_cols: list,
+    global_cast: dict,
+    blueprint_handles: set,
+    errors: list,
+    warnings: list,
+) -> None:
+    """Enforce ep06+ locked 9-character cast allowlist, mandatory @CHAR_REF_BG for unnamed humans, and pure white skin invariant."""
+    active_handles, handle_to_names, legacy_handles, legacy_names = build_ep06_cast_allowlist(global_cast)
+    blueprint_handles_upper = {h.upper() for h in (blueprint_handles or {"@CHAR_REF_BG"})}
+    allowed_all_handles = active_handles | blueprint_handles_upper
+
+    all_allowed_names = set()
+    for n_set in handle_to_names.values():
+        all_allowed_names.update(n_set)
+    # Include single-token name parts of allowed multi-word names (e.g. 'doctor', 'grant')
+    for n in list(all_allowed_names):
+        for part in n.split():
+            if len(part) >= 2:
+                all_allowed_names.add(part)
+    safe_non_names = EP06_NON_NAME_WORDS | all_allowed_names
+
+    # 1A. Cast Allowlist on 03_story_bible.json
+    if ref_handle.upper() != "@CHAR_REF":
+        errors.append(
+            f"03_story_bible.json: ep06+ protagonist character_ref_handle must be '@CHAR_REF' (got '{ref_handle}')"
+        )
+
+    declared_active_handles = set()
+    for key, obj in iter_secondary_characters(bible):
+        raw_handle = sanitize_text(
+            str(obj.get("character_ref_handle") or obj.get("ref_handle") or obj.get("handle") or "")
+        )
+        raw_name = sanitize_text(str(obj.get("name") or ""))
+        handle_up = raw_handle.upper()
+        if not handle_up:
+            errors.append(
+                f"03_story_bible.json (secondary_characters.{key}): ep06+ cast is hard-locked to the 9 active "
+                f"characters in config/character_cast.json — missing allowed character_ref_handle for '{raw_name or key}'"
+            )
+            continue
+        if handle_up in legacy_handles:
+            errors.append(
+                f"03_story_bible.json (secondary_characters.{key}): '{raw_handle}' is legacy_only (ep01-ep05) "
+                "and disallowed in ep06+"
+            )
+            continue
+        if handle_up not in active_handles:
+            errors.append(
+                f"03_story_bible.json (secondary_characters.{key}): unlisted character handle '{raw_handle}' — "
+                "ep06+ allows ONLY the 9 locked global cast handles in config/character_cast.json"
+            )
+            continue
+        declared_active_handles.add(handle_up)
+        expected_names = handle_to_names.get(handle_up, set())
+        if raw_name and expected_names and raw_name.lower() not in expected_names:
+            errors.append(
+                f"03_story_bible.json (secondary_characters.{key}): character name '{raw_name}' does not match "
+                f"locked ep06+ handle '{raw_handle}' (expected one of {sorted(expected_names)})"
+            )
+
+    if "@CHAR_REF_CLAIRE" in declared_active_handles and "@CHAR_REF_CLARA" in declared_active_handles:
+        warnings.append(
+            "03_story_bible.json: both Claire (@CHAR_REF_CLAIRE) and Clara (@CHAR_REF_CLARA) are cast — "
+            "avoid pairing both in the same episode unless strictly needed to prevent name/tag confusion"
+        )
+
+    cont_state = bible.get("continuity_state")
+    if isinstance(cont_state, dict):
+        named_list = cont_state.get("named_cast_handles")
+        if isinstance(named_list, list):
+            for h in named_list:
+                h_str = sanitize_text(str(h or ""))
+                if h_str and h_str.upper() not in active_handles:
+                    errors.append(
+                        f"03_story_bible.json (continuity_state.named_cast_handles): disallowed handle '{h_str}' "
+                        "(ep06+ allows ONLY the 9 locked global cast handles)"
+                    )
+
+    # 3A. Pure White Skin Invariant on 03_story_bible.json
+    style_lock_raw = sanitize_text(str(bible.get("style_lock") or ""))
+    if not EP06_PURE_WHITE_SKIN_RE.search(style_lock_raw):
+        errors.append(
+            "03_story_bible.json (style_lock): ep06+ requires explicit pure-white-skin invariant "
+            "(include 'pure white round head and pure white skin')"
+        )
+    for field_path, label, matched in scan_bible_skin_tones(bible):
+        errors.append(
+            f"03_story_bible.json ({field_path}): forbidden skin-tone wording '{matched}' ({label}) — "
+            "ep06+ mandates pure white skin for ALL human characters"
+        )
+
+    # Per-scene checks across 04_scenes.csv
+    for s_num, row, has_mc, v_type in rows:
+        v_prompt = row.get("visual_prompt", "")
+        narr = row.get("narration_part", "")
+        prompt_handles_upper = {tok.upper() for tok in CHAR_REF_TOKEN_RE.findall(v_prompt)}
+        cast_handles_upper = {h for h in prompt_handles_upper if h not in blueprint_handles_upper}
+
+        # 1B. Disallowed handles in visual_prompt or CSV character columns
+        for h_up in sorted(prompt_handles_upper):
+            if h_up in legacy_handles:
+                errors.append(
+                    f"Scene {s_num}: legacy_only handle '{h_up}' is disallowed in ep06+"
+                )
+            elif h_up not in allowed_all_handles:
+                errors.append(
+                    f"Scene {s_num}: unlisted character handle '{h_up}' in visual_prompt — "
+                    "ep06+ allows ONLY the 9 locked cast handles + '@CHAR_REF_BG'"
+                )
+
+        csv_lists_bg = False
+        for col in char_cols:
+            raw_val = sanitize_text(str(row.get(col) or ""))
+            if not raw_val or raw_val.lower() in EMPTY_FIELD_PLACEHOLDERS:
+                continue
+            for part in re.split(r"[,;|]+", raw_val):
+                tok = part.strip()
+                if not tok or tok.lower() in EMPTY_FIELD_PLACEHOLDERS:
+                    continue
+                if tok.upper() in blueprint_handles_upper:
+                    csv_lists_bg = True
+                elif tok.upper().startswith("@CHAR_REF") and tok.upper() not in allowed_all_handles:
+                    errors.append(
+                        f"Scene {s_num}: disallowed CSV character handle '{tok}' in column '{col}' (ep06+ cast lock)"
+                    )
+
+        # 1C. Legacy-only character names (e.g. Marcus) and inline invented named characters
+        for leg_name in sorted(legacy_names):
+            if re.search(rf"\b{re.escape(leg_name)}\b", v_prompt, re.IGNORECASE) or re.search(
+                rf"\b{re.escape(leg_name)}\b", narr, re.IGNORECASE
+            ):
+                errors.append(
+                    f"Scene {s_num}: legacy_only character name '{leg_name.title()}' is retired and disallowed in ep06+"
+                )
+
+        reported_unlisted = set()
+        for field_label, text_val in (("visual_prompt", v_prompt), ("narration_part", narr)):
+            for pat in (EP06_NAMED_CHAR_RE, EP06_MEET_CHAR_RE):
+                for m in pat.finditer(text_val):
+                    cand = m.group(1)
+                    if cand.lower() not in safe_non_names and (field_label, cand.lower()) not in reported_unlisted:
+                        reported_unlisted.add((field_label, cand.lower()))
+                        errors.append(
+                            f"Scene {s_num}: unlisted named character '{cand}' detected in {field_label} — "
+                            "ep06+ cast is hard-locked to the 9 active characters in config/character_cast.json"
+                        )
+        for m in EP06_VP_SUBJECT_CHAR_RE.finditer(v_prompt):
+            cand = m.group(1)
+            if cand.lower() not in safe_non_names and ("visual_prompt", cand.lower()) not in reported_unlisted:
+                reported_unlisted.add(("visual_prompt", cand.lower()))
+                errors.append(
+                    f"Scene {s_num}: unlisted named character '{cand}' detected in visual_prompt — "
+                    "ep06+ cast is hard-locked to the 9 active characters in config/character_cast.json"
+                )
+
+        if v_type not in STATIC_VISUAL_TYPES:
+            continue
+
+        # 2. Mandatory @CHAR_REF_BG for unnamed/background humans (static scenes only)
+        explicit_bg = None
+        for col in bg_cols:
+            parsed = _parse_optional_bool(row.get(col))
+            if parsed is not None:
+                explicit_bg = parsed
+                break
+        if explicit_bg is None and csv_lists_bg:
+            explicit_bg = True
+
+        has_bg_prompt = bool(prompt_handles_upper & blueprint_handles_upper)
+        unnamed_hits = detect_unnamed_human_mentions(v_prompt, cast_handles_upper)
+
+        if explicit_bg is True and not has_bg_prompt:
+            errors.append(
+                f"Scene {s_num}: structured CSV metadata indicates unnamed/background humans, "
+                "but mandatory '@CHAR_REF_BG' is missing from visual_prompt (ep06+)"
+            )
+        elif explicit_bg is False and has_bg_prompt:
+            errors.append(
+                f"Scene {s_num}: structured CSV metadata sets background/unnamed humans to false, "
+                "but '@CHAR_REF_BG' appears in visual_prompt (ep06+)"
+            )
+        elif unnamed_hits and not has_bg_prompt:
+            errors.append(
+                f"Scene {s_num}: unnamed/background human cue(s) {unnamed_hits[:4]} detected in visual_prompt "
+                "without mandatory '@CHAR_REF_BG' (ep06+)"
+            )
+        elif has_bg_prompt and explicit_bg is None and not unnamed_hits:
+            warnings.append(
+                f"Scene {s_num}: '@CHAR_REF_BG' attached without detected unnamed/background human cues — "
+                "omit '@CHAR_REF_BG' on pure zero-human prop scenes"
+            )
+
+        # 3B. Pure White Skin Invariant on static scenes
+        for label, matched in find_forbidden_skin_tones(v_prompt):
+            errors.append(
+                f"Scene {s_num}: forbidden skin-tone wording '{matched}' ({label}) in visual_prompt — "
+                "ep06+ mandates pure white skin for ALL human characters"
+            )
+
+        has_human = bool(
+            has_mc
+            or cast_handles_upper
+            or has_bg_prompt
+            or (explicit_bg is True)
+            or unnamed_hits
+        )
+        if has_human and not EP06_PURE_WHITE_SKIN_RE.search(v_prompt):
+            errors.append(
+                f"Scene {s_num}: ep06+ human scene visual_prompt is missing the pure-white-skin invariant "
+                "(include 'pure white round head and pure white skin')"
             )
 
 
@@ -1448,6 +1937,7 @@ def main():
     strict_static_hold = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 4))
     strict_thumbnails = bool(not legacy_mode and (args.strict_thumbnails or ep_num is None or ep_num >= 3))
     strict_char_refs = bool(not legacy_mode and (ep_num is None or ep_num >= 4))
+    strict_ep06 = bool(not legacy_mode and (ep_num is None or ep_num >= 6))
     single_scene_mode = bool(not legacy_mode and (ep_num is None or int(ep_num) >= 4))
     require_flow_batch = single_scene_mode
 
@@ -1492,6 +1982,7 @@ def main():
             sys.exit(1)
         has_visual_type = "visual_type" in field_set
         char_cols = [c for c in SECONDARY_CHAR_CSV_COLS if c in field_set]
+        bg_cols = [c for c in BG_HUMAN_CSV_COLS if c in field_set]
 
         seen_nums, seen_narr = set(), {}
 
@@ -1612,6 +2103,12 @@ def main():
             f"Story vs CSV number mismatch ({'; '.join(diffs[:6])})"
         )
 
+    blueprint_handles_set = {
+        sanitize_text(str(meta.get("handle") or h))
+        for h, meta in global_blueprints.items()
+        if sanitize_text(str(meta.get("handle") or h))
+    }
+
     record_char_issue = errors.append if strict_char_refs else warnings.append
     validate_character_refs(
         bible,
@@ -1623,6 +2120,18 @@ def main():
         global_cast,
         global_blueprints,
     )
+    if strict_ep06:
+        validate_ep06_rules(
+            bible,
+            rows,
+            ref_handle,
+            char_cols,
+            bg_cols,
+            global_cast,
+            blueprint_handles_set,
+            errors,
+            warnings,
+        )
 
     fieldnames = [
         "global_scene_number", "narration_part", "visual_prompt",
@@ -1643,11 +2152,6 @@ def main():
     motion_count = sum(1 for _, _, _, v_type in rows if v_type == "motion")
     style_str = style_lock.rstrip(".")
 
-    blueprint_handles_set = {
-        sanitize_text(str(meta.get("handle") or h))
-        for h, meta in global_blueprints.items()
-        if sanitize_text(str(meta.get("handle") or h))
-    }
     if single_scene_mode:
         used_blueprint_handles = sorted({
             tok
@@ -1695,18 +2199,35 @@ def main():
                 )
             if blueprint_refs:
                 bp_str = ", ".join(blueprint_refs)
-                lines.append(
-                    f"BACKGROUND CHARACTER BLUEPRINT: Use {bp_str} ONLY as the 2D stick-figure anatomy, "
-                    "head-shape, proportion, and ink line-weight template for unnamed/one-off characters — "
-                    "adapt their gender, hairstyle, and outfit to match the scene description "
-                    f"(do NOT clone a blank mannequin and do NOT apply {bp_str} to locked named cast)."
-                )
+                if strict_ep06:
+                    lines.append(
+                        f"BACKGROUND CHARACTER BLUEPRINT: Strictly match {bp_str} stick-figure anatomy, "
+                        "pure white round head and pure white skin, and thick uniform black ink outlines "
+                        "for all unnamed/one-off humans, while freely adapting gender "
+                        "(female = small simple minimalist nose; male = strictly no nose), hairstyle, "
+                        "and fully clothed outfit to match the scene description "
+                        f"(do NOT clone a blank mannequin and do NOT apply {bp_str} to locked named cast)."
+                    )
+                else:
+                    lines.append(
+                        f"BACKGROUND CHARACTER BLUEPRINT: Use {bp_str} ONLY as the 2D stick-figure anatomy, "
+                        "head-shape, proportion, and ink line-weight template for unnamed/one-off characters — "
+                        "adapt their gender, hairstyle, and outfit to match the scene description "
+                        f"(do NOT clone a blank mannequin and do NOT apply {bp_str} to locked named cast)."
+                    )
+            skin_rule_suffix = (
+                " Skin rule: ALL human characters MUST have pure white round heads and pure white skin "
+                "(strictly NO realistic, tan, peach, beige, or brown skin tones)."
+                if strict_ep06
+                else ""
+            )
             lines.append(
                 "Create a single standalone 16:9 widescreen 2D illustration "
                 "(ONE unified full-frame scene ONLY — NO split screen, NO multi-panel collage, "
                 "NO 2x2 grid, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers). "
                 f"Style: {style_str}. "
                 "Facial rule: female characters MUST have a small simple nose; male characters MUST have NO nose."
+                f"{skin_rule_suffix}"
             )
             lines.append("")
             lines.append(f"Scene {s_num} (Lighting: {r['lighting']}): {scene_prompt}")
@@ -1786,6 +2307,7 @@ def main():
     static_label = "STRICT (ep04+ / --strict-intro)" if strict_static_hold else "LEGACY (warnings only)"
     thumb_mode_label = "STRICT (ep03+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
     flow_batch_label = "STRICT (ep04+ standalone 16:9)" if require_flow_batch else "SKIPPED (ep01-03 / legacy)"
+    ep06_label = "STRICT (ep06+)" if strict_ep06 else "SKIPPED (ep01-05 / legacy)"
     named_sheet_count = 1 + len(iter_secondary_characters(bible))
     if named_sheet_count > 1:
         last_suffix = secondary_grid_suffix(named_sheet_count - 1)
@@ -1802,7 +2324,7 @@ def main():
     print(
         f"=== VALIDATION REPORT ({ep_dir.name}) | Intro Gate: {mode_label} | "
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} | "
-        f"Flow Batch Gate: {flow_batch_label} ==="
+        f"Flow Batch Gate: {flow_batch_label} | EP06+ Cast/BG/Skin Gate: {ep06_label} ==="
     )
     if single_scene_mode:
         if motion_count:
