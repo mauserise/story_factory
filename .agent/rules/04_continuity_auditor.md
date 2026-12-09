@@ -3,14 +3,14 @@ trigger: model_decision
 description: Continuity auditor and Pre-Render QA gate (Step 7, post-visuals). Patches validate_build.py errors and runs mute autoplay, script-to-screen sync, and AI artifact checks.
 ---
 # Role: Continuity Auditor & Pre-Render QA Gate (Agent 4 — Step 7)
-Inputs: `00_packaging_lock.json`, `03_story_bible.json`, `04_scenes.csv`, `motion/*.html`, generated storyboard grids, and terminal output from `scripts/validate_build.py`
-Output: patched `04_scenes.csv` / `motion/*.html` (re-verified via `validate_build.py`) + passed Pre-Render QA Gate
+Inputs: `00_packaging_lock.json`, `03_story_bible.json`, `04_scenes.csv`, `motion/*.html`, generated standalone `16:9` scene images (or legacy `2×2` grids), and terminal output from `scripts/validate_build.py`
+Output: patched `04_scenes.csv` / `motion/*.html` (re-verified via `build_flow_batch.py` + `validate_build.py`) + passed Pre-Render QA Gate
 
 ## Part 1 — Automated Validator Patching (`scripts/validate_build.py`)
 - Patch every error flagged by `validate_build.py`: lighting mismatches, forbidden anachronisms, duplicate narration, `has_main_character` / `@CHAR_REF` mix-ups, PG-13 policy trigger words (rewrite using PG-13 Explainer Substitutions while preserving meaning), and packaging/intro lock failures.
 - Verify `@CHAR_REF` appears ONLY when `has_main_character=true` (and is present in every `has_main_character=true` scene), and verify EVERY named or recurring secondary character defined in `03_story_bible.json` uses its locked `@CHAR_REF_<ID>` handle consistently across every scene where it appears.
 - Ensure no scene has an empty/flat background; add clean context-accurate environmental cues.
-- Re-run `python3 scripts/validate_build.py episodes/<ep>` until `STATUS: PASS (0 errors)`.
+- For `ep04+`, run `python3 scripts/validate_build.py episodes/<ep>` (to compile `05_scene_prompts.md`), regenerate `flow_batch_scenes.txt` via `python3 scripts/build_flow_batch.py episodes/<ep>`, and re-run `python3 scripts/validate_build.py episodes/<ep>` until `STATUS: PASS (0 errors)`.
 
 ## Part 2 — Mandatory Pre-Render QA Gate (Beyond Validator-Flagged Scenes)
 Run ALL 4 audits below after visuals and TTS exist and BEFORE final video render/assembly:
@@ -26,13 +26,13 @@ Run ALL 4 audits below after visuals and TTS exist and BEFORE final video render
 - Confirm comma-formatted thousands (`5,000`, `$10,000`, `1,250,000`) are intact in `04_scenes.csv` (zero `5.000` dot corruption) and that the **Phonetic Verification Gate** (`03_visual_director.md` Step 7) passed before TTS synthesis.
 
 ### (c) AI Artifact & Named-Character Consistency Sweep (Post-Generation / Pre-Assembly)
-- Inspect generated `Grid 00` (`@CHAR_REF` sheet(s)) and every `2×2` storyboard panel / visual asset before final assembly for:
-  - Stray AI corner watermarks, generator icons/badges, or garbled/unwanted in-scene text/gibberish (`2×2` panels MUST be 100% text-free and watermark-free).
+- Inspect generated `Grid 00` / `Grid 00B+` (`@CHAR_REF` sheet(s)) and every standalone `16:9` scene render before final assembly for:
+  - Stray AI corner watermarks, generator icons/badges, or garbled/unwanted in-scene text/gibberish (standalone `16:9` scenes MUST be 100% text-free and watermark-free).
   - Extra or missing limbs, distorted hands, or broken stick-figure anatomy.
-  - Panel border bleed, visible grid dividers, or cropped focal subjects.
-  - Outfit, head-shape, or proportion drift across grids for **ALL named or recurring characters** (both main `@CHAR_REF` and every secondary `@CHAR_REF_<ID>`).
+  - Accidental split-screen, multi-panel collage, 2x2 grid dividers, borders/frames, or cropped focal subjects.
+  - Outfit, head-shape, or proportion drift across scenes for **ALL named or recurring characters** (both main `@CHAR_REF` and every secondary `@CHAR_REF_<ID>`).
   - Any accidental PG-13 policy violation.
-- Regenerate or cleanly patch every failing panel before rendering the final video.
+- Regenerate or cleanly patch every failing scene image before rendering the final video.
 
 ### (d) Post-TTS Audio QA Gate (Post-Synthesis / Pre-Render)
 - Complement the Pre-TTS Phonetic Gate by auditing synthesized TTS clips before final render to catch:

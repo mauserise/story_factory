@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: Visual director, pacing designer, and TTS/audio spec (Step 6). Generates 03_story_bible.json, 04_scenes.csv, motion/*.html, phonetic checks, and 2x2 grid inputs.
+description: Visual director, pacing designer, and TTS/audio spec (Step 6). Generates 03_story_bible.json, 04_scenes.csv, motion/*.html, phonetic checks, and standalone 16:9 scene prompt inputs.
 ---
 # Role: Visual Director, Pacing & Audio Designer (Agent 3 — Step 6)
 Input: `02_story_final.md`, `episodes/<ep>/00_packaging_lock.json`
@@ -18,7 +18,7 @@ Before writing any scenes, lock global continuity in JSON:
 ## Step 2 — Generate `04_scenes.csv`
 Split `02_story_final.md` 100% verbatim into EXACT 1 short sentence = 1 scene (**6–14 words each**, flexible pacing-driven scene count for a **~10-minute 16:9 explainer**, zero dropped or duplicated words).
 Required CSV header:
-`global_scene_number,narration_part,visual_prompt,has_main_character,lighting,pause_ms,tts_rate,sfx_tag,camera_motion` *(plus optional `visual_type`)*
+`global_scene_number,narration_part,visual_prompt,has_main_character,lighting,pause_ms,tts_rate,sfx_tag,camera_motion` *(plus optional `visual_type`: `scene`/`grid` for static 16:9 renders or `motion`)*
 
 Column rules:
 - `has_main_character`: `true` ONLY if the main character visibly appears; `false` for pure close-ups, diagrams, environments, or other characters alone.
@@ -34,14 +34,14 @@ Column rules:
 - **Cognitive Dissonance & Emotional Anchor:** Pair spoken hooks with sharp visual contrast (e.g., calling a rule `"simple"` while showing a tangled maze of arrows and levers). Characters MUST show exaggerated micro-expressions and active physical motion — STRICTLY BAN passive standing/lecturing stick figures.
 - **Global `<4s` Static Hold Ban & 80/20 Visual Polish Targets:**
   - **Global Hard Cap:** Static holds **`>= 4.0s` are STRICTLY BANNED** across the entire episode (zero exceptions; split, micro-cut, add `camera_motion`, or convert to `motion/*.html`).
-  - **`0:00–0:20` (Pre-Fullscreen Hook):** Target **`1.5–2.5s` visual stimulus changes** via micro-beats, `2×2` panel cuts, `zoom_in`/`static_punch`, or `$0` SVG `motion/*.html` overlays (flag any `>2.5s` intro scene for micro-cut or `visual_type=motion`).
+  - **`0:00–0:20` (Pre-Fullscreen Hook):** Target **`1.5–2.5s` visual stimulus changes** via micro-beats, rapid standalone `16:9` scene cuts, `zoom_in`/`static_punch`, or `$0` SVG `motion/*.html` overlays (flag any `>2.5s` intro scene for micro-cut or `visual_type=motion`).
   - **`0:20–2:00` (80/20 Front-Loaded Polish Zone):** Target **`2.5–3.5s` max per visual beat** and front-load **~40–50%** of the episode's `motion/*.html` custom SVG clips and dynamic camera moves (`zoom_in`, `static_punch`, `pan_lr`/`pan_rl`) into the first 2 minutes.
   - **`2:00–End` (Body):** Maintain clean **`2.5–3.9s`** cut rhythm (strictly `<4.0s` static cap).
 - **Unexpected Visual Callback (`"Cat in a Wig"` Rule):** Any surreal/unexpected visual hook in Scenes 1–3 MUST set `pending_visual_callback: true` + `visual_callback_scene` in `03_story_bible.json` with an explicit visual + verbal payoff later.
 - **DOAC Visual Mechanics (`$0` 2D Stickman Execution):**
   - **2-Stickman Skeptic Clash (`0:12–0:19`):** Frame `@CHAR_REF` opposite a skeptical secondary stick figure (or split frame) to dramatize the viewer's objection and rebuttal.
   - **Tonal Whiplash Palette Shift:** Support a brief `2–3s` lighting/palette shift (e.g., bright explainer daylight -> dim cool-toned focus beat, logged cleanly in `lighting_timeline`) for emotional consequence beats.
-  - **Blurred/Silhouetted Tease (`1.5–2.5s`):** Use obscured `motion/*.html` diagrams or grid panels to signal Input Bias without spoiling the answer.
+  - **Blurred/Silhouetted Tease (`1.5–2.5s`):** Use obscured `motion/*.html` diagrams or standalone `16:9` tease scenes to signal Input Bias without spoiling the answer.
   - **Mid-Sentence Guillotine Cut (`0:20–0:27`):** Execute as a `0.3s` hard cut with `pause_ms=0` + punchy `sfx_tag` (`impact_hit`, `glitch`, or `record_scratch`) right before Quest 1.
 - **Brand Bumper & `$0` Tooling Rule:**
   - STRICTLY BAN any logo animation, watermark splash, or channel bumper at `0:00`. Default to zero brand stings; if a micro-transition is ever placed `>=0:20`, cap at `<=1.5–2.0s` via `$0` HTML/SVG/FFmpeg.
@@ -49,7 +49,7 @@ Column rules:
 
 ## Step 3 — Character Reference Sheet & `@CHAR_REF` Lock (Mandatory — All Named/Recurring Characters)
 - **Permanent Global Cast (`ep05+`, `config/character_cast.json`):** Reference exact handles (`@CHAR_REF` Sam, `@CHAR_REF_CLAIRE`, `@CHAR_REF_MARCUS`, `@CHAR_REF_HANNAH`, `@CHAR_REF_VICTOR`, `@CHAR_REF_BEN`) in `03_story_bible.json` and `04_scenes.csv`; use plain light-gray faceless NPCs (no `@CHAR_REF`) only for brief crowds/passersby. Ready-to-paste static cast prompts live in `docs/character_reference_sheets.md` (do NOT paste full prompts into rules).
-- In `03_story_bible.json`, declare `"character_ref_handle": "@CHAR_REF"` for the protagonist plus `"character_ref_handle"` (`@CHAR_REF_<ID>`) for EVERY named/recurring entry in `secondary_characters`. Each character MUST either provide its own `reference_sheet_prompt` (3-row white-background sheet: 6 Turnaround Views, 9 Action Poses, 9 Expression Guide close-ups, zero text/labels) OR inherit it automatically by handle from `config/character_cast.json` so `validate_build.py` compiles `Grid 00` + `Grid 00B+` (unresolvable secondary prompts block `ep04+` builds).
+- In `03_story_bible.json`, declare `"character_ref_handle": "@CHAR_REF"` for the protagonist plus `"character_ref_handle"` (`@CHAR_REF_<ID>`) for EVERY named/recurring entry in `secondary_characters`. Each character MUST either provide its own `reference_sheet_prompt` (3-row white-background sheet: 6 Turnaround Views, 9 Action Poses, 9 Expression Guide close-ups, zero text/labels) OR inherit it automatically by handle from `config/character_cast.json` so `validate_build.py` compiles `Grid 00` + `Grid 00B+` at the top of `05_scene_prompts.md` (unresolvable secondary prompts block `ep04+` builds).
 - In `04_scenes.csv` (`visual_prompt`):
   - Whenever `has_main_character=true`, refer to the protagonist strictly as `@CHAR_REF` + pose/action/expression (do NOT rewrite conflicting outfit/anatomy descriptions). Whenever `has_main_character=false`, NEVER mention `@CHAR_REF` or the protagonist.
   - Whenever ANY named or recurring secondary character appears, refer to them strictly by their locked `@CHAR_REF_<ID>` handle across every scene they appear in (never free-describe shifting outfits/proportions).
@@ -63,21 +63,21 @@ Column rules:
   - **Danger/cold/heat/water** -> blue frost zig-zag shivering lines, cartoon water splash rings, wavy orange heat lines, soot smudges.
   - **Weapons/conflict** -> abstract map arrows, stylized icon, cartoon smoke puff.
 
-## Step 5 — `2×2` Storyboard Grid Output (`05_2x2_grids.md`)
-Run `python3 scripts/validate_build.py episodes/<ep>` to validate `03_story_bible.json` and `04_scenes.csv` and compile `05_2x2_grids.md`:
-- **Structure:** `Grid 00` (`@CHAR_REF`) + `Grid 00B`, `Grid 00C`, ... (one Character Reference Sheet per declared `secondary_characters` entry, auto-resolved from `03_story_bible.json` or `config/character_cast.json`) followed by `Grid 01..XX`.
-- **Layout:** Clean borderless `2×2` collage of 4 equal `16:9` panels (edge-to-edge seamless layout, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers) ordered strictly: `Panel 1 Top-Left`, `Panel 2 Top-Right`, `Panel 3 Bottom-Left`, `Panel 4 Bottom-Right`.
-- **Per-Grid Locks:** `CHARACTER REFERENCE` (`@CHAR_REF`) and `SAFETY_FOOTER` are injected automatically by `validate_build.py`. Keep lighting transitions clean across each 4-scene block.
-- **Google Flow Batch Export (`ep04+`):** Every episode `ep04+` MUST generate `episodes/<ep>/flow_batch_grids.txt` via `python3 scripts/build_flow_batch.py episodes/<ep>` (scene grids `01..NN` only, excluding `Grid 00*`) before final `validate_build.py` verification.
+## Step 5 — Standalone `16:9` Scene Prompt Output (`05_scene_prompts.md`)
+Run `python3 scripts/validate_build.py episodes/<ep>` to validate `03_story_bible.json` and `04_scenes.csv` and compile `05_scene_prompts.md` (`ep04+`; legacy `ep01–ep03` still compile `05_2x2_grids.md`):
+- **Structure:** `Grid 00` (`@CHAR_REF`) + `Grid 00B`, `Grid 00C`, ... (one Character Reference Sheet per declared `secondary_characters` entry, auto-resolved from `03_story_bible.json` or `config/character_cast.json`) followed by one standalone `## Scene NNN` section per static (`scene`/`grid`) row.
+- **Layout:** One standalone full-frame `16:9` widescreen 2D illustration per scene (ONE unified scene ONLY — NO split screen, NO multi-panel collage, NO 2x2 grid, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers).
+- **Per-Scene Locks:** `CHARACTER REFERENCE` (only for `@CHAR_REF*` handles actually appearing in that scene; omitted for 0-character scenes) and `SAFETY_FOOTER` are injected automatically by `validate_build.py`.
+- **Google Flow Batch Export (`ep04+`):** Every episode `ep04+` MUST generate `episodes/<ep>/flow_batch_scenes.txt` via `python3 scripts/build_flow_batch.py episodes/<ep>` (standalone `--- SCENE NNN ---` prompts only, excluding `Grid 00*`) before final `validate_build.py` verification.
 
 ## Step 6 — Hybrid Motion Scenes & Reusable Progress Counter (`motion/*.html`)
-- **`visual_type` Column in `04_scenes.csv`:** Supports `grid` (default) or `motion`. Mark **~15–25%** of scenes as `motion` (heavily front-loaded in `0:00–2:00` per the 80/20 rule) ONLY for diagrams, timelines, data charts, equations, icons, or geometric infographics — **NEVER** mark scenes with `@CHAR_REF` or complex character acting as `motion`.
+- **`visual_type` Column in `04_scenes.csv`:** Supports `scene` or `grid` (static standalone `16:9` image) or `motion`. Mark **~15–25%** of scenes as `motion` (heavily front-loaded in `0:00–2:00` per the 80/20 rule) ONLY for diagrams, timelines, data charts, equations, icons, or geometric infographics — **NEVER** mark scenes with `@CHAR_REF` or complex character acting as `motion`.
 - **Self-Contained Offline Spec:** Every `visual_type=motion` scene `N` MUST live at `episodes/<ep>/motion/motion_{N:03d}.html` (zero external CDNs, scripts, images, or web fonts):
   - **Viewport:** Fixed `1920x1080` (`margin:0; overflow:hidden; width:1920px; height:1080px;`).
   - **Aesthetic (*Quill Explains* 2D flat vector):** Soft pastel/cream or palette-matched backdrop, crisp `#1E293B` dark-slate outlines (`3px–5px`), clean geometric SVG shapes, **100% verbatim number/text sync** with `narration_part`.
   - **Deterministic Renderer:** MUST expose `window.renderFrame = function(p) { ... }` (`p` in `0.0..1.0`, smooth easing, zero `requestAnimationFrame` dependency) and call `window.renderFrame(0)` on initial load.
-- **Reusable Progress Counter Pattern (Zero Conflict with Text-Free `2×2` Grids):**
-  - NEVER prompt Google Flow `2×2` image panels to draw step counters or numbers (keeps grids 100% text-free).
+- **Reusable Progress Counter Pattern (Zero Conflict with Text-Free `16:9` Scenes):**
+  - NEVER prompt Google Flow standalone `16:9` scene images to draw step counters or numbers (keeps scene renders 100% text-free).
   - Instead, render episode progress (`STEP 2 / 5`, compact top-right rounded pill `#1E293B` outline + accent fill, or thin top segmented bar) inside `motion/*.html` transition/milestone cards — or as a transparent-background SVG overlay composited cleanly in FFmpeg across Multi-Quest chapters.
 
 ## Step 7 — TTS Phonetic Gate & Audio Design (Stage 4)
