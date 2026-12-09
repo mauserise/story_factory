@@ -48,9 +48,8 @@ Column rules:
   - STRICTLY BAN paid intro SaaS (`Placeit`, `VideoHive`) and heavy local editors (`DaVinci Resolve`, `After Effects`). *(If explicitly producing a 9:16 Short, keep focal points/captions inside the `1080x1420 px` center safe zone.)*
 
 ## Step 3 — Character Reference Sheet & `@CHAR_REF` Lock (Mandatory — All Named/Recurring Characters)
-- In `03_story_bible.json`, add two required fields for the protagonist (plus an explicit `character_ref_handle` such as `@CHAR_REF_<ID>` and reference prompt for EVERY named or recurring secondary character):
-  - `"character_ref_handle": "@CHAR_REF"`
-  - `"character_sheet_prompt"`: Single-image prompt for Google Flow generating a clean white-background 2D Character Reference Sheet with 3 horizontal rows: (1) **TURNAROUND VIEWS** (Front, 3/4 Front, Left Profile, Right Profile, 3/4 Back, Back), (2) **ACTION POSES** (8–10 minimalist poses matching episode actions), (3) **EXPRESSION GUIDE** (8–10 round head expressions: Neutral, Curious, Surprised, Worried, Shocked, Confused, Determined, Exhausted). Every figure MUST be fully clothed in the locked outfit, with zero text, labels, or corner watermarks/icons.
+- **Permanent Global Cast (`ep05+`, `config/character_cast.json`):** Reference exact handles (`@CHAR_REF` Sam, `@CHAR_REF_CLAIRE`, `@CHAR_REF_MARCUS`, `@CHAR_REF_HANNAH`, `@CHAR_REF_VICTOR`, `@CHAR_REF_BEN`) in `03_story_bible.json` and `04_scenes.csv`; use plain light-gray faceless NPCs (no `@CHAR_REF`) only for brief crowds/passersby. Ready-to-paste static cast prompts live in `docs/character_reference_sheets.md` (do NOT paste full prompts into rules).
+- In `03_story_bible.json`, declare `"character_ref_handle": "@CHAR_REF"` for the protagonist plus `"character_ref_handle"` (`@CHAR_REF_<ID>`) for EVERY named/recurring entry in `secondary_characters`. Each character MUST either provide its own `reference_sheet_prompt` (3-row white-background sheet: 6 Turnaround Views, 9 Action Poses, 9 Expression Guide close-ups, zero text/labels) OR inherit it automatically by handle from `config/character_cast.json` so `validate_build.py` compiles `Grid 00` + `Grid 00B+` (unresolvable secondary prompts block `ep04+` builds).
 - In `04_scenes.csv` (`visual_prompt`):
   - Whenever `has_main_character=true`, refer to the protagonist strictly as `@CHAR_REF` + pose/action/expression (do NOT rewrite conflicting outfit/anatomy descriptions). Whenever `has_main_character=false`, NEVER mention `@CHAR_REF` or the protagonist.
   - Whenever ANY named or recurring secondary character appears, refer to them strictly by their locked `@CHAR_REF_<ID>` handle across every scene they appear in (never free-describe shifting outfits/proportions).
@@ -66,7 +65,7 @@ Column rules:
 
 ## Step 5 — `2×2` Storyboard Grid Output (`05_2x2_grids.md`)
 Run `python3 scripts/validate_build.py episodes/<ep>` to validate `03_story_bible.json` and `04_scenes.csv` and compile `05_2x2_grids.md`:
-- **Structure:** `Grid 00 — Character Reference Sheet` (generate once and upload to Google Flow as `@CHAR_REF`) followed by `Grid 01..XX`.
+- **Structure:** `Grid 00` (`@CHAR_REF`) + `Grid 00B`, `Grid 00C`, ... (one Character Reference Sheet per declared `secondary_characters` entry, auto-resolved from `03_story_bible.json` or `config/character_cast.json`) followed by `Grid 01..XX`.
 - **Layout:** Clean borderless `2×2` collage of 4 equal `16:9` panels (edge-to-edge seamless layout, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers) ordered strictly: `Panel 1 Top-Left`, `Panel 2 Top-Right`, `Panel 3 Bottom-Left`, `Panel 4 Bottom-Right`.
 - **Per-Grid Locks:** `CHARACTER REFERENCE` (`@CHAR_REF`) and `SAFETY_FOOTER` are injected automatically by `validate_build.py`. Keep lighting transitions clean across each 4-scene block.
 
