@@ -15,7 +15,8 @@ LEGACY_SFX = {
 }
 VALID_SFX = EXPLAINER_SFX | LEGACY_SFX
 VALID_CAMERA = {"zoom_in", "zoom_out", "pan_lr", "pan_rl", "static_punch", "static"}
-VALID_VISUAL_TYPES = {"grid", "motion"}
+VALID_VISUAL_TYPES = {"grid", "scene", "motion"}
+STATIC_VISUAL_TYPES = {"grid", "scene"}
 RATE_RE = re.compile(r"^[+-]\d+%$")
 GRID_SIZE = 4
 PANEL_POSITIONS = ("Top-Left", "Top-Right", "Bottom-Left", "Bottom-Right")
@@ -158,11 +159,20 @@ THUMB_FORBIDDEN_META_NOISE = [
     ("1280x720 pixel spec", re.compile(r"\b1280\s*[x×]\s*720\b", re.IGNORECASE)),
 ]
 FLOW_BATCH_FILENAME = "flow_batch_grids.txt"
+FLOW_BATCH_SCENES_FILENAME = "flow_batch_scenes.txt"
 FLOW_GRID_HEADER_ANY_RE = re.compile(r"^\s*---\s*GRID\s+([^\s-]+)\s*---\s*$", re.IGNORECASE)
 FLOW_GRID_HEADER_STRICT_RE = re.compile(r"^--- GRID (\d{2,}) ---$")
 FLOW_GRID_ZERO_TOKEN_RE = re.compile(r"^0+[A-Za-z]*$")
 FLOW_GRID_ZERO_LEAK_RE = re.compile(r"\bGRID\s+00[A-Za-z]*\b", re.IGNORECASE)
+FLOW_SCENE_HEADER_ANY_RE = re.compile(r"^\s*---\s*SCENE\s+([^\s-]+)\s*---\s*$", re.IGNORECASE)
+FLOW_SCENE_HEADER_STRICT_RE = re.compile(r"^--- SCENE (\d{3,}) ---$")
+FLOW_SCENE_ZERO_TOKEN_RE = re.compile(r"^0+[A-Za-z]*$")
+FLOW_SCENE_ZERO_LEAK_RE = re.compile(
+    r"\b(?:GRID\s+00[A-Za-z]*|SCENE\s+000+[A-Za-z]*)\b",
+    re.IGNORECASE,
+)
 FLOW_FENCE_LINE_RE = re.compile(r"^\s*```")
+FLOW_MD_HEADING_LINE_RE = re.compile(r"^\s*#{1,6}\s+")
 
 
 def sanitize_text(text: str) -> str:
@@ -1073,11 +1083,11 @@ def scan_bible_policy(obj, path: str = "") -> list:
 
 
 def validate_flow_batch_grids(ep_dir: Path, expected_grid_count: int, errors: list) -> None:
-    """Validate flow_batch_grids.txt for ep04+ (sequential GRID 01..NN, non-empty bodies, zero GRID 00*)."""
+    """Validate legacy flow_batch_grids.txt (sequential GRID 01..NN, non-empty bodies, zero GRID 00*)."""
     batch_path = ep_dir / FLOW_BATCH_FILENAME
     if not batch_path.exists():
         errors.append(
-            f"{FLOW_BATCH_FILENAME}: missing required Google Flow batch file for ep04+ "
+            f"{FLOW_BATCH_FILENAME}: missing required Google Flow batch file "
             f"(run: python3 scripts/build_flow_batch.py {ep_dir})"
         )
         return
@@ -1127,7 +1137,7 @@ def validate_flow_batch_grids(ep_dir: Path, expected_grid_count: int, errors: li
             found_zero_header = True
             errors.append(
                 f"{FLOW_BATCH_FILENAME}: forbidden character reference sheet header "
-                f"'{raw_header.strip()}' found (must exclude Grid 00 / 00A–00E)"
+                f"'{raw_header.strip()}' found (must exclude Grid 00 / 00B–00Z)"
             )
             continue
 
@@ -1172,9 +1182,130 @@ def validate_flow_batch_grids(ep_dir: Path, expected_grid_count: int, errors: li
         )
 
 
+def validate_flow_batch_scenes(ep_dir: Path, expected_scene_nums: list, errors: list) -> None:
+    """Validate flow_batch_scenes.txt for ep04+ (exact static SCENE NNN headers, non-empty clean bodies, zero GRID 00*/SCENE 000*)."""
+    batch_path = ep_dir / FLOW_BATCH_SCENES_FILENAME
+    if not batch_path.exists():
+        errors.append(
+            f"{FLOW_BATCH_SCENES_FILENAME}: missing required Google Flow batch file for ep04+ "
+            f"(run: python3 scripts/build_flow_batch.py {ep_dir})"
+        )
+        return
+
+    try:
+        content = batch_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        errors.append(f"{FLOW_BATCH_SCENES_FILENAME}: could not read file ({exc})")
+        return
+
+    if not content.strip():
+        errors.append(f"{FLOW_BATCH_SCENES_FILENAME}: file is empty")
+        return
+
+    preamble_lines = []
+    sections = []
+    current_raw = None
+    current_token = None
+    current_body = []
+    found_zero_or_grid_header = False
+
+    for line in content.splitlines():
+        grid_m = FLOW_GRID_HEADER_ANY_RE.match(line)
+        if grid_m:
+            found_zero_or_grid_header = True
+            errors.append(
+                f"{FLOW_BATCH_SCENES_FILENAME}: forbidden grid header '{line.strip()}' found "
+                "(must use standalone '--- SCENE NNN ---' headers and exclude Grid 00 / 00B–00Z)"
+            )
+            continue
+        header_m = FLOW_SCENE_HEADER_ANY_RE.match(line)
+        if header_m:
+            if current_raw is not None:
+                sections.append((current_raw, current_token, current_body))
+            current_raw = line
+            current_token = header_m.group(1)
+            current_body = []
+            continue
+        if current_raw is None:
+            preamble_lines.append(line)
+        else:
+            current_body.append(line)
+
+    if current_raw is not None:
+        sections.append((current_raw, current_token, current_body))
+
+    if any(line.strip() for line in preamble_lines):
+        errors.append(
+            f"{FLOW_BATCH_SCENES_FILENAME}: unexpected content before first '--- SCENE NNN ---' header"
+        )
+
+    scene_tokens = []
+    for raw_header, token, body_lines in sections:
+        if FLOW_SCENE_ZERO_TOKEN_RE.match(token):
+            found_zero_or_grid_header = True
+            errors.append(
+                f"{FLOW_BATCH_SCENES_FILENAME}: forbidden character reference/zero header "
+                f"'{raw_header.strip()}' found (must exclude Grid 00 / 00B–00Z and Scene 000*)"
+            )
+            continue
+
+        strict_m = FLOW_SCENE_HEADER_STRICT_RE.match(raw_header)
+        if not strict_m:
+            errors.append(
+                f"{FLOW_BATCH_SCENES_FILENAME}: malformed scene header '{raw_header.strip()}' "
+                "(expected exact '--- SCENE NNN ---' 3-digit zero-padded format)"
+            )
+
+        body_text = "\n".join(body_lines).strip()
+        if not body_text:
+            errors.append(
+                f"{FLOW_BATCH_SCENES_FILENAME}: empty prompt body under header '{raw_header.strip()}'"
+            )
+        else:
+            if any(FLOW_FENCE_LINE_RE.match(b_line) for b_line in body_lines):
+                errors.append(
+                    f"{FLOW_BATCH_SCENES_FILENAME}: leftover Markdown code fence inside '{raw_header.strip()}' prompt body"
+                )
+            if any(FLOW_MD_HEADING_LINE_RE.match(b_line) for b_line in body_lines):
+                errors.append(
+                    f"{FLOW_BATCH_SCENES_FILENAME}: leftover Markdown heading inside '{raw_header.strip()}' prompt body"
+                )
+
+        scene_tokens.append(strict_m.group(1) if strict_m else token)
+
+    if not found_zero_or_grid_header and FLOW_SCENE_ZERO_LEAK_RE.search(content):
+        errors.append(
+            f"{FLOW_BATCH_SCENES_FILENAME}: forbidden 'GRID 00*' / 'SCENE 000*' character reference entry detected"
+        )
+
+    expected_tokens = [f"{s_num:03d}" for s_num in expected_scene_nums]
+    if scene_tokens != expected_tokens:
+        if expected_tokens:
+            exp_desc = (
+                f"{len(expected_tokens)} static scene headers "
+                f"'--- SCENE {expected_tokens[0]} ---'..'--- SCENE {expected_tokens[-1]} ---'"
+            )
+        else:
+            exp_desc = "0 standalone scene headers"
+        first_diff = ""
+        for idx, (exp_t, got_t) in enumerate(zip(expected_tokens, scene_tokens), start=1):
+            if exp_t != got_t:
+                first_diff = f"; first mismatch at position {idx}: expected '{exp_t}', got '{got_t}'"
+                break
+        preview = scene_tokens[:10]
+        suffix = "..." if len(scene_tokens) > 10 else ""
+        errors.append(
+            f"{FLOW_BATCH_SCENES_FILENAME}: scene header sequence mismatch "
+            f"(expected {exp_desc}, got {len(scene_tokens)}: {preview}{suffix}{first_diff})"
+        )
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
-        description="Validate episode story bible, scenes CSV, and thumbnail prompts, and compile 2x2 storyboard grids."
+        description=(
+            "Validate episode story bible, scenes CSV, and thumbnail prompts, and compile "
+            "standalone 16:9 scene prompts (ep04+) or legacy 2x2 storyboard grids (ep01-ep03)."
+        )
     )
     parser.add_argument(
         "episode_dir",
@@ -1193,7 +1324,7 @@ def parse_args(argv=None):
     parser.add_argument(
         "--legacy",
         action="store_true",
-        help="Downgrade pre-hardening checks (00_packaging_lock.json, intro pacing, >=4.0s static holds, thumbnails, missing secondary char handles) to warnings for legacy episodes.",
+        help="Downgrade pre-hardening checks (00_packaging_lock.json, intro pacing, >=4.0s static holds, thumbnails, missing secondary char handles) to warnings and compile legacy 2x2 grids.",
     )
     return parser.parse_args(argv)
 
@@ -1227,6 +1358,7 @@ def main():
     bible_path = ep_dir / "03_story_bible.json"
     csv_path = ep_dir / "04_scenes.csv"
     grids_out = ep_dir / "05_2x2_grids.md"
+    scenes_out = ep_dir / "05_scene_prompts.md"
 
     for p in (story_path, bible_path, csv_path):
         if not p.exists():
@@ -1250,7 +1382,8 @@ def main():
     strict_static_hold = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 4))
     strict_thumbnails = bool(not legacy_mode and (args.strict_thumbnails or ep_num is None or ep_num >= 3))
     strict_char_refs = bool(not legacy_mode and (ep_num is None or ep_num >= 4))
-    require_flow_batch = bool(not legacy_mode and ep_num is not None and int(ep_num) >= 4)
+    single_scene_mode = bool(not legacy_mode and (ep_num is None or int(ep_num) >= 4))
+    require_flow_batch = single_scene_mode
 
     errors, warnings, rows = [], [], []
     global_cast = load_global_cast(warnings)
@@ -1364,7 +1497,7 @@ def main():
             if cam not in VALID_CAMERA:
                 errors.append(f"Scene {s_num}: invalid camera_motion '{cam}'")
             if has_visual_type and v_type not in VALID_VISUAL_TYPES:
-                errors.append(f"Scene {s_num}: invalid visual_type '{v_type}' (use 'grid' or 'motion')")
+                errors.append(f"Scene {s_num}: invalid visual_type '{v_type}' (use 'scene', 'grid', or 'motion')")
             elif v_type == "motion" and has_mc:
                 warnings.append(
                     f"Scene {s_num}: visual_type='motion' has has_main_character=true (avoid @CHAR_REF in motion scenes)"
@@ -1432,62 +1565,101 @@ def main():
 
     grid_00_blocks = build_grid_00_blocks(bible, ref_handle, char_sheet_prompt, global_cast)
 
-    grid_rows = [(s_num, r, has_mc) for s_num, r, has_mc, v_type in rows if v_type == "grid"]
+    static_rows = [(s_num, r, has_mc) for s_num, r, has_mc, v_type in rows if v_type in STATIC_VISUAL_TYPES]
     motion_count = sum(1 for _, _, _, v_type in rows if v_type == "motion")
-
-    grid_blocks = []
     style_str = style_lock.rstrip(".")
-    for g_idx in range(0, len(grid_rows), GRID_SIZE):
-        chunk = list(grid_rows[g_idx:g_idx + GRID_SIZE])
-        grid_num = g_idx // GRID_SIZE + 1
-        any_mc = any(has_mc for _, _, has_mc in chunk)
-        chunk_sec_refs = []
-        for _, r, _ in chunk:
-            for tok in CHAR_REF_TOKEN_RE.findall(r.get("visual_prompt", "")):
-                if tok != ref_handle and tok not in chunk_sec_refs:
-                    chunk_sec_refs.append(tok)
-        chunk_refs = ([ref_handle] if any_mc else []) + chunk_sec_refs
-        scene_nums = [s_num for s_num, _, _ in chunk]
-        if len(scene_nums) == 1 or scene_nums == list(range(scene_nums[0], scene_nums[-1] + 1)):
-            scene_label = f"Scenes {scene_nums[0]}–{scene_nums[-1]}"
-        else:
-            scene_label = f"Scenes {', '.join(str(s) for s in scene_nums)}"
-        lines = [
-            f"## Grid {grid_num:02d} ({scene_label})",
-            "```text",
-        ]
-        if chunk_refs:
-            refs_str = ", ".join(chunk_refs)
-            target_label = "the protagonist" if chunk_refs == [ref_handle] else "the locked characters"
-            lines.append(
-                f"CHARACTER REFERENCE: Strictly match {refs_str} for {target_label} "
-                "(identical head shape, face, proportions, and outfit from the reference sheet)."
+
+    scene_blocks = []
+    grid_blocks = []
+
+    if single_scene_mode:
+        for s_num, r, has_mc in static_rows:
+            scene_prompt = r["visual_prompt"]
+            if has_mc and ref_handle not in set(CHAR_REF_TOKEN_RE.findall(scene_prompt)):
+                scene_prompt = f"{ref_handle} {scene_prompt}"
+            raw_handles = set(CHAR_REF_TOKEN_RE.findall(scene_prompt))
+            scene_refs = (
+                ([ref_handle] if ref_handle in raw_handles else [])
+                + sorted(h for h in raw_handles if h != ref_handle)
             )
-        lines.append(
-            f"Create a clean borderless 2x2 storyboard collage (4 equal 16:9 panels: Top-Left, Top-Right, Bottom-Left, Bottom-Right; edge-to-edge seamless layout, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers). Style: {style_str}."
-        )
-        lines.append("")
-        for p_idx, (s_num, r, has_mc) in enumerate(chunk, start=1):
-            pos = PANEL_POSITIONS[p_idx - 1]
-            panel_prompt = r["visual_prompt"]
-            if has_mc and ref_handle not in set(CHAR_REF_TOKEN_RE.findall(panel_prompt)):
-                panel_prompt = f"{ref_handle} {panel_prompt}"
-            lines.append(f"Panel {p_idx} {pos} (Scene {s_num}, Lighting: {r['lighting']}): {panel_prompt}")
-        while len(chunk) < GRID_SIZE:
-            p_idx = len(chunk) + 1
-            pos = PANEL_POSITIONS[p_idx - 1]
-            lines.append(f"Panel {p_idx} {pos}: Solid matte dark neutral background, empty frame.")
-            chunk.append((0, {}, False))
-        lines.append("")
-        lines.append(SAFETY_FOOTER)
-        lines.append("```")
-        lines.append("")
-        grid_blocks.append("\n".join(lines))
+            lines = [
+                f"## Scene {s_num:03d}",
+                "```text",
+            ]
+            if scene_refs:
+                refs_str = ", ".join(scene_refs)
+                target_label = "the locked character" if len(scene_refs) == 1 else "the locked characters"
+                lines.append(
+                    f"CHARACTER REFERENCE: Strictly match {refs_str} for {target_label} "
+                    "(identical head shape, face, proportions, and outfit from the reference sheet)."
+                )
+            lines.append(
+                "Create a single standalone 16:9 widescreen 2D illustration "
+                "(ONE unified full-frame scene ONLY — NO split screen, NO multi-panel collage, "
+                "NO 2x2 grid, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers). "
+                f"Style: {style_str}."
+            )
+            lines.append("")
+            lines.append(f"Scene {s_num} (Lighting: {r['lighting']}): {scene_prompt}")
+            lines.append("")
+            lines.append(SAFETY_FOOTER)
+            lines.append("```")
+            lines.append("")
+            scene_blocks.append("\n".join(lines))
 
-    grids_out.write_text("\n".join(grid_00_blocks + grid_blocks), encoding="utf-8")
+        scenes_out.write_text("\n".join(grid_00_blocks + scene_blocks), encoding="utf-8")
 
-    if require_flow_batch:
-        validate_flow_batch_grids(ep_dir, len(grid_blocks), errors)
+        if require_flow_batch:
+            validate_flow_batch_scenes(ep_dir, [s_num for s_num, _, _ in static_rows], errors)
+    else:
+        for g_idx in range(0, len(static_rows), GRID_SIZE):
+            chunk = list(static_rows[g_idx:g_idx + GRID_SIZE])
+            grid_num = g_idx // GRID_SIZE + 1
+            any_mc = any(has_mc for _, _, has_mc in chunk)
+            chunk_sec_refs = []
+            for _, r, _ in chunk:
+                for tok in CHAR_REF_TOKEN_RE.findall(r.get("visual_prompt", "")):
+                    if tok != ref_handle and tok not in chunk_sec_refs:
+                        chunk_sec_refs.append(tok)
+            chunk_refs = ([ref_handle] if any_mc else []) + chunk_sec_refs
+            scene_nums = [s_num for s_num, _, _ in chunk]
+            if len(scene_nums) == 1 or scene_nums == list(range(scene_nums[0], scene_nums[-1] + 1)):
+                scene_label = f"Scenes {scene_nums[0]}–{scene_nums[-1]}"
+            else:
+                scene_label = f"Scenes {', '.join(str(s) for s in scene_nums)}"
+            lines = [
+                f"## Grid {grid_num:02d} ({scene_label})",
+                "```text",
+            ]
+            if chunk_refs:
+                refs_str = ", ".join(chunk_refs)
+                target_label = "the protagonist" if chunk_refs == [ref_handle] else "the locked characters"
+                lines.append(
+                    f"CHARACTER REFERENCE: Strictly match {refs_str} for {target_label} "
+                    "(identical head shape, face, proportions, and outfit from the reference sheet)."
+                )
+            lines.append(
+                f"Create a clean borderless 2x2 storyboard collage (4 equal 16:9 panels: Top-Left, Top-Right, Bottom-Left, Bottom-Right; edge-to-edge seamless layout, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers). Style: {style_str}."
+            )
+            lines.append("")
+            for p_idx, (s_num, r, has_mc) in enumerate(chunk, start=1):
+                pos = PANEL_POSITIONS[p_idx - 1]
+                panel_prompt = r["visual_prompt"]
+                if has_mc and ref_handle not in set(CHAR_REF_TOKEN_RE.findall(panel_prompt)):
+                    panel_prompt = f"{ref_handle} {panel_prompt}"
+                lines.append(f"Panel {p_idx} {pos} (Scene {s_num}, Lighting: {r['lighting']}): {panel_prompt}")
+            while len(chunk) < GRID_SIZE:
+                p_idx = len(chunk) + 1
+                pos = PANEL_POSITIONS[p_idx - 1]
+                lines.append(f"Panel {p_idx} {pos}: Solid matte dark neutral background, empty frame.")
+                chunk.append((0, {}, False))
+            lines.append("")
+            lines.append(SAFETY_FOOTER)
+            lines.append("```")
+            lines.append("")
+            grid_blocks.append("\n".join(lines))
+
+        grids_out.write_text("\n".join(grid_00_blocks + grid_blocks), encoding="utf-8")
 
     validate_packaging_metadata(ep_dir, bible, warnings)
     record_intro_issue = errors.append if strict_intro else warnings.append
@@ -1504,7 +1676,7 @@ def main():
     mode_label = "STRICT (ep03+ / --strict-intro)" if strict_intro else "LEGACY (warnings only)"
     static_label = "STRICT (ep04+ / --strict-intro)" if strict_static_hold else "LEGACY (warnings only)"
     thumb_mode_label = "STRICT (ep03+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
-    flow_batch_label = "STRICT (ep04+)" if require_flow_batch else "SKIPPED (ep01-03 / legacy)"
+    flow_batch_label = "STRICT (ep04+ standalone 16:9)" if require_flow_batch else "SKIPPED (ep01-03 / legacy)"
     if len(grid_00_blocks) > 1:
         last_suffix = secondary_grid_suffix(len(grid_00_blocks) - 1)
         ref_summary = f"Grid 00..00{last_suffix} ({len(grid_00_blocks)} ref sheets)"
@@ -1515,13 +1687,26 @@ def main():
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} | "
         f"Flow Batch Gate: {flow_batch_label} ==="
     )
-    if motion_count:
-        print(
-            f"Total scenes: {len(rows)} (grid={len(grid_rows)}, motion={motion_count}) | "
-            f"Grids generated: {ref_summary} + {len(grid_blocks)} 2x2 grids -> {grids_out}"
-        )
+    if single_scene_mode:
+        if motion_count:
+            print(
+                f"Total scenes: {len(rows)} (static={len(static_rows)}, motion={motion_count}) | "
+                f"Ref sheets: {ref_summary} | "
+                f"Standalone 16:9 scenes generated: {len(scene_blocks)} -> {scenes_out}"
+            )
+        else:
+            print(
+                f"Total scenes: {len(rows)} | Ref sheets: {ref_summary} | "
+                f"Standalone 16:9 scenes generated: {len(scene_blocks)} -> {scenes_out}"
+            )
     else:
-        print(f"Total scenes: {len(rows)} | Grids generated: {ref_summary} + {len(grid_blocks)} 2x2 grids -> {grids_out}")
+        if motion_count:
+            print(
+                f"Total scenes: {len(rows)} (grid={len(static_rows)}, motion={motion_count}) | "
+                f"Grids generated: {ref_summary} + {len(grid_blocks)} 2x2 grids -> {grids_out}"
+            )
+        else:
+            print(f"Total scenes: {len(rows)} | Grids generated: {ref_summary} + {len(grid_blocks)} 2x2 grids -> {grids_out}")
     if warnings:
         print(f"\nWARNINGS ({len(warnings)}):")
         for w in warnings:
