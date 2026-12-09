@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 002 - One Quick Beep Makes Money Feel Fake</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #CBD5E1;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="60%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+  <g stroke="#CBD5E1" stroke-width="2.5" opacity="0.4">
+    <line x1="200" y1="0" x2="200" y2="870" stroke-dasharray="10 14"/>
+    <line x1="1720" y1="0" x2="1720" y2="870" stroke-dasharray="10 14"/>
+  </g>
+  <rect x="0" y="870" width="1920" height="210" fill="#DCE4EE"/>
+  <line x1="0" y1="870" x2="1920" y2="870" stroke="#1E293B" stroke-width="4" opacity="0.22"/>
+
+  <g transform="translate(560 490)">
+    <rect x="-150" y="-260" width="300" height="520" rx="38" fill="#38BDF8" stroke="#1E293B" stroke-width="7"/>
+    <rect x="-124" y="-220" width="248" height="440" rx="22" fill="#FFFDF7" stroke="#1E293B" stroke-width="4"/>
+    <circle id="chkCircle" cx="0" cy="-10" r="78" fill="#10B981" stroke="#1E293B" stroke-width="6" opacity="0"/>
+    <path id="chkPath" d="M-34 -10 L-8 18 L38 -34" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <circle id="wave1" cx="0" cy="-10" r="95" fill="none" stroke="#10B981" stroke-width="7" opacity="0"/>
+    <circle id="wave2" cx="0" cy="-10" r="140" fill="none" stroke="#10B981" stroke-width="5" opacity="0"/>
+  </g>
+  <g id="billGrp" transform="translate(1310 490)">
+    <rect x="-260" y="-130" width="520" height="260" rx="24" fill="#10B981" stroke="#1E293B" stroke-width="7"/>
+    <circle cx="0" cy="0" r="74" fill="#D1FAE5" stroke="#1E293B" stroke-width="5"/>
+    <text x="0" y="28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="88" font-weight="900" fill="#1E293B">$</text>
+  </g>
+  <g id="ghostTag" transform="translate(1310 730)" opacity="0">
+    <rect x="-210" y="-44" width="420" height="88" rx="22" fill="#FEE2E2" stroke="#1E293B" stroke-width="5"/>
+    <text x="0" y="16" text-anchor="middle" font-family="system-ui, sans-serif" font-size="42" font-weight="900" fill="#B91C1C">FEELS FAKE</text>
+  </g>
+</svg>
+<script>
+(function() {
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+  const chkCircle = document.getElementById('chkCircle');
+  const chkPath = document.getElementById('chkPath');
+  const wave1 = document.getElementById('wave1');
+  const wave2 = document.getElementById('wave2');
+  const billGrp = document.getElementById('billGrp');
+  const ghostTag = document.getElementById('ghostTag');
+  window.renderFrame = function(p) {
+    p = clamp(p, 0, 1);
+    const tPop = easeOutCubic(seg(p, 0.05, 0.45));
+    const tFade = easeInOutCubic(seg(p, 0.25, 0.88));
+    chkCircle.setAttribute('opacity', tPop);
+    chkPath.setAttribute('opacity', tPop);
+    wave1.setAttribute('r', lerp(80, 165, tPop));
+    wave1.setAttribute('opacity', (1 - tPop) * 0.9);
+    wave2.setAttribute('r', lerp(90, 225, seg(p, 0.12, 0.72)));
+    wave2.setAttribute('opacity', (1 - seg(p, 0.12, 0.72)) * 0.7);
+    billGrp.setAttribute('opacity', lerp(1.0, 0.22, tFade));
+    billGrp.setAttribute('transform', 'translate(1310 ' + lerp(490, 420, tFade) + ')');
+    ghostTag.setAttribute('opacity', easeOutCubic(seg(p, 0.42, 0.82)));
+  };
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>
