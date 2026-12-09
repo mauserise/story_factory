@@ -44,6 +44,12 @@ Clean white-background 2D Character Reference Sheet for a minimalist stick-figur
 Safety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.
 ```
 
-## Background NPCs (No `@CHAR_REF` Required)
-- **Role:** Brief passersby, shoppers, office crowds, background extras
-- **Visual Rule:** Plain light-gray/white faceless stick figures in simple monochrome light-gray outfits with no hair, no glasses, and no colorful outfits for brief passersby/crowds.
+## Grid 00BG — Background/One-Off Character Anatomy Blueprint (Generate ONCE & upload to Flow as @CHAR_REF_BG)
+- Adapt gender, hair, and outfit per scene prompt (attach `@CHAR_REF_BG` ONLY when unnamed/one-off humans appear; never on pure zero-human prop scenes).
+- Strict facial rule: female characters MUST have a small nose; male characters MUST NEVER have a nose.
+
+```text
+Clean white-background 2D minimalist stick-figure Anatomy & Proportion Blueprint Sheet for unnamed/one-off background characters (@CHAR_REF_BG), rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines, clean flat vector fills, and zero text or labels. Neutral blank mannequin template ONLY (no fixed gender, no hairstyle, no glasses, no bright signature outfit — dressed in a plain monochrome light-gray placeholder crewneck tee, plain light-gray straight-leg trousers, and simple white low-top sneakers strictly as a neutral proportion base so each scene prompt freely adapts gender, hairstyle, and fully clothed outfit). Arrange cleanly into 3 neat horizontal rows on a solid bright white background: Row 1 PROPORTION TURNAROUND showing 6 evenly spaced full-body standing views of the neutral light-gray placeholder stick figure (Front view, 3/4 Front view, Left Profile, Right Profile, 3/4 Back view, Back view) locking exact round white head shape, head-to-body ratio, slim limb geometry, and uniform black ink line weight; Row 2 NEUTRAL POSE TEMPLATES showing 6 full-body dynamic silhouette poses of the neutral placeholder figure (walking briskly, shaking hands warmly, sitting at an office desk, gesturing toward a chart, celebrating with raised arms, conversing casually in a small group); Row 3 FACIAL ANATOMY & EXPRESSION TEMPLATE showing 6 large round white head close-ups with clean black dot eyes, expressive curved ink eyebrows, and simple minimalist line mouths — top three showing female face templates with a small clean minimalist nose (Neutral, Smiling, Surprised) and bottom three showing male face templates with NO nose at all, smooth white face with eyes and mouth only (Neutral, Smiling, Surprised). Identical thick uniform black ink outlines and consistent proportions across every figure, zero text, zero labels, zero corner icons.
+
+Safety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.
+```
