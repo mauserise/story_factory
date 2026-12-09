@@ -1,0 +1,76 @@
+{
+  "episode_id": "ep04_why_raises_disappear",
+  "iteration_1": {
+    "score": 86,
+    "cap_triggered": null,
+    "verdict": "REVISE",
+    "summary": "Strong Strategy/Outlier fit, locked 00_packaging_lock.json alignment, crisp 72-word (27.5s) DOAC intro with concrete LendingClub 4,000-earner Input Bias proof, strict 6-14 word sentences across all 166 lines, and true 4-quest Multi-Quest payoffs. Needs polish on vague adjectives ('huge'), one cliché bridge ('Wait until you meet'), Grade-5 simplification ('asymmetric', 'Hedonic'), TTS symbol hygiene ('50/50', 'Dr.'), and linear 'Then/Next' transitions.",
+    "must_fix": [
+      {
+        "quote": "His boss hands him a huge $15,000 salary raise.",
+        "why_it_fails": "Uses banned vague adjective 'huge' instead of concrete phrasing (01_writer_hook.md Section 1).",
+        "concrete_fix": "His boss hands him a fresh $15,000 salary raise."
+      },
+      {
+        "quote": "On week one of Leo's raise, $900 feels huge.",
+        "why_it_fails": "Repeats banned vague adjective 'huge'.",
+        "concrete_fix": "On week one of Leo's raise, $900 feels like pure freedom."
+      },
+      {
+        "quote": "Scientists named this hidden loop the Hedonic Treadmill.",
+        "why_it_fails": "'Hedonic' pushes readability above Grade 5 without plain-English anchor.",
+        "concrete_fix": "Scientists call this fast reset the comfort treadmill."
+      },
+      {
+        "quote": "Researchers call this deep bias asymmetric loss aversion.",
+        "why_it_fails": "'Asymmetric' is abstract academic jargon exceeding Grade 5 readability.",
+        "concrete_fix": "Psychologists call this one-way pain loss aversion."
+      },
+      {
+        "quote": "Wait until you meet the fourth silent leak at work.",
+        "why_it_fails": "Teaser phrasing echoes banned 'Wait till the end' cliché instead of causal BUT tension.",
+        "concrete_fix": "But one quiet social leak slips past automated bank accounts."
+      },
+      {
+        "quote": "Set up the 50/50 Automatic Raise Split on day one. / Luckily, behavioral economist Dr. Grant points to a cleaner proof.",
+        "why_it_fails": "Slash in '50/50' and abbreviation 'Dr.' risk awkward TTS pronunciation (Pre-TTS Phonetic Gate).",
+        "concrete_fix": "Use 'half-and-half automatic raise split' (with explicit 50% and 50% in following lines) and spell out 'Doctor Grant'."
+      },
+      {
+        "quote": "Ninety days later... / Two hundred twenty dollars... / Then... / Next...",
+        "why_it_fails": "Mixed spelled-out vs digit notation weakens script-to-screen numeric sync; linear 'Then/Next' softens BUT/THEREFORE tension.",
+        "concrete_fix": "Standardize numeric tokens ('90 days', '$220', '5 years') and tighten linear bridges into causal shifts."
+      }
+    ],
+    "preserve_exact": [
+      "A $15,000 raise still leaves you broke.",
+      "LendingClub surveyed 4,000 earners across the country.",
+      "Over 60% still live paycheck to paycheck.",
+      "Nearly 50% earning $100,000 feel squeezed too.",
+      "The brain switch erasing every raise you earn is.",
+      "Economists call that one-way trap the Reference-Point Ratchet.",
+      "Over 40 months, average savings jumped from 3.5% to 13.6%.",
+      "True wealth is the gap between your income and your habits.",
+      "You can widen your lifestyle cage, or widen your freedom gap."
+    ]
+  },
+  "iteration_2": {
+    "score": 95,
+    "cap_triggered": null,
+    "verdict": "PASS",
+    "regression_guard": "PASSED (95 > 86; zero preserve_exact beats weakened)",
+    "binary_checklist": {
+      "transformation_and_stepping_stone": "PASS (Core Problem #3: Income Growth Paradox / Lifestyle Creep)",
+      "dumb_obvious_2s": "PASS",
+      "outlier_trend_and_pov": "PASS (Paradox/Hidden Flaw + 130.01x Finance Dissonance adaptation)",
+      "packaging_first_non_redundancy": "PASS (00_packaging_lock.json locked pre-script; 0 title/thumb overlap)",
+      "verbal_mirror_and_concrete_input_bias": "PASS (0:00-0:05 mirrors $15,000 raise + broke; 0:07-0:15 LendingClub 4,000-earner / 60% / 50% / $100,000 proof)",
+      "personal_why": "PASS (0:02-0:19 real-life paycheck & midnight bill stress)",
+      "readability_grade_5_visualizability": "PASS (Grade <= 5, zero corporate jargon, zero vague adjectives)",
+      "doac_intro_compression_and_guardrails": "PASS (72 words = 27.5s <= 30s; 6/6 DOAC levers; Guillotine cut S11 resolved S76-S77)",
+      "script_stress_test": "PASS (zero lecture filler)",
+      "body_flow_multi_quest": "PASS (4 sequential quests, intermediate payoff/fix every 100-140s, zero late solution dump)",
+      "ending_twist_and_end_only_cta": "PASS (Freedom Gap twist + single 1-line end-only CTA, zero intro/mid-roll subscribe pauses)"
+    }
+  }
+}
