@@ -1,0 +1,190 @@
+{
+  "episode_id": "ep04_why_raises_disappear",
+  "title": "EP04: Why a $15,000 Raise Leaves You Broke (And How to Keep It)",
+  "era": "Modern Everyday Money Psychology Explainer (office, apartment, car showroom, kitchen, cafe, and university economics studio)",
+  "total_scenes": 166,
+  "style_lock": "Clean bright 2D minimalist explainer illustration, white round-headed stick figures with crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO muddy dark palettes, NO photorealistic heavy shadows.",
+  "character_ref_handle": "@CHAR_REF",
+  "character_sheet_prompt": "Clean white-background 2D Character Reference Sheet for a minimalist stick-figure explainer host named Sam, rendered in clean bright 2D minimalist explainer illustration style with crisp black ink outlines, vibrant contrasting flat colors, and zero text or labels. Protagonist design: medium-height slim white round-headed stick figure with clean black dot eyes, expressive curved ink eyebrows, simple minimalist line mouth, fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers. Arrange cleanly into 3 neat horizontal rows on a solid bright white background: Row 1 TURNAROUND VIEWS showing 6 evenly spaced full-body standing poses of the same fully clothed figure (Front view, 3/4 Front view, Left Profile, Right Profile, 3/4 Back view, Back view); Row 2 ACTION POSES showing 9 full-body minimalist poses of the same fully clothed figure matching the episode actions (gripping a glowing amber-gold paycheck arrow on a crimson treadmill, sweeping aside tangled paper sheets, debating opposite a skeptical coworker, snapping fingers beside a brass ratchet gear, holding up a calm pause palm, multiplying numbers on a handheld calculator, gesturing toward two split bank pipes, pointing to an upward freedom-gap arrow, standing relaxed with open welcoming hands); Row 3 EXPRESSION GUIDE showing 9 large round white head close-ups with varied expressive faces (Neutral, Curious, Surprised, Worried, Shocked, Confused, Skeptical, Determined, Relieved). Consistent proportions, clean flat vector color fills, every full-body figure completely dressed in the identical cobalt-blue sweater, charcoal trousers, and white sneakers, zero text, zero labels, zero corner icons.",
+  "main_character_lock": "Sam (@CHAR_REF), a medium-height slim white round-headed stick-figure explainer host with crisp black outlines, clean black dot eyes, expressive curved eyebrows, and simple minimalist mouth, always fully clothed in a vibrant cobalt-blue crewneck sweater with cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers.",
+  "secondary_characters": {
+    "leo_everyday_earner": {
+      "name": "Leo",
+      "character_ref_handle": "@CHAR_REF_LEO",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Leo (@CHAR_REF_LEO), a white round-headed stick figure with tidy curved eyebrows, always fully clothed in a warm sage-green button-down shirt with rolled forearms, neat navy chinos, and simple brown loafers.",
+      "character_sheet_prompt": "Clean white-background 2D Character Reference Sheet for a minimalist stick-figure office worker named Leo, rendered in clean bright 2D minimalist explainer illustration style with crisp black ink outlines, vibrant contrasting flat colors, and zero text or labels. Design: white round-headed stick figure fully clothed in a warm sage-green button-down shirt with neatly rolled sleeves, dark-navy chinos, and brown loafers. Arrange cleanly into 3 horizontal rows on solid white background: Row 1 TURNAROUND VIEWS (6 angles), Row 2 ACTION POSES (celebrating a promotion letter, squinting anxiously at a phone screen, jogging on a crimson treadmill, signing a car contract, carrying fresh grocery bags, relaxing calmly at a bright desk), Row 3 EXPRESSION GUIDE (8 round-head emotions: Excited, Proud, Confused, Anxious, Tempted, Thoughtful, Determined, Calm). Zero text, zero labels, zero corner icons."
+    },
+    "clara_coworker": {
+      "name": "Clara",
+      "character_ref_handle": "@CHAR_REF_CLARA",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Clara (@CHAR_REF_CLARA), a white round-headed stick figure with a small minimalist dark ponytail silhouette, always fully clothed in a warm mustard-yellow knit cardigan over a crisp white tee, slate-gray straight trousers, and white canvas sneakers.",
+      "character_sheet_prompt": "Clean white-background 2D Character Reference Sheet for a minimalist stick-figure coworker named Clara, rendered in clean bright 2D minimalist explainer illustration style with crisp black ink outlines, vibrant contrasting flat colors, and zero text or labels. Design: white round-headed stick figure with a minimalist dark ponytail silhouette, fully clothed in a warm mustard-yellow cardigan over a crisp white t-shirt, slate-gray straight trousers, and white canvas sneakers. Arrange cleanly into 3 horizontal rows on solid white background: Row 1 TURNAROUND VIEWS (6 angles), Row 2 ACTION POSES (gesturing confidently in debate, waving excitedly toward a bistro table, holding a fancy menu, clinking coffee cups warmly, nodding thoughtfully), Row 3 EXPRESSION GUIDE (8 round-head emotions: Confident, Skeptical, Cheerful, Surprised, Curious, Friendly, Thoughtful, Smiling). Zero text, zero labels, zero corner icons."
+    },
+    "doctor_grant_economist": {
+      "name": "Doctor Grant",
+      "character_ref_handle": "@CHAR_REF_GRANT",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Doctor Grant (@CHAR_REF_GRANT), a white round-headed stick-figure behavioral economist wearing round black ink eyeglasses, always fully clothed in a warm tweed blazer over a light sky-blue collared shirt, dark charcoal trousers, and polished dark-brown shoes.",
+      "character_sheet_prompt": "Clean white-background 2D Character Reference Sheet for a minimalist stick-figure behavioral economist named Doctor Grant, rendered in clean bright 2D minimalist explainer illustration style with crisp black ink outlines, vibrant contrasting flat colors, and zero text or labels. Design: white round-headed stick figure wearing crisp round black ink eyeglasses, fully clothed in a warm tweed blazer over a sky-blue collared shirt, dark charcoal trousers, and dark-brown shoes. Arrange cleanly into 3 horizontal rows on solid white background: Row 1 TURNAROUND VIEWS (6 angles), Row 2 ACTION POSES (pointing at a payroll pipe diagram, adjusting round glasses thoughtfully, holding an open notebook, illustrating two rising bars with hands), Row 3 EXPRESSION GUIDE (8 round-head emotions: Calm, Analytical, Encouraging, Surprised, Focused, Warm Smile, Curious, Explaining). Zero text, zero labels, zero corner icons."
+    },
+    "upgrade_dealer": {
+      "name": "Dealer",
+      "character_ref_handle": "@CHAR_REF_DEALER",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Dealer (@CHAR_REF_DEALER), a tall white round-headed stick-figure upgrade salesperson with a broad confident grin, always fully clothed in a deep burgundy vest over a crisp white collared shirt, dark charcoal slacks, and sleek black dress shoes.",
+      "character_sheet_prompt": "Clean white-background 2D Character Reference Sheet for a minimalist stick-figure salesperson named Dealer, rendered in clean bright 2D minimalist explainer illustration style with crisp black ink outlines, vibrant contrasting flat colors, and zero text or labels. Design: tall white round-headed stick figure with a confident arched eyebrow grin, fully clothed in a deep burgundy vest over a crisp white collared shirt, dark charcoal slacks, and black dress shoes. Arrange cleanly into 3 horizontal rows on solid white background: Row 1 TURNAROUND VIEWS (6 angles), Row 2 ACTION POSES (leaning over a silver hatchback hood, gesturing smoothly toward a tiny contract clause, presenting shiny apartment keys, holding up two fingers casually), Row 3 EXPRESSION GUIDE (8 round-head emotions: Charming Grin, Persuasive, Confident, Wink, Smooth, Expectant, Surprised, Polite). Zero text, zero labels, zero corner icons."
+    }
+  },
+  "props_continuity": {
+    "amber_paycheck_arrow": "Glowing vibrant amber-gold upward arrow shaped like a crisp paycheck banner with bold black outlines, representing the $15,000 raise.",
+    "crimson_treadmill": "Vibrant crimson-red mechanical treadmill belt tilted slightly upward with directional stripes, symbolizing lifestyle creep pulling earners backward.",
+    "brass_ratchet_gear": "Bold metallic amber-gold circular ratchet gear with a spring-loaded dark-slate pawl that clicks upward smoothly and locks against moving downward.",
+    "silver_hatchback": "Clean flat-vector glossy silver modern hatchback car with bright cyan glass windows and tidy dark wheels.",
+    "emerald_vault": "Sturdy flat-vector emerald-green bank vault door with crisp dark-slate handle representing the separate automated savings account.",
+    "giant_checking_bowl": "Oversized glossy sky-blue ceramic kitchen bowl overflowing with golden coins symbolizing a single unsegmented checking account."
+  },
+  "forbidden_anachronisms": [
+    "knight armor",
+    "wooden catapult",
+    "pirate ship",
+    "spaceship",
+    "laser cannon",
+    "medieval castle",
+    "dinosaur",
+    "magic wand",
+    "horse carriage",
+    "stone spear",
+    "viking helmet",
+    "steam locomotive",
+    "robot butler",
+    "castle moat",
+    "ancient scroll"
+  ],
+  "guillotine_open_loop": {
+    "cut_scene": 11,
+    "resolved_scene": 77,
+    "unresolved_line": "The brain switch erasing every raise you earn is.",
+    "resolution_line": "Economists call that one-way trap the Reference-Point Ratchet."
+  },
+  "audio_design": {
+    "intro_clean_boundary": "0:00-0:20 (Scenes 1-8): Voice-first intelligibility; zero music bed; crisp dry narration + surgical punctuation SFX only.",
+    "post_intro_bgm": "Post-0:20 (Scenes 10-166): Light, non-competing upbeat minimalist explainer BGM ducked -22 dB beneath narration, with 0.3s BGM silence drops before major twists and payoffs (Scenes 76, 118, 160).",
+    "pre_tts_phonetic_gate": {
+      "verified_terms": [
+        "LendingClub (plain English compound)",
+        "Northwestern University (standard)",
+        "University of Chicago (standard)",
+        "Richard Thaler (THAY-ler; standard neural TTS clear)",
+        "Save More Tomorrow (standard)",
+        "Parkinson's Law (standard)",
+        "Reference-Point Ratchet (standard)",
+        "Doctor Grant (spelled out from Dr. to avoid pause glitch)",
+        "half-and-half (replaced slash 50/50 to avoid spoken 'slash')",
+        "Leo, Clara, Sam (clean unambiguous English names)"
+      ],
+      "verified_numbers": [
+        "$15,000",
+        "90",
+        "4,000",
+        "60%",
+        "50%",
+        "$100,000",
+        "$65,000",
+        "$420",
+        "$80,000",
+        "$1,250",
+        "$900",
+        "1978",
+        "30",
+        "$32,000",
+        "$220",
+        "$350",
+        "$110",
+        "$680",
+        "$8,160",
+        "12",
+        "$2,640",
+        "$4,200",
+        "$4,500",
+        "40",
+        "3.5%",
+        "13.6%",
+        "$450",
+        "$12",
+        "$34",
+        "$88",
+        "$352",
+        "$5,400",
+        "5",
+        "$27,000"
+      ]
+    }
+  },
+  "packaging": {
+    "title": "Why a $15,000 Raise Leaves You Broke (And How to Keep It)",
+    "thumbnail_text": "90-DAY TRAP",
+    "thumb_primary_subject": "Clothed stick figure in cobalt-blue sweater gripping a glowing amber-gold paycheck arrow on the left foreground while a crimson-red lifestyle treadmill pulls him backward on the right",
+    "thumb_color_palette": "Cobalt blue (#2563EB), vibrant amber gold (#F59E0B), and crimson red (#EF4444) under crisp spotlight rim lighting against muted cool slate-gray",
+    "thumb_key_prop": "Glowing amber-gold paycheck arrow colliding with a crimson-red rising lifestyle treadmill",
+    "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that a $15,000 salary raise can quietly vanish inside 90 days while leaving your checking account just as empty, and preview the simple system that keeps it.",
+    "exceed_mechanism": "Within 0:05-0:20, cite LendingClub's 4,000-earner paycheck report showing over 60% of adults and nearly 50% of $100,000 earners live paycheck to paycheck, paired with custom 2D SVG lifestyle-creep animations and University of Chicago raise-capture data."
+  },
+  "lighting_timeline": [
+    {
+      "start_scene": 1,
+      "end_scene": 8,
+      "lighting": "crisp spotlight rim lighting over muted cool slate-gray backdrop with vibrant cobalt-blue, amber-gold, and crimson-red flat contrast"
+    },
+    {
+      "start_scene": 9,
+      "end_scene": 9,
+      "lighting": "dim cool midnight bedroom blue glow with soft moonlight window tint and crisp readable 2D outlines"
+    },
+    {
+      "start_scene": 10,
+      "end_scene": 11,
+      "lighting": "bright crisp studio explainer daylight, clean sky-blue backdrop with vibrant flat contrast"
+    },
+    {
+      "start_scene": 12,
+      "end_scene": 27,
+      "lighting": "bright sunlit modern office and apartment daylight, clean warm cream walls and airy window glow"
+    },
+    {
+      "start_scene": 28,
+      "end_scene": 51,
+      "lighting": "bright clean university lab and studio explainer daylight, crisp white-and-sky-blue illumination"
+    },
+    {
+      "start_scene": 52,
+      "end_scene": 75,
+      "lighting": "bright crisp daytime showroom and sunny apartment daylight, clean flat colors with airy contrast"
+    },
+    {
+      "start_scene": 76,
+      "end_scene": 98,
+      "lighting": "bright crisp studio explainer daylight, clean pastel sky-blue and warm cream clarity"
+    },
+    {
+      "start_scene": 99,
+      "end_scene": 130,
+      "lighting": "bright clean kitchen and university studio daylight, crisp white-and-mint flat graphic illumination"
+    },
+    {
+      "start_scene": 131,
+      "end_scene": 153,
+      "lighting": "bright sunny downtown cafe and studio daylight, crisp warm pastel clarity with vibrant flat contrast"
+    },
+    {
+      "start_scene": 154,
+      "end_scene": 166,
+      "lighting": "warm luminous morning daylight with crisp sky-blue window glow and calm emerald highlights"
+    }
+  ]
+}
