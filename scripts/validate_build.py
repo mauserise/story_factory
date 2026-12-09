@@ -157,6 +157,12 @@ THUMB_FORBIDDEN_META_NOISE = [
     ("Aspect Ratio label", re.compile(r"\bAspect\s+Ratio\s*:", re.IGNORECASE)),
     ("1280x720 pixel spec", re.compile(r"\b1280\s*[x×]\s*720\b", re.IGNORECASE)),
 ]
+FLOW_BATCH_FILENAME = "flow_batch_grids.txt"
+FLOW_GRID_HEADER_ANY_RE = re.compile(r"^\s*---\s*GRID\s+([^\s-]+)\s*---\s*$", re.IGNORECASE)
+FLOW_GRID_HEADER_STRICT_RE = re.compile(r"^--- GRID (\d{2,}) ---$")
+FLOW_GRID_ZERO_TOKEN_RE = re.compile(r"^0+[A-Za-z]*$")
+FLOW_GRID_ZERO_LEAK_RE = re.compile(r"\bGRID\s+00[A-Za-z]*\b", re.IGNORECASE)
+FLOW_FENCE_LINE_RE = re.compile(r"^\s*```")
 
 
 def sanitize_text(text: str) -> str:
@@ -1066,6 +1072,106 @@ def scan_bible_policy(obj, path: str = "") -> list:
     return hits
 
 
+def validate_flow_batch_grids(ep_dir: Path, expected_grid_count: int, errors: list) -> None:
+    """Validate flow_batch_grids.txt for ep04+ (sequential GRID 01..NN, non-empty bodies, zero GRID 00*)."""
+    batch_path = ep_dir / FLOW_BATCH_FILENAME
+    if not batch_path.exists():
+        errors.append(
+            f"{FLOW_BATCH_FILENAME}: missing required Google Flow batch file for ep04+ "
+            f"(run: python3 scripts/build_flow_batch.py {ep_dir})"
+        )
+        return
+
+    try:
+        content = batch_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        errors.append(f"{FLOW_BATCH_FILENAME}: could not read file ({exc})")
+        return
+
+    if not content.strip():
+        errors.append(f"{FLOW_BATCH_FILENAME}: file is empty")
+        return
+
+    preamble_lines = []
+    sections = []
+    current_raw = None
+    current_token = None
+    current_body = []
+
+    for line in content.splitlines():
+        header_m = FLOW_GRID_HEADER_ANY_RE.match(line)
+        if header_m:
+            if current_raw is not None:
+                sections.append((current_raw, current_token, current_body))
+            current_raw = line
+            current_token = header_m.group(1)
+            current_body = []
+            continue
+        if current_raw is None:
+            preamble_lines.append(line)
+        else:
+            current_body.append(line)
+
+    if current_raw is not None:
+        sections.append((current_raw, current_token, current_body))
+
+    if any(line.strip() for line in preamble_lines):
+        errors.append(
+            f"{FLOW_BATCH_FILENAME}: unexpected content before first '--- GRID 01 ---' header"
+        )
+
+    found_zero_header = False
+    scene_tokens = []
+    for raw_header, token, body_lines in sections:
+        if FLOW_GRID_ZERO_TOKEN_RE.match(token):
+            found_zero_header = True
+            errors.append(
+                f"{FLOW_BATCH_FILENAME}: forbidden character reference sheet header "
+                f"'{raw_header.strip()}' found (must exclude Grid 00 / 00A–00E)"
+            )
+            continue
+
+        strict_m = FLOW_GRID_HEADER_STRICT_RE.match(raw_header)
+        if not strict_m:
+            errors.append(
+                f"{FLOW_BATCH_FILENAME}: malformed grid header '{raw_header.strip()}' "
+                "(expected exact '--- GRID NN ---' 2-digit zero-padded format)"
+            )
+
+        body_text = "\n".join(body_lines).strip()
+        if not body_text:
+            errors.append(
+                f"{FLOW_BATCH_FILENAME}: empty prompt body under header '{raw_header.strip()}'"
+            )
+        elif any(FLOW_FENCE_LINE_RE.match(b_line) for b_line in body_lines):
+            errors.append(
+                f"{FLOW_BATCH_FILENAME}: leftover Markdown code fence inside '{raw_header.strip()}' prompt body"
+            )
+
+        scene_tokens.append(strict_m.group(1) if strict_m else token)
+
+    if not found_zero_header and FLOW_GRID_ZERO_LEAK_RE.search(content):
+        errors.append(
+            f"{FLOW_BATCH_FILENAME}: forbidden 'GRID 00*' character reference entry detected"
+        )
+
+    expected_tokens = [f"{i:02d}" for i in range(1, expected_grid_count + 1)]
+    if scene_tokens != expected_tokens:
+        if expected_grid_count > 0:
+            exp_desc = (
+                f"{expected_grid_count} sequential headers "
+                f"'--- GRID 01 ---'..'--- GRID {expected_grid_count:02d} ---'"
+            )
+        else:
+            exp_desc = "0 scene grid headers"
+        preview = scene_tokens[:10]
+        suffix = "..." if len(scene_tokens) > 10 else ""
+        errors.append(
+            f"{FLOW_BATCH_FILENAME}: grid header sequence mismatch "
+            f"(expected {exp_desc}, got {len(scene_tokens)}: {preview}{suffix})"
+        )
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="Validate episode story bible, scenes CSV, and thumbnail prompts, and compile 2x2 storyboard grids."
@@ -1144,6 +1250,7 @@ def main():
     strict_static_hold = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 4))
     strict_thumbnails = bool(not legacy_mode and (args.strict_thumbnails or ep_num is None or ep_num >= 3))
     strict_char_refs = bool(not legacy_mode and (ep_num is None or ep_num >= 4))
+    require_flow_batch = bool(not legacy_mode and ep_num is not None and int(ep_num) >= 4)
 
     errors, warnings, rows = [], [], []
     global_cast = load_global_cast(warnings)
@@ -1379,6 +1486,9 @@ def main():
 
     grids_out.write_text("\n".join(grid_00_blocks + grid_blocks), encoding="utf-8")
 
+    if require_flow_batch:
+        validate_flow_batch_grids(ep_dir, len(grid_blocks), errors)
+
     validate_packaging_metadata(ep_dir, bible, warnings)
     record_intro_issue = errors.append if strict_intro else warnings.append
     record_static_issue = errors.append if strict_static_hold else warnings.append
@@ -1394,6 +1504,7 @@ def main():
     mode_label = "STRICT (ep03+ / --strict-intro)" if strict_intro else "LEGACY (warnings only)"
     static_label = "STRICT (ep04+ / --strict-intro)" if strict_static_hold else "LEGACY (warnings only)"
     thumb_mode_label = "STRICT (ep03+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
+    flow_batch_label = "STRICT (ep04+)" if require_flow_batch else "SKIPPED (ep01-03 / legacy)"
     if len(grid_00_blocks) > 1:
         last_suffix = secondary_grid_suffix(len(grid_00_blocks) - 1)
         ref_summary = f"Grid 00..00{last_suffix} ({len(grid_00_blocks)} ref sheets)"
@@ -1401,7 +1512,8 @@ def main():
         ref_summary = "Grid 00"
     print(
         f"=== VALIDATION REPORT ({ep_dir.name}) | Intro Gate: {mode_label} | "
-        f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} ==="
+        f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} | "
+        f"Flow Batch Gate: {flow_batch_label} ==="
     )
     if motion_count:
         print(

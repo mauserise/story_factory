@@ -68,6 +68,7 @@ Run `python3 scripts/validate_build.py episodes/<ep>` to validate `03_story_bibl
 - **Structure:** `Grid 00` (`@CHAR_REF`) + `Grid 00B`, `Grid 00C`, ... (one Character Reference Sheet per declared `secondary_characters` entry, auto-resolved from `03_story_bible.json` or `config/character_cast.json`) followed by `Grid 01..XX`.
 - **Layout:** Clean borderless `2×2` collage of 4 equal `16:9` panels (edge-to-edge seamless layout, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers) ordered strictly: `Panel 1 Top-Left`, `Panel 2 Top-Right`, `Panel 3 Bottom-Left`, `Panel 4 Bottom-Right`.
 - **Per-Grid Locks:** `CHARACTER REFERENCE` (`@CHAR_REF`) and `SAFETY_FOOTER` are injected automatically by `validate_build.py`. Keep lighting transitions clean across each 4-scene block.
+- **Google Flow Batch Export (`ep04+`):** Every episode `ep04+` MUST generate `episodes/<ep>/flow_batch_grids.txt` via `python3 scripts/build_flow_batch.py episodes/<ep>` (scene grids `01..NN` only, excluding `Grid 00*`) before final `validate_build.py` verification.
 
 ## Step 6 — Hybrid Motion Scenes & Reusable Progress Counter (`motion/*.html`)
 - **`visual_type` Column in `04_scenes.csv`:** Supports `grid` (default) or `motion`. Mark **~15–25%** of scenes as `motion` (heavily front-loaded in `0:00–2:00` per the 80/20 rule) ONLY for diagrams, timelines, data charts, equations, icons, or geometric infographics — **NEVER** mark scenes with `@CHAR_REF` or complex character acting as `motion`.
