@@ -19,3 +19,4 @@ Execute every new episode strictly in this sequence (zero skipped gates):
 - Never skip Stage 1 packaging lock or draft scripts before `00_packaging_lock.json` exists.
 - Never audit visual-only criteria at Step 5 before `04_scenes.csv` and `motion/*.html` exist; enforce all visual checks at Steps 6–7.
 - Never advance past Step 5 with score `< 90` or past Step 7/8 with `> 0` validator errors.
+- **Hard-Locked Global Cast, `@CHAR_REF_BG` & Pure White Skin (`ep06+`):** Strictly forbid inventing new named characters — reuse ONLY the 9 active locked characters in `config/character_cast.json` (Sam, Claire, Victor, Ben, Hannah, Leo, Clara, Doctor Grant, Dealer; avoid pairing Claire + Clara unless strictly needed). Every scene with ANY unnamed/background human MUST attach `@CHAR_REF_BG`, and ALL human characters (named and unnamed) MUST always have pure white round heads and pure white skin (strictly NO realistic, tan, peach, brown, or flesh-toned skin).
