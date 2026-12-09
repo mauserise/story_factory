@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 036 - The Insula Brain Alarm</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: #EFF6FF;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="60%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bgGrad)"/>
+  <g stroke="#CBD5E1" stroke-width="2.5" opacity="0.4">
+    <line x1="200" y1="0" x2="200" y2="870" stroke-dasharray="10 14"/>
+    <line x1="1720" y1="0" x2="1720" y2="870" stroke-dasharray="10 14"/>
+  </g>
+  <rect x="0" y="870" width="1920" height="210" fill="#DBEAFE"/>
+  <line x1="0" y1="870" x2="1920" y2="870" stroke="#1E293B" stroke-width="4" opacity="0.22"/>
+  <g id="progressPill">
+    <rect x="1496" y="34" width="360" height="84" rx="22" fill="#FFFDF7" stroke="#1E293B" stroke-width="5"/>
+    <text x="1676" y="72" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="28" font-weight="800" fill="#1E293B">QUEST 1 / 4</text>
+    <rect x="1522" y="86" width="66" height="14" rx="7" fill="#2563EB" stroke="#1E293B" stroke-width="3"/>
+    <rect x="1600" y="86" width="66" height="14" rx="7" fill="#E2E8F0" stroke="#1E293B" stroke-width="3"/>
+    <rect x="1678" y="86" width="66" height="14" rx="7" fill="#E2E8F0" stroke="#1E293B" stroke-width="3"/>
+    <rect x="1756" y="86" width="66" height="14" rx="7" fill="#E2E8F0" stroke="#1E293B" stroke-width="3"/>
+  </g>
+  <g transform="translate(960 500)">
+    <path d="M-240 20 C-270 -160 -120 -250 40 -230 C210 -210 290 -70 250 80 C210 200 60 220 -60 190 C-170 165 -220 120 -240 20 Z" fill="#FBCFE8" stroke="#1E293B" stroke-width="9"/>
+    <circle id="pulseOuter" cx="10" cy="10" r="45" fill="#EF4444" opacity="0.25"/>
+    <circle cx="10" cy="10" r="36" fill="#EF4444" stroke="#1E293B" stroke-width="6"/>
+    <line x1="42" y1="-16" x2="250" y2="-165" stroke="#1E293B" stroke-width="6"/>
+    <g id="insLbl" transform="translate(410 -185)" opacity="0">
+      <rect x="-155" y="-52" width="310" height="104" rx="24" fill="#FEE2E2" stroke="#1E293B" stroke-width="6"/>
+      <text x="0" y="20" text-anchor="middle" font-family="system-ui, sans-serif" font-size="54" font-weight="900" fill="#B91C1C">INSULA</text>
+    </g>
+  </g>
+</svg>
+<script>
+(function() {
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+  const pulseOuter = document.getElementById('pulseOuter');
+  const insLbl = document.getElementById('insLbl');
+  window.renderFrame = function(p) {
+    p = clamp(p, 0, 1);
+    const pulse = 0.5 + 0.5 * Math.sin(p * Math.PI * 4);
+    pulseOuter.setAttribute('r', lerp(48, 120, pulse));
+    pulseOuter.setAttribute('opacity', lerp(0.45, 0.08, pulse));
+    insLbl.setAttribute('opacity', easeOutCubic(seg(p, 0.15, 0.65)));
+  };
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>

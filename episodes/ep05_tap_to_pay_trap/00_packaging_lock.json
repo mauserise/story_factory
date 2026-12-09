@@ -1,0 +1,27 @@
+{
+  "episode_id": "ep05_tap_to_pay_trap",
+  "locked_title": "Why Tap-to-Pay Quietly Drains $3,900 a Year (3 Fixes)",
+  "thumbnail_text": "FAKE MONEY?",
+  "thumb_primary_subject": "Clothed stick figure in cobalt-blue sweater recoiling on the left foreground while a glowing sky-blue smartphone taps a terminal on the right",
+  "thumb_color_palette": "Cobalt blue (#2563EB), bright emerald green (#10B981), and crimson red (#EF4444) under crisp spotlight rim lighting against muted cool slate-gray",
+  "thumb_key_prop": "Glowing sky-blue smartphone triggering an emerald checkmark above dissolving crimson dollar bills",
+  "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that effortless phone taps quietly drain $3,900 a year because digital money feels fake, and preview the 3 simple friction rules that stop it.",
+  "exceed_mechanism": "Within 0:05-0:20, cite a 2024 analysis of 71 payment studies across 17 countries covering 11,000 shoppers, paired with custom 2D SVG brain-pain animations and MIT live auction proof.",
+  "variant_packages": [
+    {
+      "variant": "A",
+      "title": "Why Tap-to-Pay Quietly Drains $3,900 a Year (3 Fixes)",
+      "thumbnail_text": "FAKE MONEY?"
+    },
+    {
+      "variant": "B",
+      "title": "Why Digital Money Doesn't Feel Real to Your Brain",
+      "thumbnail_text": "ZERO PAIN"
+    },
+    {
+      "variant": "C",
+      "title": "Stop Tapping Your Phone to Pay (Do This Instead)",
+      "thumbnail_text": "$3,900 GONE"
+    }
+  ]
+}

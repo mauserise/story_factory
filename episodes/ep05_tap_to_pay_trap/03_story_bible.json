@@ -1,0 +1,214 @@
+{
+  "episode_id": "ep05_tap_to_pay_trap",
+  "title": "EP05: Why Tap-to-Pay Quietly Drains $3,900 a Year (3 Fixes)",
+  "era": "Modern Everyday Money Psychology Explainer (cafe counter, grocery self-checkout, cozy living room, brain-scan lab, auditorium auction, fintech UX studio, and sunny bistro)",
+  "total_scenes": 150,
+  "style_lock": "Clean bright 2D minimalist explainer illustration, white round-headed stick figures with crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO muddy dark palettes, NO photorealistic heavy shadows.",
+  "character_ref_handle": "@CHAR_REF",
+  "character_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure explainer host named Sam, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim white round-headed stick figure with no hair and no glasses; smooth white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.",
+  "main_character_lock": "Sam (@CHAR_REF), a medium-height slim white round-headed stick figure (no hair, no glasses) with clean black dot eyes, expressive curved ink eyebrows, and simple minimalist mouth, always fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers.",
+  "secondary_characters": {
+    "claire_everyday_spender": {
+      "name": "Claire",
+      "character_ref_handle": "@CHAR_REF_CLAIRE",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Claire (@CHAR_REF_CLAIRE), a white round-headed stick figure with a solid-black bob haircut and thin round black glasses, clean black dot eyes, expressive curved ink eyebrows, a small simple minimalist nose, and simple minimalist mouth, always fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure everyday spender named Claire, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim white round-headed stick figure with a neat solid-black bob haircut and thin round black glasses; smooth white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    },
+    "victor_payment_architect": {
+      "name": "Victor",
+      "character_ref_handle": "@CHAR_REF_VICTOR",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Victor (@CHAR_REF_VICTOR), a slightly taller white round-headed stick figure with sleek side-parted solid-black hair and sharp rectangular thin black glasses, clean black dot eyes, expressive arched ink eyebrows, and confident minimalist mouth (strictly no nose), always fully clothed in a tailored slate-gray two-piece suit, crisp white dress shirt, bright crimson-red necktie, and polished black dress shoes.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure corporate antagonist named Victor, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: slightly taller slim white round-headed stick figure with sleek side-parted solid-black hair and sharp rectangular thin black glasses; smooth white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a tailored slate-gray two-piece suit, crisp white dress shirt, bright crimson-red necktie, and polished black dress shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    },
+    "ben_cheerful_friend": {
+      "name": "Ben",
+      "character_ref_handle": "@CHAR_REF_BEN",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Ben (@CHAR_REF_BEN), a white round-headed stick figure with a short messy solid-black hair tuft, clean black dot eyes, expressive curved ink eyebrows, and friendly minimalist mouth (strictly no nose), always fully clothed in a casual muted plum-purple zip-up hoodie worn open over a crisp white t-shirt, medium-gray relaxed trousers, and white-and-gray casual sneakers.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure cheerful friend named Ben, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim white round-headed stick figure with a short messy solid-black hair tuft; smooth white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a casual muted plum-purple zip-up hoodie worn open over a crisp white t-shirt, medium-gray relaxed trousers, and white-and-gray casual sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    },
+    "hannah_quiet_wealth": {
+      "name": "Hannah",
+      "character_ref_handle": "@CHAR_REF_HANNAH",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Hannah (@CHAR_REF_HANNAH), a white round-headed stick figure with a neat round solid-black top bun, clean black dot eyes, expressive curved ink eyebrows, a small simple minimalist nose, and simple minimalist mouth, always fully clothed in a soft olive-green knitted sweater vest over a crisp white collared long-sleeve shirt, warm khaki trousers, and simple brown flat shoes.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure quiet-wealth model named Hannah, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim white round-headed stick figure with a neat round solid-black top bun; smooth white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a soft olive-green knitted sweater vest over a crisp white collared long-sleeve shirt, warm khaki trousers, and simple brown flat shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    }
+  },
+  "props_continuity": {
+    "sky_blue_smartphone": "Sleek rounded flat-vector sky-blue smartphone with dark-slate bezel and crisp black outlines used for contactless phone taps and instant alerts.",
+    "emerald_checkmark_terminal": "Clean dark-slate contactless card reader terminal mounted on a counter, emitting a bright emerald-green glowing checkmark bubble and tiny concentric sound rings.",
+    "dissolving_crimson_bills": "Crisp flat-vector crimson-tinted paper dollar bills breaking into translucent pale vapor wisps behind contactless taps.",
+    "insula_brain_icon": "Cute minimalist flat-vector pastel-pink side-profile brain icon with one bright glowing amber-crimson warning dot at the center representing the insula alarm.",
+    "crisp_fifty_bill": "Bold flat-vector emerald-green paper bill with dark-slate ink border held physically in hand during cash comparison scenes.",
+    "portable_blender": "Sleek glossy amber-gold compact portable blender bottle with clear upper cup and dark-slate lid.",
+    "weekly_fun_card": "Vibrant mint-teal flat-vector contactless debit card with a small shiny gold chip representing the separate Weekly Fun-Money Card.",
+    "emerald_savings_vault": "Sturdy flat-vector emerald-green savings vault door with crisp dark-slate wheel handle symbolizing automated untouched savings."
+  },
+  "continuity_state": {
+    "cast_mode": "global_cast_v1_strict",
+    "protagonist_handle": "@CHAR_REF",
+    "named_cast_handles": [
+      "@CHAR_REF",
+      "@CHAR_REF_CLAIRE",
+      "@CHAR_REF_VICTOR",
+      "@CHAR_REF_BEN",
+      "@CHAR_REF_HANNAH"
+    ],
+    "background_blueprint_handle": "@CHAR_REF_BG",
+    "weekly_leak_progression": "$30 cafe + $18 grocery + $27 couch = $75/week = $3,900/year = $19,500/5yr",
+    "fun_card_countdown": "$120 Monday -> $74 Wednesday -> $19 Friday -> $0 auto-stop",
+    "three_friction_rules": [
+      "Rule 1 (S080-S093): 10-Second Speed Bump (delete saved cards and disable one-click)",
+      "Rule 2 (S097-S109): Real-Time $1 Transaction Alerts (90-second bank app toggle)",
+      "Rule 3 (S119-S134): Weekly Fun-Money Card ($120 auto-transfer every Monday)"
+    ]
+  },
+  "forbidden_anachronisms": [
+    "knight armor",
+    "wooden catapult",
+    "pirate ship",
+    "spaceship",
+    "laser cannon",
+    "medieval castle",
+    "dinosaur",
+    "magic wand",
+    "horse carriage",
+    "stone spear",
+    "viking helmet",
+    "steam locomotive",
+    "robot butler",
+    "castle moat",
+    "ancient scroll"
+  ],
+  "guillotine_open_loop": {
+    "cut_scene": 10,
+    "resolved_scene": 59,
+    "unresolved_line": "The sneaky trick numbing every dollar you spend is.",
+    "resolution_line": "Payment architects like Victor call it Payment Decoupling."
+  },
+  "audio_design": {
+    "intro_clean_boundary": "0:00-0:20 (Scenes 1-7): Voice-first intelligibility; zero music bed; crisp dry narration + surgical punctuation SFX only.",
+    "post_intro_bgm": "Post-0:20 (Scenes 9-150): Light, non-competing upbeat minimalist explainer BGM ducked -22 dB beneath narration, with 0.3s BGM silence drops before major reveals and twists (Scenes 58, 79, 140).",
+    "pre_tts_phonetic_gate": {
+      "verified_terms": [
+        "Carnegie Mellon (CAR-nuh-gee MEL-un; standard English university name)",
+        "Stanford (standard English university name)",
+        "MIT (em-eye-tee; unambiguous standard initialism)",
+        "Boston Celtics (SELL-tiks; standard NBA team pronunciation)",
+        "insula (IN-suh-luh; clear standard English anatomical term)",
+        "Face ID (standard English product phrase)",
+        "Payment Decoupling (standard plain English)",
+        "Corner Cafe (clean everyday English)",
+        "Sam, Claire, Victor, Ben, Hannah (clean unambiguous Global Cast names)"
+      ],
+      "verified_numbers": [
+        "$3,900",
+        "71",
+        "17",
+        "11,000",
+        "5",
+        "8",
+        "$6",
+        "0.4",
+        "$4",
+        "5",
+        "$18",
+        "10",
+        "$27",
+        "2",
+        "$30",
+        "$75",
+        "52",
+        "$19,500",
+        "$50",
+        "$32",
+        "100%",
+        "30",
+        "$45",
+        "1",
+        "10",
+        "16",
+        "$1",
+        "90",
+        "$54",
+        "$10,000",
+        "$1,400",
+        "3",
+        "$120",
+        "$74",
+        "$19",
+        "$24",
+        "$0",
+        "12"
+      ]
+    }
+  },
+  "packaging": {
+    "title": "Why Tap-to-Pay Quietly Drains $3,900 a Year (3 Fixes)",
+    "thumbnail_text": "FAKE MONEY?",
+    "thumb_primary_subject": "Clothed stick figure in cobalt-blue sweater recoiling on the left foreground while a glowing sky-blue smartphone taps a terminal on the right",
+    "thumb_color_palette": "Cobalt blue (#2563EB), bright emerald green (#10B981), and crimson red (#EF4444) under crisp spotlight rim lighting against muted cool slate-gray",
+    "thumb_key_prop": "Glowing sky-blue smartphone triggering an emerald checkmark above dissolving crimson dollar bills",
+    "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that effortless phone taps quietly drain $3,900 a year because digital money feels fake, and preview the 3 simple friction rules that stop it.",
+    "exceed_mechanism": "Within 0:05-0:20, cite a 2024 analysis of 71 payment studies across 17 countries covering 11,000 shoppers, paired with custom 2D SVG brain-pain animations and MIT live auction proof."
+  },
+  "lighting_timeline": [
+    {
+      "start_scene": 1,
+      "end_scene": 7,
+      "lighting": "crisp spotlight rim lighting over muted cool slate-gray backdrop with vibrant cobalt-blue, bright emerald-green, and crimson-red flat contrast"
+    },
+    {
+      "start_scene": 8,
+      "end_scene": 8,
+      "lighting": "dim cool midnight bedroom blue glow with soft moonlight window tint and crisp readable 2d outlines"
+    },
+    {
+      "start_scene": 9,
+      "end_scene": 10,
+      "lighting": "bright crisp studio explainer daylight, clean sky-blue backdrop with vibrant flat contrast"
+    },
+    {
+      "start_scene": 11,
+      "end_scene": 31,
+      "lighting": "bright sunlit modern cafe, grocery, and cozy apartment daylight, clean warm cream walls and airy window glow"
+    },
+    {
+      "start_scene": 32,
+      "end_scene": 49,
+      "lighting": "bright clean university brain-lab and sunny diner daylight, crisp white-and-sky-blue illumination"
+    },
+    {
+      "start_scene": 50,
+      "end_scene": 74,
+      "lighting": "bright crisp auditorium and sleek modern fintech studio daylight, clean pastel sky-blue and slate flat contrast"
+    },
+    {
+      "start_scene": 75,
+      "end_scene": 93,
+      "lighting": "bright crisp explainer studio and warm evening living room indoor brightness, clean uncluttered pastel walls"
+    },
+    {
+      "start_scene": 94,
+      "end_scene": 109,
+      "lighting": "bright sunlit downtown cafe and crisp studio explainer daylight, clean warm cream and mint highlights"
+    },
+    {
+      "start_scene": 110,
+      "end_scene": 134,
+      "lighting": "bright sunny bistro and crisp modern studio daylight, airy sky-blue and warm pastel flat contrast"
+    },
+    {
+      "start_scene": 135,
+      "end_scene": 150,
+      "lighting": "warm luminous morning daylight with crisp sky-blue window glow and calm emerald highlights"
+    }
+  ]
+}
