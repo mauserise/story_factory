@@ -35,6 +35,14 @@ SAFETY_FOOTER = (
     "Safety: Clean family-friendly PG educational 2D vector illustration, "
     "all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
 )
+SAFETY_FOOTER_RE = re.compile(
+    r"\bSafety:\s*Clean\s+family-friendly\s+PG\s+educational\s+2D\s+vector\s+illustration,\s*"
+    r"all\s+characters\s+fully\s+clothed,\s*zero\s+nudity,\s*zero\s+blood,\s*zero\s+gore,\s*"
+    r"no\s+text\s+or\s+watermarks\.?",
+    re.IGNORECASE,
+)
+REF_PROMPT_FIELDS = ("reference_sheet_prompt", "character_ref_prompt", "character_sheet_prompt")
+GLOBAL_CAST_PATH = Path(__file__).resolve().parent.parent / "config" / "character_cast.json"
 PACKAGING_MAX_THUMBNAIL_WORDS = 3
 PACKAGING_STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "did", "do", "does",
@@ -622,15 +630,41 @@ def validate_packaging_lock_file(ep_dir: Path, record_issue) -> None:
         )
 
 
-def validate_character_refs(
-    bible: dict,
-    rows: list,
-    ref_handle: str,
-    char_cols: list,
-    errors: list,
-    record_char_issue,
-) -> None:
-    """Validate named/secondary character @CHAR_REF locks and cross-scene reference consistency."""
+def load_global_cast(warnings: list = None) -> dict:
+    """Load config/character_cast.json if present and index entries by uppercase @CHAR_REF handle."""
+    candidates = [GLOBAL_CAST_PATH, Path.cwd() / "config" / "character_cast.json"]
+    cast_path = next((p for p in candidates if p.exists()), None)
+    if cast_path is None:
+        return {}
+    try:
+        data = json.loads(cast_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        if warnings is not None:
+            warnings.append(f"Global Cast ({cast_path.name}): could not parse file ({exc})")
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    by_handle = {}
+    chars = data.get("characters")
+    if isinstance(chars, list):
+        for entry in chars:
+            if not isinstance(entry, dict):
+                continue
+            handle = sanitize_text(str(entry.get("handle") or entry.get("character_ref_handle") or ""))
+            if handle:
+                by_handle[handle.upper()] = entry
+    elif isinstance(chars, dict):
+        for entry in chars.values():
+            if not isinstance(entry, dict):
+                continue
+            handle = sanitize_text(str(entry.get("handle") or entry.get("character_ref_handle") or ""))
+            if handle:
+                by_handle[handle.upper()] = entry
+    return by_handle
+
+
+def iter_secondary_characters(bible: dict) -> list:
+    """Extract (key, entry_dict) pairs from 03_story_bible.json['secondary_characters']."""
     sec_raw = bible.get("secondary_characters")
     sec_entries = []
     if isinstance(sec_raw, dict):
@@ -642,6 +676,122 @@ def validate_character_refs(
             if isinstance(val, dict):
                 key = str(val.get("id") or val.get("name") or f"item_{idx}")
                 sec_entries.append((key, val))
+    return sec_entries
+
+
+def resolve_character_ref_prompt(obj: dict, handle: str, global_cast: dict) -> tuple:
+    """Resolve Reference Sheet prompt from 03_story_bible.json or config/character_cast.json.
+
+    Returns (prompt_text, source) where source is 'bible', 'global_cast', or ''.
+    """
+    if isinstance(obj, dict):
+        for field in REF_PROMPT_FIELDS:
+            raw = sanitize_text(str(obj.get(field) or ""))
+            if raw and raw.lower() not in EMPTY_FIELD_PLACEHOLDERS:
+                return raw, "bible"
+    if handle and global_cast:
+        cast_entry = global_cast.get(handle.upper())
+        if isinstance(cast_entry, dict):
+            for field in REF_PROMPT_FIELDS:
+                raw = sanitize_text(str(cast_entry.get(field) or ""))
+                if raw and raw.lower() not in EMPTY_FIELD_PLACEHOLDERS:
+                    return raw, "global_cast"
+    return "", ""
+
+
+def secondary_grid_suffix(index_1based: int) -> str:
+    """Map 1->'B', 2->'C', ..., 25->'Z', 26->'AA', etc. for Grid 00B, Grid 00C, ..."""
+    n = index_1based + 1  # 1-based where 1='A', 2='B'
+    letters = []
+    while n > 0:
+        n, rem = divmod(n - 1, 26)
+        letters.append(chr(ord("A") + rem))
+    return "".join(reversed(letters))
+
+
+def format_ref_sheet_prompt_lines(prompt_text: str, missing_placeholder: str) -> list:
+    """Format a Reference Sheet prompt with exactly one trailing PG Safety footer."""
+    if not prompt_text:
+        return [missing_placeholder, "", SAFETY_FOOTER]
+    safety_m = re.search(r"\bSafety\s*:\s*(.+)$", prompt_text, re.IGNORECASE | re.DOTALL)
+    if safety_m:
+        body = prompt_text[:safety_m.start()].strip()
+        safety_line = "Safety: " + sanitize_text(safety_m.group(1))
+        return [body, "", safety_line]
+    return [prompt_text, "", SAFETY_FOOTER]
+
+
+def build_grid_00_blocks(
+    bible: dict,
+    ref_handle: str,
+    char_sheet_prompt: str,
+    global_cast: dict,
+) -> list:
+    """Build Grid 00 (protagonist) + Grid 00B, 00C, ... (every declared secondary character)."""
+    blocks = []
+
+    protag_lines = [
+        f"## Grid 00 — Character Reference Sheet (Generate ONCE & upload to Flow as {ref_handle})",
+        "```text",
+        *format_ref_sheet_prompt_lines(
+            char_sheet_prompt,
+            "[MISSING character_sheet_prompt in 03_story_bible.json or config/character_cast.json]",
+        ),
+        "```",
+        "",
+    ]
+    blocks.append("\n".join(protag_lines))
+
+    for idx, (key, obj) in enumerate(iter_secondary_characters(bible), start=1):
+        suffix = secondary_grid_suffix(idx)
+        sec_handle = sanitize_text(
+            str(obj.get("character_ref_handle") or obj.get("ref_handle") or obj.get("handle") or "")
+        )
+        cast_entry = global_cast.get(sec_handle.upper()) if sec_handle and global_cast else None
+        disp_name = (
+            sanitize_text(str(obj.get("name") or ""))
+            or (sanitize_text(str(cast_entry.get("name") or "")) if isinstance(cast_entry, dict) else "")
+            or key
+        )
+        sec_prompt, _src = resolve_character_ref_prompt(obj, sec_handle, global_cast)
+        if sec_handle:
+            header = (
+                f"## Grid 00{suffix} — Character Reference Sheet: {disp_name} "
+                f"(Generate ONCE & upload to Flow as {sec_handle})"
+            )
+            missing_msg = (
+                f"[MISSING reference_sheet_prompt for {disp_name} ({sec_handle}) "
+                "in 03_story_bible.json or config/character_cast.json]"
+            )
+        else:
+            header = f"## Grid 00{suffix} — Character Reference Sheet: {disp_name}"
+            missing_msg = (
+                f"[MISSING reference_sheet_prompt for {disp_name} ({key}) "
+                "in 03_story_bible.json or config/character_cast.json]"
+            )
+        sec_lines = [
+            header,
+            "```text",
+            *format_ref_sheet_prompt_lines(sec_prompt, missing_msg),
+            "```",
+            "",
+        ]
+        blocks.append("\n".join(sec_lines))
+
+    return blocks
+
+
+def validate_character_refs(
+    bible: dict,
+    rows: list,
+    ref_handle: str,
+    char_cols: list,
+    errors: list,
+    record_char_issue,
+    global_cast: dict = None,
+) -> None:
+    """Validate named/secondary character @CHAR_REF locks, resolvable ref prompts, and cross-scene consistency."""
+    sec_entries = iter_secondary_characters(bible)
 
     handle_to_meta = {}
     key_to_handle = {}
@@ -652,7 +802,11 @@ def validate_character_refs(
         raw_handle = sanitize_text(
             str(obj.get("character_ref_handle") or obj.get("ref_handle") or obj.get("handle") or "")
         )
-        char_name = sanitize_text(str(obj.get("name") or ""))
+        cast_entry = global_cast.get(raw_handle.upper()) if raw_handle and global_cast else None
+        char_name = (
+            sanitize_text(str(obj.get("name") or ""))
+            or (sanitize_text(str(cast_entry.get("name") or "")) if isinstance(cast_entry, dict) else "")
+        )
         recurring = bool(obj.get("recurring") is True)
         if raw_handle:
             if not CHAR_REF_TOKEN_RE.fullmatch(raw_handle):
@@ -671,6 +825,15 @@ def validate_character_refs(
                     name_to_handle[char_name.lower()] = raw_handle
         else:
             unhandled_entries.append((key, char_name, recurring))
+
+        sec_prompt, _src = resolve_character_ref_prompt(obj, raw_handle, global_cast or {})
+        if not sec_prompt:
+            label = f"'{char_name}' ({key})" if char_name else f"'{key}'"
+            handle_hint = f" / handle '{raw_handle}'" if raw_handle else ""
+            record_char_issue(
+                f"03_story_bible.json (secondary_characters.{key}): missing resolvable 'reference_sheet_prompt' "
+                f"for {label}{handle_hint} (add prompt in 03_story_bible.json or use a handle from config/character_cast.json)"
+            )
 
     valid_handles = {ref_handle} | set(handle_to_meta.keys())
     unhandled_counts = {key: 0 for key, _, _ in unhandled_entries}
@@ -884,7 +1047,8 @@ def expected_lighting(scene_num: int, timeline: list):
 def find_policy_matches(text: str) -> list:
     if not text:
         return []
-    return [term for term, pattern in POLICY_PATTERNS if pattern.search(text)]
+    cleaned = SAFETY_FOOTER_RE.sub("", text)
+    return [term for term, pattern in POLICY_PATTERNS if pattern.search(cleaned)]
 
 
 def scan_bible_policy(obj, path: str = "") -> list:
@@ -970,7 +1134,6 @@ def main():
         bible.get("style_lock", "2D minimalist stick-figure explainer illustration, crisp black ink outlines, flat muted colors")
     )
     char_ref_handle = sanitize_text(str(bible.get("character_ref_handle") or ""))
-    char_sheet_prompt = sanitize_text(str(bible.get("character_sheet_prompt") or ""))
     forbidden = [w.strip().lower() for w in bible.get("forbidden_anachronisms", []) if w.strip()]
     timeline = bible.get("lighting_timeline", [])
 
@@ -983,6 +1146,7 @@ def main():
     strict_char_refs = bool(not legacy_mode and (ep_num is None or ep_num >= 4))
 
     errors, warnings, rows = [], [], []
+    global_cast = load_global_cast(warnings)
 
     record_packaging_issue = errors.append if strict_packaging else warnings.append
     validate_packaging_lock_file(ep_dir, record_packaging_issue)
@@ -991,10 +1155,14 @@ def main():
         errors.append("03_story_bible.json: missing required field 'character_ref_handle' (expected '@CHAR_REF')")
     elif char_ref_handle != "@CHAR_REF":
         warnings.append(f"03_story_bible.json: character_ref_handle is '{char_ref_handle}' (expected '@CHAR_REF')")
-    if not char_sheet_prompt:
-        errors.append("03_story_bible.json: missing required field 'character_sheet_prompt'")
 
     ref_handle = char_ref_handle or "@CHAR_REF"
+    char_sheet_prompt, _protag_src = resolve_character_ref_prompt(bible, ref_handle, global_cast)
+    if not char_sheet_prompt:
+        errors.append(
+            "03_story_bible.json: missing required field 'character_sheet_prompt' "
+            "(and no fallback in config/character_cast.json)"
+        )
 
     for field_path, term in scan_bible_policy(bible):
         errors.append(
@@ -1138,7 +1306,7 @@ def main():
         )
 
     record_char_issue = errors.append if strict_char_refs else warnings.append
-    validate_character_refs(bible, rows, ref_handle, char_cols, errors, record_char_issue)
+    validate_character_refs(bible, rows, ref_handle, char_cols, errors, record_char_issue, global_cast)
 
     fieldnames = [
         "global_scene_number", "narration_part", "visual_prompt",
@@ -1155,15 +1323,7 @@ def main():
         for _, r, _, _ in rows:
             writer.writerow({k: r.get(k, "") for k in fieldnames})
 
-    grid_00 = "\n".join([
-        f"## Grid 00 — Character Reference Sheet (Generate ONCE & upload to Flow as {ref_handle})",
-        "```text",
-        char_sheet_prompt if char_sheet_prompt else "[MISSING character_sheet_prompt in 03_story_bible.json]",
-        "",
-        SAFETY_FOOTER,
-        "```",
-        "",
-    ])
+    grid_00_blocks = build_grid_00_blocks(bible, ref_handle, char_sheet_prompt, global_cast)
 
     grid_rows = [(s_num, r, has_mc) for s_num, r, has_mc, v_type in rows if v_type == "grid"]
     motion_count = sum(1 for _, _, _, v_type in rows if v_type == "motion")
@@ -1217,7 +1377,7 @@ def main():
         lines.append("")
         grid_blocks.append("\n".join(lines))
 
-    grids_out.write_text("\n".join([grid_00] + grid_blocks), encoding="utf-8")
+    grids_out.write_text("\n".join(grid_00_blocks + grid_blocks), encoding="utf-8")
 
     validate_packaging_metadata(ep_dir, bible, warnings)
     record_intro_issue = errors.append if strict_intro else warnings.append
@@ -1234,6 +1394,11 @@ def main():
     mode_label = "STRICT (ep03+ / --strict-intro)" if strict_intro else "LEGACY (warnings only)"
     static_label = "STRICT (ep04+ / --strict-intro)" if strict_static_hold else "LEGACY (warnings only)"
     thumb_mode_label = "STRICT (ep03+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
+    if len(grid_00_blocks) > 1:
+        last_suffix = secondary_grid_suffix(len(grid_00_blocks) - 1)
+        ref_summary = f"Grid 00..00{last_suffix} ({len(grid_00_blocks)} ref sheets)"
+    else:
+        ref_summary = "Grid 00"
     print(
         f"=== VALIDATION REPORT ({ep_dir.name}) | Intro Gate: {mode_label} | "
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} ==="
@@ -1241,10 +1406,10 @@ def main():
     if motion_count:
         print(
             f"Total scenes: {len(rows)} (grid={len(grid_rows)}, motion={motion_count}) | "
-            f"Grids generated: Grid 00 + {len(grid_blocks)} 2x2 grids -> {grids_out}"
+            f"Grids generated: {ref_summary} + {len(grid_blocks)} 2x2 grids -> {grids_out}"
         )
     else:
-        print(f"Total scenes: {len(rows)} | Grids generated: Grid 00 + {len(grid_blocks)} 2x2 grids -> {grids_out}")
+        print(f"Total scenes: {len(rows)} | Grids generated: {ref_summary} + {len(grid_blocks)} 2x2 grids -> {grids_out}")
     if warnings:
         print(f"\nWARNINGS ({len(warnings)}):")
         for w in warnings:
