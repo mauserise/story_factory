@@ -908,7 +908,7 @@ def parse_args(argv=None):
     )
     parser.add_argument(
         "episode_dir",
-        help="Path to episode folder (e.g. episodes/ep05_topic) or standalone thumbnail prompt .md file",
+        help="Path to episode folder (e.g. episodes/ep04_topic) or standalone thumbnail prompt .md file",
     )
     parser.add_argument(
         "--strict-intro",
@@ -918,7 +918,7 @@ def parse_args(argv=None):
     parser.add_argument(
         "--strict-thumbnails",
         action="store_true",
-        help="Enforce 7-trick Google Flow thumbnail prompt QA checks on 06_thumbnail_prompt.md as ERRORs (auto-enabled for ep05+ and standalone .md files).",
+        help="Enforce 7-trick Google Flow thumbnail prompt QA checks on 06_thumbnail_prompt.md as ERRORs (auto-enabled for ep03+ and standalone .md files).",
     )
     parser.add_argument(
         "--legacy",
@@ -976,11 +976,11 @@ def main():
 
     ep_num = detect_episode_number(ep_dir, bible)
     legacy_mode = bool(args.legacy)
-    strict_packaging = bool(not legacy_mode and (ep_num is None or ep_num >= 5))
-    strict_intro = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 5))
-    strict_static_hold = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 6))
-    strict_thumbnails = bool(not legacy_mode and (args.strict_thumbnails or ep_num is None or ep_num >= 5))
-    strict_char_refs = bool(not legacy_mode and (ep_num is None or ep_num >= 6))
+    strict_packaging = bool(not legacy_mode and (ep_num is None or ep_num >= 3))
+    strict_intro = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 3))
+    strict_static_hold = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 4))
+    strict_thumbnails = bool(not legacy_mode and (args.strict_thumbnails or ep_num is None or ep_num >= 3))
+    strict_char_refs = bool(not legacy_mode and (ep_num is None or ep_num >= 4))
 
     errors, warnings, rows = [], [], []
 
@@ -1231,9 +1231,9 @@ def main():
     elif args.strict_thumbnails:
         errors.append(f"Thumbnail Prompts: missing required file {thumb_path}")
 
-    mode_label = "STRICT (ep05+ / --strict-intro)" if strict_intro else "LEGACY (warnings only)"
-    static_label = "STRICT (ep06+ / --strict-intro)" if strict_static_hold else "LEGACY (warnings only)"
-    thumb_mode_label = "STRICT (ep05+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
+    mode_label = "STRICT (ep03+ / --strict-intro)" if strict_intro else "LEGACY (warnings only)"
+    static_label = "STRICT (ep04+ / --strict-intro)" if strict_static_hold else "LEGACY (warnings only)"
+    thumb_mode_label = "STRICT (ep03+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
     print(
         f"=== VALIDATION REPORT ({ep_dir.name}) | Intro Gate: {mode_label} | "
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} ==="
