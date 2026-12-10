@@ -1,0 +1,28 @@
+{
+  "episode_id": "ep06_free_shipping_trap",
+  "fact_id": "zero-price-free-shipping",
+  "locked_title": "Why Free Shipping Costs You $288 a Year (3 Fixes)",
+  "thumbnail_text": "$0 TRAP",
+  "thumb_primary_subject": "Clothed stick figure in cobalt-blue sweater recoiling wide-eyed on the left foreground while reaching toward a glowing emerald-green $0 price tag pulling crimson dollar bills out of a shopping cart on the right",
+  "thumb_color_palette": "Cobalt blue (#2563EB), bright emerald green (#10B981), and crimson red (#EF4444) under crisp spotlight rim lighting against muted cool slate-gray",
+  "thumb_key_prop": "Glowing emerald-green $0 free-shipping tag lifting crimson dollar bills out of a shopping cart holding a novelty mug",
+  "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that chasing $0 free shipping quietly loses $288 every year through filler items, and preview the 3 simple rules that stop it.",
+  "exceed_mechanism": "Within 0:05-0:20, cite the 2007 MIT Marketing Science candy study where a 1-cent drop flipped 73% of buyers in reverse and Amazon's real 1-franc shipping glitch in France, backed by custom 2D SVG math animations.",
+  "variant_packages": [
+    {
+      "variant": "A",
+      "title": "Why Free Shipping Costs You $288 a Year (3 Fixes)",
+      "thumbnail_text": "$0 TRAP"
+    },
+    {
+      "variant": "B",
+      "title": "The Free Shipping Trick Making You Lose $12",
+      "thumbnail_text": "FAKE DEAL"
+    },
+    {
+      "variant": "C",
+      "title": "Stop Chasing Free Shipping (3 Rules to Save $288)",
+      "thumbnail_text": "+$12 LOST"
+    }
+  ]
+}
