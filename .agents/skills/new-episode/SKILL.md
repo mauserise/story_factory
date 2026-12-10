@@ -18,6 +18,7 @@ Follow these steps strictly in order with zero skipped gates. Never edit `episod
 
 ## Step 2 — Strategy & Outlier Gate
 - Apply `.agents/rules/00_channel_strategy_filter.md` (and `.agents/rules/00b_outlier_remix_protocol.md` if competitor videos or `outliers_report.json` are provided).
+- For `ep06+` Money Psychology topics, load `.agents/skills/money-facts-bank/SKILL.md` to pick 1 unused (`used_in: null`) verified trap from `config/facts_bank.json` (and mark `used_in` after final QA).
 - Confirm Transformation Lock, 1 of the **4 Core Stepping Stone Problems**, Dumb Obvious 2-second test, and outlier demand signal.
 - Save `episodes/<ep>/01_brief.md`.
 

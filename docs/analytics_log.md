@@ -1,12 +1,15 @@
 # Channel Analytics & Episode QA Log
 Update QA verdict pre-upload and YouTube metrics 48 hours after publishing each episode. Every 3 episodes, audit patterns via `05_growth_analyst.md` and refine `docs/youtube_packaging_playbook.md`.
 
-## Episode Audit Template (Ep04+)
-- **`epXX_slug` (`[ON-NICHE: Stepping Stone #]`):**
-  - **YouTube Metrics (48h):** CTR `%` | 30s Retention `%` | AVD `%` | Impressions `N` (or `N/A - pending`).
+## Episode Audit Template (Ep06+ Cross-Platform & Funnel)
+- **`epXX_slug` (`[ON-NICHE: Stepping Stone #]` | Fact ID: `<facts_bank_id>`):**
+  - **YT Long (48h / 30d):** CTR `%` | 30s Retention `%` | AVD `%` | RPM `$` | Impressions `N` (or `N/A - pending`).
+  - **YT Shorts (Companion Clips):** Engaged Views `%` | Avg Views `N` (or `N/A`).
+  - **IG Reels (Companion Clips):** 3s Skip Rate `%` | Saves `N` | DM Shares `N` (or `N/A`).
+  - **Funnel EPM (`$0` Stack):** Lead-Magnet Clicks `N` | Payhip/Gumroad Toolkit Conversions `N` (`$`) | EPM `$/1k views` (or `N/A`).
   - **QA Verdict:** `PASS` / `FAIL` (note any triggered gate or rule ID).
   - **Top Production Failures:** Concise root causes (pacing, character drift, TTS, artifacts, sync).
-  - **What Worked:** Repeatable retention, packaging, or visual mechanics to double down on.
+  - **What Worked:** Repeatable retention, packaging, funnel, or visual mechanics to double down on.
   - **Rules Updated:** Concrete rule/validator changes or `None`.
 
 ## Completed 3-Episode QA Baseline (`ep01`–`ep03`)
@@ -48,10 +51,16 @@ Update QA verdict pre-upload and YouTube metrics 48 hours after publishing each 
 
 ## 48-Hour YouTube Metrics Snapshot Table
 
-| Episode | Publish Date | Chosen Title | Formula Used | 48h CTR (%) | 30s Retention (%) | AVD (%) | Verdict & Actionable Lesson |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `ep01_how_humans_invented_clocks` | Legacy | (Off-Niche Legacy) | - | N/A | N/A | N/A | Production baseline only; ignore topic for Money Psychology strategy. |
-| `ep02_faking_rich_neighbor` | Pending | Why The Flashiest House on Your Street Is Usually Broke | Status Trap | N/A | N/A | N/A | QA FAIL pre-hardening; fixed via strategy lock, named `@CHAR_REF`, Post-TTS QA. |
-| `ep03_hidden_money_leaks` | Pending | The Hidden $12 Habits Quietly Draining Your Paycheck | Hidden Leaks | N/A | N/A | N/A | QA FAIL pre-hardening; fixed via CTA ban, concrete Input Bias, sync & artifact gates. |
-| `ep04_why_raises_disappear` | Pending | Why a $15,000 Raise Leaves You Broke (And How to Keep It) | Income Growth Paradox | N/A | N/A | N/A | QA PASS (`16:9` standalone + `flow_batch_scenes.txt`); keep `ep06+` tighter at `~9 min`. |
-| `ep05_tap_to_pay_trap` | Pending | Why Tap-to-Pay Quietly Drains $3,900 a Year (3 Fixes) | Hidden Leaks + System | N/A | N/A | N/A | QA PASS (`8.98m`, `43%` front-loaded motion); template benchmark for `ep06+` cast/skin lock. |
+| Episode | Publish Date | Chosen Title | Formula Used | 48h CTR (%) | 30s Retention (%) | AVD (%) | RPM ($) | Verdict & Actionable Lesson |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `ep01_how_humans_invented_clocks` | Legacy | (Off-Niche Legacy) | - | N/A | N/A | N/A | N/A | Production baseline only; ignore topic for Money Psychology strategy. |
+| `ep02_faking_rich_neighbor` | Pending | Why The Flashiest House on Your Street Is Usually Broke | Status Trap | N/A | N/A | N/A | N/A | QA FAIL pre-hardening; fixed via strategy lock, named `@CHAR_REF`, Post-TTS QA. |
+| `ep03_hidden_money_leaks` | Pending | The Hidden $12 Habits Quietly Draining Your Paycheck | Hidden Leaks | N/A | N/A | N/A | N/A | QA FAIL pre-hardening; fixed via CTA ban, concrete Input Bias, sync & artifact gates. |
+| `ep04_why_raises_disappear` | Pending | Why a $15,000 Raise Leaves You Broke (And How to Keep It) | Income Growth Paradox | N/A | N/A | N/A | N/A | QA PASS (`16:9` standalone + `flow_batch_scenes.txt`); keep `ep06+` tighter at `~9 min`. |
+| `ep05_tap_to_pay_trap` | Pending | Why Tap-to-Pay Quietly Drains $3,900 a Year (3 Fixes) | Hidden Leaks + System | N/A | N/A | N/A | N/A | QA PASS (`8.98m`, `43%` front-loaded motion); template benchmark for `ep06+` cast/skin lock. |
+
+## Cross-Platform & `$0` Funnel KPI Snapshot (`ep06+`)
+
+| Episode | Fact ID (`facts_bank.json`) | YT Shorts Engaged Views (%) | IG Reels 3s Skip Rate (%) | IG Reels Saves | IG Reels DM Shares | Lead-Magnet Clicks | Toolkit Conversions (`$`) | Funnel EPM (`$/1k`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| *(ep06+ pending)* | - | - | - | - | - | - | - | - |

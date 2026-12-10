@@ -61,12 +61,17 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
 1. **Create or overwrite `episodes/<ep_name>/youtube_upload_pack.md`** containing:
    - **Recommended Filename:** `kebab-case-keyword-filename.mp4`
    - **Top 3 Title + Thumbnail Packages (For A/B Testing):** Rank #1, #2, #3 with Exact Title (char count), Thumbnail Visual Brief (`<=3` elements, `320px` mobile-clear), Thumbnail Text (0–3 words, zero prominent word overlap with Title), `expectation_contract` (`0:00–0:05`), `exceed_mechanism` (`0:05–0:25` Input Bias), Thumbnail Visual Handoff (`thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`), DM-Share Trigger, Score (/100), and 1-line rationale.
-   - **Ready-to-Paste Description:** First 2 SEO/hook lines + `Chapters:` starting at `00:00`.
+   - **Ready-to-Paste Description (`ep06+` `$0.00` Monetization Slots):**
+     - **Top 2–3 Lines (Above the Fold):** 1 crisp hook/SEO summary line + direct link slots for the **Free 1-Page Lead Magnet** (Payhip Free / GitHub Pages) or **`$15` Money Psychology Toolkit** (Payhip Free / Gumroad revenue-share) + optional starter affiliate tool links (strictly `$0.00/month` stack; manual CSV import into Kit Free / Beehiiv Free).
+     - **Mandatory FTC Affiliate Disclosure:** Whenever ANY affiliate link/tag (`amzn.to`, `amazon.`, `affiliate`, `?ref=`, `utm_`) is included, add an explicit plain-English FTC disclosure line (e.g., `Disclosure: Some links above are affiliate links — I may earn a small commission at no extra cost to you.`).
+     - **`Chapters:`** starting strictly at `00:00`.
+   - **Binge End-Screen Bridge (`<= 6s` bridge / `<= 10s` total outro):** Specify the exact next-video link/card and `<= 6s` spoken utility bridge synced to the live End Screen (strictly zero `"in conclusion"`, `"to summarize"`, or `"thanks for watching"` farewell cliffs).
    - **Ready-to-Paste Tags:** 8–12 comma-separated tags on a single line.
-   - **Pinned Comment:** 1 short, specific question tied to the episode's twist.
-   - **Pre-Upload Checklist:** Rename MP4, verify `[Est.]` timestamps on rendered video, check `320px` mobile thumbnail legibility, select `"No, it's not made for kids"`, check `"Altered or synthetic content"`, upload Unlisted → HD/Checks → Public, post Pinned Comment, log 48h metrics in `docs/analytics_log.md`.
+   - **Pinned Comment CTA Template:** 1 short, specific question tied to the episode's twist + optional 1-line soft link to the free 1-page lead magnet or `$15` toolkit (include brief FTC note if an affiliate link is used).
+   - **Pre-Upload Checklist:** Rename MP4, verify `[Est.]` timestamps on rendered video, check `320px` mobile thumbnail legibility, verify FTC affiliate disclosure (if affiliate links exist) and live End-Screen binge card, select `"No, it's not made for kids"`, check `"Altered or synthetic content"`, upload Unlisted → HD/Checks → Public, post Pinned Comment, log 48h cross-platform & funnel metrics in `docs/analytics_log.md`.
 2. **Create or overwrite `episodes/<ep_name>/06_thumbnail_prompt.md`** using `.agents/skills/thumbnail-prompt-architect/SKILL.md`: 3 synchronized A/B/C clean Google Flow copy-paste prompt blocks (all 7 mandatory tricks enforced, `0–3` words max, zero title duplication, zero meta-noise, zero `--` CLI flags, and `ep06+` pure white skin invariant). Verify with `python3 scripts/validate_build.py episodes/<ep_name> --strict-thumbnails` (or `--check --strict-thumbnails` for read-only QA).
 
 ## Strict Constraints
+- **Strict `$0.00/month` Funnel Stack:** Use ONLY Payhip Free / Gumroad revenue-share, GitHub Pages / Payhip Storefront, and manual CSV import into Kit Free / Beehiiv Free. **STRICTLY FORBID** paid custom domains, Zapier, paid email automation tiers, or paid SaaS/APIs.
 - NEVER modify `docs/*`, `.agents/rules/*`, or script files during a packaging run.
 - Output MUST be in natural, punchy English ready for direct copy-paste into YouTube Studio and Google Flow.
