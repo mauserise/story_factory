@@ -1,0 +1,47 @@
+{
+  "episode_id": "ep06_free_shipping_trap",
+  "score": 96,
+  "cap_triggered": null,
+  "must_fix": [],
+  "preserve_exact": [
+    "Why do you actually lose $288 on $0 shipping, never noticing?",
+    "In 2007, MIT dropped two candy prices by 1 cent.",
+    "Suddenly, 69% of smart students chose the worse deal.",
+    "The brain glitch powering every $0 banner is.",
+    "That free shipping win actually cost Claire $12 in cash.",
+    "Doctor Grant calls this weird flip the Zero-Price Effect.",
+    "Twenty cents kept people rational, while zero shut logic off.",
+    "Spending $18 to save $5.99 suddenly sounds completely silly.",
+    "Yet clicking pay at $38 is what pricing architects fear most.",
+    "You just paid $6, kept $12 cash, and beat the $0 trap."
+  ],
+  "interest_and_practicality_gate": {
+    "target_runtime": "~9.0 min (1,250-1,450 words)",
+    "conflict_before_fact": true,
+    "pattern_interrupt_cadence": "Every 60-85s (Claire $18 mug math -> MIT 2007 candy flip -> Amazon France 1-franc bug -> Victor checkout war room -> Ben $12 cash objection -> Hannah 3 five-second rules -> Ending Twist)",
+    "usable_real_world_takeaways": [
+      "Rule 1: True-Price Rule (merge $32 + $6 into $38 single price)",
+      "Rule 2: Real-Needs Bridge List (5 saved monthly staples)",
+      "Rule 3: 1-Cent Test (replace $0 FREE with $0.01 -> $5.99 check)"
+    ],
+    "pre_planned_vertical_beats": [
+      "Clip 1: Claire's $32 + $6 vs $50 mug math ($12 loss = $288/yr)",
+      "Clip 2: MIT 1-cent candy flip (73% -> 69% reverse) & Amazon France 1-franc glitch",
+      "Clip 3: Hannah's 3 Rules & 1-Cent Test ($18 mug to save $5.99)"
+    ]
+  },
+  "iterations": [
+    {
+      "iteration": 1,
+      "score": 74,
+      "cap_triggered": "Cap at 75/100 (Interest & Practicality Length + Dead Filler Bridge)",
+      "notes": "02_story_draft.md ran 1,665 words (~11.1 min, above the 1,250-1,450 word target) and contained one banned transition ('Here is why') in Quest 2. Intro Scene 1 at 13 words also risked exceeding 2.5s intro pacing."
+    },
+    {
+      "iteration": 2,
+      "score": 96,
+      "cap_triggered": null,
+      "notes": "Tightened to 1,341 words (~8.94 min) across 154 crisp 6-11 word sentences, removed 'Here is why', locked STRONG 79/100 opening hook ('Why do you actually lose $288 on $0 shipping, never noticing?'), preserved all 6 DOAC intro levers inside 68 words, verified all MIT/Amazon/dollar arithmetic, embedded 3 standalone vertical beats, and capped outro at <=8s (18 words) with zero wrap-up cliches."
+    }
+  ]
+}
