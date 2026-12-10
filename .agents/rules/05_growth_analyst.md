@@ -21,11 +21,15 @@ Triggered when the user provides a YouTube video link/transcript, tutorial notes
    - Add winning video examples as clean rows to `docs/swipe_file.md`.
    - Only if a genuinely new, repeatable rule is validated, propose a 1–2 bullet addition to `docs/youtube_packaging_playbook.md` and update `Last Updated`.
 
-### Mode B: Channel Analytics Audit (Every 3 Episodes)
-Triggered when the user logs new 48h metrics or asks to audit `docs/analytics_log.md`.
-1. Compare CTR %, 30s Retention %, and AVD % across episodes.
-2. Identify the top-performing and worst-performing Title/Thumbnail formulas and Hook alignments.
-3. Propose a **minimal diff** to `docs/youtube_packaging_playbook.md` (promote what worked on *this* audience; add a `DON'T` rule for what caused low CTR or early drop-off).
+### Mode B: Cross-Platform & Funnel Analytics Audit (Every 3 Episodes)
+Triggered when the user logs new 48h/30d metrics or asks to audit `docs/analytics_log.md`.
+1. Compare cross-platform KPIs across episodes:
+   - **YT Long:** CTR %, 30s Retention %, AVD %, and RPM (`$`).
+   - **YT Shorts:** Engaged Views %.
+   - **IG Reels:** 3s Skip Rate %, Saves, and DM Shares.
+   - **Funnel EPM (`$0` Stack):** Lead-magnet clicks (Payhip Free / GitHub Pages), toolkit conversions (Payhip Free / Gumroad), and estimated earnings per 1,000 views (EPM).
+2. Identify the top-performing and worst-performing Title/Thumbnail formulas, Hook alignments, outro/End-Screen binge bridges, and CTA/funnel placements.
+3. Propose a **minimal diff** to `docs/youtube_packaging_playbook.md` (promote what lifted CTR, retention, shares, or Funnel EPM on *this* audience; add a `DON'T` rule for what caused low CTR, high 3s skip rates, or outro retention cliffs).
 4. Record the 1-line actionable lesson in `docs/analytics_log.md`.
 
 ### Mode C: Quarterly Platform Hygiene

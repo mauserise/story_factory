@@ -44,6 +44,46 @@ SAFETY_FOOTER_RE = re.compile(
 )
 REF_PROMPT_FIELDS = ("reference_sheet_prompt", "character_ref_prompt", "character_sheet_prompt")
 GLOBAL_CAST_PATH = Path(__file__).resolve().parent.parent / "config" / "character_cast.json"
+FACTS_BANK_PATH = Path(__file__).resolve().parent.parent / "config" / "facts_bank.json"
+FACTS_BANK_MIN_ENTRIES = 20
+FACTS_BANK_REQUIRED_KEYS = (
+    "id",
+    "topic",
+    "mechanism",
+    "source_or_basis",
+    "everyday_moment",
+    "concrete_math_or_truth",
+    "practical_fix",
+    "long_form_angle",
+    "short_reels_hook",
+    "used_in",
+)
+EP06_OUTRO_WINDOW_SCENES = 5
+EP06_OUTRO_CLICHE_PATTERNS = [
+    ("in conclusion", re.compile(r"\bin\s+conclusion\b", re.IGNORECASE)),
+    ("to summarize", re.compile(r"\bto\s+summarize\b", re.IGNORECASE)),
+    ("thanks for watching", re.compile(r"\bthank(?:s|\s+you)\s+for\s+watching\b", re.IGNORECASE)),
+]
+EP06_CHECKLIST_LINE_RE = re.compile(r"^\s*[-*]\s*\[[ xX]\]")
+EP06_AFFILIATE_TRIGGER_PATTERNS = [
+    ("amzn.to", re.compile(r"\bamzn\.to\b", re.IGNORECASE)),
+    ("amazon.", re.compile(r"\bamazon\.[a-z]{2,}\b", re.IGNORECASE)),
+    ("?ref=", re.compile(r"[?&]ref=", re.IGNORECASE)),
+    ("utm_", re.compile(r"(?:[?&]|\b)utm_", re.IGNORECASE)),
+    ("affiliate", re.compile(r"\baffiliate\b", re.IGNORECASE)),
+]
+EP06_FTC_DISCLOSURE_LINE_RE = re.compile(
+    r"(?:"
+    r"\b(?:ftc\s+|affiliate\s+)?disclosure\s*:"
+    r"|\bftc\s+disclosure\b"
+    r"|\baffiliate\s+disclosure\b"
+    r"|\b(?:earn|receive|get)\s+(?:a\s+)?(?:small\s+)?commission\b"
+    r"|\bcommission\s+at\s+no\s+(?:extra|additional)\s+cost\b"
+    r"|\bqualifying\s+purchases\b"
+    r"|\b(?:are|contain(?:s)?|include(?:s)?)\s+affiliate\s+links?\b"
+    r")",
+    re.IGNORECASE,
+)
 PACKAGING_MAX_THUMBNAIL_WORDS = 3
 PACKAGING_STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "did", "do", "does",
@@ -1632,6 +1672,109 @@ def validate_ep06_rules(
             )
 
 
+def validate_facts_bank(errors: list, facts_path: Path = None) -> None:
+    """Validate config/facts_bank.json schema when present (ep06+ only: required keys, unique ids, >=20 entries)."""
+    if facts_path is None:
+        candidates = [FACTS_BANK_PATH, Path.cwd() / "config" / "facts_bank.json"]
+        facts_path = next((p for p in candidates if p.exists()), None)
+    if facts_path is None or not facts_path.exists():
+        return
+    try:
+        data = json.loads(facts_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"config/facts_bank.json: invalid JSON ({exc})")
+        return
+
+    if isinstance(data, list):
+        entries = data
+    elif isinstance(data, dict) and isinstance(data.get("facts"), list):
+        entries = data["facts"]
+    else:
+        errors.append("config/facts_bank.json: expected a JSON array or an object with a 'facts' list")
+        return
+
+    if len(entries) < FACTS_BANK_MIN_ENTRIES:
+        errors.append(
+            f"config/facts_bank.json: has {len(entries)} entries (required >= {FACTS_BANK_MIN_ENTRIES})"
+        )
+
+    seen_ids = set()
+    for idx, entry in enumerate(entries, start=1):
+        if not isinstance(entry, dict):
+            errors.append(f"config/facts_bank.json: entry #{idx} is not a JSON object")
+            continue
+        missing_keys = [k for k in FACTS_BANK_REQUIRED_KEYS if k not in entry]
+        if missing_keys:
+            errors.append(
+                f"config/facts_bank.json: entry #{idx} missing required key(s) {missing_keys}"
+            )
+            continue
+        for key in FACTS_BANK_REQUIRED_KEYS:
+            val = entry.get(key)
+            if key == "used_in":
+                if val is not None and (not isinstance(val, str) or not sanitize_text(val)):
+                    errors.append(
+                        f"config/facts_bank.json: entry #{idx} ('{entry.get('id')}') has invalid 'used_in' "
+                        "(expected null or non-empty episode string)"
+                    )
+            else:
+                if not isinstance(val, str) or not sanitize_text(val):
+                    errors.append(
+                        f"config/facts_bank.json: entry #{idx} ('{entry.get('id')}') has empty/non-string '{key}'"
+                    )
+        norm_id = sanitize_text(str(entry.get("id") or "")).lower()
+        if norm_id:
+            if norm_id in seen_ids:
+                errors.append(f"config/facts_bank.json: duplicate fact id '{entry.get('id')}'")
+            else:
+                seen_ids.add(norm_id)
+
+
+def validate_ep06_outro_cliches(rows: list, errors: list) -> None:
+    """Flag banned wrap-up outro clichés in the final scenes of ep06+ episodes."""
+    if not rows:
+        return
+    final_rows = rows[-EP06_OUTRO_WINDOW_SCENES:]
+    for s_num, row, _has_mc, _v_type in final_rows:
+        narr = row.get("narration_part", "")
+        for label, pat in EP06_OUTRO_CLICHE_PATTERNS:
+            if pat.search(narr):
+                errors.append(
+                    f"Scene {s_num}: forbidden ep06+ wrap-up outro cliché ('{label}') in final scene narration — "
+                    "replace with a <=6s utility/binge bridge into the live End Screen"
+                )
+
+
+def validate_ep06_ftc_disclosure(ep_dir: Path, errors: list) -> None:
+    """Require an explicit FTC disclosure line in ep06+ youtube_upload_pack.md when affiliate links/tags appear."""
+    pack_path = ep_dir / "youtube_upload_pack.md"
+    if not pack_path.exists():
+        return
+    try:
+        content = pack_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        errors.append(f"youtube_upload_pack.md: could not read file ({exc})")
+        return
+
+    matched_triggers = []
+    has_ftc_disclosure = False
+    for line in content.splitlines():
+        if EP06_CHECKLIST_LINE_RE.match(line):
+            continue
+        if EP06_FTC_DISCLOSURE_LINE_RE.search(line):
+            has_ftc_disclosure = True
+            continue
+        for label, pat in EP06_AFFILIATE_TRIGGER_PATTERNS:
+            if pat.search(line) and label not in matched_triggers:
+                matched_triggers.append(label)
+
+    if matched_triggers and not has_ftc_disclosure:
+        errors.append(
+            f"youtube_upload_pack.md: affiliate link/tag ({', '.join(matched_triggers)}) detected without a "
+            "clear FTC disclosure line (ep06+; add an explicit affiliate/commission disclosure)"
+        )
+
+
 def validate_motion_files(ep_dir: Path, rows: list, record_issue) -> None:
     """Validate motion/motion_NNN.html existence, window.renderFrame export, and zero external CDN links."""
     motion_dir = ep_dir / "motion"
@@ -2268,6 +2411,9 @@ def main():
             errors,
             warnings,
         )
+        validate_facts_bank(errors)
+        validate_ep06_outro_cliches(rows, errors)
+        validate_ep06_ftc_disclosure(ep_dir, errors)
 
     record_motion_issue = errors.append if single_scene_mode else warnings.append
     validate_motion_files(ep_dir, rows, record_motion_issue)

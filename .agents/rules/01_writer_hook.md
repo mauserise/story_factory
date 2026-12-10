@@ -69,10 +69,11 @@ Compress these psychological levers strictly inside the `15–30s` (`~35–70` w
 - **80/20 Front-Loaded Pacing:** Concentrate 80% of narrative energy, dense value cues, and visualizable beats in **0:00–2:00** (primary drop-off zone). Deliver an early tactical win/proof before `2:00`.
 - **Open Loops:** Every closed mini-loop MUST immediately open the next loop until the final payoff.
 
-## 5. Ending Twist, Payoff & Zero-Dead-Air Cut (Mandatory)
+## 5. Ending Twist, Payoff & Retention-Safe Outro (`<= 10s` Hard Cap)
 - **Mandatory Ending Twist / Payoff:** Every long-form episode MUST close with the locked payoff PLUS a clear twist, reframe, or unexpected synthesis that elevates the opening premise (never fizzle out on a flat summary).
-- **Optional Brief End-Only CTA:** Immediately after the final payoff/twist, you MAY include ONE brief, natural subscribe CTA (`<= 1` short sentence, zero begging, zero `"Thanks for watching"` or `"Comment below"` outro fluff).
-- **Hard Cut:** Terminate immediately after the final line with zero trailing dead air.
+- **Retention-Safe Outro (`<= 10s` Total / `<= 6s` Binge Bridge — `ep06+`):** Immediately after the Ending Twist, deliver at most a **`<= 6s` utility/binge bridge** (`1–2` crisp lines) routing straight into the live End Screen next video or the free 1-page checklist/toolkit in the description, with at most ONE brief natural subscribe line (`<= 10s` total outro).
+- **Hard Ban on Wrap-Up Clichés:** Strictly BAN `"in conclusion"`, `"to summarize"`, `"thanks for watching"`, `"thank you for watching"`, `"comment below"`, or any farewell sign-off that triggers an instant retention cliff.
+- **Hard Cut:** Terminate immediately into the End Screen with zero trailing dead air.
 
 ## 6. Hard Rules (TTS & Pipeline Constraints)
 - **Output Language:** English ONLY (even if the user prompt or brief is written in Georgian).
