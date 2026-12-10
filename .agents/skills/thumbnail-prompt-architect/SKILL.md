@@ -1,12 +1,13 @@
 ---
 name: thumbnail-prompt-architect
-description: Generates, audits, and revises high-CTR 16:9 YouTube thumbnail prompts for Google Flow in bold 2D hand-drawn stick-figure explainer style, enforcing all 7 Mandatory Tricks and a synchronized 3-variant A/B/C package. Use whenever creating, auditing, or revising YouTube thumbnail prompts, 06_thumbnail_prompt.md, or Stage 2 packaging deliverables.
+description: Generates, audits, and revises high-CTR 16:9 YouTube thumbnail prompts for Google Flow in bold 2D hand-drawn stick-figure explainer style, enforcing all 7 Mandatory Tricks and a synchronized 3-variant A/B/C package. Use whenever creating, auditing, or revising YouTube thumbnail prompts, 06_thumbnail_prompt.md, or Stage 2 packaging deliverables. Don't use for producing a full 9-minute episode from scratch (use new-episode instead) or cutting vertical Shorts/Reels clips (use shorts-repurposer instead).
 ---
 
 # Thumbnail Prompt Architect (Google Flow — 2D Stick-Figure Explainer)
 
 ## Scope & Strict Operating Constraints
 - **Target Generator:** Google Flow ONLY (natural-language 2D stick-figure prompts).
+- **Black-Box CLI Validation:** Run `scripts/validate_build.py` and `scripts/title_lint.py` as black-box CLIs (discover flags via `python3 scripts/<tool>.py --help` rather than reading script source into context).
 - **Strictly Forbidden:**
   - Never reference external design SaaS, marketplaces, or editing tools.
   - Never include CLI flags (`--ar`, `--no`, `--chaos`, `--weird`, `--v`, `--stylize`, `--repeat`) anywhere inside output prompts.

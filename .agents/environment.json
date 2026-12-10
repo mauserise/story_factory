@@ -1,0 +1,3 @@
+{
+  "install": "command -v yt-dlp >/dev/null 2>&1 || python3 -m pip install --quiet --no-input yt-dlp || python3 -m pip install --quiet --no-input --break-system-packages yt-dlp"
+}

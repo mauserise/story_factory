@@ -27,7 +27,7 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
      - Deliver **3 synchronized A/B/C thumbnail variants** (`Variant A`, `Variant B`, `Variant C`) tied to the episode's core story conflict, `00_packaging_lock.json`, and Top 3 titles.
      - Enforce `<= 3` visual elements, **`0–3 words max`** on-thumbnail text, **zero title keyword duplication** (`Rule_2_Non_Redundancy`), and `320px` mobile clarity (immediately drop any recurring badge or frame that adds visual friction).
      - Output each variant as a **clean Google Flow copy-paste prompt block** (`06_thumbnail_prompt.md`) — natural-language 2D stick-figure prompts only, **zero meta-noise**, **zero Midjourney CLI flags** (`--ar`, `--no`, `--v`, etc.), and **zero external design tools**.
-     - **On-Demand Playbook (MANDATORY):** Whenever generating, auditing, or revising thumbnail prompts, load and enforce all 7 mandatory tricks from `.agent/skills/thumbnail-prompt-architect/SKILL.md`.
+     - **On-Demand Playbook (MANDATORY):** Whenever generating, auditing, or revising thumbnail prompts, load and enforce all 7 mandatory tricks from `.agents/skills/thumbnail-prompt-architect/SKILL.md`.
 3. **Algorithmic Gates:**
    - **Scrollback Trigger Test:** Frame 1 visual + Title/Overlay MUST create enough friction to break autopilot scrolling.
    - **Sharability Gate:** Every episode MUST include an explicit DM-share trigger (`"I thought of you"` resonance, counter-intuitive insight proving a friend wrong, or shared niche pain point).
@@ -65,8 +65,8 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
    - **Ready-to-Paste Tags:** 8–12 comma-separated tags on a single line.
    - **Pinned Comment:** 1 short, specific question tied to the episode's twist.
    - **Pre-Upload Checklist:** Rename MP4, verify `[Est.]` timestamps on rendered video, check `320px` mobile thumbnail legibility, select `"No, it's not made for kids"`, check `"Altered or synthetic content"`, upload Unlisted → HD/Checks → Public, post Pinned Comment, log 48h metrics in `docs/analytics_log.md`.
-2. **Create or overwrite `episodes/<ep_name>/06_thumbnail_prompt.md`** using `.agent/skills/thumbnail-prompt-architect/SKILL.md`: 3 synchronized A/B/C clean Google Flow copy-paste prompt blocks (all 7 mandatory tricks enforced, `0–3` words max, zero title duplication, zero meta-noise, zero `--` CLI flags, and `ep06+` pure white skin invariant). Verify with `python3 scripts/validate_build.py episodes/<ep_name> --strict-thumbnails` (or `--check --strict-thumbnails` for read-only QA).
+2. **Create or overwrite `episodes/<ep_name>/06_thumbnail_prompt.md`** using `.agents/skills/thumbnail-prompt-architect/SKILL.md`: 3 synchronized A/B/C clean Google Flow copy-paste prompt blocks (all 7 mandatory tricks enforced, `0–3` words max, zero title duplication, zero meta-noise, zero `--` CLI flags, and `ep06+` pure white skin invariant). Verify with `python3 scripts/validate_build.py episodes/<ep_name> --strict-thumbnails` (or `--check --strict-thumbnails` for read-only QA).
 
 ## Strict Constraints
-- NEVER modify `docs/*`, `.agent/rules/*`, or script files during a packaging run.
+- NEVER modify `docs/*`, `.agents/rules/*`, or script files during a packaging run.
 - Output MUST be in natural, punchy English ready for direct copy-paste into YouTube Studio and Google Flow.

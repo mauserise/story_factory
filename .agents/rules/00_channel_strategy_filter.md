@@ -31,7 +31,7 @@ Output: Approved concept brief (`01_brief.md` inputs) or `REJECT` with exact fai
 
 ## 4. Outlier Validation, Adaptation & Inversion
 - NEVER guess ideas from intuition alone. Pair every candidate topic with a verified, recent OUTLIER signal (disproportionate view-to-subscriber ratio). No outlier signal = REJECT.
-- **Competitor Outlier Inputs (`00b_outlier_remix_protocol.md`):** Whenever the user supplies competitor videos or an `outliers_report.json` file, run `.agent/rules/00b_outlier_remix_protocol.md` (`YOUTUBE_OUTLIER_ANALYSIS_AND_REMIX_V1`) FIRST to apply quantitative filtering (`>= 3.0x`, recency, size matching, execution gap) and the 4-field First-Principles Deconstruction before locking a concept.
+- **Competitor Outlier Inputs (`00b_outlier_remix_protocol.md`):** Whenever the user supplies competitor videos or an `outliers_report.json` file, run `.agents/rules/00b_outlier_remix_protocol.md` (`YOUTUBE_OUTLIER_ANALYSIS_AND_REMIX_V1`) FIRST to apply quantitative filtering (`>= 3.0x`, recency, size matching, execution gap) and the 4-field First-Principles Deconstruction before locking a concept.
 - NEVER copy an outlier 1:1. MUST apply one of two paths:
   - **Adaptation:** Port the proven psychological trigger (curiosity gap, status debt, fear of missing an edge) into our niche mechanics.
   - **Inversion:** Flip a proven winning thesis to its contrarian opposite (e.g., `"How X Won"` -> `"The Fatal Oversight That Broke X"`).

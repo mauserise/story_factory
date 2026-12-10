@@ -1,6 +1,6 @@
 ---
 name: shorts-repurposer
-description: Repurposes a 9-minute 16:9 story_factory episode into 2–3 standalone 35–55s vertical clips for both YouTube Shorts and Facebook Reels using scripts/shorts_clipper.py and scripts/hookscore.py. Enforces rewritten 1–2s hooks, distinct mute-first 2s on-screen hook text, seamless loop endings, 9:16 (1080x1920) safe zones, and locked Global Cast + pure white skin compliance. Use whenever asked to "cut this into shorts", "repurpose for reels", "clip this episode", or create vertical spin-offs.
+description: Repurposes a 9-minute 16:9 story_factory episode into 2–3 standalone 35–55s vertical clips for both YouTube Shorts and Facebook Reels using scripts/shorts_clipper.py and scripts/hookscore.py. Enforces rewritten 1–2s hooks, distinct mute-first 2s on-screen hook text, seamless loop endings, 9:16 (1080x1920) safe zones, and locked Global Cast + pure white skin compliance. Use whenever asked to "cut this into shorts", "repurpose for reels", "clip this episode", or create vertical spin-offs. Don't use for producing a new 9-minute long-form episode (use new-episode instead) or designing 16:9 YouTube thumbnail prompts (use thumbnail-prompt-architect instead).
 ---
 
 # Shorts & Reels Repurposer (YouTube Shorts + Facebook Reels)
@@ -8,6 +8,8 @@ description: Repurposes a 9-minute 16:9 story_factory episode into 2–3 standal
 > Adapted from `https://github.com/utillayer/youtube-agent-skill` (`skills/yt-shorts/SKILL.md`) — MIT License, Copyright (c) 2026 UtilLayer; Copyright (c) 2026 Jake Schincariol.
 
 A high-performing vertical clip from a 9-minute explainer is **not** simply the episode's loudest moment. It is a **35–55 second self-contained turn** that makes complete sense with zero prior context on **both YouTube Shorts and Facebook Reels**.
+
+> **Black-Box CLI Policy:** Invoke `scripts/shorts_clipper.py` and `scripts/hookscore.py` as black-box CLIs (`python3 scripts/<tool>.py --help` to inspect flags) rather than reading script source code into context.
 
 ---
 
