@@ -98,7 +98,12 @@ EP06_NON_NAME_WORDS = {
     "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
     "the", "this", "that", "these", "those", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
     "he", "she", "they", "we", "you", "it", "his", "her", "their", "our", "your", "both", "each", "every", "some", "many",
-    "several", "few", "another", "other", "all", "most", "none", "zero",
+    "several", "few", "another", "other", "others", "all", "most", "none", "zero", "everyone", "everybody", "someone",
+    "somebody", "anyone", "anybody", "nobody", "nothing", "everything", "something", "neither", "either",
+    "however", "instead", "still", "yet", "soon", "later", "before", "after", "when", "while", "where", "because", "since",
+    "until", "unless", "although", "though", "even", "just", "only", "maybe", "perhaps", "almost", "nearly", "already",
+    "always", "never", "often", "sometimes", "usually", "really", "actually", "quietly", "slowly", "quickly", "finally",
+    "eventually",
     "close", "wide", "medium", "extreme", "dynamic", "clean", "bright", "warm", "cool", "soft", "crisp", "bold", "sunny",
     "sunlit", "dim", "dark", "light", "quiet", "busy", "modern", "simple", "cute", "tall", "short", "small", "large", "big",
     "tiny", "giant", "sleek", "glossy", "glowing", "floating", "smiling", "frowning", "puzzled", "startled", "cheerful",
@@ -107,30 +112,49 @@ EP06_NON_NAME_WORDS = {
     "near", "next", "left", "right", "center", "foreground", "background", "top", "bottom", "front", "back", "side",
     "first", "second", "third", "last", "final", "now", "then", "here", "there", "meanwhile", "suddenly", "today", "tomorrow",
     "yesterday", "tonight", "morning", "evening", "night",
-    "scene", "shot", "view", "frame", "panel", "camera", "style", "lighting", "safety", "quest", "step", "rule", "part",
-    "phase", "stage", "level", "point", "zone", "area", "mode", "plan", "method", "system", "law", "effect", "bias", "trap",
-    "loop", "gap", "shift", "switch", "brake", "mirror", "shield", "vault", "alarm", "meter", "timer", "clock", "chart",
-    "graph", "diagram", "infographic", "card", "badge", "icon", "arrow", "line", "bar", "column", "stack", "pile", "row",
-    "split", "unified",
+    "scene", "shot", "view", "frame", "panel", "camera", "style", "lighting", "safety", "quest", "step", "steps", "rule",
+    "rules", "part", "phase", "stage", "level", "point", "zone", "area", "mode", "plan", "plans", "method", "system",
+    "systems", "law", "effect", "bias", "trap", "traps", "loop", "gap", "shift", "switch", "brake", "mirror", "shield",
+    "vault", "alarm", "meter", "gauge", "scale", "lever", "wheel", "timer", "clock", "chart", "charts", "graph", "graphs",
+    "diagram", "infographic", "card", "cards", "badge", "icon", "arrow", "arrows", "line", "lines", "bar", "bars", "column",
+    "stack", "stacks", "pile", "piles", "row", "rows", "split", "unified",
     "white", "black", "blue", "red", "green", "yellow", "gold", "golden", "silver", "gray", "grey", "brown", "orange",
     "purple", "pink", "coral", "mint", "teal", "cyan", "navy", "slate", "cream", "beige", "cobalt", "emerald", "crimson",
     "amber", "mustard", "sage", "terracotta", "plum", "olive", "khaki", "pastel",
-    "paper", "cash", "money", "coins", "bills", "dollar", "dollars", "phone", "smartphone", "screen", "terminal", "wallet",
-    "purse", "bag", "tote", "basket", "cart", "desk", "table", "chair", "bed", "sofa", "couch", "door", "window", "wall",
-    "floor", "shelf", "counter", "car", "hatchback", "truck", "elevator", "treadmill", "gear", "ratchet", "brain", "heart",
-    "hand", "hands", "jar", "bowl", "box", "cup", "coffee", "latte", "croissant", "blender", "receipt", "paycheck", "salary",
-    "raise", "budget", "account", "bank", "store", "shop", "cafe", "diner", "office", "apartment", "kitchen", "room",
-    "bedroom", "home", "house", "building", "street", "sidewalk", "city", "auditorium", "studio", "lab", "showroom",
-    "university", "hospital", "school",
-    "crowd", "people", "shoppers", "workers", "customers", "researchers", "scientists", "doctors", "economists",
-    "psychologists", "students", "friends", "neighbors", "coworkers", "managers", "bosses", "cashiers", "baristas",
-    "drivers", "clerks", "waiters", "waitresses", "passersby", "pedestrians", "audience", "bidders", "viewers", "buyers",
-    "sellers", "earners", "spenders", "savers", "humans", "figures", "characters", "stickmen", "men", "women", "adults",
-    "kids", "children",
+    "paper", "cash", "money", "coin", "coins", "bill", "bills", "dollar", "dollars", "phone", "smartphone", "screen",
+    "terminal", "register", "kiosk", "machine", "laptop", "app", "apps", "alert", "alerts", "button", "calendar", "billboard",
+    "sign", "signs", "tag", "tags", "ticket", "envelope", "folder", "notebook", "invoice", "wallet", "purse", "bag", "tote",
+    "basket", "cart", "desk", "table", "chair", "bed", "sofa", "couch", "door", "window", "wall", "floor", "shelf", "counter",
+    "car", "cars", "hatchback", "truck", "bus", "train", "bike", "elevator", "treadmill", "gear", "ratchet", "brain", "mind",
+    "heart", "hand", "hands", "finger", "eye", "eyes", "head", "arm", "leg", "jar", "bowl", "box", "cup", "mug", "plate",
+    "tray", "bottle", "glass", "coffee", "latte", "croissant", "blender", "receipt", "receipts", "paycheck", "paychecks",
+    "salary", "raise", "raises", "bonus", "budget", "account", "accounts", "bank", "banks", "store", "stores", "shop",
+    "shops", "cafe", "diner", "office", "apartment", "kitchen", "room", "bedroom", "home", "house", "building", "street",
+    "sidewalk", "city", "market", "auditorium", "studio", "lab", "showroom", "university", "hospital", "school",
+    "crowd", "crowds", "people", "folks", "shopper", "shoppers", "worker", "workers", "employee", "employees", "customer",
+    "customers", "consumer", "consumers", "researcher", "researchers", "scientist", "scientists", "doctor", "doctors",
+    "economist", "economists", "psychologist", "psychologists", "student", "students", "teacher", "teachers", "professor",
+    "professors", "friend", "friends", "neighbor", "neighbors", "coworker", "coworkers", "colleague", "colleagues",
+    "manager", "managers", "boss", "bosses", "cashier", "cashiers", "barista", "baristas", "driver", "drivers", "clerk",
+    "clerks", "teller", "tellers", "waiter", "waiters", "waitress", "waitresses", "server", "servers", "chef", "chefs",
+    "baker", "bakers", "passerby", "passersby", "pedestrian", "pedestrians", "audience", "bidder", "bidders", "viewer",
+    "viewers", "buyer", "buyers", "seller", "sellers", "earner", "earners", "spender", "spenders", "saver", "savers",
+    "investor", "investors", "borrower", "borrowers", "lender", "lenders", "human", "humans", "person", "persons",
+    "figure", "figures", "character", "characters", "stickman", "stickmen", "man", "men", "woman", "women", "guy", "guys",
+    "girl", "girls", "boy", "boys", "adult", "adults", "kid", "kids", "child", "children", "teen", "teens", "toddler",
+    "baby", "parent", "parents", "mother", "father", "spouse", "husband", "wife", "roommate", "patient", "coach", "ceo",
+    "salesperson", "merchant", "vendor", "broker", "advisor", "banker", "analyst", "executive", "founder", "owner",
+    "intern", "client", "guest", "visitor", "stranger", "patron", "guard", "officer", "judge", "lawyer", "attorney",
+    "accountant", "landlord", "tenant", "realtor", "mechanic", "plumber", "courier", "janitor", "americans",
     "america", "europe", "london", "tokyo", "boston", "stanford", "harvard", "carnegie", "mellon", "northwestern", "chicago",
-    "main", "face", "parkinson", "lendingclub", "celtics", "pay", "payment", "pain", "credit", "debit", "debt", "loan",
-    "tax", "fee", "rent", "income", "wealth", "work", "life", "time", "years", "weeks", "days", "months", "hours", "minutes",
-    "seconds",
+    "main", "face", "parkinson", "diderot", "thaler", "prelec", "loewenstein", "kahneman", "tversky", "soman", "lendingclub",
+    "celtics", "pay", "payment", "payments", "pain", "pleasure", "dopamine", "friction", "credit", "debit", "debt", "loan",
+    "loans", "lease", "mortgage", "tax", "taxes", "fee", "fees", "rent", "income", "wealth", "inflation", "lifestyle",
+    "comfort", "status", "impulse", "stress", "fear", "envy", "pride", "shame", "guilt", "trust", "luck", "hope", "truth",
+    "reality", "illusion", "trick", "price", "cost", "value", "profit", "loss", "growth", "creep", "leak", "leaks",
+    "research", "science", "data", "studies", "study", "numbers", "math", "habit", "habits", "choice", "choices", "work",
+    "life", "time", "year", "years", "week", "weeks", "day", "days", "month", "months", "hour", "hours", "minute", "minutes",
+    "second", "seconds", "companies", "brands", "spending", "saving", "savings",
 }
 EP06_NAMED_CHAR_RE = re.compile(
     r"\b(?:man|woman|guy|girl|person|friend|coworker|colleague|neighbor|boss|manager|barista|cashier|"
@@ -151,13 +175,37 @@ EP06_VP_SUBJECT_CHAR_RE = re.compile(
     r"shrugs|gestures|pours|serves|claps|cheers|types|writes|reads|drives|rides|lifts|drops|throws|"
     r"catches|wears|dances|jumps|kneels|crouches|lounges)\b"
 )
+EP06_NARR_SUBJECT_CHAR_RE = re.compile(
+    r"(?:^|[.,;:\s\"'])([A-Z][a-z]{2,15})\s+(?:earns|spends|buys|taps|pays|gets|wants|works|lives|"
+    r"saves|loses|walks|stands|sits|holds|looks|smiles|frowns|tries|starts|decides|opens|checks|"
+    r"leases|drives|rents|owes|borrows|invests|swipes|orders|cancels|upgrades|celebrates|regrets|"
+    r"realizes|notices|feels|thinks|believes|assumes|promises|swears|brags|boasts|panics|freezes|"
+    r"sighs|laughs|nods|shrugs|points|reaches|grabs|hands|pulls|pushes|carries|drops|counts|watches|"
+    r"talks|speaks|types|writes|reads|wears)\b"
+)
 EP06_NEGATED_HUMANS_RE = re.compile(
     r"\b(?:no|zero|without|empty\s+of)\s+(?:people|humans?|characters?|figures?|stick[-\s]?figures?|"
     r"crowds?|shoppers?|customers?|workers?|staff|baristas?|cashiers?|passersby|pedestrians?|audience|bidders?)\b",
     re.IGNORECASE,
 )
+EP06_CAST_APPOSITIVE_RE = re.compile(
+    r"@CHAR_REF(?:_(?!BG\b)[A-Za-z0-9]+)*\s*(?:,\s*(?:a|an|the)\s+[^,.;:()]{1,65}(?=[,.;:()])|\([^)]{1,65}\))",
+    re.IGNORECASE,
+)
+EP06_PEERS_VERB_RE = re.compile(
+    r"(?:@CHAR_REF(?:_[A-Za-z0-9]+)*|\b(?:figure|stick[-\s]?figure|stickman|he|she|it))\s+peers\b"
+    r"|\bpeers\s+(?:down|up|at|in|into|through|over|out|across|around|behind|inside|closely|curiously|"
+    r"nervously|eagerly|warily|anxiously|forward|back|from|past)\b",
+    re.IGNORECASE,
+)
 EP06_OBJECT_COMPOUND_RE = re.compile(
-    r"\b(?:empty\s+|vacant\s+|unmanned\s+|unoccupied\s+|clean\s+|bright\s+|wooden\s+|modern\s+)?"
+    r"\b(?:"
+    r"(?:a\s+)?couple\s+of\b|"
+    r"peer\s+pressure\b|"
+    r"family\s+(?:budget|budgets|plan|plans|bill|bills|expense|expenses|income|car|home|house|dinner|meal|notebook|spreadsheet|folder|account|accounts|savings|finances)\b|"
+    r"student\s+(?:loan|loans|debt|debts|bill|bills|id|card|cards|discount|discounts|budget|account)\b|"
+    r"(?:men's|women's|man's|woman's|child's|children's|kid's|kids'|couple's|family's)\s+[a-z-]+\b|"
+    r"(?:empty\s+|vacant\s+|unmanned\s+|unoccupied\s+|clean\s+|bright\s+|wooden\s+|modern\s+)?"
     r"(?:cashier|barista|clerk|teller|receptionist|checkout|customer|shopper|waiter|waitress|server|"
     r"chef|baker|manager|boss|doctor|nurse|teacher|professor|student|worker|employee|driver|passenger|"
     r"banker|dealer|vendor|agent|owner|client|guest|visitor|host)(?:'s|s')?\s+"
@@ -167,7 +215,7 @@ EP06_OBJECT_COMPOUND_RE = re.compile(
     r"terminals|machine|machines|sign|signs|badge|badges|uniform|uniforms|apron|aprons|hat|hats|"
     r"helmet|helmets|coat|coats|lamp|lamps|license|licenses|door|doors|bell|bells|area|areas|zone|"
     r"zones|lounge|lounges|parking|space|spaces|spot|spots|menu|menus|receipt|receipts|"
-    r"service\s+desk|service\s+counter)\b",
+    r"service\s+desk|service\s+counter)\b)",
     re.IGNORECASE,
 )
 EP06_ICON_METAPHOR_RE = re.compile(
@@ -184,13 +232,14 @@ EP06_UNNAMED_HUMAN_RE = re.compile(
     r"baristas?|cashiers?|clerks?|tellers?|waiters?|waitresses?|chefs?|bakers?|bartenders?|"
     r"managers?|bosses?|coworkers?|colleagues?|employees?|workers?|staffers?|interns?|recruiters?|interviewers?|receptionists?|"
     r"shoppers?|customers?|buyers?|sellers?|clients?|patrons?|diners|guests?|visitors?|neighbors?|strangers?|peers?|"
+    r"friends?|spouses?|husbands?|wi(?:fe|ves)|roommates?|patients?|coach(?:es)?|ceos?|"
     r"passerby|passersby|pedestrians?|commuters?|passengers?|cyclists?|joggers?|"
     r"researchers?|scientists?|professors?|teachers?|students?|doctors?|nurses?|economists?|analysts?|bankers?|advisors?|brokers?|"
     r"salesperson|salespeople|salesman|saleswoman|auctioneers?|bidders?|vendors?|merchants?|landlords?|tenants?|realtors?|"
     r"mechanics?|plumbers?|contractors?|guards?|officers?|judges?|lawyers?|attorneys?|accountants?|executives?|founders?|"
     r"couriers?|janitors?|postman|mailman|deliveryman|"
     r"crowds?|audience|spectators?|onlookers?|bystanders?|people|persons?|humans?|folks|citizens?|voters?|taxpayers?|"
-    r"couple|family|families|parents?|mother|father|mom|dad|child|children|kids?|teenagers?|adults?|"
+    r"couple|family|families|parents?|mother|father|mom|dad|child|children|kids?|teens?|teenagers?|toddlers?|bab(?:y|ies)|adults?|"
     r"men|women|man|woman|guys?|girls?|boys?|"
     r"lottery\s+winners?|"
     r"(?:clothed|male|female|smiling|grinning|seated|eating|hungry)\s+diner|"
@@ -202,10 +251,12 @@ EP06_UNNAMED_HUMAN_RE = re.compile(
     re.IGNORECASE,
 )
 EP06_SKIN_NEGATION_CLAUSE_RE = re.compile(
-    r"\b(?:strictly\s+)?(?:no|zero|without|never|avoid)\s+"
-    r"(?:(?:realistic|non[-\s]?white|tan|tanned|peach|peachy|brown|beige|olive|bronze|caramel|"
-    r"dark|warm|natural|human|lifelike|tinted|colored|shaded|flesh[-\s]?toned?|flesh[-\s]?colored?|"
-    r"skin[-\s]?toned?|or|and)[,\s/]+){1,12}skin(?:\s+tones?)?\b",
+    r"\b(?:strictly\s+)?(?:no|zero|without|never|avoid)"
+    r"(?:\s+(?:use|using|show|showing|render|rendering|draw|drawing|apply|applying|give|giving|add|adding))?\s+"
+    r"(?:(?:realistic|non[-\s]?white|tan|tanned|peach|peachy|brown|beige|olive|bronze|bronzed|caramel|"
+    r"ebony|ivory|fair|rosy|pinkish|pink|yellowish|golden|dark|medium|light|warm|natural|human|lifelike|"
+    r"tinted|colored|shaded|flesh[-\s]?toned?|flesh[-\s]?colored?|skin[-\s]?toned?|or|and)[,\s/]+){1,25}"
+    r"skin(?:[-\s]+tones?|[-\s]?toned?)?\b",
     re.IGNORECASE,
 )
 EP06_FORBIDDEN_SKIN_TONE_PATTERNS = [
@@ -248,16 +299,15 @@ SUBSCRIBE_PITCH_PATTERNS = [
     ("channel_growth_cta", re.compile(r"\b(?:join|support)\s+(?:this|the|our)\s+channel\b", re.IGNORECASE)),
 ]
 SCENE1_BUMPER_PATTERNS = [
-    ("channel_logo", re.compile(r"\bchannel\s+logo\b", re.IGNORECASE)),
-    ("logo_bumper_or_sting", re.compile(r"\blogo\s+(?:animation|reveal|intro|sting|bumper|splash|screen|overlay|watermark)\b", re.IGNORECASE)),
-    ("brand_sting_or_bumper", re.compile(r"\bbrand\s+(?:sting|bumper|intro|logo|splash)\b", re.IGNORECASE)),
+    ("channel_logo", re.compile(r"\b(?:channel|youtube|intro|opening|outro|watermark|corner|animated|spinning)\s+logo\b", re.IGNORECASE)),
+    ("logo_bumper_or_sting", re.compile(r"\blogo\s+(?:animation|reveal|intro|sting|bumper|splash|screen|overlay|watermark|card)\b", re.IGNORECASE)),
+    ("brand_sting_or_bumper", re.compile(r"\bbrand\s+(?:sting|bumper|intro|splash)\b", re.IGNORECASE)),
     ("intro_bumper_or_sting", re.compile(r"\b(?:intro|opening|channel|video)\s+(?:bumper|sting|animation|trailer|splash)\b", re.IGNORECASE)),
     ("bumper_clip", re.compile(r"\bbumper\s+(?:animation|clip|screen|sting|intro|card)\b", re.IGNORECASE)),
     ("title_card_bumper", re.compile(r"\btitle\s+card\s+(?:bumper|intro|sting)\b", re.IGNORECASE)),
     ("channel_intro", re.compile(r"\bchannel\s+intro\b", re.IGNORECASE)),
     ("paid_intro_saas", re.compile(r"\b(?:placeit|videohive)\b", re.IGNORECASE)),
     ("welcome_back_channel", re.compile(r"\bwelcome\s+back\s+to\s+(?:the\s+|my\s+|our\s+)?channel\b", re.IGNORECASE)),
-    ("standalone_logo", re.compile(r"(?<!no\s)(?<!zero\s)(?<!without\s)\blogo\b", re.IGNORECASE)),
 ]
 VISUAL_LOCK_KEYS = (
     "thumb_primary_subject",
@@ -324,12 +374,8 @@ THUMB_FORBIDDEN_META_NOISE = [
     ("Aspect Ratio label", re.compile(r"\bAspect\s+Ratio\s*:", re.IGNORECASE)),
     ("1280x720 pixel spec", re.compile(r"\b1280\s*[x×]\s*720\b", re.IGNORECASE)),
 ]
-FLOW_BATCH_FILENAME = "flow_batch_grids.txt"
 FLOW_BATCH_SCENES_FILENAME = "flow_batch_scenes.txt"
 FLOW_GRID_HEADER_ANY_RE = re.compile(r"^\s*---\s*GRID\s+([^\s-]+)\s*---\s*$", re.IGNORECASE)
-FLOW_GRID_HEADER_STRICT_RE = re.compile(r"^--- GRID (\d{2,}) ---$")
-FLOW_GRID_ZERO_TOKEN_RE = re.compile(r"^0+[A-Za-z]*$")
-FLOW_GRID_ZERO_LEAK_RE = re.compile(r"\bGRID\s+00[A-Za-z]*\b", re.IGNORECASE)
 FLOW_SCENE_HEADER_ANY_RE = re.compile(r"^\s*---\s*SCENE\s+([^\s-]+)\s*---\s*$", re.IGNORECASE)
 FLOW_SCENE_HEADER_STRICT_RE = re.compile(r"^--- SCENE (\d{3,}) ---$")
 FLOW_SCENE_ZERO_TOKEN_RE = re.compile(r"^0+[A-Za-z]*$")
@@ -339,6 +385,11 @@ FLOW_SCENE_ZERO_LEAK_RE = re.compile(
 )
 FLOW_FENCE_LINE_RE = re.compile(r"^\s*```")
 FLOW_MD_HEADING_LINE_RE = re.compile(r"^\s*#{1,6}\s+")
+MOTION_EXTERNAL_CDN_RE = re.compile(
+    r"<(?:script|link)\b[^>]*(?:src|href)\s*=\s*[\"']https?://|@import\s+(?:url\s*\(\s*)?[\"']?https?://",
+    re.IGNORECASE,
+)
+MOTION_RENDER_FRAME_RE = re.compile(r"\b(?:window\.)?renderFrame\b")
 
 
 def sanitize_text(text: str) -> str:
@@ -635,6 +686,7 @@ def validate_thumbnail_prompts(
     ep_dir: Path,
     bible: dict,
     record_issue,
+    strict_ep06: bool = False,
 ) -> int:
     """Validate 06_thumbnail_prompt.md against Google Flow 7-trick architecture. Returns variant count."""
     h1_title, variants = parse_thumbnail_prompt_variants(thumb_path)
@@ -682,6 +734,13 @@ def validate_thumbnail_prompts(
                     f"{prefix}: forbidden meta-noise ('{noise_label}') inside clean prompt block"
                 )
 
+        # Policy safety check on thumbnail prompt
+        for term in find_policy_matches(prompt_text):
+            record_issue(
+                f"{prefix}: policy trigger word '{term}' inside thumbnail prompt — "
+                "rewrite using PG-13 cartoon/explainer metaphors"
+            )
+
         # Split prompt before/after Avoid: so positive checks cannot falsely match inside Avoid:
         avoid_m = THUMB_AVOID_RE.search(prompt_text)
         if avoid_m:
@@ -698,6 +757,18 @@ def validate_thumbnail_prompts(
             record_issue(
                 f"{prefix}: missing 'Avoid:' clause with opposite-word negatives (Trick 5)"
             )
+
+        if strict_ep06:
+            for label, matched in find_forbidden_skin_tones(prompt_text):
+                record_issue(
+                    f"{prefix}: forbidden skin-tone wording '{matched}' ({label}) — "
+                    "ep06+ mandates pure white skin for ALL human characters"
+                )
+            if THUMB_STYLE_STICK_RE.search(positive_part) and not EP06_PURE_WHITE_SKIN_RE.search(positive_part):
+                record_issue(
+                    f"{prefix}: ep06+ thumbnail prompt is missing the pure-white-skin invariant "
+                    "(include 'pure white round head and pure white skin')"
+                )
 
         # Check 4: Key 7-Trick cues + word count (50-135 words)
         if not (THUMB_STYLE_2D_RE.search(positive_part) and THUMB_STYLE_STICK_RE.search(positive_part)):
@@ -1032,12 +1103,14 @@ def validate_character_refs(
     global_cast: dict = None,
     global_blueprints: dict = None,
 ) -> None:
-    """Validate named/secondary character @CHAR_REF locks, resolvable ref prompts, and cross-scene consistency."""
+    """Validate named/secondary character @CHAR_REF locks, aliases, resolvable ref prompts, and cross-scene consistency."""
     sec_entries = iter_secondary_characters(bible)
 
     handle_to_meta = {}
+    alias_to_canonical = {}
     key_to_handle = {}
     name_to_handle = {}
+    seen_cast_ids = {}
     unhandled_entries = []
 
     for key, obj in sec_entries:
@@ -1051,20 +1124,63 @@ def validate_character_refs(
         )
         recurring = bool(obj.get("recurring") is True)
         if raw_handle:
+            raw_up = raw_handle.upper()
+            cast_id = (
+                sanitize_text(str(cast_entry.get("id") or "")).lower()
+                if isinstance(cast_entry, dict)
+                else ""
+            )
             if not CHAR_REF_TOKEN_RE.fullmatch(raw_handle):
                 errors.append(
                     f"03_story_bible.json (secondary_characters.{key}): invalid character_ref_handle "
                     f"'{raw_handle}' (expected '@CHAR_REF_<ID>')"
                 )
-            elif raw_handle == ref_handle or raw_handle in handle_to_meta:
+            elif raw_up == ref_handle.upper() or raw_up in alias_to_canonical:
                 errors.append(
                     f"03_story_bible.json (secondary_characters.{key}): duplicate character_ref_handle '{raw_handle}'"
                 )
+            elif cast_id and cast_id in seen_cast_ids:
+                prev_key, prev_handle = seen_cast_ids[cast_id]
+                errors.append(
+                    f"03_story_bible.json (secondary_characters.{key}): duplicate character '{char_name or cast_id}' "
+                    f"via alias handle '{raw_handle}' (already declared under secondary_characters.{prev_key} as '{prev_handle}')"
+                )
             else:
-                handle_to_meta[raw_handle] = {"key": key, "name": char_name}
+                entry_handles_upper = {raw_up}
+                if isinstance(cast_entry, dict):
+                    canon_h = sanitize_text(str(cast_entry.get("handle") or ""))
+                    if canon_h:
+                        entry_handles_upper.add(canon_h.upper())
+                    for ah in cast_entry.get("aliases") or []:
+                        ah_s = sanitize_text(str(ah or ""))
+                        if ah_s:
+                            entry_handles_upper.add(ah_s.upper())
+                if cast_id:
+                    seen_cast_ids[cast_id] = (key, raw_handle)
+
+                match_names = []
+                seen_nm_low = set()
+                candidate_names = [char_name]
+                if isinstance(cast_entry, dict):
+                    candidate_names.append(sanitize_text(str(cast_entry.get("name") or "")))
+                    for na in cast_entry.get("name_aliases") or []:
+                        candidate_names.append(sanitize_text(str(na or "")))
+                for nm in candidate_names:
+                    if nm and nm.lower() not in seen_nm_low:
+                        seen_nm_low.add(nm.lower())
+                        match_names.append(nm)
+
+                handle_to_meta[raw_handle] = {
+                    "key": key,
+                    "name": char_name,
+                    "names": match_names,
+                    "handles_upper": entry_handles_upper,
+                }
+                for h_up in entry_handles_upper:
+                    alias_to_canonical[h_up] = raw_handle
                 key_to_handle[key.lower()] = raw_handle
-                if char_name:
-                    name_to_handle[char_name.lower()] = raw_handle
+                for nm in match_names:
+                    name_to_handle[nm.lower()] = raw_handle
         else:
             unhandled_entries.append((key, char_name, recurring))
 
@@ -1082,29 +1198,34 @@ def validate_character_refs(
         for h, meta in (global_blueprints or {}).items()
         if sanitize_text(str(meta.get("handle") or h))
     }
-    valid_handles = {ref_handle} | set(handle_to_meta.keys()) | blueprint_handles
+    blueprint_handles_upper = {h.upper() for h in blueprint_handles}
+    valid_handles_upper = {ref_handle.upper()} | set(alias_to_canonical.keys()) | blueprint_handles_upper
     unhandled_counts = {key: 0 for key, _, _ in unhandled_entries}
 
     for s_num, row, _has_mc, _v_type in rows:
         v_prompt = row.get("visual_prompt", "")
         narr = row.get("narration_part", "")
         prompt_handles = set(CHAR_REF_TOKEN_RE.findall(v_prompt))
+        prompt_handles_upper = {tok.upper() for tok in prompt_handles}
 
         for tok in sorted(prompt_handles):
-            if tok not in valid_handles:
+            if tok.upper() not in valid_handles_upper:
                 errors.append(
                     f"Scene {s_num}: undeclared character ref '{tok}' in visual_prompt — "
                     "lock it in 03_story_bible.json"
                 )
 
         for handle, meta in handle_to_meta.items():
-            c_name = meta["name"]
-            if c_name and re.search(rf"\b{re.escape(c_name)}\b", v_prompt, re.IGNORECASE):
-                if handle not in prompt_handles:
-                    errors.append(
-                        f"Scene {s_num}: named secondary character '{c_name}' appears in visual_prompt "
-                        f"without locked handle '{handle}'"
-                    )
+            matched_name = None
+            for nm in meta["names"]:
+                if re.search(rf"(?:^|(?<!\w)){re.escape(nm)}(?=\W|$)", v_prompt, re.IGNORECASE):
+                    matched_name = nm
+                    break
+            if matched_name and not (prompt_handles_upper & meta["handles_upper"]):
+                errors.append(
+                    f"Scene {s_num}: named secondary character '{matched_name}' appears in visual_prompt "
+                    f"without locked handle '{handle}'"
+                )
 
         # If CSV tracks secondary/named characters via optional columns, enforce bidirectional sync
         if char_cols:
@@ -1121,12 +1242,13 @@ def validate_character_refs(
             expected_sec_handles = set()
             for tok in listed_tokens:
                 if tok.startswith("@CHAR_REF"):
-                    if tok not in valid_handles:
+                    tok_up = tok.upper()
+                    if tok_up not in valid_handles_upper:
                         errors.append(
                             f"Scene {s_num}: CSV character ref '{tok}' is not declared in 03_story_bible.json"
                         )
-                    elif tok != ref_handle and tok not in blueprint_handles:
-                        expected_sec_handles.add(tok)
+                    elif tok_up != ref_handle.upper() and tok_up not in blueprint_handles_upper:
+                        expected_sec_handles.add(alias_to_canonical.get(tok_up, tok))
                 elif tok.lower() in key_to_handle:
                     expected_sec_handles.add(key_to_handle[tok.lower()])
                 elif tok.lower() in name_to_handle:
@@ -1142,13 +1264,18 @@ def validate_character_refs(
                             f"Scene {s_num}: CSV character reference '{tok}' is not defined in 03_story_bible.json"
                         )
 
+            prompt_canon_sec = {
+                alias_to_canonical[p_up]
+                for p_up in prompt_handles_upper
+                if p_up in alias_to_canonical
+            }
             for exp_h in sorted(expected_sec_handles):
-                if exp_h not in prompt_handles:
+                if exp_h not in prompt_canon_sec:
                     errors.append(
                         f"Scene {s_num}: CSV lists character ref '{exp_h}' but it is missing from visual_prompt"
                     )
-            for p_h in sorted(prompt_handles):
-                if p_h != ref_handle and p_h in handle_to_meta and p_h not in expected_sec_handles:
+            for p_h in sorted(prompt_canon_sec):
+                if p_h not in expected_sec_handles:
                     errors.append(
                         f"Scene {s_num}: visual_prompt uses '{p_h}' but it is missing from CSV character column(s) {char_cols}"
                     )
@@ -1219,10 +1346,13 @@ def _parse_optional_bool(raw) -> bool | None:
 
 
 def detect_unnamed_human_mentions(v_prompt: str, named_cast_handles_upper: set) -> list:
-    """Detect unnamed/background human cues in a static visual_prompt while avoiding empty-object false positives."""
+    """Detect unnamed/background human cues in a static visual_prompt while avoiding empty-object/verb/appositive false positives."""
     if not v_prompt:
         return []
-    scan = CHAR_REF_TOKEN_RE.sub(" ", v_prompt)
+    # Strip verb uses of 'peers' and locked-cast appositive descriptors before stripping @CHAR_REF tokens
+    scan = EP06_PEERS_VERB_RE.sub(" ", v_prompt)
+    scan = EP06_CAST_APPOSITIVE_RE.sub(" ", scan)
+    scan = CHAR_REF_TOKEN_RE.sub(" ", scan)
     if "@CHAR_REF_GRANT" in named_cast_handles_upper or "@CHAR_REF_DOCTOR_GRANT" in named_cast_handles_upper:
         scan = re.sub(r"\b(?:doctor|dr\.?)\s+grant\b", " ", scan, flags=re.IGNORECASE)
     if "@CHAR_REF_DEALER" in named_cast_handles_upper:
@@ -1435,6 +1565,14 @@ def validate_ep06_rules(
                     f"Scene {s_num}: unlisted named character '{cand}' detected in visual_prompt — "
                     "ep06+ cast is hard-locked to the 9 active characters in config/character_cast.json"
                 )
+        for m in EP06_NARR_SUBJECT_CHAR_RE.finditer(narr):
+            cand = m.group(1)
+            if cand.lower() not in safe_non_names and ("narration_part", cand.lower()) not in reported_unlisted:
+                reported_unlisted.add(("narration_part", cand.lower()))
+                errors.append(
+                    f"Scene {s_num}: unlisted named character '{cand}' detected in narration_part — "
+                    "ep06+ cast is hard-locked to the 9 active characters in config/character_cast.json"
+                )
 
         if v_type not in STATIC_VISUAL_TYPES:
             continue
@@ -1494,18 +1632,52 @@ def validate_ep06_rules(
             )
 
 
+def validate_motion_files(ep_dir: Path, rows: list, record_issue) -> None:
+    """Validate motion/motion_NNN.html existence, window.renderFrame export, and zero external CDN links."""
+    motion_dir = ep_dir / "motion"
+    for s_num, _row, _has_mc, v_type in rows:
+        if v_type != "motion":
+            continue
+        html_path = motion_dir / f"motion_{s_num:03d}.html"
+        if not html_path.exists():
+            record_issue(
+                f"Motion Scene {s_num}: missing required self-contained HTML file '{html_path.relative_to(ep_dir)}'"
+            )
+            continue
+        try:
+            html_text = html_path.read_text(encoding="utf-8")
+        except OSError as exc:
+            record_issue(f"Motion Scene {s_num}: could not read '{html_path.name}' ({exc})")
+            continue
+        if not MOTION_RENDER_FRAME_RE.search(html_text):
+            record_issue(
+                f"Motion Scene {s_num}: '{html_path.name}' is missing required deterministic 'window.renderFrame' function"
+            )
+        cdn_match = MOTION_EXTERNAL_CDN_RE.search(html_text)
+        if cdn_match:
+            record_issue(
+                f"Motion Scene {s_num}: '{html_path.name}' references an external CDN/URL "
+                f"('{sanitize_text(cdn_match.group(0))[:80]}') — motion HTML must be 100% offline/self-contained"
+            )
+
+
 def validate_intro_and_visual_locks(
     ep_dir: Path,
     bible: dict,
     rows: list,
     record_issue,
     record_static_issue=None,
+    record_midroll_cta_issue=None,
 ) -> None:
-    """Validate 0:00-0:20 pacing, global >=4.0s static hold ban, 0:00-0:30 subscribe ban, Scene 1 logo/bumper ban, and visual locks."""
+    """Validate 0:00-0:20 pacing, global >=4.0s static hold ban, intro+mid-roll subscribe ban, Scene 1 bumper ban, and visual locks."""
     if record_static_issue is None:
         record_static_issue = record_issue
+    if record_midroll_cta_issue is None:
+        record_midroll_cta_issue = record_static_issue
     elapsed_sec = 0.0
     scene1_row = None
+    total_scenes = len(rows)
+    end_cta_scenes = []
 
     for s_num, row, _has_mc, v_type in rows:
         narr = row.get("narration_part", "")
@@ -1541,13 +1713,27 @@ def validate_intro_and_visual_locks(
                 "(split scene, set non-static camera_motion, set visual_type='motion', or flag micro_cut=true)"
             )
 
-        if scene_start < INTRO_NO_CTA_WINDOW_SEC:
-            for tag, pat in SUBSCRIBE_PITCH_PATTERNS:
-                if pat.search(narr):
+        matched_cta_tags = [tag for tag, pat in SUBSCRIBE_PITCH_PATTERNS if pat.search(narr)]
+        if matched_cta_tags:
+            if scene_start < INTRO_NO_CTA_WINDOW_SEC:
+                for tag in matched_cta_tags:
                     record_issue(
                         f"Intro Scene {s_num} ({scene_start:.1f}s): forbidden 0:00-0:30 subscribe/CTA pitch "
                         f"('{tag}') — subscribe CTA is permitted ONLY at the very end after the final payoff/twist"
                     )
+            elif total_scenes > 2 and s_num <= total_scenes - 2:
+                for tag in matched_cta_tags:
+                    record_midroll_cta_issue(
+                        f"Mid-Roll Scene {s_num} ({scene_start:.1f}s): forbidden mid-roll subscribe/CTA pitch "
+                        f"('{tag}') — subscribe CTA is permitted ONLY at the very end (final 1-2 scenes, max 1 line)"
+                    )
+            else:
+                end_cta_scenes.append(s_num)
+
+    if len(end_cta_scenes) > 1:
+        record_midroll_cta_issue(
+            f"End CTA Scenes {end_cta_scenes}: at most ONE brief end-only subscribe CTA sentence is permitted"
+        )
 
     # Optional visual callback & guillotine continuity tracking checks (if present in bible)
     if bible.get("pending_visual_callback") is True:
@@ -1637,108 +1823,13 @@ def scan_bible_policy(obj, path: str = "") -> list:
     return hits
 
 
-def validate_flow_batch_grids(ep_dir: Path, expected_grid_count: int, errors: list) -> None:
-    """Validate legacy flow_batch_grids.txt (sequential GRID 01..NN, non-empty bodies, zero GRID 00*)."""
-    batch_path = ep_dir / FLOW_BATCH_FILENAME
-    if not batch_path.exists():
-        errors.append(
-            f"{FLOW_BATCH_FILENAME}: missing required Google Flow batch file "
-            f"(run: python3 scripts/build_flow_batch.py {ep_dir})"
-        )
-        return
-
-    try:
-        content = batch_path.read_text(encoding="utf-8")
-    except OSError as exc:
-        errors.append(f"{FLOW_BATCH_FILENAME}: could not read file ({exc})")
-        return
-
-    if not content.strip():
-        errors.append(f"{FLOW_BATCH_FILENAME}: file is empty")
-        return
-
-    preamble_lines = []
-    sections = []
-    current_raw = None
-    current_token = None
-    current_body = []
-
-    for line in content.splitlines():
-        header_m = FLOW_GRID_HEADER_ANY_RE.match(line)
-        if header_m:
-            if current_raw is not None:
-                sections.append((current_raw, current_token, current_body))
-            current_raw = line
-            current_token = header_m.group(1)
-            current_body = []
-            continue
-        if current_raw is None:
-            preamble_lines.append(line)
-        else:
-            current_body.append(line)
-
-    if current_raw is not None:
-        sections.append((current_raw, current_token, current_body))
-
-    if any(line.strip() for line in preamble_lines):
-        errors.append(
-            f"{FLOW_BATCH_FILENAME}: unexpected content before first '--- GRID 01 ---' header"
-        )
-
-    found_zero_header = False
-    scene_tokens = []
-    for raw_header, token, body_lines in sections:
-        if FLOW_GRID_ZERO_TOKEN_RE.match(token):
-            found_zero_header = True
-            errors.append(
-                f"{FLOW_BATCH_FILENAME}: forbidden character reference sheet header "
-                f"'{raw_header.strip()}' found (must exclude Grid 00 / 00B–00Z)"
-            )
-            continue
-
-        strict_m = FLOW_GRID_HEADER_STRICT_RE.match(raw_header)
-        if not strict_m:
-            errors.append(
-                f"{FLOW_BATCH_FILENAME}: malformed grid header '{raw_header.strip()}' "
-                "(expected exact '--- GRID NN ---' 2-digit zero-padded format)"
-            )
-
-        body_text = "\n".join(body_lines).strip()
-        if not body_text:
-            errors.append(
-                f"{FLOW_BATCH_FILENAME}: empty prompt body under header '{raw_header.strip()}'"
-            )
-        elif any(FLOW_FENCE_LINE_RE.match(b_line) for b_line in body_lines):
-            errors.append(
-                f"{FLOW_BATCH_FILENAME}: leftover Markdown code fence inside '{raw_header.strip()}' prompt body"
-            )
-
-        scene_tokens.append(strict_m.group(1) if strict_m else token)
-
-    if not found_zero_header and FLOW_GRID_ZERO_LEAK_RE.search(content):
-        errors.append(
-            f"{FLOW_BATCH_FILENAME}: forbidden 'GRID 00*' character reference entry detected"
-        )
-
-    expected_tokens = [f"{i:02d}" for i in range(1, expected_grid_count + 1)]
-    if scene_tokens != expected_tokens:
-        if expected_grid_count > 0:
-            exp_desc = (
-                f"{expected_grid_count} sequential headers "
-                f"'--- GRID 01 ---'..'--- GRID {expected_grid_count:02d} ---'"
-            )
-        else:
-            exp_desc = "0 scene grid headers"
-        preview = scene_tokens[:10]
-        suffix = "..." if len(scene_tokens) > 10 else ""
-        errors.append(
-            f"{FLOW_BATCH_FILENAME}: grid header sequence mismatch "
-            f"(expected {exp_desc}, got {len(scene_tokens)}: {preview}{suffix})"
-        )
-
-
-def validate_flow_batch_scenes(ep_dir: Path, expected_scene_nums: list, errors: list) -> None:
-    """Validate flow_batch_scenes.txt for ep04+ (exact static SCENE NNN headers, non-empty clean bodies, zero GRID 00*/SCENE 000*)."""
+def validate_flow_batch_scenes(
+    ep_dir: Path,
+    expected_scene_nums: list,
+    errors: list,
+    expected_scene_bodies: dict = None,
+) -> None:
+    """Validate flow_batch_scenes.txt for ep04+ (exact static SCENE NNN headers, clean bodies matching 05_scene_prompts.md, zero GRID 00*/SCENE 000*)."""
     batch_path = ep_dir / FLOW_BATCH_SCENES_FILENAME
     if not batch_path.exists():
         errors.append(
@@ -1795,6 +1886,7 @@ def validate_flow_batch_scenes(ep_dir: Path, expected_scene_nums: list, errors: 
         )
 
     scene_tokens = []
+    parsed_bodies = {}
     for raw_header, token, body_lines in sections:
         if FLOW_SCENE_ZERO_TOKEN_RE.match(token):
             found_zero_or_grid_header = True
@@ -1826,7 +1918,9 @@ def validate_flow_batch_scenes(ep_dir: Path, expected_scene_nums: list, errors: 
                     f"{FLOW_BATCH_SCENES_FILENAME}: leftover Markdown heading inside '{raw_header.strip()}' prompt body"
                 )
 
-        scene_tokens.append(strict_m.group(1) if strict_m else token)
+        norm_tok = strict_m.group(1) if strict_m else token
+        scene_tokens.append(norm_tok)
+        parsed_bodies[norm_tok] = body_text
 
     if not found_zero_or_grid_header and FLOW_SCENE_ZERO_LEAK_RE.search(content):
         errors.append(
@@ -1853,6 +1947,18 @@ def validate_flow_batch_scenes(ep_dir: Path, expected_scene_nums: list, errors: 
             f"{FLOW_BATCH_SCENES_FILENAME}: scene header sequence mismatch "
             f"(expected {exp_desc}, got {len(scene_tokens)}: {preview}{suffix}{first_diff})"
         )
+    elif expected_scene_bodies:
+        stale_scenes = [
+            tok for tok in expected_tokens
+            if parsed_bodies.get(tok, "").strip() != expected_scene_bodies.get(tok, "").strip()
+        ]
+        if stale_scenes:
+            preview_stale = ", ".join(f"SCENE {tok}" for tok in stale_scenes[:5])
+            more = f" (+{len(stale_scenes) - 5} more)" if len(stale_scenes) > 5 else ""
+            errors.append(
+                f"{FLOW_BATCH_SCENES_FILENAME}: prompt body out of sync with compiled 05_scene_prompts.md "
+                f"for {preview_stale}{more} (re-run: python3 scripts/build_flow_batch.py {ep_dir})"
+            )
 
 
 def parse_args(argv=None):
@@ -1867,9 +1973,14 @@ def parse_args(argv=None):
         help="Path to episode folder (e.g. episodes/ep04_topic) or standalone thumbnail prompt .md file",
     )
     parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Read-only validation mode: run all checks without modifying 04_scenes.csv or compiling 05_scene_prompts.md / 05_2x2_grids.md.",
+    )
+    parser.add_argument(
         "--strict-intro",
         action="store_true",
-        help="Enforce intro pacing, global >=4.0s static hold ban, 0:00-0:30 subscribe ban, Scene 1 logo/bumper ban, and visual lock checks as ERRORs.",
+        help="Enforce intro pacing, global >=4.0s static hold ban, intro+mid-roll subscribe ban, Scene 1 logo/bumper ban, and visual lock checks as ERRORs.",
     )
     parser.add_argument(
         "--strict-thumbnails",
@@ -1896,8 +2007,12 @@ def main():
                 sibling_bible = json.loads(sibling_bible_path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 sibling_bible = {}
+        ep_num_md = detect_episode_number(ep_dir.parent, sibling_bible)
+        strict_ep06_md = bool(not args.legacy and ep_num_md is not None and ep_num_md >= 6)
         errors = []
-        variant_count = validate_thumbnail_prompts(ep_dir, ep_dir.parent, sibling_bible, errors.append)
+        variant_count = validate_thumbnail_prompts(
+            ep_dir, ep_dir.parent, sibling_bible, errors.append, strict_ep06=strict_ep06_md
+        )
         print(f"=== THUMBNAIL PROMPT VALIDATION REPORT ({ep_dir.name}) | Mode: STRICT ===")
         print(f"Variants parsed: {variant_count}")
         if errors:
@@ -1932,6 +2047,7 @@ def main():
 
     ep_num = detect_episode_number(ep_dir, bible)
     legacy_mode = bool(args.legacy)
+    check_only = bool(args.check)
     strict_packaging = bool(not legacy_mode and (ep_num is None or ep_num >= 3))
     strict_intro = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 3))
     strict_static_hold = bool(not legacy_mode and (args.strict_intro or ep_num is None or ep_num >= 4))
@@ -1942,6 +2058,7 @@ def main():
     require_flow_batch = single_scene_mode
 
     errors, warnings, rows = [], [], []
+    fatal_csv_errors = False
     global_cast = load_global_cast(warnings)
     global_blueprints = load_global_blueprints(warnings)
 
@@ -1954,6 +2071,12 @@ def main():
         warnings.append(f"03_story_bible.json: character_ref_handle is '{char_ref_handle}' (expected '@CHAR_REF')")
 
     ref_handle = char_ref_handle or "@CHAR_REF"
+    protag_cast_entry = global_cast.get(ref_handle.upper()) if global_cast else None
+    protag_name = (
+        sanitize_text(str(protag_cast_entry.get("name") or ""))
+        if isinstance(protag_cast_entry, dict)
+        else ("Sam" if ref_handle.upper() == "@CHAR_REF" else "")
+    )
     char_sheet_prompt, _protag_src = resolve_character_ref_prompt(bible, ref_handle, global_cast)
     if not char_sheet_prompt:
         errors.append(
@@ -1971,6 +2094,7 @@ def main():
         "global_scene_number", "narration_part", "visual_prompt",
         "has_main_character", "lighting", "pause_ms", "tts_rate", "sfx_tag", "camera_motion"
     }
+    default_v_type = "scene" if single_scene_mode else "grid"
 
     with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
@@ -1990,10 +2114,12 @@ def main():
             raw_num = (row.get("global_scene_number") or "").strip()
             if not raw_num.isdigit():
                 errors.append(f"Row {idx}: invalid global_scene_number '{raw_num}'")
+                fatal_csv_errors = True
                 continue
             s_num = int(raw_num)
             if s_num in seen_nums:
                 errors.append(f"Scene {s_num}: duplicate global_scene_number")
+                fatal_csv_errors = True
             seen_nums.add(s_num)
 
             narr = sanitize_text(row.get("narration_part", ""))
@@ -2001,16 +2127,17 @@ def main():
             has_mc = str(row.get("has_main_character", "false")).strip().lower() in {"true", "1", "yes"}
             lighting = sanitize_text(row.get("lighting", "")).lower()
             pause_ms = (row.get("pause_ms") or "0").strip()
-            tts_rate = (row.get("tts_rate") or "+5%").strip()
+            tts_rate = (row.get("tts_rate") or "+6%").strip()
             sfx_tag = (row.get("sfx_tag") or "none").strip().lower()
-            cam = (row.get("camera_motion") or "zoom_in").strip().lower()
+            cam = (row.get("camera_motion") or "static").strip().lower()
             if has_visual_type:
-                v_type = (row.get("visual_type") or "").strip().lower() or "grid"
+                v_type = (row.get("visual_type") or "").strip().lower() or default_v_type
             else:
-                v_type = "grid"
+                v_type = default_v_type
 
             if not narr:
                 errors.append(f"Scene {s_num}: empty narration_part")
+                fatal_csv_errors = True
             else:
                 norm_n = normalize_for_compare(narr)
                 if norm_n in seen_narr:
@@ -2041,6 +2168,13 @@ def main():
                 errors.append(
                     f"Scene {s_num}: has_main_character=false but '{ref_handle}' appears in visual_prompt"
                 )
+            elif strict_char_refs and not has_mc and protag_name and re.search(
+                rf"\b{re.escape(protag_name)}\b", v_prompt, re.IGNORECASE
+            ):
+                errors.append(
+                    f"Scene {s_num}: has_main_character=false but protagonist name '{protag_name}' "
+                    f"appears in visual_prompt (set has_main_character=true with '{ref_handle}' or remove '{protag_name}')"
+                )
 
             exp_light = expected_lighting(s_num, timeline)
             if exp_light and exp_light not in lighting and exp_light not in prompt_low:
@@ -2049,7 +2183,7 @@ def main():
             if not pause_ms.isdigit() or int(pause_ms) > 2000:
                 errors.append(f"Scene {s_num}: invalid pause_ms '{pause_ms}' (use 0-2000)")
             if not RATE_RE.match(tts_rate):
-                errors.append(f"Scene {s_num}: invalid tts_rate '{tts_rate}' (e.g. +5%, +9%, +0%)")
+                errors.append(f"Scene {s_num}: invalid tts_rate '{tts_rate}' (e.g. +6%, +9%, +2%)")
             if sfx_tag not in VALID_SFX:
                 warnings.append(f"Scene {s_num}: unknown sfx_tag '{sfx_tag}'")
             if cam not in VALID_CAMERA:
@@ -2079,6 +2213,7 @@ def main():
 
     if [r[0] for r in rows] != list(range(1, len(rows) + 1)):
         errors.append(f"Scene numbering gap/mismatch: expected 1..{len(rows)}")
+        fatal_csv_errors = True
 
     norm_story = normalize_for_compare(story_text)
     joined_narr = " ".join(r[1]["narration_part"] for r in rows)
@@ -2089,6 +2224,7 @@ def main():
             f"Story vs CSV mismatch (story={len(norm_story.split())}w, csv={len(norm_joined.split())}w). "
             f"Missing: {sorted(s_words - c_words)[:10]} | Extra: {sorted(c_words - s_words)[:10]}"
         )
+        fatal_csv_errors = True
     story_nums = NUMERIC_TOKEN_RE.findall(sanitize_text(story_text))
     csv_nums = NUMERIC_TOKEN_RE.findall(joined_narr)
     if story_nums != csv_nums:
@@ -2133,6 +2269,9 @@ def main():
             warnings,
         )
 
+    record_motion_issue = errors.append if single_scene_mode else warnings.append
+    validate_motion_files(ep_dir, rows, record_motion_issue)
+
     fieldnames = [
         "global_scene_number", "narration_part", "visual_prompt",
         "has_main_character", "lighting", "pause_ms", "tts_rate", "sfx_tag", "camera_motion"
@@ -2142,11 +2281,12 @@ def main():
     for col in orig_fieldnames:
         if col and col not in fieldnames:
             fieldnames.append(col)
-    with csv_path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
-        writer.writeheader()
-        for _, r, _, _ in rows:
-            writer.writerow({k: r.get(k, "") for k in fieldnames})
+    if not check_only and not fatal_csv_errors:
+        with csv_path.open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
+            writer.writeheader()
+            for _, r, _, _ in rows:
+                writer.writerow({k: r.get(k, "") for k in fieldnames})
 
     static_rows = [(s_num, r, has_mc) for s_num, r, has_mc, v_type in rows if v_type in STATIC_VISUAL_TYPES]
     motion_count = sum(1 for _, _, _, v_type in rows if v_type == "motion")
@@ -2172,6 +2312,7 @@ def main():
     )
 
     scene_blocks = []
+    expected_scene_bodies = {}
     grid_blocks = []
 
     if single_scene_mode:
@@ -2186,21 +2327,18 @@ def main():
             )
             cast_refs = [h for h in scene_refs if h not in blueprint_handles_set]
             blueprint_refs = [h for h in scene_refs if h in blueprint_handles_set]
-            lines = [
-                f"## Scene {s_num:03d}",
-                "```text",
-            ]
+            body_lines = []
             if cast_refs:
                 refs_str = ", ".join(cast_refs)
                 target_label = "the locked character" if len(cast_refs) == 1 else "the locked characters"
-                lines.append(
+                body_lines.append(
                     f"CHARACTER REFERENCE: Strictly match {refs_str} for {target_label} "
                     "(identical head shape, face, proportions, and outfit from the reference sheet)."
                 )
             if blueprint_refs:
                 bp_str = ", ".join(blueprint_refs)
                 if strict_ep06:
-                    lines.append(
+                    body_lines.append(
                         f"BACKGROUND CHARACTER BLUEPRINT: Strictly match {bp_str} stick-figure anatomy, "
                         "pure white round head and pure white skin, and thick uniform black ink outlines "
                         "for all unnamed/one-off humans, while freely adapting gender "
@@ -2209,7 +2347,7 @@ def main():
                         f"(do NOT clone a blank mannequin and do NOT apply {bp_str} to locked named cast)."
                     )
                 else:
-                    lines.append(
+                    body_lines.append(
                         f"BACKGROUND CHARACTER BLUEPRINT: Use {bp_str} ONLY as the 2D stick-figure anatomy, "
                         "head-shape, proportion, and ink line-weight template for unnamed/one-off characters — "
                         "adapt their gender, hairstyle, and outfit to match the scene description "
@@ -2221,7 +2359,7 @@ def main():
                 if strict_ep06
                 else ""
             )
-            lines.append(
+            body_lines.append(
                 "Create a single standalone 16:9 widescreen 2D illustration "
                 "(ONE unified full-frame scene ONLY — NO split screen, NO multi-panel collage, "
                 "NO 2x2 grid, NO borders, NO frames, NO dividers, NO text, NO labels, NO numbers). "
@@ -2229,18 +2367,25 @@ def main():
                 "Facial rule: female characters MUST have a small simple nose; male characters MUST have NO nose."
                 f"{skin_rule_suffix}"
             )
-            lines.append("")
-            lines.append(f"Scene {s_num} (Lighting: {r['lighting']}): {scene_prompt}")
-            lines.append("")
-            lines.append(SAFETY_FOOTER)
-            lines.append("```")
-            lines.append("")
+            body_lines.append("")
+            body_lines.append(f"Scene {s_num} (Lighting: {r['lighting']}): {scene_prompt}")
+            body_lines.append("")
+            body_lines.append(SAFETY_FOOTER)
+
+            expected_scene_bodies[f"{s_num:03d}"] = "\n".join(body_lines).strip()
+            lines = [f"## Scene {s_num:03d}", "```text", *body_lines, "```", ""]
             scene_blocks.append("\n".join(lines))
 
-        scenes_out.write_text("\n".join(grid_00_blocks + scene_blocks), encoding="utf-8")
+        if not check_only and not fatal_csv_errors:
+            scenes_out.write_text("\n".join(grid_00_blocks + scene_blocks), encoding="utf-8")
 
         if require_flow_batch:
-            validate_flow_batch_scenes(ep_dir, [s_num for s_num, _, _ in static_rows], errors)
+            validate_flow_batch_scenes(
+                ep_dir,
+                [s_num for s_num, _, _ in static_rows],
+                errors,
+                expected_scene_bodies=expected_scene_bodies,
+            )
     else:
         for g_idx in range(0, len(static_rows), GRID_SIZE):
             chunk = list(static_rows[g_idx:g_idx + GRID_SIZE])
@@ -2289,17 +2434,22 @@ def main():
             lines.append("")
             grid_blocks.append("\n".join(lines))
 
-        grids_out.write_text("\n".join(grid_00_blocks + grid_blocks), encoding="utf-8")
+        if not check_only and not fatal_csv_errors:
+            grids_out.write_text("\n".join(grid_00_blocks + grid_blocks), encoding="utf-8")
 
     validate_packaging_metadata(ep_dir, bible, warnings)
     record_intro_issue = errors.append if strict_intro else warnings.append
     record_static_issue = errors.append if strict_static_hold else warnings.append
-    validate_intro_and_visual_locks(ep_dir, bible, rows, record_intro_issue, record_static_issue)
+    validate_intro_and_visual_locks(
+        ep_dir, bible, rows, record_intro_issue, record_static_issue, record_static_issue
+    )
 
     thumb_path = ep_dir / "06_thumbnail_prompt.md"
     record_thumb_issue = errors.append if strict_thumbnails else warnings.append
     if thumb_path.exists():
-        validate_thumbnail_prompts(thumb_path, ep_dir, bible, record_thumb_issue)
+        validate_thumbnail_prompts(
+            thumb_path, ep_dir, bible, record_thumb_issue, strict_ep06=strict_ep06
+        )
     elif args.strict_thumbnails:
         errors.append(f"Thumbnail Prompts: missing required file {thumb_path}")
 
@@ -2308,6 +2458,7 @@ def main():
     thumb_mode_label = "STRICT (ep03+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
     flow_batch_label = "STRICT (ep04+ standalone 16:9)" if require_flow_batch else "SKIPPED (ep01-03 / legacy)"
     ep06_label = "STRICT (ep06+)" if strict_ep06 else "SKIPPED (ep01-05 / legacy)"
+    write_label = "CHECK-ONLY (read-only)" if check_only else ("SKIPPED (fatal CSV errors)" if fatal_csv_errors else "WRITE")
     named_sheet_count = 1 + len(iter_secondary_characters(bible))
     if named_sheet_count > 1:
         last_suffix = secondary_grid_suffix(named_sheet_count - 1)
@@ -2322,30 +2473,32 @@ def main():
     else:
         ref_summary = "Grid 00"
     print(
-        f"=== VALIDATION REPORT ({ep_dir.name}) | Intro Gate: {mode_label} | "
+        f"=== VALIDATION REPORT ({ep_dir.name}) | Mode: {write_label} | Intro Gate: {mode_label} | "
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} | "
         f"Flow Batch Gate: {flow_batch_label} | EP06+ Cast/BG/Skin Gate: {ep06_label} ==="
     )
     if single_scene_mode:
+        action_verb = "checked" if (check_only or fatal_csv_errors) else "generated"
         if motion_count:
             print(
                 f"Total scenes: {len(rows)} (static={len(static_rows)}, motion={motion_count}) | "
                 f"Ref sheets: {ref_summary} | "
-                f"Standalone 16:9 scenes generated: {len(scene_blocks)} -> {scenes_out}"
+                f"Standalone 16:9 scenes {action_verb}: {len(scene_blocks)} -> {scenes_out}"
             )
         else:
             print(
                 f"Total scenes: {len(rows)} | Ref sheets: {ref_summary} | "
-                f"Standalone 16:9 scenes generated: {len(scene_blocks)} -> {scenes_out}"
+                f"Standalone 16:9 scenes {action_verb}: {len(scene_blocks)} -> {scenes_out}"
             )
     else:
+        action_verb = "checked" if (check_only or fatal_csv_errors) else "generated"
         if motion_count:
             print(
                 f"Total scenes: {len(rows)} (grid={len(static_rows)}, motion={motion_count}) | "
-                f"Grids generated: {ref_summary} + {len(grid_blocks)} 2x2 grids -> {grids_out}"
+                f"Grids {action_verb}: {ref_summary} + {len(grid_blocks)} 2x2 grids -> {grids_out}"
             )
         else:
-            print(f"Total scenes: {len(rows)} | Grids generated: {ref_summary} + {len(grid_blocks)} 2x2 grids -> {grids_out}")
+            print(f"Total scenes: {len(rows)} | Grids {action_verb}: {ref_summary} + {len(grid_blocks)} 2x2 grids -> {grids_out}")
     if warnings:
         print(f"\nWARNINGS ({len(warnings)}):")
         for w in warnings:

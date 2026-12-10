@@ -11,7 +11,7 @@ description: Generates, audits, and revises high-CTR 16:9 YouTube thumbnail prom
   - Never reference external design SaaS, marketplaces, or editing tools.
   - Never include CLI flags (`--ar`, `--no`, `--chaos`, `--weird`, `--v`, `--stylize`, `--repeat`) anywhere inside output prompts.
   - Never name living artists.
-- **Google Flow Safety Compliance:** Every stick-figure character MUST be fully clothed (simple shirt, sweater, cardigan, pants). Zero nudity, blood, gore, or weapons.
+- **Google Flow Safety & `ep06+` Pure White Skin Compliance:** Every stick-figure character MUST be fully clothed (simple shirt, sweater, cardigan, pants) with a **pure white round head and pure white skin** (strictly NO realistic, tan, peach, beige, or brown skin tones; female = small minimalist nose, male = no nose). Zero nudity, blood, gore, or weapons.
 - **Required Input Context:** Read `episodes/<ep>/00_packaging_lock.json` (if present), `01_brief.md` / `02_story_final.md`, and `youtube_upload_pack.md`. Variant A MUST mirror `thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`, and lighting mood for seamless silent Scene 1 (`0:00–0:05`) Dual-Mirror handoff.
 
 ---

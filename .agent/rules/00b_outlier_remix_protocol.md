@@ -69,10 +69,10 @@ Present every analyzed candidate in the exact schema below (do not omit fields; 
 - **Extracted_Format:** <concise reusable formula label>
 - **Extracted_Psychology:** <concise core emotional/cognitive hook>
 
-#### Niche_Remix_Concepts (3 Options — Must Obey `06_youtube_packager.md` Rules 1–4)
+#### Niche_Remix_Concepts (3 Options — Follow `06_youtube_packager.md` Rules 1–4)
 1. **Option 1**
-   - **Title:** <native niche title, 45–60 chars, zero verbatim cloning, believable numbers>
-   - **Thumbnail_Concept:** <2D stick-figure visual concept (`<=3` elements, counter-intuitive twist if split)> | Text: `<0–3 non-redundant words>`
+   - **Title:** <native niche title per `06_youtube_packager.md`>
+   - **Thumbnail_Concept:** <2D stick-figure visual concept> | Text: `<0–3 non-redundant words>`
    - **Unique_Angle:** <proprietary explainer POV / execution upgrade over source>
 2. **Option 2**
    - **Title:** <...>

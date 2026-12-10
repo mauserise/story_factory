@@ -1,9 +1,12 @@
-# Niche Outlier Swipe File (2D Explainer / History / Science)
-Add 2–3 high-performing videos per month (5x–10x channel average views) seen in feed or outliers_report.json.
+# Niche Outlier Swipe File (Money Psychology & Bad Money Habits — 2D Explainer)
+Add 2–3 high-performing videos per month (`>=3.0x`–`10.0x` channel baseline median views) seen in feed or `outliers_report.json` (`scripts/outlier_scanner.py`).
 
 | Date Added | Channel / Style | Exact Title | Thumbnail Concept (Visual + Text) | Formula Type | Why It Worked (1 sentence) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 2026-12-06 | Explainer (Sample) | Why Humans Can't Walk in a Straight Line | Stick figure walking in a giant circle in desert + "0% STRAIGHT" | Paradox / Hidden Flaw | Challenges an assumption everyone takes for granted. |
-| 2026-12-06 | Explainer (Sample) | How One Tiny Mistake Broke Time Forever | Cracked clock gear + panicked stick figure + "WRONG BY 11 DAYS" | Hidden Mechanism / Failure | High stakes tied to a single small cause. |
-| 2026-12-06 | Explainer (Sample) | The Dumbest Way Humans Survived the Ice Age | Stick figure holding absurd tool vs mammoth + "IT WORKED?" | Absurdity / Survival | Contrast between "dumb" premise and real survival payoff. |
-| 2026-12-06 | POV Finance Scenario (130.01x / 40.4K views) | POV: You Found Out Your Neighbor Was Faking It | Suburban luxury facade vs. hidden broke reality contrast | Status Dissonance / Hidden Debt Reveal | Weaponizes social comparison envy and delivers instant curiosity about fake wealth behind shiny driveways. |
+| 2026-12-06 | Explainer (Cross-Niche Sample) | Why Humans Can't Walk in a Straight Line | Stick figure walking in a giant circle in desert + "0% STRAIGHT" | Paradox / Hidden Flaw | Challenges an assumption everyone takes for granted. |
+| 2026-12-06 | Explainer (Cross-Niche Sample) | How One Tiny Mistake Broke Time Forever | Cracked clock gear + panicked stick figure + "WRONG BY 11 DAYS" | Hidden Mechanism / Failure | High stakes tied to a single small cause. |
+| 2026-12-06 | Explainer (Cross-Niche Sample) | The Dumbest Way Humans Survived the Ice Age | Stick figure holding absurd tool vs mammoth + "IT WORKED?" | Absurdity / Survival | Contrast between "dumb" premise and real survival payoff. |
+| 2026-12-06 | POV Finance Scenario (130.01x / 40.4K views) | POV: You Found Out Your Neighbor Was Faking It | Suburban luxury facade vs. hidden broke reality contrast | Status Dissonance / Hidden Debt Reveal (`ep02` seed) | Weaponizes social comparison envy and delivers instant curiosity about fake wealth behind shiny driveways. |
+| 2026-12-08 | Channel Positioning (`ep03` — Trunk #2) | The Hidden $12 Habits Quietly Draining Your Paycheck | Everyday checkout impulse + tiny leak draining paycheck + "SILENT DRAIN" | Hidden Micro-Leaks / Myth-Busting | Uses a relatable, low-barrier `$12` threshold (`Rule_4`) to expose invisible frictionless micro-spending. |
+| 2026-12-08 | Channel Positioning (`ep04` — Trunk #3) | Why a $15,000 Raise Leaves You Broke (And How to Keep It) | Stick figure climbing raise ladder while bills ratchet up + "$0 LEFT" | Income Growth Paradox / System Fix | Pairs a believable raise milestone with counter-intuitive dread-to-agency payoff (`And How to Keep It`). |
+| 2026-12-09 | Channel Positioning (`ep05` — Trunk #2/#4) | Why Tap-to-Pay Quietly Drains $3,900 a Year (3 Fixes) | Glowing smartphone tap vs. vanishing cash stack + "PAINLESS TRAP" | Frictionless Checkout / Brain Mechanism | Reframes an effortless daily habit into a concrete annual dollar leak paired with 3 actionable fixes. |

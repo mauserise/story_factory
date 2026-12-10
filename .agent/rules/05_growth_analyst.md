@@ -34,12 +34,9 @@ Triggered when the user provides official YouTube Help / Creator Insider updates
 2. Patch only the affected section in `docs/youtube_packaging_playbook.md` and update `Last Updated`.
 
 ## Packaging, Retention Relay & Sharability Standards (Audit Baseline)
-Apply these mandatory standards when extracting Swipe File patterns (Mode A) or auditing channel metrics (Mode B):
-- **Packaging-First:** Title concept + Thumbnail visual logic MUST lock BEFORE scripting or `04_scenes.csv` — NEVER evaluate or endorse retroactive packaging.
-- **Retention Relay & Anti-Redundancy:** Thumbnail (Interrupt: scroll-stop, emotion, paradox/FOMO) -> Title (Frame & Filter: NEW context + self-selection to protect AVD) -> Hook (Validator: confirms click in `<=15s` and launches Quest 1). Enforce **zero verbatim word overlap** between Thumbnail text and Title.
-- **Viewer Language & Single Question:** Use viewer's felt problem language (`"Would a frustrated viewer click this at 2 AM?"`); BAN insider jargon or abstract framework names. Seed 1 unresolved question (`"Challenge a Common Belief"` or `"Simple Problem, Complex Reality"`).
-- **MVP Thumbnail & Brand Utility:** Repeatable template; max 3 visual elements (Focal Subject + Visual Proof/Contrast + Minimal Text); **0–3 words max (0 preferred)**; heavy bold focal triggers vs. regular connectors, max 2 high-contrast accent colors (BAN rainbow/chaotic fonts). Mobile clarity (`320px` viewport) & CTR supersede brand aesthetics — REMOVE recurring frames, watermarks, or badges adding friction.
-- **Algorithmic Gates:** Verify **Scrollback Trigger** (Frame 1 + Title/Overlay breaks autopilot scrolling) and **Sharability Gate** (explicit DM-share trigger: `"I thought of you"` resonance, counter-intuitive insight proving a friend wrong, or shared niche pain point).
+Enforce the canonical packaging standards in `06_youtube_packager.md` and `docs/youtube_packaging_playbook.md` during Mode A/B audits:
+- **Packaging-First & Retention Relay:** Lock Title + Thumbnail BEFORE scripting; enforce `Thumbnail (Interrupt) -> Title (Frame & Filter) -> Hook (Validator)` with zero verbatim Title/Thumbnail text overlap (`0–3` words max, `<=3` elements, `320px` mobile clarity).
+- **Viewer Language & Algorithmic Gates:** Use felt problem language (ban insider jargon), seed 1 unresolved question, and verify both the **Scrollback Trigger** and **Sharability Gate** (`DM-share` trigger).
 
 ## Safety & Diff Rules (Mandatory)
 - **Never rewrite `docs/youtube_packaging_playbook.md` from scratch.** Make targeted, minimal edits only.
