@@ -65,7 +65,7 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
    - **Ready-to-Paste Tags:** 8–12 comma-separated tags on a single line.
    - **Pinned Comment:** 1 short, specific question tied to the episode's twist.
    - **Pre-Upload Checklist:** Rename MP4, verify `[Est.]` timestamps on rendered video, check `320px` mobile thumbnail legibility, select `"No, it's not made for kids"`, check `"Altered or synthetic content"`, upload Unlisted → HD/Checks → Public, post Pinned Comment, log 48h metrics in `docs/analytics_log.md`.
-2. **Create or overwrite `episodes/<ep_name>/06_thumbnail_prompt.md`** using `.agent/skills/thumbnail-prompt-architect/SKILL.md`: 3 synchronized A/B/C clean Google Flow copy-paste prompt blocks (all 7 mandatory tricks enforced, `0–3` words max, zero title duplication, zero meta-noise, zero `--` CLI flags). Verify with `python3 scripts/validate_build.py episodes/<ep_name>`.
+2. **Create or overwrite `episodes/<ep_name>/06_thumbnail_prompt.md`** using `.agent/skills/thumbnail-prompt-architect/SKILL.md`: 3 synchronized A/B/C clean Google Flow copy-paste prompt blocks (all 7 mandatory tricks enforced, `0–3` words max, zero title duplication, zero meta-noise, zero `--` CLI flags, and `ep06+` pure white skin invariant). Verify with `python3 scripts/validate_build.py episodes/<ep_name> --strict-thumbnails` (or `--check --strict-thumbnails` for read-only QA).
 
 ## Strict Constraints
 - NEVER modify `docs/*`, `.agent/rules/*`, or script files during a packaging run.

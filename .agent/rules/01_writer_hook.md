@@ -14,9 +14,9 @@ Output: `02_story_draft.md`
 1. Generate 5–10 Hook variants testing distinct emotional angles.
 2. Lock the **Ending Twist / Payoff** (final lines) BEFORE writing the narrative body.
 3. Write **Foreshadowing** and **Personal Why** immediately after the Hook.
-4. Draft the body targeting **130–150 words/min** pacing for a **~10-minute 16:9 explainer** (flexible total word count — pacing-driven, zero padding).
+4. Draft the body targeting **~9 minutes (`1,250–1,450` words at 130–150 words/min)** with conflict-before-fact storytelling, usable real-world takeaways, and zero dry padding.
 
-## 3. Opening Architecture (10-Min 16:9 Long-Form — Mandatory)
+## 3. Opening Architecture (~9–10 Min 16:9 Long-Form — Mandatory)
 Write the **first 20–30 seconds strictly word-for-word**. Enforce crisp explainer pacing (*Quill Explains* / *Kurzgesagt* style):
 
 ### A. 0:00–0:30 Intro Sequence & Hard Length Caps
@@ -27,9 +27,9 @@ Mandatory flow: `[0:00–0:05 Verbal Title Mirror + Concrete Anchor]` -> `[0:05�
    - **Mandatory Self-Test:** Reading Scenes 1–5 aloud MUST naturally trigger the viewer to ask **"How?"** or **"Why?"**. Closed fact = rewrite.
 4. **Input Bias Mandate (`0:05–0:20`, within `0:05–0:25` — Exceeding Expectations):** Signal disproportionate, fact-checked effort early (`exceed_mechanism` from `00_packaging_lock.json`) using at least one concrete scale, dataset size, dollar figure, or real named mechanism. **STRICTLY BAN** vague claims (`"studies show"`, `"research proves"`, `"experts say"`) and NEVER fabricate fake budgets or unverifiable claims.
 5. **Hard Intro Length Caps (NEVER mimic 2-minute podcast intros):**
-   - Fast Tactical / Tool Explainer: `<= 10–15 seconds`.
-   - Standard 10-Min 2D Stickman Explainer: `15–30 seconds MAX` (`60–75` words).
-   - Complex Investigation / Case Study: `<= 45 seconds MAX`.
+   - Fast Tactical / Tool Explainer: `<= 10–15 seconds` (`~25–35` words).
+   - Standard ~9–10 Min 2D Stickman Explainer: `15–30 seconds MAX` (`~35–70` words).
+   - Complex Investigation / Case Study: `<= 45 seconds MAX` (`~90–105` words).
 
 ### B. Hook Archetypes (Pick 1 Primary Per Episode + Obey Guardrails)
 Select 1 primary hook archetype (topic-agnostic; adapt to any Case Study, Tool/System, or Myth-Busting episode):
@@ -44,7 +44,7 @@ Select 1 primary hook archetype (topic-agnostic; adapt to any Case Study, Tool/S
 9. **Personal Hypothetical Tension Question (Refined Question Rule):** Generic cliché questions (`"Have you ever wondered?"`, `"Who can relate?"`) remain STRICTLY BANNED. Specific, personal, high-tension hypothetical or assumption-challenging questions tied directly to the payoff ARE ALLOWED.
 
 ### C. DOAC-Inspired High-Retention Intro Levers (Deploy `>= 3` Inside `0:00–0:30`)
-Compress these psychological levers strictly inside the `20–30s` (`60–75` words) intro:
+Compress these psychological levers strictly inside the `15–30s` (`~35–70` words) intro:
 1. **Self-Diagnosis Mirror (`0:00–0:05`):** Name a hyper-specific, slightly uncomfortable micro-behavior the viewer immediately recognizes in themselves.
 2. **Anti-Hype Disarm & Delayed Authority (`0:05–0:12`):** NEVER open at `0:00` with credentials or study bios. Deploy authority/data ONLY AFTER the `0:00–0:05` tension trigger, and disarm skepticism calmly (`"This is not another recycled checklist. This is what the data actually shows."`).
 3. **Free Micro-Payoff (Taste-Test Rule):** Deliver ONE complete, verifiable mini-insight inside the intro (`1–2` sentences) to prove density before withholding the remaining `3–4` reveals.
@@ -61,11 +61,11 @@ Compress these psychological levers strictly inside the `20–30s` (`60–75` wo
   - **Permitted Exception (End-Only):** ONE brief, natural 1-line subscribe CTA is allowed **ONLY at the very end**, immediately after the final Ending Twist / Payoff — zero bloated outro, zero farewell, zero dead air.
 
 ## 4. Body Architecture ("BUT / THEREFORE" + Multi-Quest + 80/20)
-- **Causal Flow:** Every beat MUST connect via causal tension (**BUT** or **THEREFORE**). BAN linear `"and then..."` / `"after that..."` chains.
+- **Causal Flow & Conflict-Before-Fact:** Every beat MUST connect via causal tension (**BUT** or **THEREFORE**); open each quest with human friction/conflict BEFORE introducing data or mechanics (BAN dry info-dumps and linear `"and then..."` chains).
 - **5-Point Body Limit:** Max **5 core talking points** directly answering the hook's premise. BAN cramming 8–15 fragmented subtopics into one episode.
-- **Multi-Quest Retention:** Structure the body as sequential mini-quests:
+- **Multi-Quest Retention & 60–90s Pattern Interrupts:** Structure the body as sequential mini-quests:
   `[Mini-Problem] -> [Friction/Attempt] -> [Intermediate Payoff] -> [Escalated Next Quest]`
-  Deliver a tactical, intellectual, or narrative shift/payoff every **60–120 seconds**, plus a visible progress mechanism (e.g., 5 steps, countdown, or escalating stakes synced to a `motion/*.html` Progress Counter).
+  Deliver a tactical, intellectual, or narrative pattern interrupt/shift every **60–90 seconds (~150–225 words)**, concrete usable real-world takeaways, plus a visible progress mechanism synced to `motion/*.html`.
 - **80/20 Front-Loaded Pacing:** Concentrate 80% of narrative energy, dense value cues, and visualizable beats in **0:00–2:00** (primary drop-off zone). Deliver an early tactical win/proof before `2:00`.
 - **Open Loops:** Every closed mini-loop MUST immediately open the next loop until the final payoff.
 
@@ -76,16 +76,13 @@ Compress these psychological levers strictly inside the `20–30s` (`60–75` wo
 
 ## 6. Hard Rules (TTS & Pipeline Constraints)
 - **Output Language:** English ONLY (even if the user prompt or brief is written in Georgian).
-- **Format:** **10-minute 16:9 2D Stickman Explainer** aligned with `00_channel_strategy_filter.md` formats — **Case Study / Fixer**, **Tool & System Breakdown**, or **Myth-Busting / Friction Erasure**.
-- **Sentence Length:** SHORT, punchy, single complete sentences of **6–14 words per sentence** (flagging `>15` words as over-long). Every single complete sentence = 1 `narration_part` / 1 visual cut. NEVER write 18–25 word run-on sentences.
-- **Total Target Length:** Flexible, pacing-driven for **~10 minutes** at **130–150 words/min** (no rigid word cap; let narrative density govern exact length).
+- **Format:** **~9–10 minute 16:9 2D Stickman Explainer** aligned with `00_channel_strategy_filter.md` formats — **Case Study / Fixer**, **Tool & System Breakdown**, or **Myth-Busting / Friction Erasure**.
+- **Sentence Length:** SHORT, punchy, single complete sentences of **6–14 words per sentence** (strict target `<=14` words; Critic flags `>=15` words as over-long, validator warns at `>15`). Every single complete sentence = 1 `narration_part` / 1 visual cut. NEVER write 18–25 word run-on sentences.
+- **Total Target Length:** Target **~9 minutes (`1,250–1,450` words at 130–150 words/min)** — tight, high-density pacing with zero padding.
 - **TTS Punctuation (STRICT):** NEVER use em-dashes (`—`) or Unicode hyphens inside narration; use crisp standalone sentences and `pause_ms` for pacing. Preserve standard comma-formatted thousands (e.g., `5,000`, `$10,000`) for clean TTS reading.
 - **Tone & Safety:** Warm, conversational, clear, slightly witty, PG-13 explainer-safe (zero gore, graphic violence, or policy-trigger phrasing). BAN textbook lecture blocks, clichés (`"in a world where"`, `"little did they know"`), and repeated beats.
 - **Output Format:** Plain narration prose ONLY (no headings, no scene numbers, no stage directions).
-- **Hard-Locked Global Cast Mandate (`ep06+`):** Strictly FORBID creating or inventing any new named characters. Reuse ONLY the **9 locked active characters** in `config/character_cast.json` (legacy `Marcus` is `legacy_only` / retired for `ep06+`):
-  - **Sam** (Host / Narrator), **Claire** (Everyday Point A Spender), **Victor** (System / Antagonist), **Ben** (Kind Random Friend / Social Pressure & Humor), **Hannah** (Quiet Wealth / Point B Model), **Leo** (Everyday Office Earner), **Clara** (Coworker / Everyday Peer), **Doctor Grant** (Behavioral Economist / Scientist / Expert), **Dealer** (Salesperson / Upgrade Broker).
-  - **Naming Collision Caution:** Avoid casting both **Claire** and **Clara** in the same episode unless strictly needed, to prevent name/tag confusion.
-  - **Unnamed Background / One-Off Humans:** Every other human (baristas, cashiers, managers, shoppers, researchers, crowds, passersby) MUST remain an unnamed background/one-off role (no invented proper name; handled visually via `@CHAR_REF_BG`). Never rename or drift cast roles across scenes.
+- **Hard-Locked Global Cast (`ep06+`):** Strictly FORBID inventing any new named characters — reuse ONLY the **9 active locked characters** in `config/character_cast.json` (`Marcus` is `legacy_only`; avoid pairing **Claire** + **Clara** unless strictly needed). Keep all other humans (baristas, cashiers, shoppers, managers, crowds, etc.) unnamed so they render via `@CHAR_REF_BG`; never rename or drift cast roles across scenes.
 
 ## 7. Optional Shorts Addendum (Use ONLY When Explicitly Producing a 9:16 Short)
 - **Hook + Foreshadowing (`<= 3.0s` total):** Zero warm-up; open with a belief challenge, high-curiosity question, or Personal Why, and tease the payoff immediately.

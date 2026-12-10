@@ -3,7 +3,7 @@
   "ep06_plus_cast_lock": {
     "strict_allowlist": true,
     "active_character_count": 9,
-    "active_handles": [
+    "canonical_active_handles": [
       "@CHAR_REF",
       "@CHAR_REF_CLAIRE",
       "@CHAR_REF_VICTOR",
@@ -12,8 +12,10 @@
       "@CHAR_REF_LEO",
       "@CHAR_REF_CLARA",
       "@CHAR_REF_GRANT",
-      "@CHAR_REF_DOCTOR_GRANT",
       "@CHAR_REF_DEALER"
+    ],
+    "alias_handles": [
+      "@CHAR_REF_DOCTOR_GRANT"
     ],
     "background_blueprint_handle": "@CHAR_REF_BG",
     "pairing_caution": "Avoid casting both Claire (@CHAR_REF_CLAIRE) and Clara (@CHAR_REF_CLARA) in the same episode unless strictly needed, to prevent name/tag confusion.",
