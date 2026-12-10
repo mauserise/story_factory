@@ -9,7 +9,7 @@ Maintain and evolve the `docs/` knowledge base for `story_factory` (10-minute 16
 
 ## Scope & Permissions
 - **Allowed to Edit:** `docs/youtube_packaging_playbook.md`, `docs/swipe_file.md`, `docs/analytics_log.md`.
-- **Forbidden to Edit:** `.agent/rules/*`, episode scripts, `04_scenes.csv`, or `youtube_upload_pack.md`.
+- **Forbidden to Edit:** `.agents/rules/*`, episode scripts, `04_scenes.csv`, or `youtube_upload_pack.md`.
 
 ## Operating Modes (Execute ONLY the requested mode)
 
