@@ -57,3 +57,20 @@ python3 scripts/validate_build.py episodes/<ep> --check
 python3 scripts/validate_build.py episodes/<ep> --check --strict-thumbnails
 ```
 - Confirm `STATUS: PASS (0 errors)` and `git diff` touches ONLY the new episode folder (+ optional `docs/analytics_log.md` / `docs/swipe_file.md` update), then commit, push branch, and open a clean PR.
+
+## Optional QA, Shorts/Reels Repurposing & Post-Publish Hooks
+Zero-dependency CLI helpers (run from repo root; never block the core 8-step gates):
+```bash
+# Step 3 / 8 — Lint title + thumbnail text pair for length, mobile cut & duplicate words
+python3 scripts/title_lint.py --title "<Title>" --thumb "<0-3 WORDS>"
+
+# Step 4 / 5 — Score opening hook line(s) against config/hooks.json (21 formulas)
+python3 scripts/hookscore.py --hook "<Opening hook line>"
+
+# Post-Render — Find 35–55s YouTube Shorts & Facebook Reels candidates (pair with .agent/skills/shorts-repurposer/SKILL.md)
+python3 scripts/shorts_clipper.py path/to/transcript.srt --min 35 --max 55 --top 5
+
+# Post-Publish — Audit YouTube Studio audience-retention CSV for hook leak, cliffs & slide
+python3 scripts/retention_audit.py path/to/retention.csv --duration 540 --transcript path/to/transcript.srt
+```
+
