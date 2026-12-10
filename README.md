@@ -33,6 +33,12 @@ python3 scripts/validate_build.py episodes/<ep> --check --strict-thumbnails
 
 # 5. $0 Competitor Outlier Scanner (requires yt-dlp)
 python3 scripts/outlier_scanner.py --channels config/competitor_channels.txt --output outliers_report.json
+
+# 6. Optional Pre-Publish QA, Repurposing & Post-Publish Retention Helpers (zero-dependency)
+python3 scripts/hookscore.py --hook 'Why does a $5,000 raise disappear in 90 days?'
+python3 scripts/title_lint.py --title 'Why a $5,000 Raise Vanishes in 90 Days' --thumb 'ZERO LEFT'
+python3 scripts/shorts_clipper.py path/to/transcript.srt --min 35 --max 55 --top 5
+python3 scripts/retention_audit.py path/to/retention.csv --duration 540 --transcript path/to/transcript.srt
 ```
 
 ## `ep06+` Hard-Locked Cast, `@CHAR_REF_BG` & Pure White Skin Invariant
@@ -45,9 +51,9 @@ python3 scripts/outlier_scanner.py --channels config/competitor_channels.txt --o
 
 ## Repository Layout
 - `.agent/rules/` — Modular production rules (`00_orchestrator.md` always-on; step-specific rules loaded on demand).
-- `.agent/skills/` — On-demand specialist skills (`thumbnail-prompt-architect`).
+- `.agent/skills/` — On-demand specialist skills (`thumbnail-prompt-architect`, `shorts-repurposer`).
 - `.agent/workflows/` — Reusable slash workflows (`new-episode.md`).
-- `config/` — Locked cast schema (`character_cast.json`) and competitor channel list (`competitor_channels.txt`).
+- `config/` — Locked cast schema (`character_cast.json`), competitor channel list (`competitor_channels.txt`), and 21-formula hook library (`hooks.json`).
 - `docs/` — Packaging playbook, swipe file, analytics log, and character reference sheets.
-- `scripts/` — Deterministic validator (`validate_build.py`), Google Flow batch compiler (`build_flow_batch.py`), and `$0` outlier scanner (`outlier_scanner.py`).
+- `scripts/` — Deterministic validator (`validate_build.py`), Google Flow batch compiler (`build_flow_batch.py`), `$0` outlier scanner (`outlier_scanner.py`), and zero-dependency QA/repurposing tools (`hookscore.py`, `title_lint.py`, `shorts_clipper.py`, `retention_audit.py`, `deadair.py`).
 - `episodes/` — Completed episode deliverables (`ep01_*`–`ep05_*`).
