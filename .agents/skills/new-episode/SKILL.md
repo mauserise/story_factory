@@ -71,8 +71,10 @@ python3 scripts/title_lint.py --title "<Title>" --thumb "<0-3 WORDS>"
 # Step 4 / 5 — Score opening hook line(s) against config/hooks.json (21 formulas)
 python3 scripts/hookscore.py --hook "<Opening hook line>"
 
-# Post-Render — Find 35–55s YouTube Shorts & Facebook Reels candidates (pair with .agents/skills/shorts-repurposer/SKILL.md)
+# Post-Render — 3-Platform Vertical Repurposing (YouTube Shorts, Instagram Reels, Facebook Unified Reels)
+# Pair with .agents/skills/shorts-repurposer/SKILL.md -> 07_social_repurpose_pack.md + 07_vertical_clips.json
 python3 scripts/shorts_clipper.py path/to/transcript.srt --min 35 --max 55 --top 5
+python3 scripts/social_pack_lint.py episodes/<ep>/07_vertical_clips.json --pack episodes/<ep>/07_social_repurpose_pack.md
 
 # Post-Publish — Audit YouTube Studio audience-retention CSV for hook leak, cliffs & slide
 python3 scripts/retention_audit.py path/to/retention.csv --duration 540 --transcript path/to/transcript.srt

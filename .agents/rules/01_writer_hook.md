@@ -88,4 +88,4 @@ Compress these psychological levers strictly inside the `15–30s` (`~35–70` w
 ## 7. Optional Shorts Addendum (Use ONLY When Explicitly Producing a 9:16 Short)
 - **Hook + Foreshadowing (`<= 3.0s` total):** Zero warm-up; open with a belief challenge, high-curiosity question, or Personal Why, and tease the payoff immediately.
 - **Pacing Break (`1–2s`):** Brief absorption beat without losing momentum; `<30s` engineers for `>100%` retention via seamless loop (final line fuses syntactically into line 1), `~30–35s` prioritizes full arc clarity.
-- **Pre-Planned Extraction:** If clipping a long-form episode into Shorts, engineer standalone `<=60s` `[Setup -> Friction -> Payoff]` mini-arcs in advance — never slice randomly post-hoc.
+- **Pre-Planned 3-Platform Extraction (`ep06+`):** While drafting any long-form episode, intentionally embed **3 standalone `35–55s` (`~85–135` words) vertical beats** (`[Fresh Opener -> BUT/THEREFORE Turn -> Hard Landing]`) — never slice randomly post-hoc. Repurpose them via `.agents/skills/shorts-repurposer/SKILL.md` (YouTube Shorts, Instagram Reels, Facebook Unified Reels) and lint with `python3 scripts/social_pack_lint.py`.
