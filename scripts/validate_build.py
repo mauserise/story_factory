@@ -159,6 +159,13 @@ EP07_JS_MAX_MULT_RE = re.compile(
 EP07_JS_SET_ATTR_RE = re.compile(
     r"(\w+)\.setAttribute\(\s*['\"](height|y)['\"]\s*,\s*([^\n;]+)\)"
 )
+EP08_OPENING_SENTENCE_LIMIT = 6
+EP08_SENTENCE_SPLIT_RE = re.compile(r"(?:[.!?]+(?:\s+|$)|\n+)")
+EP08_OPENING_FORGET_START_RE = re.compile(r"^forget\s+", re.IGNORECASE)
+EP08_OPENING_SPREADSHEET_CLICHE_RE = re.compile(
+    r"\b(?:forget\s+spreadsheets|without\s+spreadsheets)\b",
+    re.IGNORECASE,
+)
 PACKAGING_MAX_THUMBNAIL_WORDS = 3
 PACKAGING_STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "did", "do", "does",
@@ -2290,6 +2297,31 @@ def validate_ep07_motion_bar_charts(ep_dir: Path, errors: list) -> None:
                     )
 
 
+def validate_ep08_opening_cliches(story_text: str, errors: list) -> None:
+    """Flag ep08+ dismissive 'Forget ...' / spreadsheet opening clichés in the first 6 sentences."""
+    if not story_text or not story_text.strip():
+        return
+    cleaned_lines = [sanitize_text(line) for line in story_text.splitlines()]
+    cleaned_multiline = "\n".join(cleaned_lines)
+    sentences = []
+    for raw_seg in EP08_SENTENCE_SPLIT_RE.split(cleaned_multiline):
+        seg = raw_seg.strip().lstrip("\"'“‘(").strip()
+        if seg:
+            sentences.append(seg)
+        if len(sentences) >= EP08_OPENING_SENTENCE_LIMIT:
+            break
+    for idx, sent in enumerate(sentences, start=1):
+        starts_forget = bool(EP08_OPENING_FORGET_START_RE.match(sent))
+        has_spreadsheet_cliche = bool(EP08_OPENING_SPREADSHEET_CLICHE_RE.search(sent))
+        if starts_forget or has_spreadsheet_cliche:
+            snippet = sent if len(sent) <= 80 else sent[:77].rstrip() + "..."
+            errors.append(
+                f"02_story_final.md (Sentence {idx}): ep08+ opening cliché violation — "
+                f"dismissive 'Forget ...' / spreadsheet opener banned in first {EP08_OPENING_SENTENCE_LIMIT} sentences: "
+                f"'{snippet}'"
+            )
+
+
 def validate_motion_files(ep_dir: Path, rows: list, record_issue) -> None:
     """Validate motion/motion_NNN.html existence, window.renderFrame export, and zero external CDN links."""
     motion_dir = ep_dir / "motion"
@@ -2713,6 +2745,7 @@ def main():
     strict_char_refs = bool(not legacy_mode and (ep_num is None or ep_num >= 4))
     strict_ep06 = bool(not legacy_mode and (ep_num is None or ep_num >= 6))
     strict_ep07 = bool(not legacy_mode and (ep_num is None or ep_num >= 7))
+    strict_ep08 = bool(not legacy_mode and (ep_num is None or ep_num >= 8))
     single_scene_mode = bool(not legacy_mode and (ep_num is None or int(ep_num) >= 4))
     require_flow_batch = single_scene_mode
 
@@ -2935,6 +2968,8 @@ def main():
         validate_ep07_tts_currency(story_text, rows, errors)
         validate_ep07_percentage_equations(story_text, ep_dir, errors)
         validate_ep07_motion_bar_charts(ep_dir, errors)
+    if strict_ep08:
+        validate_ep08_opening_cliches(story_text, errors)
 
     record_motion_issue = errors.append if single_scene_mode else warnings.append
     validate_motion_files(ep_dir, rows, record_motion_issue)
@@ -3126,6 +3161,7 @@ def main():
     flow_batch_label = "STRICT (ep04+ standalone 16:9)" if require_flow_batch else "SKIPPED (ep01-03 / legacy)"
     ep06_label = "STRICT (ep06+)" if strict_ep06 else "SKIPPED (ep01-05 / legacy)"
     ep07_label = "STRICT (ep07+)" if strict_ep07 else "SKIPPED (ep01-06 / legacy)"
+    ep08_label = "STRICT (ep08+)" if strict_ep08 else "SKIPPED (ep01-07 / legacy)"
     write_label = "CHECK-ONLY (read-only)" if check_only else ("SKIPPED (fatal CSV errors)" if fatal_csv_errors else "WRITE")
     named_sheet_count = 1 + len(iter_secondary_characters(bible))
     if named_sheet_count > 1:
@@ -3144,7 +3180,7 @@ def main():
         f"=== VALIDATION REPORT ({ep_dir.name}) | Mode: {write_label} | Intro Gate: {mode_label} | "
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} | "
         f"Flow Batch Gate: {flow_batch_label} | EP06+ Cast/BG/Skin Gate: {ep06_label} | "
-        f"EP07+ Density/Repetition Gate: {ep07_label} ==="
+        f"EP07+ Density/Repetition Gate: {ep07_label} | EP08+ Opening Cliché Gate: {ep08_label} ==="
     )
     if single_scene_mode:
         action_verb = "checked" if (check_only or fatal_csv_errors) else "generated"

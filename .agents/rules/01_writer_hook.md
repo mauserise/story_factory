@@ -55,6 +55,7 @@ Compress these psychological levers strictly inside the `15–30s` (`~35–70` w
 ### D. Banned Opening Anti-Patterns & Subscribe CTA Policy (STRICT)
 - BAN greetings (`"Hi guys"`, `"Welcome back"`), channel intros, logo animations, meta-commentary, and cliché openers (`"Have you ever wondered?"`, `"Who can relate?"`, `"Wait till the end"`, `"Today we will talk about"`, `"In today's world..."`).
 - BAN dead filler bridges (`"Let's get started"`, `"Now let me show you"`, `"Here is why"`).
+- BAN dismissive opening clichés in the first 30 seconds (`00:00–00:30` / first 6 sentences) — strictly forbid `"Forget spreadsheets..."`, `"Forget budgeting..."`, `"Forget coupon apps..."`, `"Forget [X] or [Y]..."`, or `"without spreadsheets"`.
 - BAN vague clickbait unfulfilled by the script, or revealing the core mystery/answer before Scene 6.
 - **Subscribe CTA Policy (END-ONLY):**
   - **HARD BAN** on subscribe pitches, notification-bell asks, or channel-growth pauses in the intro (`0:00–0:30`) AND anywhere in the mid-roll body.
