@@ -19,7 +19,7 @@ Audit strictly from Tier 1 down. Failure at an upper tier halts approval immedia
 - **Tier 1 (Highest Weight):** Core Idea, Stepping Stone, Dumb Obvious & Outlier Validation Fit.
 - **Tier 2:** Title & Thumbnail Contract Alignment, Zero Redundancy & Verbal Promise Validation (`06_youtube_packager.md`).
 - **Tier 3:** Opening Hook Precision (`0:00–0:30` word-for-word, Personal Why, Input Bias, DOAC levers).
-- **Tier 4:** `BUT / THEREFORE` Causal Flow, Interest & Practicality Gate (`60–90s` pattern interrupts, conflict-before-fact), `<=5`-Point Body & Ending Twist/Payoff.
+- **Tier 4:** `BUT / THEREFORE` Causal Flow, **1-Beat Setup Cap (`<= 1–2` sentences / `<= 30` words)**, **60–90s Concept Pacing Cap (`<= 220` words/sub-point, 5–7 distinct insights)**, Interest & Practicality Gate, and Ending Twist/Payoff.
 - **Tier 5 (Lowest Weight):** Late-Video Polish.
 
 ### 2. Binary Pass/Fail Checklist (ALL Must Pass Before `>= 90` Approval)
@@ -30,26 +30,27 @@ Audit strictly from Tier 1 down. Failure at an upper tier halts approval immedia
 - [ ] **Personal Why (Long-Form Mandatory):** Opening (`0:00–0:20`) explicitly anchors personal, real-life stakes for the viewer (never dry textbook trivia)?
 - [ ] **Max CEFR B1 Plain English & Zero Assumed Viewer Dollars (`ep07+`):** Strictly `<= Grade 5` / max CEFR B1 vocabulary, short simple SVO sentences (one clear idea per sentence), ZERO unexplained C1/C2 academic/corporate jargon (`asymmetrically dominated`, `hedonic adaptation`, `payment decoupling`, `hyperbolic discounting`, `cognitive dissonance`, `ubiquitous`, `insidious`, `exacerbate`, `proliferation`, `counterintuitive`), and ZERO assumed/random viewer dollar amounts (`"losing $156 a year"`, `"costs you $X a month"`, `"draining $X yearly"`) — dollar figures appear ONLY inside concrete examples or real named studies?
 - [ ] **DOAC Intro Compression & Guardrails:** Intro compressed to `<= 30s` (`~35–70` words; `<= 45s` only for complex investigations), deploys `>= 3` DOAC levers, balances dread with a Dread->Agency control lever before Quest 1, attacks habits/systems (never insults viewer), uses zero fake countdowns, backs Spiky POV with proof, and explicitly closes every Unexpected Visual Hook (`pending_visual_callback`) and Mid-Sentence Guillotine (`guillotine_open_loop`)?
-- [ ] **Interest & Practicality Gate (~9 min / 1,250–1,450 words):** Zero dry info-dumps; every quest uses **conflict-before-fact** storytelling, delivers **real-world usable takeaways** the viewer can apply immediately, and triggers a clear **pattern interrupt every 60–90 seconds (~150–225 words)** (flag any boring/lecture-y line `CUT_OR_UPGRADE`)?
-- [ ] **Body Flow:** Strict `BUT / THEREFORE` progression (zero `"and then"`), `<=5` core points, 80/20 front-loaded in `0:00–2:00`, and visible progress mechanism?
-- [ ] **High-Density Blueprint, 4-Fact Minimum & Say-It-Once (`ep07+`):** Follows the 6-Block 10-Minute Blueprint (`01_writer_hook.md`), contains **>= 4 distinct verified facts/experiments/cases** (1 primary mechanism + >= 3 supporting studies/real-world cases), explains the opening example/dollar math in **ONE** section only (never replayed in later blocks), and introduces a genuinely new mechanism, study, or actionable rule inside every 120-second stretch?
+- [ ] **Interest & Practicality Gate (~9 min / 1,250–1,450 words):** Zero dry info-dumps; every quest uses **conflict-before-fact** storytelling, delivers **real-world usable takeaways** the viewer can apply immediately, and triggers a clear **pattern interrupt every 60–90 seconds (~150–220 words)** (flag any boring/lecture-y line `CUT_OR_UPGRADE`)?
+- [ ] **1-Beat Setup Cap (`<= 1–2` Sentences / `<= 30` Words):** Every character setup lands on conflict/insight within `<= 1–2` sentences (`<= 30` words) with ZERO mundane play-by-play filler actions (entering a shop, looking up at a menu, pausing, ordering without insight)?
+- [ ] **60–90s Concept Pacing, 5–7 Distinct Insights & Say-It-Once (`ep07+`):** Follows the 6-Block Blueprint (`01_writer_hook.md`), delivers **5–7 distinct high-value insights/mechanisms** (including `>= 4` verified studies/cases), caps EVERY single sub-point at **`<= 220` words (`60–90s`)**, NEVER drags or repeats the same point across consecutive paragraphs, explains the opening example/dollar math in **ONE** block only, and connects beats via strict `BUT / THEREFORE` flow (zero `"and then"` chains, 80/20 front-loaded in `0:00–2:00`, visible progress mechanism)?
 - [ ] **Real-Author Attribution & `%` Arithmetic Integrity (`ep07+`):** Never credits a real published study/experiment to a fictional cast name (`Doctor Grant` / `Dr. Grant` may *explain* a study, NEVER be credited as the researcher who ran it — name the real researchers/institution), and verifies the exact arithmetic of every `%` markup/discount equation (`$X ± Y% = $Z`) in script and `motion/*.html`?
 - [ ] **Ending Twist/Payoff & Retention-Safe Outro (`<= 10s`):** Closes with a clear **Ending Twist / Payoff**, enforces a **hard ban** on intro (`0:00–0:30`) and mid-roll subscribe pauses, caps total outro at **`<= 10s`** (`<= 6s` utility/binge bridge straight into the live End Screen; max 1 brief end-only subscribe line), bans wrap-up clichés (`"in conclusion"`, `"to summarize"`, `"thanks for watching"`), and leaves zero trailing dead air?
 
 ### 3. Immediate Auto-Fail & Hard Penalty Caps (STRICT)
 Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`):
-- **Cap at 60/100 (AUTO-FAIL — Intro Mastery, DOAC, CTA Ban & `ep07+` Quality Gates):**
+- **Cap at 60/100 (AUTO-FAIL — Intro Mastery, DOAC, CTA Ban & `ep07+` Pacing/Quality Gates):**
   - Missing `0:00–0:05` Verbal Title Mirror (Sentence 1 fails to confirm `locked_title` / `expectation_contract`), OR missing/vague `0:05–0:20` Input Bias proof (e.g., `"studies show"` without a real named study, dataset size, or real mechanism), OR fabricated fake budget/unverifiable claim.
   - Hook safety guardrail breach: insulting the viewer instead of the habit, artificial countdown/fake stakes on an educational explainer, unbacked Spiky POV clickbait, unclosed Visual Hook (`"Cat in a Wig"` betrayal), or unclosed Mid-Sentence Guillotine (`guillotine_open_loop` never completed in Quest 2/3).
   - DOAC / intro / CTA breach: intro exceeds hard length cap (`>30s` / `>70` words standard; `>45s` complex investigation), uses `<3` DOAC levers, places **ANY subscribe/channel-growth pitch in `0:00–0:30` or mid-roll**, or ends the intro on pure doom/helplessness with zero Dread->Agency control lever.
   - Fails the Script Stress Test (unclear in noisy environments or fails 7-year-old attention filter with unresolved `CUT_OR_UPGRADE` lecture lines).
+  - **Mundane Setup Fluff Breach (STRICT AUTO-FAIL `<= 60`):** Any character/scenario setup exceeds **1–2 sentences (`> 30` words)** OR narrates mundane play-by-play actions (entering a shop, walking up, looking at a board, ordering a drink) without immediate conflict or psychological insight.
+  - **Concept Dragging / Repetition Breach (STRICT AUTO-FAIL `<= 60`):** Any single sub-point or example exceeds **`~220` words (`60–90s`)**, OR repeats/drags the same core point across consecutive paragraphs, OR a 9–10 min script delivers fewer than **5 distinct high-value insights/mechanisms** (target **5–7**).
   - **`ep07+` High-Density, No-Assumed-Money & B1 Plain-English Breach (STRICT AUTO-FAIL `<= 60`):**
-    1. A 9–10 min script contains fewer than **4 distinct verified facts/experiments/cases**, OR
-    2. The opening example/math is re-explained in more than 1 section (repetition bloat violating Say-It-Once), OR
-    3. Any 120-second stretch lacks a genuinely new mechanism, study, or actionable rule, OR
-    4. Real published study attributed to a fictional cast member (`Doctor Grant` / `Dr. Grant`) OR any `%` markup/discount calculation fails arithmetic verification, OR
-    5. Title, opening hook, or narration assumes/invents how much money the viewer personally loses or spends (`"losing $156 a year"`, `"costs you $X a month"`, `"draining $X yearly"`), OR
-    6. Narration contains unexplained C1/C2 academic/corporate jargon (`asymmetrically dominated`, `hedonic adaptation`, `exacerbate`, `ubiquitous`, etc.) or dense multi-clause sentences above CEFR B1.
+    1. A 9–10 min script contains fewer than **4 distinct verified studies/experiments/cases** (within the 5–7 distinct insights minimum), OR
+    2. The opening example/math is re-explained in more than 1 block (repetition bloat violating Say-It-Once), OR
+    3. Real published study attributed to a fictional cast member (`Doctor Grant` / `Dr. Grant`) OR any `%` markup/discount calculation fails arithmetic verification, OR
+    4. Title, opening hook, or narration assumes/invents how much money the viewer personally loses or spends (`"losing $156 a year"`, `"costs you $X a month"`, `"draining $X yearly"`), OR
+    5. Narration contains unexplained C1/C2 academic/corporate jargon (`asymmetrically dominated`, `hedonic adaptation`, `exacerbate`, `ubiquitous`, etc.) or dense multi-clause sentences above CEFR B1.
 - **Cap at 65/100 (AUTO-FAIL):**
   - Off-niche topic, broad un-narrowed macro trend, or unvalidated concept failing Outlier/Dumb-Obvious Gate.
   - Packaging contract breach per `06_youtube_packager.md` (Thumbnail text duplicates Title wording, exceeds `0–3` words, or packaging created retroactively after scripting).
@@ -60,7 +61,7 @@ Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`
   - Vague/confusing phrasing instead of a clear 70/30 Curiosity Gap, unfulfilled clickbait, or failing the `"How? / Why?"` mental trigger test on Scenes 1–5.
 - **Cap at 75/100 (AUTO-FAIL — Interest, Practicality & Clarity Gate):**
   - Scenes 1–5 lack concrete anchors (specific everyday object, situation, or sharp contrast — never assumed viewer dollar figures), or reading level exceeds CEFR B1 / Grade 5 with abstract/corporate jargon.
-  - **Interest & Practicality breach:** dry info-dump without conflict-before-fact storytelling, missing usable real-world takeaways, a flat `>90s` (`>225` words) span with zero pattern interrupt/payoff, bloated pacing far outside the `~9 min` (`1,250–1,450` words) target, linear `"and then..."` chains, or `>5` unfocused talking points.
+  - **Interest & Practicality breach:** dry info-dump without conflict-before-fact storytelling, missing usable real-world takeaways, a flat `>90s` (`>220` words) span with zero pattern interrupt/payoff, bloated pacing far outside the `~9 min` (`1,250–1,450` words) target, or linear `"and then..."` chains.
   - Factual error, invented history/physics, repeated beat, or dry textbook tone.
 - **Cap at 78/100 (AUTO-FAIL):**
   - Too many over-long sentences (`>15%` of sentences are `>=15` words; target **6–14 words per sentence** to keep visual cut pacing crisp).

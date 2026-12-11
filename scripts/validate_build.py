@@ -8,6 +8,12 @@ import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+from scene_schema import V2_OPTIONAL_COLUMNS, normalize_scene_row  # noqa: E402
+
 EXPLAINER_SFX = {
     "none", "off", "pop", "whoosh", "click", "chime", "thud", "impact_hit",
     "paper_flip", "pen_scribble", "stamp", "clock_tick", "glitch",
@@ -3034,6 +3040,7 @@ def main():
             print(f"[ERROR] CSV missing columns: {sorted(missing_cols)}")
             sys.exit(1)
         has_visual_type = "visual_type" in field_set
+        has_v2_cols = any(c in field_set for c in V2_OPTIONAL_COLUMNS)
         char_cols = [c for c in SECONDARY_CHAR_CSV_COLS if c in field_set]
         bg_cols = [c for c in BG_HUMAN_CSV_COLS if c in field_set]
 
@@ -3050,6 +3057,14 @@ def main():
                 errors.append(f"Scene {s_num}: duplicate global_scene_number")
                 fatal_csv_errors = True
             seen_nums.add(s_num)
+
+            if has_v2_cols:
+                try:
+                    norm_v2 = normalize_scene_row(row, default_visual_type=default_v_type, strict=False)
+                    for v2_err in norm_v2.get("v2_validation_errors", []):
+                        errors.append(v2_err)
+                except ValueError as exc:
+                    errors.append(str(exc))
 
             narr = sanitize_text(row.get("narration_part", ""))
             v_prompt = sanitize_text(row.get("visual_prompt", ""))

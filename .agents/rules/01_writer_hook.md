@@ -62,18 +62,20 @@ Compress these psychological levers strictly inside the `15–30s` (`~35–70` w
   - **Permitted Exception (End-Only):** ONE brief, natural 1-line subscribe CTA is allowed **ONLY at the very end**, immediately after the final Ending Twist / Payoff — zero bloated outro, zero farewell, zero dead air.
 
 ## 4. 6-Block 10-Minute Blueprint & Body Architecture (`ep07+` Hard Lock)
-Every `ep07+` 9–10 minute episode (~1,415 words) MUST follow this exact 6-block pacing grid:
+Every `ep07+` 9–10 minute episode (~1,250–1,450 words) MUST follow this 6-block pacing grid:
 - **Block 1 — Hook & Stakes (`00:00–00:35`, ~85 words):** Immediate stakes + Open Loop (compressing Section 3A–3C levers). Do NOT spoil all 3 fixes upfront.
 - **Block 2 — Fast Problem (`00:35–01:30`, ~135 words):** 1 sharp everyday example + exact math stated **ONCE**.
-- **Block 3 — Why It Happens (`01:30–03:15`, ~250 words):** 2 distinct psychological/behavioral mechanisms (brain bias + industry design). Zero recap of Block 2.
-- **Block 4 — Experiment-Backed Proof (`03:15–07:00`, ~540 words):** **Minimum 3 distinct, real-world experiments/studies/company cases** (e.g., lab experiment -> corporate/real-world case -> counter-intuitive third study; ~180 words each). Every 90–120s MUST introduce a genuinely new fact/mechanism.
-- **Block 5 — Actionable Fix (`07:00–09:15`, ~325 words):** 3 concrete, distinct rules applied to **fresh everyday scenarios** (NEVER replay Block 2's example).
+- **Block 3 — Why It Happens (`01:30–03:15`, ~250 words):** 2 distinct psychological/behavioral mechanisms (brain bias + industry design, `<= 125–150` words each). Zero recap of Block 2.
+- **Block 4 — Experiment-Backed Proof (`03:15–07:00`, ~540 words):** **Minimum 3 distinct, real-world experiments/studies/company cases** (lab experiment -> corporate/real-world case -> counter-intuitive third study; `<= 180–220` words each). Every **60–90s** MUST introduce a genuinely new insight, mechanism, or shift.
+- **Block 5 — Actionable Fix (`07:00–09:15`, ~325 words):** 3 concrete, distinct rules applied to **fresh everyday scenarios** (`<= 110` words each; NEVER replay Block 2's example).
 - **Block 6 — Final Twist & Tight Outro (`09:15–09:50`, ~80 words, `<= 10s` outro):** 1 new paradigm-shifting twist + `<= 6s` bridge to next video.
+- **Hard Law — 1-Beat Setup Cap (`<= 1–2` Sentences / `<= 30` Words):** Any everyday character setup MUST be compressed to at most **1–2 crisp sentences (`<= 30` words)** and land immediately on the conflict or pricing anomaly. Strictly **BAN play-by-play mundane actions** (walking into a shop, looking up at a board, pausing, ordering a drink, sitting at a desk) that deliver zero insight or tension.
+- **Hard Law — 60–90s Concept Pacing Cap (`<= 220` Words / Sub-Point) & 5–7 Distinct Insights:** Every 9–10 minute script MUST deliver **5–7 distinct high-value insights, mechanisms, or experiments** across the episode. NEVER spend more than **~220 words (`60–90s`)** on a single sub-point, example, or study, and NEVER repeat or drag the same concept across consecutive paragraphs.
 - **Hard Law — Say-It-Once (Zero Repetition):** Any specific example, prop, or dollar-math equation may only be explained in **ONE** block. Re-explaining or looping back to the same math/story in later blocks is strictly forbidden.
 
 ### Causal Flow, Multi-Quest & 80/20 Rules
 - **Causal Flow & Conflict-Before-Fact:** Connect every beat via **BUT / THEREFORE** tension; open each beat with human friction BEFORE data (BAN dry info-dumps and linear `"and then..."` chains).
-- **5-Point Limit & Pattern Interrupts:** Max **5 core talking points**; trigger a tactical, intellectual, or narrative shift every **60–90s (~150–225 words)** synced to a visible progress mechanism in `motion/*.html`.
+- **High-Density Cadence & Pattern Interrupts:** Maintain **5–7 distinct high-value insights/mechanisms** per episode (`<= 220` words per sub-point) and trigger a clear tactical, intellectual, or narrative shift every **60–90s (~150–220 words)** synced to a visible progress mechanism in `motion/*.html`.
 - **80/20 Front-Loading & Open Loops:** Concentrate 80% of energy and an early tactical win before `2:00`; every closed mini-loop immediately opens the next loop until the final payoff.
 
 ## 5. Ending Twist, Payoff & Retention-Safe Outro (`<= 10s` Hard Cap)

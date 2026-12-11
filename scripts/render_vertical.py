@@ -18,6 +18,7 @@ Enforces:
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import shutil
 import subprocess
@@ -31,6 +32,10 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+from hardware_profile import (  # noqa: E402
+    detect_hardware_profile,
+    encoder_args_for_worker,
+)
 from render_episode import (  # noqa: E402
     DEFAULT_FPS,
     DEFAULT_SAMPLE_RATE,
@@ -499,6 +504,12 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="Video encoder: auto probes h264_nvenc and falls back to libx264 CPU (default: auto).",
     )
     parser.add_argument(
+        "--workers",
+        type=int,
+        default=0,
+        help="Parallel vertical clip workers (0 = auto from hardware profile).",
+    )
+    parser.add_argument(
         "--font",
         type=Path,
         default=None,
@@ -535,7 +546,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             raise ValueError(f"{json_path}: canvas must be '{VERT_W}x{VERT_H}' (got '{canvas}')")
 
         master_dur = probe_duration(args.master_video)
-        encoder_name, encoder_args = detect_video_encoder(args.encoder)
+        profile = detect_hardware_profile(preference=args.encoder, workers_override=args.workers)
+        encoder_name = profile.encoder
         font_path = find_bold_font(args.font)
 
         clips = manifest["clips"]
@@ -551,24 +563,34 @@ def main(argv: Optional[List[str]] = None) -> int:
         ]
 
         episode_id = str(manifest.get("episode_id") or json_path.parent.name).strip()
-        results: List[dict] = []
-        for spec in validated_specs:
+        worker_count = min(max(1, profile.max_workers), max(1, len(validated_specs)))
+
+        def _render_job(job: Tuple[int, dict]) -> dict:
+            slot, spec = job
             out_file = args.out_dir / f"{episode_id}_{spec['clip_id']}_{spec['framing_mode']}.mp4"
-            res = render_single_clip(
+            worker_args = encoder_args_for_worker(profile, slot)
+            return render_single_clip(
                 spec=spec,
                 master_video=args.master_video,
                 out_mp4=out_file,
                 font_path=font_path,
-                encoder_args=encoder_args,
+                encoder_args=worker_args,
                 native_dir=args.native_dir,
                 fps=args.fps,
             )
-            results.append(res)
+
+        if worker_count > 1:
+            with ThreadPoolExecutor(max_workers=worker_count) as pool:
+                results = list(pool.map(_render_job, enumerate(validated_specs)))
+        else:
+            results = [_render_job(job) for job in enumerate(validated_specs)]
 
         summary = {
             "manifest": str(json_path),
             "master_video": str(args.master_video),
             "encoder": encoder_name,
+            "gpu_count": profile.gpu_count,
+            "workers": worker_count,
             "font": str(font_path),
             "clips_rendered": len(results),
             "clips": results,
@@ -579,7 +601,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             print(
                 f"OK: Rendered {len(results)} watermark-free 1080x1920 clip(s) "
-                f"(encoder={encoder_name})"
+                f"(encoder={encoder_name}, gpus={profile.gpu_count}, workers={worker_count})"
             )
             for r in results:
                 print(
