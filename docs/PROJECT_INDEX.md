@@ -57,4 +57,5 @@ Single-screen navigation map for Cloud Conversations. Read this file and `## Top
 | `ep05` | [ep05_tap_to_pay_trap](../episodes/ep05_tap_to_pay_trap) | `legacy v1 / protected` (read-only) |
 | `ep06` | [ep06_free_shipping_trap](../episodes/ep06_free_shipping_trap) | `legacy v1 / protected` (read-only) |
 | `ep07` | [ep07_decoy_menu_trap](../episodes/ep07_decoy_menu_trap) | `legacy v1 / protected` (read-only) |
-| `ep08+` | `episodes/ep08_*` *(upcoming)* | `v2 Editorial Paper + Dual GPU/CPU + Pacing Caps` |
+| `ep08` | [ep08_fake_discount_trap](../episodes/ep08_fake_discount_trap) | `v2 Editorial Paper + Locked 5 Red Lines` (PASS) |
+| `ep09+` | `episodes/ep09_*` *(upcoming)* | `v2 Editorial Paper + Dual GPU/CPU + Pacing Caps` |

@@ -1,0 +1,251 @@
+{
+  "episode_id": "ep08_fake_discount_trap",
+  "fact_id": "crossed-out-price-anchoring",
+  "title": "EP08: Why '50% Off' Sales Trick Your Brain Into Spending More",
+  "era": "Modern Everyday Money Psychology Explainer (bright retail clothing store, MIT Sloan auction classroom, corporate pricing war room, behavioral economics studio, JCPenney department store aisle, online checkout desk, home goods store, tech aisle, and sunny kitchenware shop)",
+  "total_scenes": 136,
+  "style_lock": "Clean bright 2D minimalist explainer illustration, stick figures with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), thick uniform crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO muddy dark palettes, NO photorealistic heavy shadows.",
+  "character_ref_handle": "@CHAR_REF",
+  "character_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure explainer host named Sam, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.",
+  "main_character_lock": "Sam (@CHAR_REF), a medium-height slim stick figure with pure white round head and pure white skin (no hair, no glasses, strictly no nose), clean black dot eyes, expressive curved ink eyebrows, and simple minimalist mouth, always fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers.",
+  "secondary_characters": {
+    "claire_everyday_spender": {
+      "name": "Claire",
+      "character_ref_handle": "@CHAR_REF_CLAIRE",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Claire (@CHAR_REF_CLAIRE), a stick figure with pure white round head and pure white skin, a solid-black bob haircut and thin round black glasses, clean black dot eyes, expressive curved ink eyebrows, a small simple minimalist nose, and simple minimalist mouth, always fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure everyday spender named Claire, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a neat solid-black bob haircut and thin round black glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    },
+    "victor_pricing_architect": {
+      "name": "Victor",
+      "character_ref_handle": "@CHAR_REF_VICTOR",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Victor (@CHAR_REF_VICTOR), a slightly taller stick figure with pure white round head and pure white skin, sleek side-parted solid-black hair and sharp rectangular thin black glasses, clean black dot eyes, expressive arched ink eyebrows, and confident minimalist mouth (strictly no nose), always fully clothed in a tailored slate-gray two-piece suit, crisp white dress shirt, bright crimson-red necktie, and polished black dress shoes.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure corporate antagonist named Victor, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: slightly taller slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), sleek side-parted solid-black hair and sharp rectangular thin black glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a tailored slate-gray two-piece suit, crisp white dress shirt, bright crimson-red necktie, and polished black dress shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    },
+    "doctor_grant_economist": {
+      "name": "Doctor Grant",
+      "character_ref_handle": "@CHAR_REF_GRANT",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Doctor Grant (@CHAR_REF_GRANT), a medium-height slim stick figure with pure white round head and pure white skin, round black eyeglasses, clean black dot eyes, subtle eyebrows, and friendly minimalist mouth (strictly no nose), always fully clothed in a warm tweed blazer over a sky-blue collared shirt, dark charcoal trousers, and polished dark-brown shoes.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure behavioral economist named Doctor Grant, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), wearing crisp thin round black eyeglasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a warm tweed blazer over a sky-blue collared shirt, dark charcoal trousers, and polished dark-brown shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    },
+    "leo_office_earner": {
+      "name": "Leo",
+      "character_ref_handle": "@CHAR_REF_LEO",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Leo (@CHAR_REF_LEO), a medium-height slim stick figure with pure white round head and pure white skin (no hair, no glasses, strictly no nose), clean black dot eyes, tidy curved eyebrows, and friendly minimalist mouth, always fully clothed in a sage-green rolled-sleeve button-down shirt, dark-navy chinos, and simple brown loafers.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure office worker named Leo, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle tidy curved eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a sage-green rolled-sleeve button-down shirt, dark-navy chinos, and simple brown loafers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    },
+    "hannah_quiet_wealth": {
+      "name": "Hannah",
+      "character_ref_handle": "@CHAR_REF_HANNAH",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Hannah (@CHAR_REF_HANNAH), a stick figure with pure white round head and pure white skin, a neat round solid-black top bun, clean black dot eyes, expressive curved ink eyebrows, a small simple minimalist nose, and simple minimalist mouth, always fully clothed in a soft olive-green knitted sweater vest over a crisp white collared long-sleeve shirt, warm khaki trousers, and simple brown flat shoes.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure quiet-wealth model named Hannah, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a neat round solid-black top bun; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a soft olive-green knitted sweater vest over a crisp white collared long-sleeve shirt, warm khaki trousers, and simple brown flat shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    },
+    "ben_cheerful_friend": {
+      "name": "Ben",
+      "character_ref_handle": "@CHAR_REF_BEN",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Ben (@CHAR_REF_BEN), a stick figure with pure white round head and pure white skin, a short messy solid-black hair tuft, clean black dot eyes, expressive curved ink eyebrows, and friendly minimalist mouth (strictly no nose), always fully clothed in a casual muted plum-purple zip-up hoodie worn open over a crisp white t-shirt, medium-gray relaxed trousers, and white-and-gray casual sneakers.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure cheerful friend named Ben, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a short messy solid-black hair tuft; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a casual muted plum-purple zip-up hoodie worn open over a crisp white t-shirt, medium-gray relaxed trousers, and white-and-gray casual sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    }
+  },
+  "props_continuity": {
+    "crimson_price_tag": "Oversized vivid crimson-red 2D flat-vector retail price tag on a crisp black string with a subtle diagonal slash mark and zero readable text.",
+    "denim_jacket_rack": "Crisp cobalt-blue casual retail jacket on a clean wooden coat hanger along a bright boutique clothing rack.",
+    "cordless_keyboard_prop": "Minimalist flat-vector white wireless computer keyboard resting beside a sleek wooden auction gavel on a clean MIT desk.",
+    "countdown_clock_prop": "Glossy crimson circular digital timer ring with crisp flat clock hands glowing on a minimalist shopping screen without readable text.",
+    "running_shoes_and_bag": "Pair of clean sky-blue athletic running shoes displayed beside a bulky dark-slate duffel bag icon on a bright checkout page.",
+    "coffee_maker_box": "Sleek matte-charcoal countertop drip coffee maker resting beside a crisp crimson retail price tag on a bright home-goods display shelf.",
+    "over_ear_headphones": "Modern cobalt-blue over-ear wireless headphones displayed beside a dark minimalist private-browser window silhouette.",
+    "skillet_and_phone_note": "Clean cast-iron frying pan resting beside a minimalist smartphone displaying a simple green check-list icon."
+  },
+  "continuity_state": {
+    "cast_mode": "global_cast_v2_ep08_strict",
+    "schema_version": "v2",
+    "protagonist_handle": "@CHAR_REF",
+    "named_cast_handles": [
+      "@CHAR_REF",
+      "@CHAR_REF_CLAIRE",
+      "@CHAR_REF_VICTOR",
+      "@CHAR_REF_GRANT",
+      "@CHAR_REF_LEO",
+      "@CHAR_REF_HANNAH",
+      "@CHAR_REF_BEN"
+    ],
+    "background_blueprint_handle": "@CHAR_REF_BG",
+    "locked_preferences_ref": "config/locked_preferences.json",
+    "six_mechanisms": [
+      "1. First-Number Anchoring (MIT 2003 Dan Ariely, George Loewenstein & Drazen Prelec: 55 students, $16 vs $56 keyboard bids, 3.5x)",
+      "2. Phantom Savings / Deal High (Richard Thaler 1985 Marketing Science: product joy vs deal high)",
+      "3. JCPenney Fair & Square Case (2012 Ron Johnson: ~600 yearly sales cut -> $40/$20 honest tag -> -25% / $4.3B drop)",
+      "4. Fake Urgency / Countdown Clocks (Princeton & UChicago 2019: 11,000 sites -> 1,250+ deceptive stores, 140 fake resetting timers)",
+      "5. Threshold Discount Trap (Leo $60 shoes + $40 bag -> $100 - 25% = $75 -> +$15 extra cash; Mazumdar, Raj & Sinha 2005)",
+      "6. The 2-Second Blind-Price Rule (Hannah $180->$90 coffee maker) + Private-Tab Clock Test (Ben $79->$54) + Pre-Entry Cash Cap (Claire $35 vs $48)"
+    ]
+  },
+  "forbidden_anachronisms": [
+    "knight armor",
+    "wooden catapult",
+    "pirate ship",
+    "spaceship",
+    "laser cannon",
+    "medieval castle",
+    "dinosaur",
+    "magic wand",
+    "horse carriage",
+    "stone spear",
+    "viking helmet",
+    "steam locomotive",
+    "robot butler",
+    "castle moat",
+    "ancient scroll"
+  ],
+  "guillotine_open_loop": {
+    "cut_scene": 7,
+    "resolved_scene": 20,
+    "unresolved_line": "The real reason half-off works is.",
+    "resolution_line": "The real reason half-off works is first-number anchoring."
+  },
+  "audio_design": {
+    "intro_clean_boundary": "0:00-0:20 (Scenes 1-5): Voice-first intelligibility; zero music bed; zero transition SFX (RL-2 locked).",
+    "post_intro_bgm": "Post-0:20 (Scenes 6-136): Light, non-competing upbeat minimalist explainer BGM ducked -24 to -28 dB beneath narration, with 0.3s BGM silence drops before major twists (Scenes 7, 20, 64, 128) and zero transition SFX (RL-2 locked).",
+    "pre_tts_phonetic_gate": {
+      "verified_terms": [
+        "MIT (em-eye-tee; standard university initialism)",
+        "Dan Ariely (dan ar-ee-EL-ee)",
+        "George Loewenstein (jorge LOH-en-stine)",
+        "Drazen Prelec (DRAH-zen PREH-lek)",
+        "Richard Thaler (RICH-erd THAY-ler)",
+        "JCPenney (jay-see-PEN-ee)",
+        "Ron Johnson (standard English)",
+        "Princeton (standard English)",
+        "University of Chicago (standard English)",
+        "Tridib Mazumdar (TREE-dib mah-ZOOM-dar)",
+        "Sam, Claire, Victor, Doctor Grant, Leo, Hannah, Ben (locked Global Cast)"
+      ],
+      "verified_numbers": [
+        "50%",
+        "2003",
+        "3.5",
+        "$140",
+        "$70",
+        "55",
+        "00",
+        "99",
+        "$16",
+        "$56",
+        "$40",
+        "1985",
+        "2012",
+        "600",
+        "$20",
+        "25%",
+        "$4.3 billion",
+        "2019",
+        "11,000",
+        "1,250",
+        "140",
+        "$60",
+        "$100",
+        "$25",
+        "$75",
+        "$15",
+        "2005",
+        "$90",
+        "$180",
+        "$79",
+        "$54",
+        "$35",
+        "20%",
+        "$12",
+        "$48",
+        "$13"
+      ]
+    }
+  },
+  "packaging": {
+    "title": "Why '50% Off' Sales Trick Your Brain Into Spending More",
+    "thumbnail_text": "FAKE DEAL",
+    "thumb_primary_subject": "Clothed male stick figure in vibrant cobalt-blue crewneck sweater (@CHAR_REF, pure white round head and pure white skin, zero nose) recoiling wide-eyed on the left foreground while clutching an open wallet as a giant crimson 50% OFF price tag on the right pulls green dollar bills out of the wallet",
+    "thumb_color_palette": "Cobalt blue (#1D4ED8), vivid crimson red (#DC2626), and crisp emerald green (#15803D) under bright spotlight rim lighting against muted cool slate-gray",
+    "thumb_key_prop": "Giant crimson 50% OFF discount price tag with crossed-out markup line pulling green dollar bills out of an open wallet",
+    "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that '50% off' sale tags trick everyday shoppers into spending more cash instead of saving, without assuming personal annual dollar totals or spoiling the fixes upfront.",
+    "exceed_mechanism": "Within 0:05-0:20, cite Dan Ariely, George Loewenstein, and Drazen Prelec's 2003 MIT pricing study where random Social Security digits pushed buyers to bid 3.5 times more ($56 vs $16), backed by clean Editorial Paper v2 motion cards."
+  },
+  "lighting_timeline": [
+    {
+      "start_scene": 1,
+      "end_scene": 5,
+      "lighting": "crisp spotlight rim lighting over muted cool slate-gray backdrop with vibrant cobalt-blue, vivid crimson-red, and emerald-green flat contrast"
+    },
+    {
+      "start_scene": 6,
+      "end_scene": 7,
+      "lighting": "bright crisp studio explainer daylight, clean warm paper-cream backdrop with cobalt and crimson flat contrast"
+    },
+    {
+      "start_scene": 8,
+      "end_scene": 19,
+      "lighting": "bright airy modern clothing boutique daylight, clean cream walls and warm wood rack accents"
+    },
+    {
+      "start_scene": 20,
+      "end_scene": 32,
+      "lighting": "bright clean mit university classroom daylight, crisp off-white walls with cobalt and amber flat accents"
+    },
+    {
+      "start_scene": 33,
+      "end_scene": 36,
+      "lighting": "bright sleek corporate pricing office daylight, clean pastel slate-blue walls with crisp crimson accents"
+    },
+    {
+      "start_scene": 37,
+      "end_scene": 49,
+      "lighting": "bright sunlit behavioral economics studio daylight, airy sky-blue and warm white flat contrast"
+    },
+    {
+      "start_scene": 50,
+      "end_scene": 67,
+      "lighting": "bright wide department store retail daylight, clean ivory aisles with warm oak racks and crimson sale highlights"
+    },
+    {
+      "start_scene": 68,
+      "end_scene": 83,
+      "lighting": "bright clean modern home-office desk daylight, crisp pale gray walls with cobalt and crimson screen accents"
+    },
+    {
+      "start_scene": 84,
+      "end_scene": 99,
+      "lighting": "bright sunlit modern living-room checkout daylight, airy warm cream walls with sky-blue and amber accents"
+    },
+    {
+      "start_scene": 100,
+      "end_scene": 110,
+      "lighting": "bright airy modern home-goods store daylight, clean white shelving with warm wood and emerald highlights"
+    },
+    {
+      "start_scene": 111,
+      "end_scene": 119,
+      "lighting": "bright crisp modern apartment desk daylight, clean pastel sky-blue backdrop with emerald accents"
+    },
+    {
+      "start_scene": 120,
+      "end_scene": 127,
+      "lighting": "bright sunny neighborhood kitchenware shop daylight, airy cream aisles with warm oak counters and emerald accents"
+    },
+    {
+      "start_scene": 128,
+      "end_scene": 136,
+      "lighting": "warm luminous morning studio daylight with crisp sky-blue window glow and calm emerald highlights"
+    }
+  ]
+}
