@@ -33,6 +33,7 @@ Audit strictly from Tier 1 down. Failure at an upper tier halts approval immedia
 - [ ] **Interest & Practicality Gate (~9 min / 1,250–1,450 words):** Zero dry info-dumps; every quest uses **conflict-before-fact** storytelling, delivers **real-world usable takeaways** the viewer can apply immediately, and triggers a clear **pattern interrupt every 60–90 seconds (~150–225 words)** (flag any boring/lecture-y line `CUT_OR_UPGRADE`)?
 - [ ] **Body Flow:** Strict `BUT / THEREFORE` progression (zero `"and then"`), `<=5` core points, 80/20 front-loaded in `0:00–2:00`, and visible progress mechanism?
 - [ ] **High-Density Blueprint, 4-Fact Minimum & Say-It-Once (`ep07+`):** Follows the 6-Block 10-Minute Blueprint (`01_writer_hook.md`), contains **>= 4 distinct verified facts/experiments/cases** (1 primary mechanism + >= 3 supporting studies/real-world cases), explains the opening example/dollar math in **ONE** section only (never replayed in later blocks), and introduces a genuinely new mechanism, study, or actionable rule inside every 120-second stretch?
+- [ ] **Real-Author Attribution & `%` Arithmetic Integrity (`ep07+`):** Never credits a real published study/experiment to a fictional cast name (`Doctor Grant` / `Dr. Grant` may *explain* a study, NEVER be credited as the researcher who ran it — name the real researchers/institution), and verifies the exact arithmetic of every `%` markup/discount equation (`$X ± Y% = $Z`) in script and `motion/*.html`?
 - [ ] **Ending Twist/Payoff & Retention-Safe Outro (`<= 10s`):** Closes with a clear **Ending Twist / Payoff**, enforces a **hard ban** on intro (`0:00–0:30`) and mid-roll subscribe pauses, caps total outro at **`<= 10s`** (`<= 6s` utility/binge bridge straight into the live End Screen; max 1 brief end-only subscribe line), bans wrap-up clichés (`"in conclusion"`, `"to summarize"`, `"thanks for watching"`), and leaves zero trailing dead air?
 
 ### 3. Immediate Auto-Fail & Hard Penalty Caps (STRICT)
@@ -45,7 +46,8 @@ Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`
   - **High-Density & Zero-Repetition Breach (`ep07+` — STRICT AUTO-FAIL `<= 60`):**
     1. A 9–10 min script contains fewer than **4 distinct verified facts/experiments/cases**, OR
     2. The opening example/math is re-explained in more than 1 section (repetition bloat violating Say-It-Once), OR
-    3. Any 120-second stretch lacks a genuinely new mechanism, study, or actionable rule.
+    3. Any 120-second stretch lacks a genuinely new mechanism, study, or actionable rule, OR
+    4. Real published study attributed to a fictional cast member (`Doctor Grant` / `Dr. Grant`) OR any `%` markup/discount calculation fails arithmetic verification.
 - **Cap at 65/100 (AUTO-FAIL):**
   - Off-niche topic, broad un-narrowed macro trend, or unvalidated concept failing Outlier/Dumb-Obvious Gate.
   - Packaging contract breach per `06_youtube_packager.md` (Thumbnail text duplicates Title wording, exceeds `0–3` words, or packaging created retroactively after scripting).
