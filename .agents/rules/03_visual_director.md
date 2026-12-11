@@ -18,7 +18,7 @@ Lock global continuity before writing scenes:
 ## Step 2 — Generate `04_scenes.csv`
 Split `02_story_final.md` 100% verbatim into EXACT 1 short sentence = 1 scene (**6–14 words each**, ~9–10 min 16:9 explainer, zero dropped or duplicated words).
 Required CSV header:
-`global_scene_number,narration_part,visual_prompt,has_main_character,lighting,pause_ms,tts_rate,sfx_tag,camera_motion` *(optional: `visual_type`: `scene`/`grid`/`motion`; `has_background_humans`)*
+`global_scene_number,narration_part,visual_prompt,has_main_character,lighting,pause_ms,tts_rate,sfx_tag,camera_motion` *(optional: `visual_type`: `scene`/`grid`/`motion`; `has_background_humans`; `ep08+` v2 motion columns: `schema_version,motion_archetype,hero_stat,label_short,accent`)*
 
 Column rules:
 - `has_main_character`: `true` ONLY if Sam visibly appears; `false` for pure close-ups, diagrams, environments, or other characters alone.
@@ -72,13 +72,22 @@ Run `python3 scripts/validate_build.py episodes/<ep>` to validate `03_story_bibl
 - **Google Flow Batch (`ep04+`):** Generate `episodes/<ep>/flow_batch_scenes.txt` via `python3 scripts/build_flow_batch.py episodes/<ep>` (standalone `--- SCENE NNN ---` blocks excluding `Grid 00*`) before final `validate_build.py` verification.
 
 ## Step 6 — Hybrid Motion Scenes & Progress Counter (`motion/*.html`)
-- **`visual_type` (`scene`/`grid`/`motion`):** Mark **~15–25%** of scenes as `motion` (front-loaded in `0:00–2:00`) ONLY for diagrams, timelines, charts, equations, icons, or geometric infographics — **NEVER** for `@CHAR_REF` or character acting.
-- **Self-Contained Offline Spec:** Place each `motion` scene `N` at `episodes/<ep>/motion/motion_{N:03d}.html` (zero external CDNs, scripts, images, or web fonts):
-  - **Viewport:** Fixed `1920x1080` (`margin:0; overflow:hidden; width:1920px; height:1080px;`).
-  - **Aesthetic (*Quill Explains* flat vector):** Pastel/cream or palette-matched backdrop, crisp `#1E293B` dark-slate outlines (`3px–5px`), clean geometric SVG shapes, **100% verbatim number/text sync** with `narration_part`.
+- **`visual_type` (`scene`/`grid`/`motion`):** Mark **~15–25%** of scenes as `motion` (front-loaded in `0:00–2:00`) ONLY for data cards, comparisons, progress bars, 3-step flows, or takeaway rules — **NEVER** for `@CHAR_REF` or character acting.
+- **Minimalist `v2` Editorial Paper Spec (`ep08+` Default):**
+  - **Schema & Generator:** Set `schema_version=v2` with `motion_archetype`, `hero_stat`, `label_short`, and `accent` (`crimson`/`emerald`/`cobalt`/`amber`) in `04_scenes.csv`, and generate `episodes/<ep>/motion/motion_{N:03d}.html` via `python3 scripts/generate_motion_v2.py --episode episodes/<ep>` consuming `config/motion_tokens.json`.
+  - **Editorial Paper Aesthetic (Vox / The Economist):** `#F7F5F0` paper canvas, `#FFFFFF` card surface, `#E5E0D8` hairline borders, `#141414` / `#57534E` inks, offline-safe system sans stack with `tabular-nums`, `cubic-bezier(0.22, 1, 0.36, 1)` easing, `90ms` stagger, zero `linear` motion, `3%` inline SVG paper grain, and **`>= 40%` enforced whitespace** on `1920x1080`.
+  - **5 Locked Archetypes ONLY:**
+    1. `stat_hero` — 1 dominant number (`hero_stat`) + 3–6 word `label_short`.
+    2. `split_compare` — 1 two-column `A vs B` comparison (`A vs B` or `A | B`) + short headline.
+    3. `meter_bar` — 1 animated horizontal progress bar + single percentage/value + short label.
+    4. `flow_3step` — max 3 short sequential steps with directional arrows.
+    5. `rule_badge` — 1 actionable viewer takeaway rule card.
+  - **Strict Density Caps (`ep08+`):** Max **1 hero stat** (or **1 `A vs B` comparison**) per motion card; cap `label_short` at **3–6 words** (hard validator ceiling `<= 8` words); **100% verbatim number/text sync** with `narration_part`. **STRICTLY BAN** multi-number clutter, dense tables, and paragraph text inside `motion/*.html`.
+- **Self-Contained Offline & Deterministic Contract (`v1` & `v2`):**
+  - **Viewport & Offline Lock:** Fixed `1920x1080` (`margin:0; overflow:hidden; width:1920px; height:1080px;`) with **ZERO external CDN links (`http://`/`https://`), web fonts, or remote scripts/images**.
   - **Deterministic Renderer:** Expose `window.renderFrame = function(p) { ... }` (`p` in `0.0..1.0`, smooth easing, zero `requestAnimationFrame` dependency) and call `window.renderFrame(0)` on load.
-  - **SVG Bar-Chart Integrity (`ep07+`):** Every `<rect>` bar chart MUST include clear x-axis category labels, maintain `>= 16px` vertical gap between bar tops, value labels, and header titles (zero overlap/inversion), and order bars left-to-right matching header percentages.
-- **Progress Counter Pattern:** NEVER prompt Google Flow `16:9` images to draw step counters/numbers. Render progress (`STEP 2 / 5`, top-right `#1E293B` rounded pill or thin top bar) inside `motion/*.html` cards or as a transparent FFmpeg SVG overlay.
+  - **Legacy `v1` (`ep01–ep07`):** Preserve existing *Quill Explains* SVG specs and `ep07+` bar-chart integrity (`>= 16px` vertical gap, x-axis labels, left-to-right order).
+- **Progress Counter Pattern:** NEVER prompt Google Flow `16:9` images to draw step counters/numbers. Render progress (`STEP 2 / 5`) inside `motion/*.html` cards or as a transparent FFmpeg SVG overlay.
 
 ## Step 7 — TTS Phonetic Gate & Audio Design (Stage 4)
 1. **Pre-TTS Phonetic Verification Gate:** Audit every `narration_part` before TTS:

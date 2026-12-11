@@ -624,7 +624,21 @@ MOTION_EXTERNAL_CDN_RE = re.compile(
     r"<(?:script|link)\b[^>]*(?:src|href)\s*=\s*[\"']https?://|@import\s+(?:url\s*\(\s*)?[\"']?https?://",
     re.IGNORECASE,
 )
+MOTION_V2_EXTERNAL_URL_RE = re.compile(
+    r"https?://(?!www\.w3\.org/(?:2000/svg|1999/xlink)\b)[^\s\"'<>)]+",
+    re.IGNORECASE,
+)
 MOTION_RENDER_FRAME_RE = re.compile(r"\b(?:window\.)?renderFrame\b")
+MOTION_TOKENS_PATH = Path(__file__).resolve().parent.parent / "config" / "motion_tokens.json"
+V2_ALLOWED_MOTION_ARCHETYPES = (
+    "stat_hero",
+    "split_compare",
+    "meter_bar",
+    "flow_3step",
+    "rule_badge",
+)
+V2_LABEL_SHORT_MAX_WORDS = 8
+
 
 
 def sanitize_text(text: str) -> str:
@@ -2566,9 +2580,78 @@ def validate_ep07_b1_plain_english(
             _scan_sentence(sent, f"02_story_final.md (Sentence {idx})", dedupe=bool(rows))
 
 
-def validate_motion_files(ep_dir: Path, rows: list, record_issue) -> None:
+def load_v2_motion_constraints():
+    """Load locked v2 motion archetypes and label_short word cap from config/motion_tokens.json."""
+    allowed = V2_ALLOWED_MOTION_ARCHETYPES
+    max_words = V2_LABEL_SHORT_MAX_WORDS
+    if MOTION_TOKENS_PATH.is_file():
+        try:
+            data = json.loads(MOTION_TOKENS_PATH.read_text(encoding="utf-8"))
+            constraints = data.get("constraints", {}) if isinstance(data, dict) else {}
+            raw_allowed = constraints.get("allowed_archetypes")
+            if isinstance(raw_allowed, list) and raw_allowed:
+                allowed = tuple(str(x).strip().lower() for x in raw_allowed if str(x).strip())
+            raw_max = constraints.get("label_short_max_words")
+            if isinstance(raw_max, int) and raw_max > 0:
+                max_words = raw_max
+        except (OSError, json.JSONDecodeError):
+            pass
+    return allowed, max_words
+
+
+def validate_v2_motion_row(
+    s_num: int,
+    norm_v2: dict,
+    v_type: str,
+    allowed_archetypes: tuple,
+    max_label_words: int,
+    errors: list,
+    force_v2: bool = False,
+) -> bool:
+    """
+    Validate v2 motion_archetype and label_short caps on v2 rows/episodes.
+    Returns True if this row is a v2 motion scene (for strict v2 HTML URL checks).
+    """
+    is_v2_row = norm_v2.get("schema_version") == "v2" or force_v2
+    if not is_v2_row:
+        return False
+
+    spec = norm_v2.get("motion_spec") or {}
+    archetype = str(spec.get("motion_archetype") or "").strip().lower()
+    label_short = str(spec.get("label_short") or "").strip()
+
+    if v_type == "motion":
+        if not archetype:
+            errors.append(
+                f"Scene {s_num}: v2 motion scene missing required motion_archetype "
+                f"(allowed: {list(allowed_archetypes)})"
+            )
+        elif archetype not in allowed_archetypes:
+            errors.append(
+                f"Scene {s_num}: invalid v2 motion_archetype '{archetype}' "
+                f"(allowed: {list(allowed_archetypes)})"
+            )
+    elif archetype and archetype not in allowed_archetypes:
+        errors.append(
+            f"Scene {s_num}: invalid v2 motion_archetype '{archetype}' "
+            f"(allowed: {list(allowed_archetypes)})"
+        )
+
+    if label_short:
+        wc = len(label_short.split())
+        if wc > max_label_words:
+            errors.append(
+                f"Scene {s_num}: v2 label_short has {wc} words "
+                f"(exceeds max {max_label_words} words; target 3-6)"
+            )
+
+    return v_type == "motion"
+
+
+def validate_motion_files(ep_dir: Path, rows: list, record_issue, v2_scene_nums=None) -> None:
     """Validate motion/motion_NNN.html existence, window.renderFrame export, and zero external CDN links."""
     motion_dir = ep_dir / "motion"
+    v2_scenes = set(v2_scene_nums) if v2_scene_nums else set()
     for s_num, _row, _has_mc, v_type in rows:
         if v_type != "motion":
             continue
@@ -2593,6 +2676,14 @@ def validate_motion_files(ep_dir: Path, rows: list, record_issue) -> None:
                 f"Motion Scene {s_num}: '{html_path.name}' references an external CDN/URL "
                 f"('{sanitize_text(cdn_match.group(0))[:80]}') — motion HTML must be 100% offline/self-contained"
             )
+        is_v2_html = (s_num in v2_scenes) or ('data-schema-version="v2"' in html_text)
+        if is_v2_html and not cdn_match:
+            ext_match = MOTION_V2_EXTERNAL_URL_RE.search(html_text)
+            if ext_match:
+                record_issue(
+                    f"Motion Scene {s_num}: v2 '{html_path.name}' contains external URL "
+                    f"('{sanitize_text(ext_match.group(0))[:80]}') — v2 motion HTML must contain zero http:// or https:// links"
+                )
 
 
 def validate_intro_and_visual_locks(
@@ -3041,6 +3132,9 @@ def main():
             sys.exit(1)
         has_visual_type = "visual_type" in field_set
         has_v2_cols = any(c in field_set for c in V2_OPTIONAL_COLUMNS)
+        v2_allowed_archetypes, v2_max_label_words = load_v2_motion_constraints()
+        ep_has_v2 = False
+        norm_v2_by_scene = {}
         char_cols = [c for c in SECONDARY_CHAR_CSV_COLS if c in field_set]
         bg_cols = [c for c in BG_HUMAN_CSV_COLS if c in field_set]
 
@@ -3061,6 +3155,9 @@ def main():
             if has_v2_cols:
                 try:
                     norm_v2 = normalize_scene_row(row, default_visual_type=default_v_type, strict=False)
+                    norm_v2_by_scene[s_num] = norm_v2
+                    if norm_v2.get("schema_version") == "v2":
+                        ep_has_v2 = True
                     for v2_err in norm_v2.get("v2_validation_errors", []):
                         errors.append(v2_err)
                 except ValueError as exc:
@@ -3223,8 +3320,23 @@ def main():
         validate_ep07_no_assumed_viewer_dollars(ep_dir, story_text, rows, errors)
         validate_ep07_b1_plain_english(story_text, rows, errors)
 
+    v2_motion_scenes = set()
+    if ep_has_v2:
+        for s_num, _row, _has_mc, v_type in rows:
+            norm_v2 = norm_v2_by_scene.get(s_num, {"schema_version": "v2", "motion_spec": {}})
+            if validate_v2_motion_row(
+                s_num,
+                norm_v2,
+                v_type,
+                v2_allowed_archetypes,
+                v2_max_label_words,
+                errors,
+                force_v2=True,
+            ):
+                v2_motion_scenes.add(s_num)
+
     record_motion_issue = errors.append if single_scene_mode else warnings.append
-    validate_motion_files(ep_dir, rows, record_motion_issue)
+    validate_motion_files(ep_dir, rows, record_motion_issue, v2_scene_nums=v2_motion_scenes)
 
     fieldnames = [
         "global_scene_number", "narration_part", "visual_prompt",
