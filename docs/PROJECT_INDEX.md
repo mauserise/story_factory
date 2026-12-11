@@ -26,6 +26,7 @@ Single-screen navigation map for Cloud Conversations. Read this file and `## Top
 
 ## Core Configs (`config/`)
 - [character_cast.json](../config/character_cast.json) — Hard-locked 9-character Global Cast (`ep06+`) & `@CHAR_REF_BG`.
+- [locked_preferences.json](../config/locked_preferences.json) — Hard-locked 5 Red Lines (`ep08+`: 0 shake, 0 transition audio, no stray opening text, grounded dollars, B1 English).
 - [motion_tokens.json](../config/motion_tokens.json) — Editorial Paper Motion v2 design tokens (`ep08+`).
 - [facts_bank.json](../config/facts_bank.json) — Verified behavioral finance facts & usage tracking.
 - [hooks.json](../config/hooks.json) — Scored hook bank & patterns.

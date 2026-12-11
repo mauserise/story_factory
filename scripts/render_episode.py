@@ -97,6 +97,231 @@ REQUIRED_SFX_FILES = (
     "bgm_bed.wav",
 )
 
+LOCKED_PREFERENCES_PATH = SCRIPTS_DIR.parent / "config" / "locked_preferences.json"
+EPISODE_NUM_RE = re.compile(r"(?:^|[_\-/])ep0*(\d+)(?:[_\-]|$)", re.IGNORECASE)
+DEFAULT_LOCKED_PREFERENCES: Dict[str, object] = {
+    "schema_version": "v1",
+    "applies_from_episode": "ep08",
+    "allow_screen_shake": False,
+    "allow_transition_audio": False,
+    "allow_stray_opening_text": False,
+    "allow_arbitrary_dollar_figures": False,
+    "target_english_level": "B1",
+    "red_lines": {
+        "RL-1_screen_shake": {
+            "allow_screen_shake": False,
+            "allow_ken_burns": False,
+            "allow_pacing_guard": False,
+            "allowed_camera_motions": ["static"],
+        },
+        "RL-2_transition_audio": {
+            "allow_transition_audio": False,
+            "allow_sfx": False,
+            "allowed_sfx_tags": ["", "none", "off"],
+        },
+    },
+}
+
+
+def load_locked_preferences(path: Optional[Path] = None) -> dict:
+    """Load canonical Red-Line locks from config/locked_preferences.json."""
+    target = path if path is not None else LOCKED_PREFERENCES_PATH
+    if not target.is_file():
+        return json.loads(json.dumps(DEFAULT_LOCKED_PREFERENCES))
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Failed to parse locked preferences at {target}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError(f"Invalid locked preferences at {target}: expected JSON object")
+    return data
+
+
+def _parse_episode_num_from_text(text: str) -> Optional[int]:
+    if not text:
+        return None
+    m = EPISODE_NUM_RE.search(text.strip())
+    return int(m.group(1)) if m else None
+
+
+def detect_episode_number(
+    episode_dir: Optional[Path] = None,
+    master_video: Optional[Path] = None,
+) -> Optional[int]:
+    """Detect numeric episode index (e.g. ep08 -> 8) from directory name, story bible, or master filename."""
+    if episode_dir is not None:
+        num = _parse_episode_num_from_text(episode_dir.name)
+        if num is not None:
+            return num
+        bible_path = episode_dir / "03_story_bible.json"
+        if bible_path.is_file():
+            try:
+                bible = json.loads(bible_path.read_text(encoding="utf-8"))
+                if isinstance(bible, dict):
+                    num = _parse_episode_num_from_text(str(bible.get("episode_id") or ""))
+                    if num is not None:
+                        return num
+            except (OSError, json.JSONDecodeError):
+                pass
+    if master_video is not None:
+        return _parse_episode_num_from_text(master_video.name)
+    return None
+
+
+def _collect_episode_render_configs(
+    episode_dir: Optional[Path],
+    extra_config: Optional[dict] = None,
+) -> List[Tuple[str, dict]]:
+    configs: List[Tuple[str, dict]] = []
+    if isinstance(extra_config, dict):
+        configs.append(("render_config", extra_config))
+    if episode_dir is None:
+        return configs
+    for fname in ("render_config.json", "03_story_bible.json"):
+        fpath = episode_dir / fname
+        if not fpath.is_file():
+            continue
+        try:
+            obj = json.loads(fpath.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(obj, dict):
+            configs.append((fname, obj))
+            for sub_key in ("render_config", "preferences", "locked_preferences"):
+                sub = obj.get(sub_key)
+                if isinstance(sub, dict):
+                    configs.append((f"{fname}:{sub_key}", sub))
+    return configs
+
+
+def enforce_locked_preferences(
+    episode_dir: Optional[Path] = None,
+    master_video: Optional[Path] = None,
+    enable_ken_burns: bool = False,
+    enable_pacing_guard: bool = False,
+    enable_sfx: bool = False,
+    sfx_events_raw: str = "",
+    plans: Optional[List["ScenePlan"]] = None,
+    prefs: Optional[dict] = None,
+    render_config: Optional[dict] = None,
+) -> bool:
+    """
+    Deterministically block screen shake (RL-1) and transition audio (RL-2) on ep08+
+    whenever locked false in config/locked_preferences.json.
+    Returns True if locked preferences apply to this episode, False for legacy ep01-ep07.
+    """
+    cfg = prefs if prefs is not None else load_locked_preferences()
+    min_ep = _parse_episode_num_from_text(str(cfg.get("applies_from_episode", "ep08"))) or 8
+    ep_num = detect_episode_number(episode_dir=episode_dir, master_video=master_video)
+    if ep_num is None or ep_num < min_ep:
+        return False
+
+    red_lines = cfg.get("red_lines") if isinstance(cfg.get("red_lines"), dict) else {}
+    rl1 = red_lines.get("RL-1_screen_shake") if isinstance(red_lines.get("RL-1_screen_shake"), dict) else {}
+    rl2 = red_lines.get("RL-2_transition_audio") if isinstance(red_lines.get("RL-2_transition_audio"), dict) else {}
+
+    allow_shake = bool(cfg.get("allow_screen_shake", rl1.get("allow_screen_shake", False)))
+    allow_kb = bool(rl1.get("allow_ken_burns", allow_shake))
+    allow_pg = bool(rl1.get("allow_pacing_guard", allow_shake))
+    allowed_cams = {
+        str(c).strip().lower() for c in (rl1.get("allowed_camera_motions") or ["static"])
+    }
+
+    allow_trans_audio = bool(cfg.get("allow_transition_audio", rl2.get("allow_transition_audio", False)))
+    allow_sfx = bool(rl2.get("allow_sfx", allow_trans_audio))
+    allowed_sfx = {
+        str(s).strip().lower() for s in (rl2.get("allowed_sfx_tags") or ["", "none", "off"])
+    }
+
+    violations: List[str] = []
+    ep_tag = f"ep{ep_num:02d}"
+
+    if not allow_shake or not allow_kb:
+        if enable_ken_burns:
+            violations.append(
+                f"RL-1 ({ep_tag}): --enable-ken-burns / screen_shake is locked false in config/locked_preferences.json"
+            )
+    if not allow_shake or not allow_pg:
+        if enable_pacing_guard:
+            violations.append(
+                f"RL-1 ({ep_tag}): --enable-pacing-guard / scale-punch wobble is locked false in config/locked_preferences.json"
+            )
+    if not allow_trans_audio or not allow_sfx:
+        if enable_sfx:
+            violations.append(
+                f"RL-2 ({ep_tag}): --enable-sfx / transition_audio is locked false in config/locked_preferences.json"
+            )
+        if sfx_events_raw and sfx_events_raw.strip():
+            violations.append(
+                f"RL-2 ({ep_tag}): --sfx-events is disallowed while transition_audio is locked false in config/locked_preferences.json"
+            )
+
+    for src_label, ep_cfg in _collect_episode_render_configs(episode_dir, render_config):
+        if not allow_shake:
+            for key in (
+                "allow_screen_shake",
+                "screen_shake",
+                "enable_ken_burns",
+                "ken_burns",
+                "enable_pacing_guard",
+                "pacing_guard",
+            ):
+                if ep_cfg.get(key) is True:
+                    violations.append(
+                        f"RL-1 ({ep_tag}, {src_label}): '{key}=true' violates allow_screen_shake=false in config/locked_preferences.json"
+                    )
+        if not allow_trans_audio:
+            for key in (
+                "allow_transition_audio",
+                "transition_audio",
+                "enable_sfx",
+                "transition_sfx",
+            ):
+                if ep_cfg.get(key) is True:
+                    violations.append(
+                        f"RL-2 ({ep_tag}, {src_label}): '{key}=true' violates allow_transition_audio=false in config/locked_preferences.json"
+                    )
+            raw_ev = ep_cfg.get("sfx_events")
+            if isinstance(raw_ev, (list, str)) and len(raw_ev) > 0:
+                violations.append(
+                    f"RL-2 ({ep_tag}, {src_label}): non-empty 'sfx_events' violates allow_transition_audio=false in config/locked_preferences.json"
+                )
+
+    if plans:
+        if not allow_shake:
+            bad_cams = [
+                f"S{p.scene_num:03d}({p.camera_motion})"
+                for p in plans
+                if (p.camera_motion or "static").strip().lower() not in allowed_cams
+            ]
+            if bad_cams:
+                preview = ", ".join(bad_cams[:5])
+                more = f" (+{len(bad_cams) - 5} more)" if len(bad_cams) > 5 else ""
+                violations.append(
+                    f"RL-1 ({ep_tag}): disallowed camera_motion {preview}{more} "
+                    f"(only {sorted(allowed_cams)} permitted by config/locked_preferences.json)"
+                )
+        if not allow_trans_audio:
+            bad_sfx = [
+                f"S{p.scene_num:03d}({p.sfx_tag})"
+                for p in plans
+                if (p.sfx_tag or "").strip().lower() not in allowed_sfx
+            ]
+            if bad_sfx:
+                preview = ", ".join(bad_sfx[:5])
+                more = f" (+{len(bad_sfx) - 5} more)" if len(bad_sfx) > 5 else ""
+                violations.append(
+                    f"RL-2 ({ep_tag}): disallowed transition sfx_tag {preview}{more} "
+                    f"(only {sorted(allowed_sfx)} permitted by config/locked_preferences.json)"
+                )
+
+    if violations:
+        raise ValueError(
+            "Locked preferences guard FAILED (config/locked_preferences.json): "
+            + "; ".join(violations)
+        )
+    return True
+
 
 @dataclass
 class ScenePlan:
@@ -303,6 +528,12 @@ def load_episode_plan(
             )
             cursor_s += dur_s + gap_after_s
 
+    enforce_locked_preferences(
+        episode_dir=episode_dir,
+        enable_ken_burns=enable_ken_burns,
+        enable_sfx=enable_sfx,
+        plans=plans,
+    )
     return plans
 
 
@@ -1610,6 +1841,15 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
     try:
+        locked_enforced = enforce_locked_preferences(
+            episode_dir=args.episode,
+            master_video=args.master_video,
+            enable_ken_burns=args.enable_ken_burns,
+            enable_pacing_guard=bool(args.enable_pacing_guard and not args.no_pacing_guard),
+            enable_sfx=args.enable_sfx,
+            sfx_events_raw=args.sfx_events,
+        )
+
         profile = detect_hardware_profile(
             preference=args.encoder,
             workers_override=args.workers,
@@ -1641,6 +1881,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "mode": "dry_run",
                 "episode": str(args.episode),
                 "schema_version": effective_schema,
+                "locked_preferences_enforced": locked_enforced,
                 "encoder_detected": encoder_name,
                 "hardware_profile": asdict(profile),
                 "scene_count": len(plans),
@@ -1659,8 +1900,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             else:
                 kb_state = "on" if args.enable_ken_burns else "off"
                 sfx_state = "on" if args.enable_sfx else "off"
+                lock_state = "on" if locked_enforced else "legacy"
                 print(
                     f"DRY-RUN OK | episode={args.episode} | schema={effective_schema} | "
+                    f"locked_prefs={lock_state} | "
                     f"encoder={encoder_name} (gpus={profile.gpu_count}, workers={profile.max_workers}, "
                     f"work_dir={profile.work_dir_root}) | scenes={len(plans)} | est={est_total}s | "
                     f"ken_burns={kb_state} | anti_freeze_splits={report['static_scenes_split_by_antifreeze']} | "

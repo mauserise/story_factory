@@ -6,7 +6,8 @@ description: Long-form 10-minute 16:9 2D stickman explainer script and hook arch
 Input: `01_brief.md` (with approved Concept Gate) + `episodes/<ep>/00_packaging_lock.json` (locked Packaging-First Contract)
 Output: `02_story_draft.md`
 
-## 1. Max CEFR B1 Plain-English Law & No Assumed Dollar Claims (STRICT)
+## 1. Max CEFR B1 Plain-English Law & No Assumed Dollar Claims (STRICT — `@config/locked_preferences.json`)
+- **Locked Red Lines (`ep08+`):** Treat `@config/locked_preferences.json` as the single source of truth for all 5 Red Lines (`RL-1`–`RL-5`, including `allow_arbitrary_dollar_figures: false` and `target_english_level: "B1"`).
 - **Max CEFR B1 Simple English (`ep07+`):** Reading level MUST stay **<= Grade 5 / max CEFR B1**. Explain every idea with short, simple sentences (simple Subject-Verb-Object structure; one clear idea per sentence; everyday B1 words).
 - **Ban C1/C2 Academic & Corporate Jargon:** Strictly BAN unexplained jargon (`asymmetrically dominated`, `asymmetric dominance`, `hedonic adaptation`, `payment decoupling`, `hyperbolic discounting`, `cognitive dissonance`, `cognitive friction`, `ubiquitous`, `insidious`, `exacerbate`, `proliferation`, `counterintuitive`, `tactile`, `placard`, `replication`, `inferior`, `business model`, `profitability`, `financial optimization`). Use plain words (`"a worse option"`, `"a hidden trick"`, `"paying feels less painful"`, `"repeat test"`).
 - **No Assumed/Random Viewer Dollar Amounts (`ep07+`):** NEVER assume or claim how much money the viewer personally loses or spends (`"losing $156 a year"`, `"draining $3,900"`, `"costs you $X a month"`, or invented annual totals). State generally that you pay or spend more; use specific dollar figures ONLY inside a concrete menu example or a real named study's actual published numbers.
@@ -57,9 +58,10 @@ Compress these psychological levers strictly inside the `15–30s` (`~35–70` w
 - BAN greetings (`"Hi guys"`, `"Welcome back"`), channel intros, logo animations, meta-commentary, and cliché openers (`"Have you ever wondered?"`, `"Who can relate?"`, `"Wait till the end"`, `"Today we will talk about"`, `"In today's world..."`).
 - BAN dead filler bridges (`"Let's get started"`, `"Now let me show you"`, `"Here is why"`).
 - BAN vague clickbait unfulfilled by the script, or revealing the core mystery/answer before Scene 6.
-- **Subscribe CTA Policy (END-ONLY):**
+- **Subscribe CTA Policy & Mandatory Retention Chain (END-ONLY):**
+  - **Mandatory Chain:** `Hook -> Promise -> Value -> Open Loop 1 -> Value -> Open Loop 2 -> Best Value -> Single CTA`. NEVER place ANY CTA (subscribe, follow, comment, link, or channel ask) before delivering Value (`score <= 60` auto-FAIL in `02_critic_refiner.md`).
   - **HARD BAN** on subscribe pitches, notification-bell asks, or channel-growth pauses in the intro (`0:00–0:30`) AND anywhere in the mid-roll body.
-  - **Permitted Exception (End-Only):** ONE brief, natural 1-line subscribe CTA is allowed **ONLY at the very end**, immediately after the final Ending Twist / Payoff — zero bloated outro, zero farewell, zero dead air.
+  - **Permitted Exception (End-Only):** ONE brief, natural 1-line CTA is allowed **ONLY at the very end**, immediately after Best Value and the final Ending Twist / Payoff — zero bloated outro, zero farewell, zero dead air.
 
 ## 4. 6-Block 10-Minute Blueprint & Body Architecture (`ep07+` Hard Lock)
 Every `ep07+` 9–10 minute episode (~1,250–1,450 words) MUST follow this 6-block pacing grid:
