@@ -638,6 +638,51 @@ V2_ALLOWED_MOTION_ARCHETYPES = (
     "rule_badge",
 )
 V2_LABEL_SHORT_MAX_WORDS = 8
+LOCKED_PREFERENCES_PATH = Path(__file__).resolve().parent.parent / "config" / "locked_preferences.json"
+EP08_SHAKE_NEGATION_RE = re.compile(
+    r"\b(?:no|zero|without|never|avoid)\s+"
+    r"(?:screen\s+shake|camera\s+shake|camera\s+jitter|frame\s+wobble|screen\s+wobble|"
+    r"shake|jitter|wobble|zoompan|ken\s+burns)\b",
+    re.IGNORECASE,
+)
+EP08_SHAKE_CUE_RE = re.compile(
+    r"\b(?:screen\s+shake|camera\s+shake|camera\s+jitter|frame\s+wobble|screen\s+wobble|"
+    r"shake\s+effect|jitter\s+effect|zoompan|ken\s+burns)\b",
+    re.IGNORECASE,
+)
+EP08_MOTION_SHAKE_RE = re.compile(
+    r"(?:@keyframes\s+[A-Za-z0-9_-]*(?:shake|jitter|wobble)[A-Za-z0-9_-]*"
+    r"|\b(?:screen[_-]?shake|camera[_-]?shake|shake[_-]?offset|jitter[_-]?px|wobble[_-]?px)\b)",
+    re.IGNORECASE,
+)
+EP08_SFX_NEGATION_RE = re.compile(
+    r"\b(?:no|zero|without|never|avoid)\s+(?:mandatory\s+)?"
+    r"(?:transition\s+(?:sfx|audio)|whoosh\s+sfx|swoosh\s+sfx|pop\s+sfx|dry\s+sfx|sfx)\b"
+    r"|\bsfx\s+off\b",
+    re.IGNORECASE,
+)
+EP08_TRANSITION_AUDIO_CUE_RE = re.compile(
+    r"\b(?:transition\s+(?:sfx|audio)|whoosh\s+sfx|swoosh\s+sfx|pop\s+sfx|"
+    r"smash[\s_-]?cut\s+sfx|dry\s+sfx)\b",
+    re.IGNORECASE,
+)
+EP08_TEXT_NEGATION_RE = re.compile(
+    r"\b(?:no|zero|without|never|avoid)\s+"
+    r"(?:stray\s+)?(?:opening\s+|on[-\s]?screen\s+|overlay\s+|floating\s+|intro\s+)?"
+    r"(?:text|labels?|titles?|title\s+cards?|captions?|subtitles?|lower\s+thirds?)\b"
+    r"|\btext[-\s]?free\b",
+    re.IGNORECASE,
+)
+EP08_STRAY_OPENING_TEXT_RE = re.compile(
+    r"\b(?:opening\s+(?:text|title)|title\s+(?:card|screen|overlay)|text\s+overlay|"
+    r"intro\s+text|stray\s+text|on[-\s]?screen\s+(?:text|title)|caption\s+overlay|"
+    r"lower\s+third|chapter\s+title|episode\s+title)\b",
+    re.IGNORECASE,
+)
+EP08_STRAY_NARR_PREFIX_RE = re.compile(
+    r"^\s*(?:episode\s+\d+|title|chapter\s+\d+|intro)\s*:",
+    re.IGNORECASE,
+)
 
 
 
@@ -2524,8 +2569,12 @@ def validate_ep07_b1_plain_english(
     story_text: str,
     rows: list,
     errors: list,
+    max_words_per_sentence: int = None,
+    max_commas_per_sentence: int = None,
 ) -> None:
-    """Enforce ep07+ Max CEFR B1 Plain-English Law (ban C1/C2 jargon and overly complex multi-clause sentences)."""
+    """Enforce ep07+ Max CEFR B1 Plain-English Law (harmonized with config/locked_preferences.json RL-5)."""
+    word_cap = max_words_per_sentence if isinstance(max_words_per_sentence, int) and max_words_per_sentence > 0 else EP07_B1_MAX_WORDS_PER_SENTENCE
+    comma_cap = max_commas_per_sentence if isinstance(max_commas_per_sentence, int) and max_commas_per_sentence >= 0 else EP07_B1_MAX_COMMAS_PER_SENTENCE
     seen_jargon = set()
 
     def _scan_sentence(text: str, label: str, dedupe: bool = False) -> None:
@@ -2551,16 +2600,16 @@ def validate_ep07_b1_plain_english(
                     "(split into two short, simple B1 sentences)"
                 )
         words = cleaned.split()
-        if len(words) > EP07_B1_MAX_WORDS_PER_SENTENCE:
+        if len(words) > word_cap:
             key = ("len", cleaned.lower())
             if not (dedupe and key in seen_jargon):
                 seen_jargon.add(key)
                 errors.append(
                     f"{label}: ep07+ CEFR B1 sentence length violation — {len(words)} words "
-                    f"(max {EP07_B1_MAX_WORDS_PER_SENTENCE}; target 6-14 words per simple sentence)"
+                    f"(max {word_cap}; target 6-14 words per simple sentence)"
                 )
         non_num_commas = EP07_NUMERIC_COMMA_RE.sub("", cleaned).count(",")
-        if non_num_commas > EP07_B1_MAX_COMMAS_PER_SENTENCE:
+        if non_num_commas > comma_cap:
             key = ("comma", cleaned.lower())
             if not (dedupe and key in seen_jargon):
                 seen_jargon.add(key)
@@ -2578,6 +2627,231 @@ def validate_ep07_b1_plain_english(
             start=1,
         ):
             _scan_sentence(sent, f"02_story_final.md (Sentence {idx})", dedupe=bool(rows))
+
+
+def load_locked_preferences(warnings: list = None, path: Path = None) -> dict:
+    """Load canonical 5-Red-Line locks from config/locked_preferences.json."""
+    defaults = {
+        "schema_version": "v1",
+        "applies_from_episode": "ep08",
+        "allow_screen_shake": False,
+        "allow_transition_audio": False,
+        "allow_stray_opening_text": False,
+        "allow_arbitrary_dollar_figures": False,
+        "target_english_level": "B1",
+        "red_lines": {
+            "RL-1_screen_shake": {
+                "allow_screen_shake": False,
+                "allow_ken_burns": False,
+                "allow_pacing_guard": False,
+                "allowed_camera_motions": ["static"],
+            },
+            "RL-2_transition_audio": {
+                "allow_transition_audio": False,
+                "allow_sfx": False,
+                "allowed_sfx_tags": ["", "none", "off"],
+            },
+            "RL-3_stray_opening_text": {
+                "allow_stray_opening_text": False,
+                "opening_scene_window": 3,
+            },
+            "RL-4_arbitrary_dollar_figures": {
+                "allow_arbitrary_dollar_figures": False,
+            },
+            "RL-5_english_level": {
+                "target_english_level": "B1",
+                "max_words_per_sentence": EP07_B1_MAX_WORDS_PER_SENTENCE,
+                "max_commas_per_sentence": EP07_B1_MAX_COMMAS_PER_SENTENCE,
+            },
+        },
+    }
+    target = path if path is not None else LOCKED_PREFERENCES_PATH
+    if not target.is_file():
+        return defaults
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+        if warnings is not None:
+            warnings.append(f"config/locked_preferences.json: expected JSON object, using defaults")
+    except (OSError, json.JSONDecodeError) as exc:
+        if warnings is not None:
+            warnings.append(f"config/locked_preferences.json: could not parse ({exc}), using defaults")
+    return defaults
+
+
+def parse_locked_min_episode(prefs: dict) -> int:
+    """Parse applies_from_episode (e.g. 'ep08') into numeric threshold (default 8)."""
+    raw = str((prefs or {}).get("applies_from_episode") or "ep08").strip()
+    m = EPISODE_NUM_RE.search(raw)
+    return int(m.group(1)) if m else 8
+
+
+def validate_ep08_locked_preferences(
+    ep_dir: Path,
+    bible: dict,
+    rows: list,
+    locked_prefs: dict,
+    errors: list,
+) -> None:
+    """Enforce ep08+ RL-1 (0 screen shake), RL-2 (0 transition audio), and RL-3 (no stray opening text) from config/locked_preferences.json."""
+    prefs = locked_prefs or {}
+    red_lines = prefs.get("red_lines") if isinstance(prefs.get("red_lines"), dict) else {}
+    rl1 = red_lines.get("RL-1_screen_shake") if isinstance(red_lines.get("RL-1_screen_shake"), dict) else {}
+    rl2 = red_lines.get("RL-2_transition_audio") if isinstance(red_lines.get("RL-2_transition_audio"), dict) else {}
+    rl3 = red_lines.get("RL-3_stray_opening_text") if isinstance(red_lines.get("RL-3_stray_opening_text"), dict) else {}
+
+    allow_shake = bool(prefs.get("allow_screen_shake", rl1.get("allow_screen_shake", False)))
+    allowed_cams = {
+        str(c).strip().lower() for c in (rl1.get("allowed_camera_motions") or ["static"])
+    }
+    allow_trans_audio = bool(prefs.get("allow_transition_audio", rl2.get("allow_transition_audio", False)))
+    allowed_sfx = {
+        str(s).strip().lower() for s in (rl2.get("allowed_sfx_tags") or ["", "none", "off"])
+    }
+    allow_stray_text = bool(prefs.get("allow_stray_opening_text", rl3.get("allow_stray_opening_text", False)))
+    raw_window = rl3.get("opening_scene_window", 3)
+    opening_window = raw_window if isinstance(raw_window, int) and raw_window > 0 else 3
+
+    # 1. Inspect 03_story_bible.json and optional render_config.json for forbidden overrides
+    config_sources = []
+    if isinstance(bible, dict):
+        config_sources.append(("03_story_bible.json", bible))
+        for sub_key in ("render_config", "preferences", "locked_preferences"):
+            if isinstance(bible.get(sub_key), dict):
+                config_sources.append((f"03_story_bible.json:{sub_key}", bible[sub_key]))
+    render_cfg_path = ep_dir / "render_config.json"
+    if render_cfg_path.is_file():
+        try:
+            rc_data = json.loads(render_cfg_path.read_text(encoding="utf-8"))
+            if isinstance(rc_data, dict):
+                config_sources.append(("render_config.json", rc_data))
+                for sub_key in ("render_config", "preferences", "locked_preferences"):
+                    if isinstance(rc_data.get(sub_key), dict):
+                        config_sources.append((f"render_config.json:{sub_key}", rc_data[sub_key]))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"render_config.json: invalid JSON ({exc})")
+
+    for src_label, cfg_obj in config_sources:
+        if not allow_shake:
+            for key in (
+                "allow_screen_shake",
+                "screen_shake",
+                "enable_ken_burns",
+                "ken_burns",
+                "enable_pacing_guard",
+                "pacing_guard",
+            ):
+                if cfg_obj.get(key) is True:
+                    errors.append(
+                        f"{src_label}: ep08+ RL-1 locked_preferences violation — '{key}=true' "
+                        "is disallowed while allow_screen_shake=false in config/locked_preferences.json"
+                    )
+        if not allow_trans_audio:
+            for key in (
+                "allow_transition_audio",
+                "transition_audio",
+                "enable_sfx",
+                "transition_sfx",
+            ):
+                if cfg_obj.get(key) is True:
+                    errors.append(
+                        f"{src_label}: ep08+ RL-2 locked_preferences violation — '{key}=true' "
+                        "is disallowed while allow_transition_audio=false in config/locked_preferences.json"
+                    )
+            raw_ev = cfg_obj.get("sfx_events")
+            if isinstance(raw_ev, (list, str)) and len(raw_ev) > 0:
+                errors.append(
+                    f"{src_label}: ep08+ RL-2 locked_preferences violation — non-empty 'sfx_events' "
+                    "is disallowed while allow_transition_audio=false in config/locked_preferences.json"
+                )
+        if not allow_stray_text:
+            for key in (
+                "allow_stray_opening_text",
+                "stray_opening_text",
+                "opening_title_card",
+                "opening_text_overlay",
+            ):
+                if cfg_obj.get(key) is True:
+                    errors.append(
+                        f"{src_label}: ep08+ RL-3 locked_preferences violation — '{key}=true' "
+                        "is disallowed while allow_stray_opening_text=false in config/locked_preferences.json"
+                    )
+
+    # 2. Per-scene RL-1, RL-2, RL-3 checks across 04_scenes.csv
+    for s_num, row, _has_mc, v_type in rows:
+        cam = (row.get("camera_motion") or "static").strip().lower()
+        sfx_tag = (row.get("sfx_tag") or "").strip().lower()
+        v_prompt = row.get("visual_prompt", "")
+        narr = row.get("narration_part", "")
+        audio_cue = sanitize_text(str(row.get("audio_cue") or ""))
+
+        if not allow_shake:
+            if cam not in allowed_cams:
+                errors.append(
+                    f"Scene {s_num}: ep08+ RL-1 locked_preferences violation — camera_motion '{cam}' "
+                    f"is disallowed while allow_screen_shake=false in config/locked_preferences.json "
+                    f"(allowed: {sorted(allowed_cams)})"
+                )
+            vp_no_neg = EP08_SHAKE_NEGATION_RE.sub(" ", v_prompt)
+            m_shake = EP08_SHAKE_CUE_RE.search(vp_no_neg)
+            if m_shake:
+                errors.append(
+                    f"Scene {s_num}: ep08+ RL-1 locked_preferences violation — shake/wobble cue "
+                    f"'{m_shake.group(0)}' in visual_prompt (0 screen shake locked in config/locked_preferences.json)"
+                )
+
+        if not allow_trans_audio:
+            if sfx_tag not in allowed_sfx:
+                errors.append(
+                    f"Scene {s_num}: ep08+ RL-2 locked_preferences violation — sfx_tag '{sfx_tag}' "
+                    f"is disallowed while allow_transition_audio=false in config/locked_preferences.json "
+                    f"(allowed: {sorted(allowed_sfx)})"
+                )
+            if audio_cue:
+                cue_no_neg = EP08_SFX_NEGATION_RE.sub(" ", audio_cue)
+                m_sfx = EP08_TRANSITION_AUDIO_CUE_RE.search(cue_no_neg)
+                if m_sfx:
+                    errors.append(
+                        f"Scene {s_num}: ep08+ RL-2 locked_preferences violation — transition audio cue "
+                        f"'{m_sfx.group(0)}' in audio_cue (0 transition audio locked in config/locked_preferences.json)"
+                    )
+
+        if not allow_stray_text and s_num <= opening_window:
+            if v_type in STATIC_VISUAL_TYPES:
+                vp_txt_clean = EP08_TEXT_NEGATION_RE.sub(" ", v_prompt)
+                m_txt = EP08_STRAY_OPENING_TEXT_RE.search(vp_txt_clean)
+                if m_txt:
+                    errors.append(
+                        f"Scene {s_num}: ep08+ RL-3 locked_preferences violation — stray opening text cue "
+                        f"'{m_txt.group(0)}' in opening static visual_prompt "
+                        "(allow_stray_opening_text=false in config/locked_preferences.json)"
+                    )
+            if s_num == 1:
+                m_pref = EP08_STRAY_NARR_PREFIX_RE.search(narr)
+                if m_pref:
+                    errors.append(
+                        f"Scene 1: ep08+ RL-3 locked_preferences violation — stray opening title prefix "
+                        f"'{m_pref.group(0).strip()}' in narration_part"
+                    )
+
+    # 3. Inspect motion/*.html for screen-shake / wobble keyframes or helpers (RL-1)
+    if not allow_shake:
+        motion_dir = ep_dir / "motion"
+        if motion_dir.exists():
+            for html_path in sorted(motion_dir.glob("*.html")):
+                try:
+                    html_text = html_path.read_text(encoding="utf-8")
+                except OSError:
+                    continue
+                m_mshake = EP08_MOTION_SHAKE_RE.search(html_text)
+                if m_mshake:
+                    errors.append(
+                        f"Motion HTML ({html_path.name}): ep08+ RL-1 locked_preferences violation — "
+                        f"shake/wobble animation token '{m_mshake.group(0)}' detected "
+                        "(0 screen shake locked in config/locked_preferences.json)"
+                    )
+
 
 
 def load_v2_motion_constraints():
@@ -3085,6 +3359,9 @@ def main():
 
     errors, warnings, rows = [], [], []
     fatal_csv_errors = False
+    locked_prefs = load_locked_preferences(warnings)
+    locked_min_ep = parse_locked_min_episode(locked_prefs)
+    strict_ep08 = bool(not legacy_mode and (ep_num is None or ep_num >= locked_min_ep))
     global_cast = load_global_cast(warnings)
     global_blueprints = load_global_blueprints(warnings)
 
@@ -3312,13 +3589,25 @@ def main():
         validate_facts_bank(errors)
         validate_ep06_outro_cliches(rows, errors)
         validate_ep06_ftc_disclosure(ep_dir, errors)
+    rl_map = locked_prefs.get("red_lines") if isinstance(locked_prefs.get("red_lines"), dict) else {}
+    rl5_cfg = rl_map.get("RL-5_english_level") if isinstance(rl_map.get("RL-5_english_level"), dict) else {}
     if strict_ep07:
         validate_ep07_density_and_repetition(story_text, errors)
         validate_ep07_tts_currency(story_text, rows, errors)
         validate_ep07_percentage_equations(story_text, ep_dir, errors)
         validate_ep07_motion_bar_charts(ep_dir, errors)
-        validate_ep07_no_assumed_viewer_dollars(ep_dir, story_text, rows, errors)
-        validate_ep07_b1_plain_english(story_text, rows, errors)
+        if (not strict_ep08) or (not bool(locked_prefs.get("allow_arbitrary_dollar_figures", False))):
+            validate_ep07_no_assumed_viewer_dollars(ep_dir, story_text, rows, errors)
+        if (not strict_ep08) or str(locked_prefs.get("target_english_level", "B1")).strip().upper() == "B1":
+            validate_ep07_b1_plain_english(
+                story_text,
+                rows,
+                errors,
+                max_words_per_sentence=rl5_cfg.get("max_words_per_sentence") if strict_ep08 else None,
+                max_commas_per_sentence=rl5_cfg.get("max_commas_per_sentence") if strict_ep08 else None,
+            )
+    if strict_ep08:
+        validate_ep08_locked_preferences(ep_dir, bible, rows, locked_prefs, errors)
 
     v2_motion_scenes = set()
     if ep_has_v2:
@@ -3525,6 +3814,7 @@ def main():
     flow_batch_label = "STRICT (ep04+ standalone 16:9)" if require_flow_batch else "SKIPPED (ep01-03 / legacy)"
     ep06_label = "STRICT (ep06+)" if strict_ep06 else "SKIPPED (ep01-05 / legacy)"
     ep07_label = "STRICT (ep07+)" if strict_ep07 else "SKIPPED (ep01-06 / legacy)"
+    ep08_label = f"STRICT (ep{locked_min_ep:02d}+)" if strict_ep08 else f"SKIPPED (ep01-{locked_min_ep - 1:02d} / legacy)"
     write_label = "CHECK-ONLY (read-only)" if check_only else ("SKIPPED (fatal CSV errors)" if fatal_csv_errors else "WRITE")
     named_sheet_count = 1 + len(iter_secondary_characters(bible))
     if named_sheet_count > 1:
@@ -3543,7 +3833,7 @@ def main():
         f"=== VALIDATION REPORT ({ep_dir.name}) | Mode: {write_label} | Intro Gate: {mode_label} | "
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} | "
         f"Flow Batch Gate: {flow_batch_label} | EP06+ Cast/BG/Skin Gate: {ep06_label} | "
-        f"EP07+ Density/Repetition Gate: {ep07_label} ==="
+        f"EP07+ Density/Repetition Gate: {ep07_label} | EP08+ Locked Prefs Gate: {ep08_label} ==="
     )
     if single_scene_mode:
         action_verb = "checked" if (check_only or fatal_csv_errors) else "generated"

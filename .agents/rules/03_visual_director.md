@@ -26,8 +26,8 @@ Column rules:
 - `visual_prompt`: Concrete composition + foreground/background details matching `lighting`, **zero text/labels**, zero forbidden anachronisms.
 - `pause_ms`: `0` on normal cuts; `400` ONLY on major chapter transitions and final punchline.
 - `tts_rate`: `+6%` default, `+9%` fast momentum beats, `+2%` big reveal/question.
-- `sfx_tag`: `none` default — transition SFX (`pop`, `whoosh`, `chime`, `tick`, `smash_cut`) are **OFF by default** in `render_episode.py` (`--enable-sfx` opt-in only); empty/`none`/`off` allowed and never penalized.
-- `camera_motion`: `static` default — render static `16:9` illustrations **rock-steady at `1920x1080`** with **zero `zoompan`/Ken Burns wobble** (`render_episode.py` defaults to steady static framing); drive visual energy via crisp `1.5–3.9s` cuts and `motion/*.html`.
+- `sfx_tag`: `none` default — transition SFX (`pop`, `whoosh`, `chime`, `tick`, `smash_cut`) are **OFF by default** in `render_episode.py` and **hard-locked `false` for `ep08+`** via `@config/locked_preferences.json` (`RL-2`); empty/`none`/`off` allowed and never penalized.
+- `camera_motion`: `static` default — render static `16:9` illustrations **rock-steady at `1920x1080`** with **zero `zoompan`/Ken Burns/screen-shake wobble** (**hard-locked `false` for `ep08+`** via `@config/locked_preferences.json` `RL-1`, alongside `RL-3` zero stray opening text); drive visual energy via crisp `1.5–3.9s` cuts and `motion/*.html`.
 
 ### Pacing, 80/20 Visual Polish & `0:00–0:30` Intro Mastery (16:9)
 - **Scene 1 Thumbnail Mirror (`0:00–0:05`):** Mirror `00_packaging_lock.json` (`thumb_primary_subject`, `thumb_key_prop`, `thumb_color_palette`, layout, directional lighting) so muted viewers validate the click in `100ms–1s`. Depict the concrete object/anomaly in narration without spoiling the core mystery in Frame 1 (blur, silhouette, or crop the secret).
@@ -75,6 +75,7 @@ Run `python3 scripts/validate_build.py episodes/<ep>` to validate `03_story_bibl
 - **`visual_type` (`scene`/`grid`/`motion`):** Mark **~15–25%** of scenes as `motion` (front-loaded in `0:00–2:00`) ONLY for data cards, comparisons, progress bars, 3-step flows, or takeaway rules — **NEVER** for `@CHAR_REF` or character acting.
 - **Minimalist `v2` Editorial Paper Spec (`ep08+` Default):**
   - **Schema & Generator:** Set `schema_version=v2` with `motion_archetype`, `hero_stat`, `label_short`, and `accent` (`crimson`/`emerald`/`cobalt`/`amber`) in `04_scenes.csv`, and generate `episodes/<ep>/motion/motion_{N:03d}.html` via `python3 scripts/generate_motion_v2.py --episode episodes/<ep>` consuming `config/motion_tokens.json`.
+  - **Pre-Render Gallery Check (`ep08+`):** Run `python3 scripts/generate_motion_v2.py --preview-gallery /tmp/motion_v2_gallery.html` and visually verify all 5 archetypes before full `ep08+` rendering.
   - **Editorial Paper Aesthetic (Vox / The Economist):** `#F7F5F0` paper canvas, `#FFFFFF` card surface, `#E5E0D8` hairline borders, `#141414` / `#57534E` inks, offline-safe system sans stack with `tabular-nums`, `cubic-bezier(0.22, 1, 0.36, 1)` easing, `90ms` stagger, zero `linear` motion, `3%` inline SVG paper grain, and **`>= 40%` enforced whitespace** on `1920x1080`.
   - **5 Locked Archetypes ONLY:**
     1. `stat_hero` — 1 dominant number (`hero_stat`) + 3–6 word `label_short`.

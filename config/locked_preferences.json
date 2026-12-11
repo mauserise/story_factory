@@ -1,0 +1,52 @@
+{
+  "schema_version": "v1",
+  "applies_from_episode": "ep08",
+  "allow_screen_shake": false,
+  "allow_transition_audio": false,
+  "allow_stray_opening_text": false,
+  "allow_arbitrary_dollar_figures": false,
+  "target_english_level": "B1",
+  "red_lines": {
+    "RL-1_screen_shake": {
+      "allow_screen_shake": false,
+      "allow_ken_burns": false,
+      "allow_pacing_guard": false,
+      "allowed_camera_motions": ["static"],
+      "forbidden_effects": [
+        "screen_shake",
+        "camera_shake",
+        "shake",
+        "jitter",
+        "wobble",
+        "ken_burns",
+        "zoompan",
+        "static_punch",
+        "pacing_guard"
+      ],
+      "rule": "0 screen shake: render static 16:9 scenes rock-steady at 1920x1080 with zero shake, jitter, wobble, zoompan, or punch-in."
+    },
+    "RL-2_transition_audio": {
+      "allow_transition_audio": false,
+      "allow_sfx": false,
+      "allowed_sfx_tags": ["", "none", "off"],
+      "rule": "0 transition audio: no swoosh, whoosh, pop, chime, or transition SFX between scenes."
+    },
+    "RL-3_stray_opening_text": {
+      "allow_stray_opening_text": false,
+      "opening_scene_window": 3,
+      "rule": "No stray opening text: zero unwanted title cards, logo bumpers, captions, or overlay text artifacts at episode start."
+    },
+    "RL-4_arbitrary_dollar_figures": {
+      "allow_arbitrary_dollar_figures": false,
+      "rule": "No arbitrary/fabricated dollar figures: never assume viewer personal losses; ground currency strictly in concrete examples or real published studies."
+    },
+    "RL-5_english_level": {
+      "target_english_level": "B1",
+      "max_grade_level": 5,
+      "target_words_per_sentence": [6, 14],
+      "max_words_per_sentence": 17,
+      "max_commas_per_sentence": 2,
+      "rule": "B1-level simple English: short, clear Subject-Verb-Object sentences with accessible everyday vocabulary and zero unexplained C1/C2 jargon."
+    }
+  }
+}
