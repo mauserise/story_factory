@@ -60,14 +60,20 @@ Compress these psychological levers strictly inside the `15–30s` (`~35–70` w
   - **HARD BAN** on subscribe pitches, notification-bell asks, or channel-growth pauses in the intro (`0:00–0:30`) AND anywhere in the mid-roll body.
   - **Permitted Exception (End-Only):** ONE brief, natural 1-line subscribe CTA is allowed **ONLY at the very end**, immediately after the final Ending Twist / Payoff — zero bloated outro, zero farewell, zero dead air.
 
-## 4. Body Architecture ("BUT / THEREFORE" + Multi-Quest + 80/20)
-- **Causal Flow & Conflict-Before-Fact:** Every beat MUST connect via causal tension (**BUT** or **THEREFORE**); open each quest with human friction/conflict BEFORE introducing data or mechanics (BAN dry info-dumps and linear `"and then..."` chains).
-- **5-Point Body Limit:** Max **5 core talking points** directly answering the hook's premise. BAN cramming 8–15 fragmented subtopics into one episode.
-- **Multi-Quest Retention & 60–90s Pattern Interrupts:** Structure the body as sequential mini-quests:
-  `[Mini-Problem] -> [Friction/Attempt] -> [Intermediate Payoff] -> [Escalated Next Quest]`
-  Deliver a tactical, intellectual, or narrative pattern interrupt/shift every **60–90 seconds (~150–225 words)**, concrete usable real-world takeaways, plus a visible progress mechanism synced to `motion/*.html`.
-- **80/20 Front-Loaded Pacing:** Concentrate 80% of narrative energy, dense value cues, and visualizable beats in **0:00–2:00** (primary drop-off zone). Deliver an early tactical win/proof before `2:00`.
-- **Open Loops:** Every closed mini-loop MUST immediately open the next loop until the final payoff.
+## 4. 6-Block 10-Minute Blueprint & Body Architecture (`ep07+` Hard Lock)
+Every `ep07+` 9–10 minute episode (~1,415 words) MUST follow this exact 6-block pacing grid:
+- **Block 1 — Hook & Stakes (`00:00–00:35`, ~85 words):** Immediate stakes + Open Loop (compressing Section 3A–3C levers). Do NOT spoil all 3 fixes upfront.
+- **Block 2 — Fast Problem (`00:35–01:30`, ~135 words):** 1 sharp everyday example + exact math stated **ONCE**.
+- **Block 3 — Why It Happens (`01:30–03:15`, ~250 words):** 2 distinct psychological/behavioral mechanisms (brain bias + industry design). Zero recap of Block 2.
+- **Block 4 — Experiment-Backed Proof (`03:15–07:00`, ~540 words):** **Minimum 3 distinct, real-world experiments/studies/company cases** (e.g., lab experiment -> corporate/real-world case -> counter-intuitive third study; ~180 words each). Every 90–120s MUST introduce a genuinely new fact/mechanism.
+- **Block 5 — Actionable Fix (`07:00–09:15`, ~325 words):** 3 concrete, distinct rules applied to **fresh everyday scenarios** (NEVER replay Block 2's example).
+- **Block 6 — Final Twist & Tight Outro (`09:15–09:50`, ~80 words, `<= 10s` outro):** 1 new paradigm-shifting twist + `<= 6s` bridge to next video.
+- **Hard Law — Say-It-Once (Zero Repetition):** Any specific example, prop, or dollar-math equation may only be explained in **ONE** block. Re-explaining or looping back to the same math/story in later blocks is strictly forbidden.
+
+### Causal Flow, Multi-Quest & 80/20 Rules
+- **Causal Flow & Conflict-Before-Fact:** Connect every beat via **BUT / THEREFORE** tension; open each beat with human friction BEFORE data (BAN dry info-dumps and linear `"and then..."` chains).
+- **5-Point Limit & Pattern Interrupts:** Max **5 core talking points**; trigger a tactical, intellectual, or narrative shift every **60–90s (~150–225 words)** synced to a visible progress mechanism in `motion/*.html`.
+- **80/20 Front-Loading & Open Loops:** Concentrate 80% of energy and an early tactical win before `2:00`; every closed mini-loop immediately opens the next loop until the final payoff.
 
 ## 5. Ending Twist, Payoff & Retention-Safe Outro (`<= 10s` Hard Cap)
 - **Mandatory Ending Twist / Payoff:** Every long-form episode MUST close with the locked payoff PLUS a clear twist, reframe, or unexpected synthesis that elevates the opening premise (never fizzle out on a flat summary).

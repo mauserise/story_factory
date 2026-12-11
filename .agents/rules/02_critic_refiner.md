@@ -32,15 +32,20 @@ Audit strictly from Tier 1 down. Failure at an upper tier halts approval immedia
 - [ ] **DOAC Intro Compression & Guardrails:** Intro compressed to `<= 30s` (`~35–70` words; `<= 45s` only for complex investigations), deploys `>= 3` DOAC levers, balances dread with a Dread->Agency control lever before Quest 1, attacks habits/systems (never insults viewer), uses zero fake countdowns, backs Spiky POV with proof, and explicitly closes every Unexpected Visual Hook (`pending_visual_callback`) and Mid-Sentence Guillotine (`guillotine_open_loop`)?
 - [ ] **Interest & Practicality Gate (~9 min / 1,250–1,450 words):** Zero dry info-dumps; every quest uses **conflict-before-fact** storytelling, delivers **real-world usable takeaways** the viewer can apply immediately, and triggers a clear **pattern interrupt every 60–90 seconds (~150–225 words)** (flag any boring/lecture-y line `CUT_OR_UPGRADE`)?
 - [ ] **Body Flow:** Strict `BUT / THEREFORE` progression (zero `"and then"`), `<=5` core points, 80/20 front-loaded in `0:00–2:00`, and visible progress mechanism?
+- [ ] **High-Density Blueprint, 4-Fact Minimum & Say-It-Once (`ep07+`):** Follows the 6-Block 10-Minute Blueprint (`01_writer_hook.md`), contains **>= 4 distinct verified facts/experiments/cases** (1 primary mechanism + >= 3 supporting studies/real-world cases), explains the opening example/dollar math in **ONE** section only (never replayed in later blocks), and introduces a genuinely new mechanism, study, or actionable rule inside every 120-second stretch?
 - [ ] **Ending Twist/Payoff & Retention-Safe Outro (`<= 10s`):** Closes with a clear **Ending Twist / Payoff**, enforces a **hard ban** on intro (`0:00–0:30`) and mid-roll subscribe pauses, caps total outro at **`<= 10s`** (`<= 6s` utility/binge bridge straight into the live End Screen; max 1 brief end-only subscribe line), bans wrap-up clichés (`"in conclusion"`, `"to summarize"`, `"thanks for watching"`), and leaves zero trailing dead air?
 
 ### 3. Immediate Auto-Fail & Hard Penalty Caps (STRICT)
 Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`):
-- **Cap at 60/100 (AUTO-FAIL — Intro Mastery, DOAC & CTA Ban Gate):**
+- **Cap at 60/100 (AUTO-FAIL — Intro Mastery, DOAC, CTA Ban & `ep07+` High-Density/Zero-Repetition Gate):**
   - Missing `0:00–0:05` Verbal Title Mirror (Sentence 1 fails to confirm `locked_title` / `expectation_contract`), OR missing/vague `0:05–0:20` Input Bias proof (e.g., `"studies show"` without concrete scale, dataset size, dollar figure, or real mechanism), OR fabricated fake budget/unverifiable claim.
   - Hook safety guardrail breach: insulting the viewer instead of the habit, artificial countdown/fake stakes on an educational explainer, unbacked Spiky POV clickbait, unclosed Visual Hook (`"Cat in a Wig"` betrayal), or unclosed Mid-Sentence Guillotine (`guillotine_open_loop` never completed in Quest 2/3).
   - DOAC / intro / CTA breach: intro exceeds hard length cap (`>30s` / `>70` words standard; `>45s` complex investigation), uses `<3` DOAC levers, places **ANY subscribe/channel-growth pitch in `0:00–0:30` or mid-roll**, or ends the intro on pure doom/helplessness with zero Dread->Agency control lever.
   - Fails the Script Stress Test (unclear in noisy environments or fails 7-year-old attention filter with unresolved `CUT_OR_UPGRADE` lecture lines).
+  - **High-Density & Zero-Repetition Breach (`ep07+` — STRICT AUTO-FAIL `<= 60`):**
+    1. A 9–10 min script contains fewer than **4 distinct verified facts/experiments/cases**, OR
+    2. The opening example/math is re-explained in more than 1 section (repetition bloat violating Say-It-Once), OR
+    3. Any 120-second stretch lacks a genuinely new mechanism, study, or actionable rule.
 - **Cap at 65/100 (AUTO-FAIL):**
   - Off-niche topic, broad un-narrowed macro trend, or unvalidated concept failing Outlier/Dumb-Obvious Gate.
   - Packaging contract breach per `06_youtube_packager.md` (Thumbnail text duplicates Title wording, exceeds `0–3` words, or packaging created retroactively after scripting).
