@@ -1,0 +1,28 @@
+{
+  "episode_id": "ep07_decoy_menu_trap",
+  "fact_id": "decoy-effect-medium-size",
+  "locked_title": "Why Medium Sizes Trick You Into Losing $156 a Year",
+  "thumbnail_text": "FAKE CHOICE",
+  "thumb_primary_subject": "Clothed stick figure in cobalt-blue sweater recoiling wide-eyed on the left foreground while gesturing toward a glowing amber-gold medium cup beside a towering crimson large cup pulling dollar bills out of a wallet on the right",
+  "thumb_color_palette": "Cobalt blue (#2563EB), bright amber gold (#F59E0B), and crimson red (#EF4444) under crisp spotlight rim lighting against muted cool slate-gray",
+  "thumb_key_prop": "Glowing amber-gold medium decoy cup with a crimson spotlight pushing buyers toward a towering large cup",
+  "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that overpriced medium sizes quietly trick everyday shoppers into losing $156 a year on unneeded upgrades, without spoiling the fixes upfront.",
+  "exceed_mechanism": "Within 0:05-0:20, cite Dan Ariely's 2008 MIT Sloan Economist experiment where one fake tier flipped 84% of smart buyers into paying $125, backed by custom 2D SVG math animations.",
+  "variant_packages": [
+    {
+      "variant": "A",
+      "title": "Why Medium Sizes Trick You Into Losing $156 a Year",
+      "thumbnail_text": "FAKE CHOICE"
+    },
+    {
+      "variant": "B",
+      "title": "The Medium Size Trap Quietly Costing You $156",
+      "thumbnail_text": "50¢ BAIT"
+    },
+    {
+      "variant": "C",
+      "title": "Why Coffee Shops Price Medium at $7 (And Large $7.50)",
+      "thumbnail_text": "DECOY TRICK"
+    }
+  ]
+}
