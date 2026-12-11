@@ -1,10 +1,12 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
+import html
 import json
 import re
 import sys
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 EXPLAINER_SFX = {
     "none", "pop", "whoosh", "click", "chime", "thud", "impact_hit",
@@ -103,6 +105,60 @@ EP07_NGRAM_TOKEN_RE = re.compile(
     r"\$\d+(?:,\d{3})*(?:\.\d+)?|\d+(?:[,\.]\d+)*%?|[a-z]+(?:'[a-z]+)?"
 )
 EP07_DOLLAR_TOKEN_RE = re.compile(r"\$\d+(?:,\d{3})*(?:\.\d+)?")
+EP07_RAW_ONE_CENT_RE = re.compile(r"(?<![\w$])\$0\.01(?!\d)")
+EP07_ADJECTIVAL_DOLLAR_RE = re.compile(
+    r"(?<![\w$])(\$\d+(?:,\d{3})*(?:\.\d+)?)\s+([A-Za-z][A-Za-z'-]*)"
+)
+EP07_TTS_SAFE_POST_CURRENCY_WORDS = {
+    "a", "an", "the",
+    "in", "on", "for", "per", "to", "from", "of", "at", "by", "with", "without", "into", "onto",
+    "out", "off", "over", "under", "above", "below", "between", "through", "across", "around",
+    "before", "after", "during", "until", "since", "near", "against", "toward", "towards", "about",
+    "as", "than", "like", "versus", "vs", "and", "or", "nor", "but", "yet", "so", "because",
+    "while", "when", "where", "if", "unless", "though", "although", "that", "which", "who", "whose",
+    "more", "less", "extra", "fewer", "away", "back", "down", "up", "left", "right", "only", "just",
+    "alone", "total", "net", "gross", "pure", "flat", "straight", "each", "every", "apiece",
+    "monthly", "weekly", "daily", "yearly", "annually", "today", "tonight", "tomorrow", "yesterday",
+    "now", "then", "again", "already", "still", "here", "there", "instead", "overall", "plus",
+    "minus", "times", "worth", "short", "richer", "poorer", "higher", "lower", "cheaper", "faster",
+    "sooner", "later", "cash",
+    "hundred", "thousand", "million", "billion", "trillion",
+    "is", "are", "was", "were", "be", "been", "being", "feels", "feel", "felt", "sounds", "sound",
+    "looks", "look", "seems", "seem", "means", "mean", "equals", "equal", "costs", "cost", "buys",
+    "buy", "pays", "pay", "saves", "save", "goes", "go", "went", "gets", "get", "got", "turns",
+    "turn", "becomes", "become", "makes", "make", "takes", "take", "gives", "give", "adds", "add",
+    "drops", "drop", "stays", "stay", "sits", "sit", "grows", "grow", "drains", "drain", "burns",
+    "burn", "leaves", "leave", "does", "do", "did", "has", "have", "had", "can", "could", "will",
+    "would", "shall", "should", "may", "might", "must", "can't", "won't", "doesn't", "didn't",
+    "isn't", "aren't", "wasn't", "weren't",
+    "lost", "saved", "spent", "owed", "paid", "wasted", "burned", "earned", "kept", "gone", "missing",
+    "you", "your", "we", "our", "they", "their", "he", "his", "she", "her", "it", "its", "i", "my",
+}
+EP07_PCT_EQUATION_RE = re.compile(
+    r"\$(\d+(?:,\d{3})*(?:\.\d+)?)"
+    r"(?:\s+(?!and\b|or\b)[A-Za-z][A-Za-z0-9._-]{0,12}){0,2}"
+    r"\s*([+\-])\s*"
+    r"(?:(\d+(?:\.\d+)?)\s*%?\s*(?:-|to)\s*(\d+(?:\.\d+)?)\s*%|(\d+(?:\.\d+)?)\s*%)"
+    r"\s*=\s*\$(\d+(?:,\d{3})*(?:\.\d+)?)",
+    re.IGNORECASE,
+)
+EP07_PCT_ARITHMETIC_TOL = 0.02
+EP07_BAR_MIN_GAP_PX = 16.0
+EP07_BAR_ID_RE = re.compile(r"^(?:b|bar|col|column)[_-]?\d+$", re.IGNORECASE)
+EP07_PCT_TOKEN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*%")
+EP07_SVG_BLOCK_RE = re.compile(r"<svg\b[^>]*>.*?</svg>", re.IGNORECASE | re.DOTALL)
+EP07_SCRIPT_BLOCK_RE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.IGNORECASE | re.DOTALL)
+EP07_STYLE_OR_SCRIPT_RE = re.compile(r"<(?:script|style)\b[^>]*>.*?</(?:script|style)>", re.IGNORECASE | re.DOTALL)
+EP07_HTML_TAG_RE = re.compile(r"<[^>]+>")
+EP07_JS_GET_ELEM_RE = re.compile(
+    r"\b(\w+)\s*=\s*document\.getElementById\(\s*['\"]([^'\"]+)['\"]\s*\)"
+)
+EP07_JS_MAX_MULT_RE = re.compile(
+    r"\b(\w+)\s*=\s*(\d+(?:\.\d+)?)\s*\*\s*[A-Za-z_]\w*"
+)
+EP07_JS_SET_ATTR_RE = re.compile(
+    r"(\w+)\.setAttribute\(\s*['\"](height|y)['\"]\s*,\s*([^\n;]+)\)"
+)
 PACKAGING_MAX_THUMBNAIL_WORDS = 3
 PACKAGING_STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "did", "do", "does",
@@ -1854,6 +1910,386 @@ def validate_ep07_density_and_repetition(story_text: str, errors: list) -> None:
                 )
 
 
+def _format_tts_currency_suggestion(amount: str, noun: str) -> str:
+    raw = amount.lstrip("$")
+    if raw in {"0", "0.00"}:
+        return f"zero-dollar {noun}"
+    return f"{raw}-dollar {noun}"
+
+
+def validate_ep07_tts_currency(story_text: str, rows: list, errors: list) -> None:
+    """Flag ep07+ TTS-hostile adjectival currency ('$18 mug', '$0 banner') and raw '$0.01' in narration."""
+    seen_hits = set()
+
+    def _scan(text: str, label: str, dedupe_against_seen: bool = False) -> None:
+        cleaned = sanitize_text(text)
+        if not cleaned:
+            return
+        if EP07_RAW_ONE_CENT_RE.search(cleaned):
+            hit_key = ("one_cent", "$0.01")
+            if not (dedupe_against_seen and hit_key in seen_hits):
+                seen_hits.add(hit_key)
+                errors.append(
+                    f"{label}: ep07+ TTS currency violation — raw '$0.01' detected "
+                    "(TTS reads 'zero dollars and one cents'; rewrite as 'one cent')"
+                )
+        for match in EP07_ADJECTIVAL_DOLLAR_RE.finditer(cleaned):
+            amount = match.group(1)
+            next_word = match.group(2)
+            norm_word = next_word.strip("'-").lower()
+            if not norm_word or norm_word in EP07_TTS_SAFE_POST_CURRENCY_WORDS:
+                continue
+            hit_key = ("adj", f"{amount.lower()} {norm_word}")
+            if dedupe_against_seen and hit_key in seen_hits:
+                continue
+            seen_hits.add(hit_key)
+            suggestion = _format_tts_currency_suggestion(amount, next_word)
+            errors.append(
+                f"{label}: ep07+ TTS currency violation — adjectival currency '{amount} {next_word}' "
+                f"before noun (rewrite as TTS-safe phrasing like '{suggestion}')"
+            )
+
+    for s_num, row, _has_mc, _v_type in rows:
+        _scan(row.get("narration_part", ""), f"Scene {s_num}", dedupe_against_seen=False)
+    _scan(story_text, "02_story_final.md", dedupe_against_seen=bool(rows))
+
+
+def validate_ep07_percentage_equations(story_text: str, ep_dir: Path, errors: list) -> None:
+    """Verify explicit '$X +/- Y% = $Z' and '$X +/- Y%-W% = $Z' equations in 02_story_final.md and motion/*.html."""
+
+    def _check_text(raw_text: str, source_label: str) -> None:
+        cleaned = sanitize_text(html.unescape(raw_text))
+        if not cleaned:
+            return
+        for m in EP07_PCT_EQUATION_RE.finditer(cleaned):
+            base = float(m.group(1).replace(",", ""))
+            op = m.group(2)
+            if m.group(5) is not None:
+                p_lo = p_hi = float(m.group(5))
+            else:
+                p1, p2 = float(m.group(3)), float(m.group(4))
+                p_lo, p_hi = min(p1, p2), max(p1, p2)
+            actual = float(m.group(6).replace(",", ""))
+            if op == "+":
+                exp_lo = base * (1.0 + p_lo / 100.0)
+                exp_hi = base * (1.0 + p_hi / 100.0)
+            else:
+                exp_lo = base * (1.0 - p_hi / 100.0)
+                exp_hi = base * (1.0 - p_lo / 100.0)
+            min_ok = exp_lo * (1.0 - EP07_PCT_ARITHMETIC_TOL)
+            max_ok = exp_hi * (1.0 + EP07_PCT_ARITHMETIC_TOL)
+            if actual < min_ok or actual > max_ok:
+                exp_desc = f"${exp_lo:.2f}" if p_lo == p_hi else f"${exp_lo:.2f}-${exp_hi:.2f}"
+                errors.append(
+                    f"{source_label}: ep07+ percentage arithmetic error — '{m.group(0)}' is invalid "
+                    f"(expected {exp_desc} within ±2% tolerance, got ${actual:g})"
+                )
+
+    _check_text(story_text, "02_story_final.md")
+
+    motion_dir = ep_dir / "motion"
+    if motion_dir.exists():
+        for html_path in sorted(motion_dir.glob("*.html")):
+            try:
+                raw_html = html_path.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            visible = EP07_STYLE_OR_SCRIPT_RE.sub(" ", raw_html)
+            visible = EP07_HTML_TAG_RE.sub(" ", visible)
+            _check_text(visible, f"Motion HTML ({html_path.name})")
+
+
+def _svg_safe_float(raw, default=None):
+    if raw is None:
+        return default
+    cleaned = str(raw).strip().lower()
+    if cleaned.endswith("px"):
+        cleaned = cleaned[:-2].strip()
+    try:
+        return float(cleaned)
+    except ValueError:
+        return default
+
+
+def _svg_local_tag(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1].lower() if isinstance(tag, str) else ""
+
+
+def _eval_js_final_value(expr: str, js_max_vars: dict):
+    """Safely evaluate simple final-frame (p=1.0) numeric SVG animation expressions without eval()."""
+    cleaned = expr.strip()
+    cleaned = re.sub(r"\.toFixed\([^)]*\)", "", cleaned).strip()
+    while cleaned.startswith("(") and cleaned.endswith(")"):
+        inner = cleaned[1:-1].strip()
+        if inner.count("(") == inner.count(")"):
+            cleaned = inner
+        else:
+            break
+
+    lerp_m = re.match(r"lerp\(\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*,", cleaned)
+    if lerp_m:
+        return float(lerp_m.group(2))
+
+    if cleaned in js_max_vars:
+        return js_max_vars[cleaned]
+
+    mult_m = re.match(r"^([+-]?\d+(?:\.\d+)?)\s*\*\s*[A-Za-z_]\w*$", cleaned)
+    if mult_m:
+        return float(mult_m.group(1))
+
+    # Linear sum/difference of numeric literals and known JS max-height variables (e.g. "210 - h2 - 24")
+    tokens = re.findall(r"[+-]?|\d+(?:\.\d+)?|[A-Za-z_]\w*", cleaned)
+    tokens = [t for t in tokens if t]
+    if not tokens:
+        return None
+    total = 0.0
+    sign = 1.0
+    parsed_any = False
+    for tok in tokens:
+        if tok == "+":
+            sign = 1.0
+            continue
+        if tok == "-":
+            sign = -1.0
+            continue
+        if tok in js_max_vars:
+            total += sign * js_max_vars[tok]
+            sign = 1.0
+            parsed_any = True
+        else:
+            try:
+                total += sign * float(tok)
+                sign = 1.0
+                parsed_any = True
+            except ValueError:
+                return None
+    return total if parsed_any else None
+
+
+def _parse_svg_js_final_attrs(html_text: str) -> tuple:
+    """Extract final-frame (p=1.0) JS-animated 'height' and 'y' values keyed by SVG element id."""
+    script_text = "\n".join(EP07_SCRIPT_BLOCK_RE.findall(html_text))
+    if not script_text:
+        return {}, {}
+    var_to_id = {m.group(1): m.group(2) for m in EP07_JS_GET_ELEM_RE.finditer(script_text)}
+    js_max_vars = {m.group(1): float(m.group(2)) for m in EP07_JS_MAX_MULT_RE.finditer(script_text)}
+    anim_height = {}
+    anim_y = {}
+    for m in EP07_JS_SET_ATTR_RE.finditer(script_text):
+        var_name, attr_name, expr = m.group(1), m.group(2), m.group(3)
+        elem_id = var_to_id.get(var_name, var_name)
+        val = _eval_js_final_value(expr, js_max_vars)
+        if val is None:
+            continue
+        if attr_name == "height":
+            anim_height[elem_id] = val
+        elif attr_name == "y":
+            anim_y[elem_id] = val
+    return anim_height, anim_y
+
+
+def validate_ep07_motion_bar_charts(ep_dir: Path, errors: list) -> None:
+    """Validate ep07+ motion/*.html SVG <rect> bar charts for labels, >=16px header clearance, and bar order."""
+    motion_dir = ep_dir / "motion"
+    if not motion_dir.exists():
+        return
+
+    for html_path in sorted(motion_dir.glob("*.html")):
+        try:
+            html_text = html_path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        svg_match = EP07_SVG_BLOCK_RE.search(html_text)
+        if not svg_match:
+            continue
+        try:
+            svg_root = ET.fromstring(svg_match.group(0))
+        except ET.ParseError:
+            continue
+
+        anim_height, anim_y = _parse_svg_js_final_attrs(html_text)
+
+        containers = [svg_root] + [el for el in svg_root.iter() if _svg_local_tag(el.tag) == "g"]
+        for container in containers:
+            direct_rects = [ch for ch in list(container) if _svg_local_tag(ch.tag) == "rect"]
+            if len(direct_rects) < 2:
+                continue
+
+            parsed_rects = []
+            for r in direct_rects:
+                rid = (r.attrib.get("id") or "").strip()
+                x = _svg_safe_float(r.attrib.get("x"))
+                y = _svg_safe_float(r.attrib.get("y"))
+                w = _svg_safe_float(r.attrib.get("width"))
+                h = _svg_safe_float(r.attrib.get("height"))
+                if x is None or y is None or w is None or h is None:
+                    continue
+                fill = (r.attrib.get("fill") or "").strip().lower()
+                if fill.startswith("url(") or w >= 600 or h >= 500:
+                    continue
+                baseline = y + h
+                final_h = anim_height.get(rid, h) if rid else h
+                final_top_y = anim_y.get(rid, baseline - final_h) if rid else (baseline - final_h)
+                parsed_rects.append({
+                    "id": rid,
+                    "label_id": rid or f"x={x:g}",
+                    "x": x,
+                    "y": y,
+                    "w": w,
+                    "h": h,
+                    "baseline": baseline,
+                    "final_h": final_h,
+                    "final_top_y": final_top_y,
+                })
+
+            id_bars = [r for r in parsed_rects if r["id"] and EP07_BAR_ID_RE.match(r["id"])]
+            if len(id_bars) >= 2:
+                bars = sorted(id_bars, key=lambda b: b["x"])
+            else:
+                # Geometric fallback: >=2 vertical bars sharing a common bottom baseline
+                candidate_bars = [r for r in parsed_rects if 10.0 <= r["w"] <= 400.0]
+                by_base = defaultdict(list)
+                for r in candidate_bars:
+                    by_base[round(r["baseline"] / 2.0) * 2.0].append(r)
+                bars = []
+                for group_rects in by_base.values():
+                    distinct_x = {round(r["x"], 1) for r in group_rects}
+                    if len(distinct_x) >= 2 and any(r["final_h"] >= 30.0 for r in group_rects):
+                        bars = sorted(group_rects, key=lambda b: b["x"])
+                        break
+
+            if len(bars) < 2:
+                continue
+
+            direct_texts = []
+            for ch in list(container):
+                if _svg_local_tag(ch.tag) != "text":
+                    continue
+                txt = sanitize_text("".join(ch.itertext()))
+                if not txt:
+                    continue
+                tid = (ch.attrib.get("id") or "").strip()
+                tx = _svg_safe_float(ch.attrib.get("x"), 0.0)
+                ty = anim_y.get(tid, _svg_safe_float(ch.attrib.get("y"), 0.0)) if tid else _svg_safe_float(ch.attrib.get("y"), 0.0)
+                fs = _svg_safe_float(ch.attrib.get("font-size"), 36.0)
+                direct_texts.append({
+                    "id": tid,
+                    "txt": txt,
+                    "tx": tx,
+                    "ty": ty,
+                    "fs": fs,
+                    "is_animated": bool(tid and tid in anim_y),
+                })
+
+            if not direct_texts:
+                errors.append(
+                    f"Motion SVG ({html_path.name}): ep07+ bar chart has {len(bars)} <rect> bars "
+                    "but zero <text> labels"
+                )
+                continue
+
+            min_bar_x = min(b["x"] for b in bars)
+            max_bar_right = max(b["x"] + b["w"] for b in bars)
+            mid_x = (min_bar_x + max_bar_right) / 2.0
+            min_baseline = min(b["baseline"] for b in bars)
+
+            headers = []
+            bar_aligned = {idx: [] for idx in range(len(bars))}
+            for t in direct_texts:
+                tid_low = t["id"].lower()
+                is_explicit_val = bool(
+                    t["is_animated"]
+                    or re.match(r"^(?:t|v|val|lbl|label)[_-]?\d+$", tid_low)
+                )
+                is_explicit_hdr = bool(re.match(r"^(?:title|header|heading)", tid_low))
+                matched_bars = [
+                    idx for idx, b in enumerate(bars)
+                    if (b["x"] - 40.0) <= t["tx"] <= (b["x"] + b["w"] + 40.0)
+                ]
+                if is_explicit_hdr:
+                    headers.append(t)
+                elif not matched_bars and t["ty"] < min_baseline - 20.0:
+                    headers.append(t)
+                elif matched_bars:
+                    best_idx = min(
+                        matched_bars,
+                        key=lambda idx: abs(t["tx"] - (bars[idx]["x"] + bars[idx]["w"] / 2.0)),
+                    )
+                    bar_aligned[best_idx].append((t, is_explicit_val))
+
+            # If a 3+ bar chart centers its header over the middle bar, promote the topmost non-animated text
+            if not headers:
+                centered_candidates = []
+                for idx, items in bar_aligned.items():
+                    above_items = [(t, is_val) for t, is_val in items if t["ty"] < min_baseline]
+                    if len(above_items) >= 2:
+                        non_val = [t for t, is_val in above_items if not is_val and abs(t["tx"] - mid_x) <= 90.0]
+                        if non_val:
+                            top_hdr = min(non_val, key=lambda t: t["ty"])
+                            centered_candidates.append((idx, top_hdr))
+                for idx, top_hdr in centered_candidates:
+                    headers.append(top_hdr)
+                    bar_aligned[idx] = [(t, is_val) for t, is_val in bar_aligned[idx] if t is not top_hdr]
+
+            missing_label_bars = [
+                bars[idx]["label_id"] for idx in range(len(bars)) if not bar_aligned[idx]
+            ]
+            if missing_label_bars:
+                errors.append(
+                    f"Motion SVG ({html_path.name}): ep07+ bar chart is missing <text> labels "
+                    f"for bar(s) {missing_label_bars}"
+                )
+
+            header_y = max(h["ty"] for h in headers) if headers else None
+            for idx, b in enumerate(bars):
+                if header_y is not None and b["final_h"] > 0 and b["final_top_y"] < header_y + EP07_BAR_MIN_GAP_PX:
+                    errors.append(
+                        f"Motion SVG ({html_path.name}): ep07+ bar chart bar '{b['label_id']}' top "
+                        f"(y={b['final_top_y']:.1f}) overlaps or leaves <16px gap below header (y={header_y:.1f})"
+                    )
+                for lbl, _is_val in bar_aligned[idx]:
+                    if lbl["ty"] <= b["baseline"]:
+                        lbl_top = lbl["ty"] - 0.75 * lbl["fs"]
+                        if header_y is not None:
+                            if lbl["ty"] <= header_y:
+                                errors.append(
+                                    f"Motion SVG ({html_path.name}): ep07+ bar chart inverted y-coordinate — "
+                                    f"value label '{lbl['txt']}' (y={lbl['ty']:.1f}) sits above/on header (y={header_y:.1f})"
+                                )
+                            elif lbl_top < header_y + EP07_BAR_MIN_GAP_PX:
+                                errors.append(
+                                    f"Motion SVG ({html_path.name}): ep07+ bar chart vertical overlap — "
+                                    f"value label '{lbl['txt']}' (top y={lbl_top:.1f}, baseline y={lbl['ty']:.1f}) "
+                                    f"leaves <16px gap below header (y={header_y:.1f})"
+                                )
+                        if b["final_h"] > 0 and (b["final_top_y"] - EP07_BAR_MIN_GAP_PX) < lbl["ty"] <= (b["final_top_y"] + 12.0):
+                            errors.append(
+                                f"Motion SVG ({html_path.name}): ep07+ bar chart label collision — "
+                                f"value label '{lbl['txt']}' (y={lbl['ty']:.1f}) leaves <16px gap above "
+                                f"bar '{b['label_id']}' top (y={b['final_top_y']:.1f})"
+                            )
+
+            for h in headers:
+                header_pcts = [float(p) for p in EP07_PCT_TOKEN_RE.findall(h["txt"])]
+                if len(header_pcts) != len(bars):
+                    continue
+                bar_pcts = []
+                for idx in range(len(bars)):
+                    found_pct = None
+                    for lbl, _is_val in bar_aligned[idx]:
+                        pm = EP07_PCT_TOKEN_RE.search(lbl["txt"])
+                        if pm:
+                            found_pct = float(pm.group(1))
+                            break
+                    if found_pct is not None:
+                        bar_pcts.append(found_pct)
+                if len(bar_pcts) == len(bars) and sorted(header_pcts) == sorted(bar_pcts) and header_pcts != bar_pcts:
+                    errors.append(
+                        f"Motion SVG ({html_path.name}): ep07+ bar chart left-to-right order mismatch — "
+                        f"header lists {header_pcts}% but bars left-to-right display {bar_pcts}%"
+                    )
+
+
 def validate_motion_files(ep_dir: Path, rows: list, record_issue) -> None:
     """Validate motion/motion_NNN.html existence, window.renderFrame export, and zero external CDN links."""
     motion_dir = ep_dir / "motion"
@@ -2496,6 +2932,9 @@ def main():
         validate_ep06_ftc_disclosure(ep_dir, errors)
     if strict_ep07:
         validate_ep07_density_and_repetition(story_text, errors)
+        validate_ep07_tts_currency(story_text, rows, errors)
+        validate_ep07_percentage_equations(story_text, ep_dir, errors)
+        validate_ep07_motion_bar_charts(ep_dir, errors)
 
     record_motion_issue = errors.append if single_scene_mode else warnings.append
     validate_motion_files(ep_dir, rows, record_motion_issue)
