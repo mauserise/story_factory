@@ -39,9 +39,28 @@ CONCRETE = re.compile(r"(?<![\w$])[$£€]?\d[\d,.]*(\s?(%|k\b|m\b|x\b|h\b|(seco
 SPELLED = re.compile(r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
                      r"seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|"
                      r"million|billion|half|dozen)\b", re.I)
+CONCRETE_ANCHORS = {
+    "menu", "menus", "medium", "mediums", "middle", "large", "small", "size", "sizes",
+    "coffee", "cup", "cups", "price", "prices", "pricing", "store", "stores", "shop", "shops",
+    "wallet", "bill", "bills", "receipt", "receipts", "checkout", "cart", "shipping",
+    "subscription", "subscriptions", "plan", "plans", "tier", "tiers", "column", "columns",
+    "decoy", "decoys", "trap", "traps", "trick", "tricks", "phone", "lunch", "grocery",
+    "paycheck", "bank", "card", "credit", "debit", "button", "sign", "shelf", "upgrade",
+    "upgrades", "option", "options", "choice", "choices", "restaurant", "cafe", "theater",
+}
+ASSUMED_VIEWER_DOLLAR_RE = re.compile(
+    r"\b(?:you(?:'re|\s+are|\s+actually|\s+quietly|\s+silently)?\s+(?:lose|losing|spend|spending|waste|wasting|pay|paying|bleed|bleeding|burn|burning)"
+    r"|(?:losing|lose|costing|costs?|draining|drains?|wasting|wastes?)\s+(?:you\s+)?)"
+    r"\$\d[\d,.]*",
+    re.I,
+)
 YOU = re.compile(r"\b(you|your|you're|youre|yourself)\b", re.I)
-STAKE = re.compile(r"\b(lose|lost|wasting|waste|quit|fail|broke|cost|risk|before|stop|never|die|dying|dead)\b", re.I)
-CURIOSITY = re.compile(r"\b(why|how|what|which|until|before|but|nobody|almost|except|reason|actually)\b", re.I)
+STAKE = re.compile(
+    r"\b(lose|lost|wasting|waste|quit|fail|broke|cost|costs|costing|risk|before|stop|never|die|dying|dead|"
+    r"overpay|overpaying|pay|paying|spend|spending|drain|draining|trick|tricks|tricked|trap|traps|trapped|extra|more)\b",
+    re.I,
+)
+CURIOSITY = re.compile(r"\b(why|how|what|which|until|before|but|nobody|almost|except|reason|actually|secretly|quietly)\b", re.I)
 
 def words(t): return re.findall(r"[^\W_]+(?:['’.%][^\W_]+)*%?|[$£€]\d[\d,.]*", t.lower())
 
@@ -49,9 +68,12 @@ def specificity(t):
     w = words(t)
     if not w: return 0
     nums = len(CONCRETE.findall(t)) + len(SPELLED.findall(t))
+    anchors = sum(1 for x in set(w) if x in CONCRETE_ANCHORS)
     vague = sum(1 for x in w if x in VAGUE)
     filler = sum(1 for x in w if x in FILLER)
-    s = 34 + nums * 22 - vague * 16 - filler * 5
+    assumed_penalty = 28 if ASSUMED_VIEWER_DOLLAR_RE.search(t) else 0
+    # Concrete everyday objects/mechanisms earn full specificity without requiring random dollar figures
+    s = 42 + min(3, anchors) * 16 + nums * 14 - vague * 16 - filler * 5 - assumed_penalty
     # proper nouns that are not sentence-initial read as named things
     s += min(18, 6 * sum(1 for x in t.split()[1:] if x[:1].isupper()))
     return max(0, min(100, s))
@@ -63,7 +85,9 @@ def address(t):
 
 def stakes(t):
     n = len(STAKE.findall(t))
-    return max(0, min(100, 22 + n * 26 + (14 if CONCRETE.search(t) or SPELLED.search(t) else 0)))
+    w = set(words(t))
+    has_concrete = bool(CONCRETE.search(t) or SPELLED.search(t) or (w & CONCRETE_ANCHORS))
+    return max(0, min(100, 24 + n * 24 + (14 if has_concrete else 0)))
 
 def curiosity(t):
     n = len(CURIOSITY.findall(t))
@@ -107,13 +131,15 @@ def report(t, parts, verdict, name, hits):
         print(f"    {k:<12} {v:3d}  {'#' * (v // 5)}")
     print(f"    {'VERDICT':<12} {verdict:3d}  {band(verdict)}")
     print(f"    formula      {name}" + (f"  ({hits} pattern{'s' if hits != 1 else ''} matched)" if hits else "  (no formula matched - that is usually a summary, not a hook)"))
+    if ASSUMED_VIEWER_DOLLAR_RE.search(t):
+        print("    warning      assumed-money - avoid guessing the viewer's personal dollar loss; state generally that they pay more")
     low = min(parts, key=parts.get)
     print(f"    weakest      {low} - {FIX[low]}")
 
 FIX = {
- "SPECIFICITY": "swap one adjective for a number, a name or a date",
+ "SPECIFICITY": "name a concrete everyday object, store, or mechanism (never invent a personal viewer dollar loss)",
  "ADDRESS": "say 'you' in the first six words",
- "STAKES": "name what it costs them to keep doing it the current way",
+ "STAKES": "name what it makes them overpay, waste, or miss",
  "CURIOSITY": "cut the half of the sentence that answers itself",
  "BREVITY": "9 to 24 words. Read it out loud and stop where you run out of breath",
 }

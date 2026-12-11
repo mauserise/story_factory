@@ -1,7 +1,7 @@
 {
   "episode_id": "ep07_decoy_menu_trap",
   "fact_id": "decoy-effect-medium-size",
-  "title": "EP07: Why Medium Sizes Trick You Into Losing $156 a Year",
+  "title": "EP07: Why Medium Sizes Make You Pay More",
   "era": "Modern Everyday Money Psychology Explainer (corner coffee shop, Duke university lecture hall, corporate pricing war room, MIT Sloan classroom, Williams-Sonoma kitchenware showroom, Yale and Cornell retail test aisles, sunlit office desk, fast-casual lunch cafe, and modern electronics showroom)",
   "total_scenes": 158,
   "style_lock": "Clean bright 2D minimalist explainer illustration, stick figures with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), thick uniform crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO muddy dark palettes, NO photorealistic heavy shadows.",
@@ -113,18 +113,18 @@
   "guillotine_open_loop": {
     "cut_scene": 9,
     "resolved_scene": 43,
-    "unresolved_line": "The trick behind every overpriced middle option is.",
-    "resolution_line": "The trick behind every overpriced middle option is Asymmetric Dominance."
+    "unresolved_line": "The hidden trick behind every pricey middle size is.",
+    "resolution_line": "The hidden trick behind every pricey middle size is the decoy effect."
   },
   "audio_design": {
-    "intro_clean_boundary": "0:00-0:20 (Scenes 1-6): Voice-first intelligibility; zero music bed; crisp dry narration + surgical punctuation SFX only.",
-    "post_intro_bgm": "Post-0:20 (Scenes 8-158): Light, non-competing upbeat minimalist explainer BGM ducked -22 dB beneath narration, with 0.3s BGM silence drops before major reveals and twists (Scenes 9, 42, 95, 150).",
+    "intro_clean_boundary": "0:00-0:20 (Scenes 1-6): Voice-first intelligibility; zero music bed; zero transition SFX by default.",
+    "post_intro_bgm": "Post-0:20 (Scenes 8-158): Light, non-competing upbeat minimalist explainer BGM ducked -24 to -28 dB beneath narration, with 0.3s BGM silence drops before major reveals and twists (Scenes 9, 42, 95, 150) and zero transition SFX by default.",
     "pre_tts_phonetic_gate": {
       "verified_terms": [
         "MIT (em-eye-tee; standard university initialism)",
         "Duke University (standard English)",
         "Joel Huber, John Payne, Christopher Puto (clean English researcher names)",
-        "Asymmetric Dominance (ay-sim-MET-rik DOM-uh-nunts; clear academic term)",
+        "decoy effect (plain B1 English term)",
         "Dan Ariely (dan ar-ee-EL-ee; well-known author pronunciation)",
         "The Economist (standard English publication)",
         "Williams-Sonoma (WIL-yumz suh-NO-muh; standard retail brand)",
@@ -134,8 +134,6 @@
         "Sam, Claire, Doctor Grant, Victor, Ben, Hannah, Leo (locked Global Cast)"
       ],
       "verified_numbers": [
-        "$156",
-        "7-dollar",
         "2008",
         "84%",
         "$125",
@@ -144,6 +142,7 @@
         "$7.00",
         "$7.50",
         "$3.00",
+        "$156",
         "$780",
         "1982",
         "153",
@@ -191,18 +190,17 @@
         "$50",
         "74",
         "799-dollar",
-        "$200",
-        "$288"
+        "$200"
       ]
     }
   },
   "packaging": {
-    "title": "Why Medium Sizes Trick You Into Losing $156 a Year",
+    "title": "Why Medium Sizes Make You Pay More",
     "thumbnail_text": "FAKE CHOICE",
     "thumb_primary_subject": "Clothed stick figure in cobalt-blue sweater recoiling wide-eyed on the left foreground while gesturing toward a glowing amber-gold medium cup beside a towering crimson large cup pulling dollar bills out of a wallet on the right",
     "thumb_color_palette": "Cobalt blue (#2563EB), bright amber gold (#F59E0B), and crimson red (#EF4444) under crisp spotlight rim lighting against muted cool slate-gray",
     "thumb_key_prop": "Glowing amber-gold medium decoy cup with a crimson spotlight pushing buyers toward a towering large cup",
-    "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that overpriced medium sizes quietly trick everyday shoppers into losing $156 a year on unneeded upgrades, without spoiling the fixes upfront.",
+    "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that overpriced medium sizes quietly make everyday shoppers pay more for unneeded upgrades, without assuming personal annual dollar totals or spoiling the fixes upfront.",
     "exceed_mechanism": "Within 0:05-0:20, cite Dan Ariely's 2008 MIT Sloan Economist experiment where one fake tier flipped 84% of smart buyers into paying $125, backed by custom 2D SVG math animations."
   },
   "lighting_timeline": [

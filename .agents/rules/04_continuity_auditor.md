@@ -21,7 +21,7 @@ Run ALL 4 audits below after visuals and TTS exist and BEFORE final video render
 - Review `04_scenes.csv` storyboard sequence and `motion/*.html` completely muted (`0%` volume):
   - **Scene 1 Silent Mirror (`0:00–0:05`):** Premise readable silently in `<1s`, mirroring Thumbnail subject, key prop, palette, and directional lighting mood without spoiling the core mystery.
   - **Intro Pacing & Active Poses (`0:00–0:20`):** Visual stimulus changes every `1.5–2.5s`, active Show-Don't-Tell stick-figure motion (ZERO passive standing/lecturing stick figures), and ZERO `0:00` logo/brand bumpers.
-  - **Global Static Hold Ban:** Confirm ZERO static holds **`>= 4.0s`** anywhere in the episode (split, add `camera_motion`, or convert to `motion/*.html`).
+  - **Global Static Hold Ban:** Confirm ZERO static holds **`>= 4.0s`** anywhere in the episode (split scene or convert to `motion/*.html`; keep static scenes rock-steady at `1920x1080` with zero `zoompan`/Ken Burns wobble).
 
 ### (b) 100% Script-to-Screen Number & Text Sync
 - Cross-check every number, dollar amount, percentage, date, Progress Counter milestone, and chart label inside `motion/*.html` against `04_scenes.csv` `narration_part` — require **100% verbatim match**.

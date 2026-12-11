@@ -2,9 +2,9 @@
 
 ## Variant A — Split Contrast / Visual Conflict
 
-- **Target Title:** `Why Medium Sizes Trick You Into Losing $156 a Year`
+- **Target Title:** `Why Medium Sizes Make You Pay More`
 - **Thumbnail Text:** `FAKE CHOICE`
-- **Title Synergy:** Contrasts the glowing amber medium bait cup and towering crimson large cup pulling cash from a wallet against the title's hidden `$156` annual leak without repeating a single title word.
+- **Title Synergy:** Contrasts the glowing amber medium bait cup and towering crimson large cup pulling cash from a wallet against the title's everyday overpayment trap without repeating a single title word.
 - **Engagement Prediction:** High-contrast cobalt, amber, and crimson silhouettes plus wide-eyed recoil trigger instant mobile `320px` scroll-stop curiosity and everyday menu recognition.
 
 ```text
@@ -15,9 +15,9 @@
 
 ## Variant B — Extreme Emotion + Single Mystery Object
 
-- **Target Title:** `The Medium Size Trap Quietly Costing You $156`
+- **Target Title:** `The Medium Size Trap That Makes You Overpay`
 - **Thumbnail Text:** `50¢ BAIT`
-- **Title Synergy:** Pairs raw facial disbelief and the glowing `50¢ BAIT` amber cup with the title's `$156` hidden cost to sharpen the curiosity gap immediately.
+- **Title Synergy:** Pairs raw facial disbelief and the glowing `50¢ BAIT` amber cup with the title's overpayment trap to sharpen the curiosity gap immediately.
 - **Engagement Prediction:** Tight close-up wide-eyed shock paired with a single luminous amber decoy cup stops autopilot scrolling on mobile feeds.
 
 ```text

@@ -9,7 +9,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 EXPLAINER_SFX = {
-    "none", "pop", "whoosh", "click", "chime", "thud", "impact_hit",
+    "none", "off", "pop", "whoosh", "click", "chime", "thud", "impact_hit",
     "paper_flip", "pen_scribble", "stamp", "clock_tick", "glitch",
     "record_scratch", "tension_riser", "cash_register", "heartbeat",
 }
@@ -159,6 +159,120 @@ EP07_JS_MAX_MULT_RE = re.compile(
 EP07_JS_SET_ATTR_RE = re.compile(
     r"(\w+)\.setAttribute\(\s*['\"](height|y)['\"]\s*,\s*([^\n;]+)\)"
 )
+EP07_ASSUMED_VIEWER_DOLLAR_RE = re.compile(
+    r"(?:"
+    r"\b(?:you(?:'re|\s+are|\s+actually|\s+quietly|\s+silently|\s+secretly|\s+easily)?\s+"
+    r"(?:lose|losing|lost|spend|spending|spent|waste|wasting|wasted|pay|paying|paid|"
+    r"bleed|bleeding|burn|burning|drop|dropping|blow|blowing))\s+"
+    r"(?:up\s+to\s+|over\s+|nearly\s+|around\s+|about\s+)?\$\d+(?:,\d{3})*(?:\.\d+)?"
+    r"|\b(?:losing|lose|loses|lost|costing|costs?|draining|drains?|wasting|wastes?|"
+    r"bleeding|bleeds?|burning|burns?|robbing|robs?)\s+"
+    r"(?:you|your\s+(?:wallet|paycheck|budget|account|pocket|bank|money))\s+"
+    r"(?:up\s+to\s+|over\s+|nearly\s+|around\s+|about\s+)?\$\d+(?:,\d{3})*(?:\.\d+)?"
+    r"|\b(?:trick|tricks|tricking|push|pushes|pushing|force|forces|forcing|make|makes|making|"
+    r"get|gets|getting)\s+you\s+(?:into\s+|to\s+)?"
+    r"(?:losing|lose|spending|spend|paying|pay|wasting|waste)\s+"
+    r"(?:up\s+to\s+|over\s+|nearly\s+|around\s+|about\s+)?\$\d+(?:,\d{3})*(?:\.\d+)?"
+    r")",
+    re.IGNORECASE,
+)
+EP07_RECURRING_LOSS_DOLLAR_RE = re.compile(
+    r"\b(?:losing|lose|loses|lost|draining|drains?|wasting|wastes?|"
+    r"bleeding|bleeds?|burning|burns?|spending|spends?|(?:costing|costs?)\s+(?:you|your\s+\w+))\s+"
+    r"(?:you\s+|your\s+\w+\s+)?"
+    r"(?:up\s+to\s+|over\s+|nearly\s+|around\s+|about\s+)?\$\d+(?:,\d{3})*(?:\.\d+)?"
+    r"(?:\s+(?:a|per|every)\s+(?:year|month|week|day)|/yr|/year|/mo|/month|\s+(?:yearly|monthly|annually))",
+    re.IGNORECASE,
+)
+EP07_EXAMPLE_SUBJECT_RE = re.compile(
+    r"\b(?:sam|claire|victor|ben|hannah|leo|clara|grant|dealer|he|she|his|her|"
+    r"mit|duke|yale|cornell|economist|williams-sonoma|students?|buyers?|shoppers?)\b",
+    re.IGNORECASE,
+)
+EP07_OPENING_HOOK_SCENES = 6
+EP07_B1_MAX_WORDS_PER_SENTENCE = 17
+EP07_B1_MAX_COMMAS_PER_SENTENCE = 2
+EP07_NUMERIC_COMMA_RE = re.compile(r"(?<=\d),(?=\d{3}\b)")
+EP07_B1_BANNED_JARGON = (
+    "asymmetrically dominated",
+    "asymmetric dominance",
+    "hedonic adaptation",
+    "payment decoupling",
+    "hyperbolic discounting",
+    "cognitive dissonance",
+    "cognitive friction",
+    "choice architecture",
+    "status quo bias",
+    "salience bias",
+    "loss aversion bias",
+    "financial optimization",
+    "business model",
+    "ubiquitous",
+    "insidious",
+    "exacerbate",
+    "exacerbates",
+    "exacerbated",
+    "exacerbating",
+    "proliferation",
+    "counterintuitive",
+    "counterintuitively",
+    "tactile",
+    "placard",
+    "placards",
+    "replication",
+    "replications",
+    "inferior",
+    "dichotomy",
+    "paradigm",
+    "juxtaposition",
+    "ameliorate",
+    "mitigate",
+    "mitigates",
+    "mitigating",
+    "perpetuate",
+    "perpetuates",
+    "unprecedented",
+    "synergy",
+    "profitability",
+    "subconsciously",
+    "manifestation",
+    "empirical",
+    "empirically",
+    "phenomenon",
+    "phenomena",
+    "methodology",
+    "disproportionate",
+    "disproportionately",
+    "consequently",
+    "nevertheless",
+    "furthermore",
+    "notwithstanding",
+    "whereas",
+    "albeit",
+    "quintessential",
+    "pervasive",
+    "ramifications",
+    "predominantly",
+    "inconspicuous",
+    "superfluous",
+    "detrimental",
+    "lucrative",
+    "arbitrary",
+    "arbitrarily",
+    "inherently",
+    "susceptible",
+    "predisposed",
+    "discrepancy",
+    "commensurate",
+    "exorbitant",
+    "extravagant",
+    "frivolous",
+    "ostentatious",
+)
+EP07_B1_BANNED_JARGON_PATTERNS = [
+    (term, re.compile(rf"\b{re.escape(term)}\b", re.IGNORECASE))
+    for term in EP07_B1_BANNED_JARGON
+]
 PACKAGING_MAX_THUMBNAIL_WORDS = 3
 PACKAGING_STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "did", "do", "does",
@@ -2290,6 +2404,162 @@ def validate_ep07_motion_bar_charts(ep_dir: Path, errors: list) -> None:
                     )
 
 
+def validate_ep07_no_assumed_viewer_dollars(
+    ep_dir: Path,
+    story_text: str,
+    rows: list,
+    errors: list,
+) -> None:
+    """Ban ep07+ assumed/random personal viewer dollar losses in titles, hooks, and viewer-directed narration."""
+
+    def _check_title_or_hook(text: str, label: str) -> None:
+        cleaned = sanitize_text(text)
+        if not cleaned:
+            return
+        m = EP07_ASSUMED_VIEWER_DOLLAR_RE.search(cleaned) or EP07_RECURRING_LOSS_DOLLAR_RE.search(cleaned)
+        if m:
+            errors.append(
+                f"{label}: ep07+ assumed viewer dollar violation — '{m.group(0)}' "
+                "(do not guess how much money the viewer personally loses/spends; "
+                "state generally that you pay more and reserve dollar figures for concrete menu/study examples)"
+            )
+
+    # 1. Check 00_packaging_lock.json titles
+    lock_path = ep_dir / "00_packaging_lock.json"
+    if lock_path.exists():
+        try:
+            lock_data = json.loads(lock_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            lock_data = {}
+        if isinstance(lock_data, dict):
+            locked_title = str(lock_data.get("locked_title") or "")
+            if locked_title:
+                _check_title_or_hook(locked_title, "00_packaging_lock.json (locked_title)")
+            for idx, vp in enumerate(lock_data.get("variant_packages") or [], start=1):
+                if isinstance(vp, dict) and vp.get("title"):
+                    var_name = vp.get("variant") or str(idx)
+                    _check_title_or_hook(
+                        str(vp["title"]),
+                        f"00_packaging_lock.json (Variant {var_name} title)",
+                    )
+
+    # 2. Check youtube_upload_pack.md titles
+    for label, title, _thumb in parse_upload_pack_pairs(ep_dir / "youtube_upload_pack.md"):
+        _check_title_or_hook(title, label)
+
+    # 3. Check opening hook scenes (1..6) strictly, and all later scenes for viewer-targeted assumed losses
+    seen_hits = set()
+    for s_num, row, _has_mc, _v_type in rows:
+        narr = sanitize_text(row.get("narration_part", ""))
+        if not narr:
+            continue
+        if s_num <= EP07_OPENING_HOOK_SCENES:
+            m = EP07_ASSUMED_VIEWER_DOLLAR_RE.search(narr) or EP07_RECURRING_LOSS_DOLLAR_RE.search(narr)
+            if m:
+                seen_hits.add(m.group(0).lower())
+                errors.append(
+                    f"Scene {s_num}: ep07+ assumed viewer dollar violation in opening hook — '{m.group(0)}' "
+                    "(opening hook must not invent personal viewer dollar losses)"
+                )
+        else:
+            m_direct = EP07_ASSUMED_VIEWER_DOLLAR_RE.search(narr)
+            m_rec = EP07_RECURRING_LOSS_DOLLAR_RE.search(narr)
+            if m_direct:
+                seen_hits.add(m_direct.group(0).lower())
+                errors.append(
+                    f"Scene {s_num}: ep07+ assumed viewer dollar violation — '{m_direct.group(0)}' "
+                    "(do not claim how much the viewer personally loses/spends)"
+                )
+            elif m_rec and not EP07_EXAMPLE_SUBJECT_RE.search(narr):
+                seen_hits.add(m_rec.group(0).lower())
+                errors.append(
+                    f"Scene {s_num}: ep07+ assumed recurring dollar loss — '{m_rec.group(0)}' "
+                    "(use specific dollar totals only inside named concrete examples or real studies)"
+                )
+
+    # 4. Also scan 02_story_final.md directly (catches fixtures with story-only edits)
+    if story_text:
+        sentences = [sanitize_text(s) for s in EP07_SENTENCE_SPLIT_RE.split(story_text) if sanitize_text(s)]
+        for idx, sent in enumerate(sentences, start=1):
+            m_direct = EP07_ASSUMED_VIEWER_DOLLAR_RE.search(sent)
+            m_rec = EP07_RECURRING_LOSS_DOLLAR_RE.search(sent)
+            if m_direct and m_direct.group(0).lower() not in seen_hits:
+                seen_hits.add(m_direct.group(0).lower())
+                errors.append(
+                    f"02_story_final.md (Sentence {idx}): ep07+ assumed viewer dollar violation — '{m_direct.group(0)}'"
+                )
+            elif idx <= EP07_OPENING_HOOK_SCENES and m_rec and m_rec.group(0).lower() not in seen_hits:
+                seen_hits.add(m_rec.group(0).lower())
+                errors.append(
+                    f"02_story_final.md (Sentence {idx}): ep07+ assumed viewer dollar violation in hook — '{m_rec.group(0)}'"
+                )
+            elif m_rec and not EP07_EXAMPLE_SUBJECT_RE.search(sent) and m_rec.group(0).lower() not in seen_hits:
+                seen_hits.add(m_rec.group(0).lower())
+                errors.append(
+                    f"02_story_final.md (Sentence {idx}): ep07+ assumed recurring dollar loss — '{m_rec.group(0)}'"
+                )
+
+
+def validate_ep07_b1_plain_english(
+    story_text: str,
+    rows: list,
+    errors: list,
+) -> None:
+    """Enforce ep07+ Max CEFR B1 Plain-English Law (ban C1/C2 jargon and overly complex multi-clause sentences)."""
+    seen_jargon = set()
+
+    def _scan_sentence(text: str, label: str, dedupe: bool = False) -> None:
+        cleaned = sanitize_text(text)
+        if not cleaned:
+            return
+        for term, pat in EP07_B1_BANNED_JARGON_PATTERNS:
+            if pat.search(cleaned):
+                key = ("jargon", term)
+                if dedupe and key in seen_jargon:
+                    continue
+                seen_jargon.add(key)
+                errors.append(
+                    f"{label}: ep07+ CEFR B1 violation — banned C1/C2 jargon '{term}' "
+                    "(replace with simple, everyday B1 English words)"
+                )
+        if ";" in cleaned:
+            key = ("semi", cleaned.lower())
+            if not (dedupe and key in seen_jargon):
+                seen_jargon.add(key)
+                errors.append(
+                    f"{label}: ep07+ CEFR B1 sentence complexity violation — semicolon ';' detected "
+                    "(split into two short, simple B1 sentences)"
+                )
+        words = cleaned.split()
+        if len(words) > EP07_B1_MAX_WORDS_PER_SENTENCE:
+            key = ("len", cleaned.lower())
+            if not (dedupe and key in seen_jargon):
+                seen_jargon.add(key)
+                errors.append(
+                    f"{label}: ep07+ CEFR B1 sentence length violation — {len(words)} words "
+                    f"(max {EP07_B1_MAX_WORDS_PER_SENTENCE}; target 6-14 words per simple sentence)"
+                )
+        non_num_commas = EP07_NUMERIC_COMMA_RE.sub("", cleaned).count(",")
+        if non_num_commas > EP07_B1_MAX_COMMAS_PER_SENTENCE:
+            key = ("comma", cleaned.lower())
+            if not (dedupe and key in seen_jargon):
+                seen_jargon.add(key)
+                errors.append(
+                    f"{label}: ep07+ CEFR B1 clause complexity violation — {non_num_commas} commas in one sentence "
+                    "(break dense multi-clause sentence into short simple B1 sentences)"
+                )
+
+    for s_num, row, _has_mc, _v_type in rows:
+        _scan_sentence(row.get("narration_part", ""), f"Scene {s_num}", dedupe=False)
+
+    if story_text:
+        for idx, sent in enumerate(
+            [sanitize_text(s) for s in EP07_SENTENCE_SPLIT_RE.split(story_text) if sanitize_text(s)],
+            start=1,
+        ):
+            _scan_sentence(sent, f"02_story_final.md (Sentence {idx})", dedupe=bool(rows))
+
+
 def validate_motion_files(ep_dir: Path, rows: list, record_issue) -> None:
     """Validate motion/motion_NNN.html existence, window.renderFrame export, and zero external CDN links."""
     motion_dir = ep_dir / "motion"
@@ -2935,6 +3205,8 @@ def main():
         validate_ep07_tts_currency(story_text, rows, errors)
         validate_ep07_percentage_equations(story_text, ep_dir, errors)
         validate_ep07_motion_bar_charts(ep_dir, errors)
+        validate_ep07_no_assumed_viewer_dollars(ep_dir, story_text, rows, errors)
+        validate_ep07_b1_plain_english(story_text, rows, errors)
 
     record_motion_issue = errors.append if single_scene_mode else warnings.append
     validate_motion_files(ep_dir, rows, record_motion_issue)

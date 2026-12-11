@@ -26,9 +26,9 @@ Audit strictly from Tier 1 down. Failure at an upper tier halts approval immedia
 - [ ] **Transformation & Stepping Stone:** Solves 1 of the **4 Core Stepping Stone Problems** (`00_channel_strategy_filter.md`) and fits the channel promise + approved format (Case Study, Tool/System, or Myth-Busting)?
 - [ ] **Dumb Obvious & Outlier/POV:** Cold stranger knows What, Who, and Concrete Utility in 2s; backed by Outlier/demand signal with unique POV (not 1:1 copy or AI-average)?
 - [ ] **Packaging-First Contract:** `00_packaging_lock.json` locked BEFORE script and obeys `06_youtube_packager.md` Rules 1–4 (viewer language, `0–3` thumbnail words, zero Title/Thumbnail overlap)?
-- [ ] **0–5s Verbal Mirror & Concrete Input Bias:** Sentence 1 mirrors `locked_title` and `expectation_contract` immediately (click confirmation in `<=5s`), `0:05–0:20` (within `0:05–0:25`) delivers credible, fact-checked Input Bias proof (`exceed_mechanism`) with at least one concrete scale, dataset size, dollar figure, or real mechanism (ZERO vague `"studies show"` / `"research proves"` claims), and the core mystery is NOT spoiled before Scene 6?
+- [ ] **0–5s Verbal Mirror & Concrete Input Bias:** Sentence 1 mirrors `locked_title` and `expectation_contract` immediately (click confirmation in `<=5s`), `0:05–0:20` (within `0:05–0:25`) delivers credible, fact-checked Input Bias proof (`exceed_mechanism`) with a real named study, dataset size, or published study figure (ZERO vague `"studies show"` / `"research proves"` claims, ZERO assumed personal viewer dollar losses), and the core mystery is NOT spoiled before Scene 6?
 - [ ] **Personal Why (Long-Form Mandatory):** Opening (`0:00–0:20`) explicitly anchors personal, real-life stakes for the viewer (never dry textbook trivia)?
-- [ ] **Readability & Visualizability:** Strictly `<= Grade 5` level, zero corporate/abstract jargon, concrete visualizable objects/numbers/actions (zero dry lecture filler)?
+- [ ] **Max CEFR B1 Plain English & Zero Assumed Viewer Dollars (`ep07+`):** Strictly `<= Grade 5` / max CEFR B1 vocabulary, short simple SVO sentences (one clear idea per sentence), ZERO unexplained C1/C2 academic/corporate jargon (`asymmetrically dominated`, `hedonic adaptation`, `payment decoupling`, `hyperbolic discounting`, `cognitive dissonance`, `ubiquitous`, `insidious`, `exacerbate`, `proliferation`, `counterintuitive`), and ZERO assumed/random viewer dollar amounts (`"losing $156 a year"`, `"costs you $X a month"`, `"draining $X yearly"`) — dollar figures appear ONLY inside concrete examples or real named studies?
 - [ ] **DOAC Intro Compression & Guardrails:** Intro compressed to `<= 30s` (`~35–70` words; `<= 45s` only for complex investigations), deploys `>= 3` DOAC levers, balances dread with a Dread->Agency control lever before Quest 1, attacks habits/systems (never insults viewer), uses zero fake countdowns, backs Spiky POV with proof, and explicitly closes every Unexpected Visual Hook (`pending_visual_callback`) and Mid-Sentence Guillotine (`guillotine_open_loop`)?
 - [ ] **Interest & Practicality Gate (~9 min / 1,250–1,450 words):** Zero dry info-dumps; every quest uses **conflict-before-fact** storytelling, delivers **real-world usable takeaways** the viewer can apply immediately, and triggers a clear **pattern interrupt every 60–90 seconds (~150–225 words)** (flag any boring/lecture-y line `CUT_OR_UPGRADE`)?
 - [ ] **Body Flow:** Strict `BUT / THEREFORE` progression (zero `"and then"`), `<=5` core points, 80/20 front-loaded in `0:00–2:00`, and visible progress mechanism?
@@ -38,16 +38,18 @@ Audit strictly from Tier 1 down. Failure at an upper tier halts approval immedia
 
 ### 3. Immediate Auto-Fail & Hard Penalty Caps (STRICT)
 Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`):
-- **Cap at 60/100 (AUTO-FAIL — Intro Mastery, DOAC, CTA Ban & `ep07+` High-Density/Zero-Repetition Gate):**
-  - Missing `0:00–0:05` Verbal Title Mirror (Sentence 1 fails to confirm `locked_title` / `expectation_contract`), OR missing/vague `0:05–0:20` Input Bias proof (e.g., `"studies show"` without concrete scale, dataset size, dollar figure, or real mechanism), OR fabricated fake budget/unverifiable claim.
+- **Cap at 60/100 (AUTO-FAIL — Intro Mastery, DOAC, CTA Ban & `ep07+` Quality Gates):**
+  - Missing `0:00–0:05` Verbal Title Mirror (Sentence 1 fails to confirm `locked_title` / `expectation_contract`), OR missing/vague `0:05–0:20` Input Bias proof (e.g., `"studies show"` without a real named study, dataset size, or real mechanism), OR fabricated fake budget/unverifiable claim.
   - Hook safety guardrail breach: insulting the viewer instead of the habit, artificial countdown/fake stakes on an educational explainer, unbacked Spiky POV clickbait, unclosed Visual Hook (`"Cat in a Wig"` betrayal), or unclosed Mid-Sentence Guillotine (`guillotine_open_loop` never completed in Quest 2/3).
   - DOAC / intro / CTA breach: intro exceeds hard length cap (`>30s` / `>70` words standard; `>45s` complex investigation), uses `<3` DOAC levers, places **ANY subscribe/channel-growth pitch in `0:00–0:30` or mid-roll**, or ends the intro on pure doom/helplessness with zero Dread->Agency control lever.
   - Fails the Script Stress Test (unclear in noisy environments or fails 7-year-old attention filter with unresolved `CUT_OR_UPGRADE` lecture lines).
-  - **High-Density & Zero-Repetition Breach (`ep07+` — STRICT AUTO-FAIL `<= 60`):**
+  - **`ep07+` High-Density, No-Assumed-Money & B1 Plain-English Breach (STRICT AUTO-FAIL `<= 60`):**
     1. A 9–10 min script contains fewer than **4 distinct verified facts/experiments/cases**, OR
     2. The opening example/math is re-explained in more than 1 section (repetition bloat violating Say-It-Once), OR
     3. Any 120-second stretch lacks a genuinely new mechanism, study, or actionable rule, OR
-    4. Real published study attributed to a fictional cast member (`Doctor Grant` / `Dr. Grant`) OR any `%` markup/discount calculation fails arithmetic verification.
+    4. Real published study attributed to a fictional cast member (`Doctor Grant` / `Dr. Grant`) OR any `%` markup/discount calculation fails arithmetic verification, OR
+    5. Title, opening hook, or narration assumes/invents how much money the viewer personally loses or spends (`"losing $156 a year"`, `"costs you $X a month"`, `"draining $X yearly"`), OR
+    6. Narration contains unexplained C1/C2 academic/corporate jargon (`asymmetrically dominated`, `hedonic adaptation`, `exacerbate`, `ubiquitous`, etc.) or dense multi-clause sentences above CEFR B1.
 - **Cap at 65/100 (AUTO-FAIL):**
   - Off-niche topic, broad un-narrowed macro trend, or unvalidated concept failing Outlier/Dumb-Obvious Gate.
   - Packaging contract breach per `06_youtube_packager.md` (Thumbnail text duplicates Title wording, exceeds `0–3` words, or packaging created retroactively after scripting).
@@ -57,7 +59,7 @@ Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`
   - Core answer/secret revealed in narration before Scene 6, or missing **Personal Why** in `0:00–0:20`, or flat/predictable ending with no clear **Ending Twist / Payoff**.
   - Vague/confusing phrasing instead of a clear 70/30 Curiosity Gap, unfulfilled clickbait, or failing the `"How? / Why?"` mental trigger test on Scenes 1–5.
 - **Cap at 75/100 (AUTO-FAIL — Interest, Practicality & Clarity Gate):**
-  - Scenes 1–5 lack concrete anchors (no specific object, number, date, or sharp contrast), or reading level `> Grade 5` with abstract/corporate jargon.
+  - Scenes 1–5 lack concrete anchors (specific everyday object, situation, or sharp contrast — never assumed viewer dollar figures), or reading level exceeds CEFR B1 / Grade 5 with abstract/corporate jargon.
   - **Interest & Practicality breach:** dry info-dump without conflict-before-fact storytelling, missing usable real-world takeaways, a flat `>90s` (`>225` words) span with zero pattern interrupt/payoff, bloated pacing far outside the `~9 min` (`1,250–1,450` words) target, linear `"and then..."` chains, or `>5` unfocused talking points.
   - Factual error, invented history/physics, repeated beat, or dry textbook tone.
 - **Cap at 78/100 (AUTO-FAIL):**

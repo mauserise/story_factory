@@ -26,23 +26,23 @@ Column rules:
 - `visual_prompt`: Concrete composition + foreground/background details matching `lighting`, **zero text/labels**, zero forbidden anachronisms.
 - `pause_ms`: `0` on normal cuts; `400` ONLY on major chapter transitions and final punchline.
 - `tts_rate`: `+6%` default, `+9%` fast momentum beats, `+2%` big reveal/question.
-- `sfx_tag`: `none` default; use the Step 7 universal 2D explainer enum for UI/motion cues.
-- `camera_motion`: `static` default for crisp body cuts; actively use `zoom_in`, `static_punch`, `pan_lr`, or `pan_rl` during `0:00–2:00` and emphasis beats.
+- `sfx_tag`: `none` default — transition SFX (`pop`, `whoosh`, `chime`, `tick`, `smash_cut`) are **OFF by default** in `render_episode.py` (`--enable-sfx` opt-in only); empty/`none`/`off` allowed and never penalized.
+- `camera_motion`: `static` default — render static `16:9` illustrations **rock-steady at `1920x1080`** with **zero `zoompan`/Ken Burns wobble** (`render_episode.py` defaults to steady static framing); drive visual energy via crisp `1.5–3.9s` cuts and `motion/*.html`.
 
 ### Pacing, 80/20 Visual Polish & `0:00–0:30` Intro Mastery (16:9)
 - **Scene 1 Thumbnail Mirror (`0:00–0:05`):** Mirror `00_packaging_lock.json` (`thumb_primary_subject`, `thumb_key_prop`, `thumb_color_palette`, layout, directional lighting) so muted viewers validate the click in `100ms–1s`. Depict the concrete object/anomaly in narration without spoiling the core mystery in Frame 1 (blur, silhouette, or crop the secret).
 - **Cognitive Dissonance & Active Poses:** Pair hooks with sharp visual contrast (e.g., `"simple"` paired with a tangled lever maze). Use exaggerated micro-expressions and active physical motion — STRICTLY BAN passive standing/lecturing stick figures.
 - **Global `<4s` Static Hold Ban & 80/20 Targets:**
-  - **Hard Cap:** Static holds **`>= 4.0s` are STRICTLY BANNED** globally (split, micro-cut, add `camera_motion`, or convert to `motion/*.html`).
-  - **`0:00–0:20` (Hook):** Target **`1.5–2.5s`** visual changes via micro-beats, rapid `16:9` cuts, `zoom_in`/`static_punch`, or `$0` SVG `motion/*.html` (flag `>2.5s` intro scenes).
-  - **`0:20–2:00` (80/20 Zone):** Target **`2.5–3.5s` max**; front-load **~40–50%** of `motion/*.html` clips and dynamic camera moves here.
+  - **Hard Cap:** Static holds **`>= 4.0s` are STRICTLY BANNED** globally (split scene, shorten sentence, or convert to `motion/*.html` — keep static scenes rock-steady at `1920x1080` with zero `zoompan`/Ken Burns wobble).
+  - **`0:00–0:20` (Hook):** Target **`1.5–2.5s`** visual changes via crisp sentences, rapid `16:9` cuts, or `$0` SVG `motion/*.html` (flag `>2.5s` intro scenes).
+  - **`0:20–2:00` (80/20 Zone):** Target **`2.5–3.5s` max**; front-load **~40–50%** of `motion/*.html` clips here.
   - **`2:00–End` (Body):** Maintain **`2.5–3.9s`** cuts (strictly `<4.0s` static cap).
 - **Unexpected Visual Callback (`"Cat in a Wig"`):** Any surreal hook in Scenes 1–3 MUST set `pending_visual_callback: true` + `visual_callback_scene` in `03_story_bible.json` with an explicit visual + verbal payoff later.
 - **DOAC Visual Mechanics (`$0` 2D Stickman):**
   - **2-Stickman Skeptic Clash (`0:12–0:19`):** Frame `@CHAR_REF` opposite a skeptical stick figure to dramatize the viewer's objection and rebuttal.
   - **Tonal Whiplash Palette Shift:** Brief `2–3s` lighting/palette shift logged in `lighting_timeline` for emotional consequence beats.
   - **Blurred/Silhouetted Tease (`1.5–2.5s`):** Obscured `motion/*.html` or `16:9` tease scene signaling Input Bias without spoiling the answer.
-  - **Mid-Sentence Guillotine Cut (`0:20–0:27`):** `0.3s` hard cut (`pause_ms=0` + `impact_hit`/`glitch`/`record_scratch`) before Quest 1.
+  - **Mid-Sentence Guillotine Cut (`0:20–0:27`):** Crisp hard cut (`pause_ms=0`, zero mandatory transition SFX) before Quest 1.
 - **Brand Bumper & `$0` Tooling:** STRICTLY BAN any logo animation, watermark splash, or bumper at `0:00` (optional `>=0:20` micro-transition `<=1.5–2.0s` via `$0` HTML/SVG/FFmpeg only). STRICTLY BAN paid SaaS (`Placeit`, `VideoHive`) and heavy local editors (`DaVinci Resolve`, `After Effects`). *(If producing a 9:16 Short, keep focal points/captions inside `1080x1420 px` center safe zone.)*
 
 ## Step 3 — Locked Global Cast, `@CHAR_REF_BG` & Pure White Skin (`ep06+`)
@@ -86,8 +86,8 @@ Run `python3 scripts/validate_build.py episodes/<ep>` to validate `03_story_bibl
    - **Acronyms / Initialisms:** Verify spoken form (e.g., `A-P-R` vs. word acronym).
    - **Symbols / Units:** Ensure `$`, `%`, `°`, `x`, `/` read cleanly without awkward pauses.
    - **Numbers / Thousands:** Keep standard comma-formatted thousands (`5,000`, `$10,000`, `1,250,000`), years (`1929`), and decimals (`3.5%`) intact (zero `5.000` dot corruption) and 100% synced with `motion/*.html`.
-2. **Audio Layering Boundaries:**
-   - **`0:00–0:20` Clean Audio:** Voice-first — NO muddy music bed drowning the hook. Dry narration + surgical SFX only (optional minimal pulse `<= -28 dB`, outside vocal band).
-   - **Post-`0:20` BGM & SFX:** Light explainer BGM ducked **`-20 to -24 dB`** under narration; brief `0.2–0.5s` BGM silence drops before twists/payoffs; crisp UI/motion SFX on transitions, `motion/*.html` reveals, and Progress Counter ticks.
-3. **Universal 2D Explainer `sfx_tag` Enum** *(legacy survival tags accepted only for backward compatibility in `validate_build.py`)*:
-   `none, pop, whoosh, click, chime, thud, impact_hit, paper_flip, pen_scribble, stamp, clock_tick, glitch, record_scratch, tension_riser, cash_register, heartbeat`
+2. **Audio Layering Boundaries (Clean Voice-First / Zero Transition SFX Default):**
+   - **`0:00–0:20` Clean Audio:** Voice-first — dry mastered narration ONLY (zero music bed, zero transition SFX).
+   - **Post-`0:20` Soft BGM & Zero Transition SFX Default:** Light explainer BGM ducked **`-24 to -28 dB`** under narration with optional `0.2–0.5s` BGM silence drops before twists. Transition SFX (`pop`, `whoosh`, `chime`, `tick`, `smash_cut`) are **OFF by default** in `render_episode.py` (`--enable-sfx` opt-in only) and are NEVER required or penalized when empty/`none`/`off`.
+3. **Optional `sfx_tag` Enum** *(default `none` / `off` / empty; legacy tags accepted only for backward compatibility in `validate_build.py`)*:
+   `none, off, pop, whoosh, click, chime, thud, impact_hit, paper_flip, pen_scribble, stamp, clock_tick, glitch, record_scratch, tension_riser, cash_register, heartbeat`

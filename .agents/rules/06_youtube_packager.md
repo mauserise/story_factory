@@ -35,7 +35,7 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
    - **`Rule_1_No_Cloning`:** NEVER copy competitor/outlier titles verbatim; transfer the proven format and psychology natively to our niche.
    - **`Rule_2_Non_Redundancy`:** Thumbnail text MUST be **0–3 words max** and MUST NOT duplicate prominent words from the Title.
    - **`Rule_3_Curiosity_Twist`:** For comparison/split thumbnails (`Before/After`, `No/Yes`), prefer counter-intuitive framing that creates cognitive dissonance.
-   - **`Rule_4_Lower_Barrier_Framing`:** Prefer relatable, believable numbers/thresholds in titles over absurdly inflated numbers.
+   - **`Rule_4_Lower_Barrier_Framing`:** **STRICTLY BAN** assuming or inventing how much money the viewer personally loses or spends in titles (`"Losing $156 a Year"`, `"Costing You $X"`, `"Draining $3,900"`). State generally that the trap makes you pay or spend more; include specific dollar figures ONLY when strictly citing a concrete menu price or real named study figure.
 5. **90% Click Confidence Gate & Thumbnail-to-Scene-1 Visual Handoff (Mandatory):**
    - **90% Click Confidence Gate:** Before locking any package, verify a cold target viewer has `>= 90%` confidence they know the exact value/payoff they are clicking for (without spoiling the answer). Every locked package MUST declare:
      - `expectation_contract` (`0:00–0:05`): Exact verbal + visual promise Scene 1 MUST confirm immediately to eliminate clickbait anxiety.
@@ -53,7 +53,7 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
    - Mobile Clarity (`320px`), Viewer Language & Title Length `45–60` chars (0–25)
    - Title-Thumbnail Non-Duplication / Relay Synergy & MVP `<=3`-Element Discipline (0–25)
    - Alignment with Opening Hook Validator (`0:00–0:05` Dual Mirror + `0:05–0:25` Input Bias) (0–20)
-   - **Hard Cap (`<= 60`):** Any pair containing banned AI-slop words, insider jargon, verbatim title cloning (`Rule_1_No_Cloning`), `>3` thumbnail words or prominent Title/Thumbnail word overlap (`Rule_2_Non_Redundancy`), absurdly inflated title numbers (`Rule_4_Lower_Barrier_Framing`), `>65` chars, `>3` thumbnail elements, missing `expectation_contract` / `exceed_mechanism` / Thumbnail Visual Handoff keys, or failing Scrollback/Sharability Gates.
+   - **Hard Cap (`<= 60`):** Any pair containing banned AI-slop words, insider jargon, verbatim title cloning (`Rule_1_No_Cloning`), `>3` thumbnail words or prominent Title/Thumbnail word overlap (`Rule_2_Non_Redundancy`), assumed/invented viewer dollar losses (`Rule_4_Lower_Barrier_Framing`), `>65` chars, `>3` thumbnail elements, missing `expectation_contract` / `exceed_mechanism` / Thumbnail Visual Handoff keys, or failing Scrollback/Sharability Gates.
 4. **Select Top 3 Pairs** scoring `>= 85`.
 5. **Estimate Chapters:** Group `04_scenes.csv` into 4–7 logical narrative chapters. Calculate approximate timestamps assuming **2.4 words/second** plus `pause_ms` values, starting strictly at `00:00`. Mark timestamps with `[Est.]`.
 
