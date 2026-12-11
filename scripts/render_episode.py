@@ -25,7 +25,9 @@ Hardware acceleration:
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
+import importlib
 import json
 import math
 import re
@@ -43,6 +45,14 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from generate_sfx_pack import generate_sfx_pack  # noqa: E402
+from hardware_profile import (  # noqa: E402
+    HardwareProfile,
+    SHM_MIN_FREE_BYTES,
+    detect_hardware_profile,
+    encoder_args_for_worker,
+    select_work_dir_root,
+)
+from scene_schema import normalize_scene_row  # noqa: E402
 
 CANVAS_W = 1920
 CANVAS_H = 1080
@@ -103,6 +113,8 @@ class ScenePlan:
     sfx_file: Optional[str]
     anti_freeze_beats: int
     narration_words: int
+    schema_version: str = "v1"
+    motion_spec: Optional[Dict[str, str]] = None
 
 
 def _require_binary(name: str) -> str:
@@ -114,49 +126,11 @@ def _require_binary(name: str) -> str:
 
 def detect_video_encoder(preference: str = "auto") -> Tuple[str, List[str]]:
     """
-    Probe working NVIDIA h264_nvenc on GPU hosts (e.g. Kaggle T4/P100);
-    automatically fall back to CPU libx264 when NVENC is unavailable.
+    Backward-compatible wrapper over hardware_profile.detect_hardware_profile():
+    probes working NVIDIA h264_nvenc on GPU hosts and falls back to fast CPU libx264.
     """
-    _require_binary("ffmpeg")
-    if preference == "cpu":
-        return "libx264", ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p"]
-
-    probe_cmd = [
-        "ffmpeg",
-        "-hide_banner",
-        "-loglevel",
-        "error",
-        "-f",
-        "lavfi",
-        "-i",
-        "color=c=black:s=256x256:d=0.1:r=30",
-        "-c:v",
-        "h264_nvenc",
-        "-f",
-        "null",
-        "-",
-    ]
-    probe = subprocess.run(probe_cmd, capture_output=True, text=True)
-    if probe.returncode == 0:
-        return "h264_nvenc", [
-            "-c:v",
-            "h264_nvenc",
-            "-preset",
-            "p4",
-            "-rc",
-            "vbr",
-            "-cq",
-            "20",
-            "-pix_fmt",
-            "yuv420p",
-        ]
-
-    if preference == "nvenc":
-        raise RuntimeError(
-            "Requested --encoder nvenc, but h264_nvenc probe failed on this machine: "
-            f"{probe.stderr.strip()}"
-        )
-    return "libx264", ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p"]
+    profile = detect_hardware_profile(preference=preference)
+    return profile.encoder, list(profile.base_encoder_args)
 
 
 def probe_media(path: Path) -> dict:
@@ -253,21 +227,21 @@ def load_episode_plan(
     plans: List[ScenePlan] = []
     cursor_s = 0.0
 
-    with csv_path.open("r", encoding="utf-8", newline="") as fh:
+    with csv_path.open("r", encoding="utf-8-sig", newline="") as fh:
         reader = csv.DictReader(fh)
         for row in reader:
             raw_num = (row.get("global_scene_number") or "").strip()
             if not raw_num.isdigit():
                 continue
+            norm = normalize_scene_row(row, default_visual_type="scene", strict=True)
             scene_num = int(raw_num)
-            narration = (row.get("narration_part") or "").strip()
-            tts_rate = (row.get("tts_rate") or "").strip()
-            visual_type = (row.get("visual_type") or "scene").strip().lower()
-            camera_motion = (row.get("camera_motion") or "static").strip().lower()
-            sfx_tag = (row.get("sfx_tag") or "none").strip().lower()
-            audio_cue = (row.get("audio_cue") or "").strip().lower()
-            pause_ms_raw = (row.get("pause_ms") or "0").strip()
-            pause_ms = int(pause_ms_raw) if pause_ms_raw.isdigit() else 0
+            narration = norm["narration_part"]
+            tts_rate = norm["tts_rate"]
+            visual_type = norm["visual_type"]
+            camera_motion = norm["camera_motion"]
+            sfx_tag = norm["sfx_tag"]
+            audio_cue = norm["audio_cue"]
+            pause_ms = int(norm["pause_ms"])
 
             # Measure real audio file duration if audio_dir provided
             dur_s: Optional[float] = None
@@ -323,6 +297,8 @@ def load_episode_plan(
                     sfx_file=sfx_file,
                     anti_freeze_beats=beats,
                     narration_words=len(narration.split()),
+                    schema_version=norm["schema_version"],
+                    motion_spec=norm["motion_spec"],
                 )
             )
             cursor_s += dur_s + gap_after_s
@@ -463,6 +439,46 @@ def _trim_master_dead_air(
     return out_video, len(excess_cuts)
 
 
+def _append_endscreen_safe_filter(
+    base_label: str,
+    duration_s: float,
+    fps: int,
+    endscreen_local_start: Optional[float],
+    endscreen_scale: float = 0.68,
+) -> Tuple[List[str], str]:
+    """
+    Append per-scene YouTube End-Screen safe-frame filter matching mix_and_master_video()
+    pixel-for-pixel so Pass 1 segments stay 100% lossless `-c:v copy` eligible in Pass 2.
+    """
+    if endscreen_local_start is None:
+        return [], base_label
+
+    es_w = int(round(CANVAS_W * endscreen_scale / 2.0)) * 2
+    es_h = int(round(CANVAS_H * endscreen_scale / 2.0)) * 2
+    es_x = (CANVAS_W - (es_w + 4)) // 2
+    es_y = 48
+
+    parts: List[str] = [
+        f"color=c=#141923:s={CANVAS_W}x{CANVAS_H}:r={fps}:d={duration_s:.3f}[es_mat]",
+    ]
+    if endscreen_local_start <= 0.001:
+        parts.append(
+            f"{base_label}scale={es_w}:{es_h},pad={es_w + 4}:{es_h + 4}:2:2:color=#2D3748[es_box]"
+        )
+        parts.append(f"[es_mat][es_box]overlay={es_x}:{es_y}:shortest=1,setsar=1[v_es_out]")
+        return parts, "[v_es_out]"
+
+    parts.append(f"{base_label}split=2[v_pre_es][v_es_src]")
+    parts.append(
+        f"[v_es_src]scale={es_w}:{es_h},pad={es_w + 4}:{es_h + 4}:2:2:color=#2D3748[es_box]"
+    )
+    parts.append(f"[es_mat][es_box]overlay={es_x}:{es_y}:shortest=1[v_es_comp]")
+    parts.append(
+        f"[v_pre_es][v_es_comp]overlay=0:0:enable='gte(t,{endscreen_local_start:.3f})':shortest=1,setsar=1[v_es_out]"
+    )
+    return parts, "[v_es_out]"
+
+
 def _build_static_scene_cmd(
     image_path: Path,
     out_clip: Path,
@@ -472,18 +488,53 @@ def _build_static_scene_cmd(
     fps: int,
     encoder_args: List[str],
     enable_ken_burns: bool = False,
+    endscreen_local_start: Optional[float] = None,
+    endscreen_scale: float = 0.68,
 ) -> List[str]:
     """
-    Build the FFmpeg command for a static illustration clip.
-    - Default (enable_ken_burns=False): rock-steady crisp 1920x1080 frame with ZERO zoompan,
-      ZERO pan/scale jitter, and ZERO sub-pixel wobble.
+    Build the FFmpeg command for a static illustration clip (NEVER routed through Playwright).
+    - Locks `-framerate <fps>` before `-i` to prevent default 25->30fps frame duplication.
+    - Harmonizes `-video_track_timescale <fps*1000>`, `setsar=1`, and `yuv420p` for lossless `-c copy` concat.
+    - Default (enable_ken_burns=False): rock-steady crisp 1920x1080 frame with ZERO zoompan wobble.
     - Opt-in (enable_ken_burns=True): legacy Ken Burns micro-zoom + mid-scene punch-in.
     """
+    timescale = str(fps * 1000)
+
     if not enable_ken_burns:
-        vf = (
+        base_scale = (
             f"scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=decrease,"
             f"pad={CANVAS_W}:{CANVAS_H}:(ow-iw)/2:(oh-ih)/2:color=#141923,setsar=1"
         )
+        if endscreen_local_start is None:
+            return [
+                "ffmpeg",
+                "-y",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-loop",
+                "1",
+                "-framerate",
+                str(fps),
+                "-i",
+                str(image_path),
+                "-vf",
+                base_scale,
+                "-t",
+                f"{duration_s:.3f}",
+                "-r",
+                str(fps),
+                "-video_track_timescale",
+                timescale,
+                "-an",
+                *encoder_args,
+                str(out_clip),
+            ]
+        fg = [f"[0:v]{base_scale}[v_base]"]
+        es_parts, v_out = _append_endscreen_safe_filter(
+            "[v_base]", duration_s, fps, endscreen_local_start, endscreen_scale
+        )
+        fg.extend(es_parts)
         return [
             "ffmpeg",
             "-y",
@@ -492,14 +543,21 @@ def _build_static_scene_cmd(
             "error",
             "-loop",
             "1",
+            "-framerate",
+            str(fps),
             "-i",
             str(image_path),
-            "-vf",
-            vf,
+            "-filter_complex",
+            ";".join(fg),
+            "-map",
+            v_out,
             "-t",
             f"{duration_s:.3f}",
             "-r",
             str(fps),
+            "-video_track_timescale",
+            timescale,
+            "-an",
             *encoder_args,
             str(out_clip),
         ]
@@ -543,11 +601,15 @@ def _build_static_scene_cmd(
 
     if beats == 1:
         v_out = "[b0]"
-        fc = filter_parts[0]
     else:
         filter_parts.append("".join(concat_labels) + f"concat=n={beats}:v=1:a=0[vout]")
         v_out = "[vout]"
-        fc = ";".join(filter_parts)
+
+    if endscreen_local_start is not None:
+        es_parts, v_out = _append_endscreen_safe_filter(
+            v_out, duration_s, fps, endscreen_local_start, endscreen_scale
+        )
+        filter_parts.extend(es_parts)
 
     return [
         "ffmpeg",
@@ -557,16 +619,21 @@ def _build_static_scene_cmd(
         "error",
         "-loop",
         "1",
+        "-framerate",
+        str(fps),
         "-i",
         str(image_path),
         "-filter_complex",
-        fc,
+        ";".join(filter_parts),
         "-map",
         v_out,
         "-t",
         f"{duration_s:.3f}",
         "-r",
         str(fps),
+        "-video_track_timescale",
+        timescale,
+        "-an",
         *encoder_args,
         str(out_clip),
     ]
@@ -581,6 +648,8 @@ def _render_static_scene_clip(
     fps: int,
     encoder_args: List[str],
     enable_ken_burns: bool = False,
+    endscreen_local_start: Optional[float] = None,
+    endscreen_scale: float = 0.68,
 ) -> None:
     """Render a static illustration clip (rock-steady 1920x1080 by default; zero zoompan wobble)."""
     cmd = _build_static_scene_cmd(
@@ -592,10 +661,171 @@ def _render_static_scene_clip(
         fps=fps,
         encoder_args=encoder_args,
         enable_ken_burns=enable_ken_burns,
+        endscreen_local_start=endscreen_local_start,
+        endscreen_scale=endscreen_scale,
     )
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"Static scene render failed for {image_path.name}: {proc.stderr.strip()}")
+
+
+def _build_motion_conform_cmd(
+    visual_path: Path,
+    out_clip: Path,
+    duration_s: float,
+    fps: int,
+    encoder_args: List[str],
+    endscreen_local_start: Optional[float] = None,
+    endscreen_scale: float = 0.68,
+) -> List[str]:
+    """Conform a pre-rendered motion clip (.mp4/.mov) to harmonized 1920x1080 @ fps."""
+    timescale = str(fps * 1000)
+    base_scale = (
+        f"scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=decrease,"
+        f"pad={CANVAS_W}:{CANVAS_H}:(ow-iw)/2:(oh-ih)/2:color=#141923,fps={fps},setsar=1"
+    )
+    if endscreen_local_start is None:
+        return [
+            "ffmpeg",
+            "-y",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-stream_loop",
+            "-1",
+            "-i",
+            str(visual_path),
+            "-t",
+            f"{duration_s:.3f}",
+            "-vf",
+            base_scale,
+            "-r",
+            str(fps),
+            "-video_track_timescale",
+            timescale,
+            "-an",
+            *encoder_args,
+            str(out_clip),
+        ]
+
+    fg = [f"[0:v]{base_scale}[v_base]"]
+    es_parts, v_out = _append_endscreen_safe_filter(
+        "[v_base]", duration_s, fps, endscreen_local_start, endscreen_scale
+    )
+    fg.extend(es_parts)
+    return [
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-stream_loop",
+        "-1",
+        "-i",
+        str(visual_path),
+        "-filter_complex",
+        ";".join(fg),
+        "-map",
+        v_out,
+        "-t",
+        f"{duration_s:.3f}",
+        "-r",
+        str(fps),
+        "-video_track_timescale",
+        timescale,
+        "-an",
+        *encoder_args,
+        str(out_clip),
+    ]
+
+
+def _render_motion_html_to_clip(
+    html_path: Path,
+    out_clip: Path,
+    duration_s: float,
+    fps: int,
+    encoder_args: List[str],
+    endscreen_local_start: Optional[float] = None,
+    endscreen_scale: float = 0.68,
+) -> None:
+    """
+    Render a motion/*.html scene directly into FFmpeg via stdin `image2pipe` (ZERO disk PNG writes).
+    Only invoked for `visual_type == "motion"` when `--render-motion-html` is enabled and no
+    pre-rendered `.mp4`/`.mov` exists. Uses optional lazy Playwright import (stdlib-safe).
+    """
+    try:
+        pw_mod = importlib.import_module("playwright.sync_api")
+    except ImportError as exc:
+        raise RuntimeError(
+            f"Motion HTML capture requested for {html_path.name}, but optional 'playwright' "
+            "is not installed. Pre-render motion/*.mp4 or install Playwright."
+        ) from exc
+
+    total_frames = max(1, int(round(duration_s * fps)))
+    timescale = str(fps * 1000)
+    cmd: List[str] = [
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "image2pipe",
+        "-vcodec",
+        "png",
+        "-framerate",
+        str(fps),
+        "-i",
+        "pipe:0",
+    ]
+    if endscreen_local_start is None:
+        cmd += ["-vf", "setsar=1"]
+    else:
+        fg = ["[0:v]setsar=1[v_base]"]
+        es_parts, v_out = _append_endscreen_safe_filter(
+            "[v_base]", duration_s, fps, endscreen_local_start, endscreen_scale
+        )
+        fg.extend(es_parts)
+        cmd += ["-filter_complex", ";".join(fg), "-map", v_out]
+
+    cmd += [
+        "-t",
+        f"{duration_s:.3f}",
+        "-r",
+        str(fps),
+        "-video_track_timescale",
+        timescale,
+        "-an",
+        *encoder_args,
+        str(out_clip),
+    ]
+
+    ff_proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert ff_proc.stdin is not None
+    try:
+        with pw_mod.sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": CANVAS_W, "height": CANVAS_H})
+            page.goto(html_path.resolve().as_uri(), wait_until="load")
+            denom = float(max(1, total_frames - 1))
+            for frame_idx in range(total_frames):
+                progress = frame_idx / denom if total_frames > 1 else 1.0
+                page.evaluate("p => window.renderFrame && window.renderFrame(p)", progress)
+                png_bytes = page.screenshot(type="png")
+                ff_proc.stdin.write(png_bytes)
+            browser.close()
+    finally:
+        try:
+            ff_proc.stdin.close()
+        except OSError:
+            pass
+
+    stderr_bytes = ff_proc.stderr.read() if ff_proc.stderr else b""
+    rc = ff_proc.wait()
+    if rc != 0:
+        raise RuntimeError(
+            f"Motion HTML pipe render failed for {html_path.name}: {stderr_bytes.decode('utf-8', 'replace').strip()}"
+        )
 
 
 def _trim_scene_voice_audio(
@@ -636,6 +866,43 @@ def _trim_scene_voice_audio(
     return probe_duration(out_wav)
 
 
+def _resolve_scene_visual_asset(
+    plan: ScenePlan,
+    assets_dir: Path,
+    episode_dir: Optional[Path],
+    render_motion_html: bool,
+) -> Tuple[Path, str]:
+    """
+    Resolve visual asset & route cleanly:
+      - Static scenes (`visual_type != "motion"`): NEVER routed to Playwright; static image/video only.
+      - Motion scenes (`visual_type == "motion"`): prefer pre-rendered `.mp4`/`.mov` in `assets_dir`,
+        else `.html` in `episode_dir/motion/` (only when `render_motion_html=True`), else image fallback.
+    """
+    if plan.visual_type == "motion":
+        video_asset = _find_scene_asset(assets_dir, plan.scene_num, (".mp4", ".mov"))
+        if video_asset is not None:
+            return video_asset, "motion_video"
+        if render_motion_html and episode_dir is not None:
+            html_cand = episode_dir / "motion" / f"motion_{plan.scene_num:03d}.html"
+            if html_cand.is_file():
+                return html_cand, "motion_html"
+        img_fallback = _find_scene_asset(assets_dir, plan.scene_num, (".png", ".jpg", ".jpeg", ".webp"))
+        if img_fallback is not None:
+            return img_fallback, "static_image"
+        raise FileNotFoundError(
+            f"Missing visual asset for motion scene {plan.scene_num} in {assets_dir}"
+        )
+
+    # Non-motion scenes strictly bypass Playwright
+    static_img = _find_scene_asset(assets_dir, plan.scene_num, (".png", ".jpg", ".jpeg", ".webp"))
+    if static_img is not None:
+        return static_img, "static_image"
+    video_fallback = _find_scene_asset(assets_dir, plan.scene_num, (".mp4", ".mov"))
+    if video_fallback is not None:
+        return video_fallback, "motion_video"
+    raise FileNotFoundError(f"Missing visual asset for scene {plan.scene_num} in {assets_dir}")
+
+
 def _assemble_episode_timeline(
     plans: List[ScenePlan],
     assets_dir: Path,
@@ -646,36 +913,98 @@ def _assemble_episode_timeline(
     encoder_args: List[str],
     enable_ken_burns: bool = False,
     enable_sfx: bool = False,
-) -> Tuple[Path, List[Tuple[float, str]], List[float]]:
+    profile: Optional[HardwareProfile] = None,
+    endscreen_safe: bool = True,
+    endscreen_sec: float = 15.0,
+    endscreen_scale: float = 0.68,
+    episode_dir: Optional[Path] = None,
+    render_motion_html: bool = False,
+) -> Tuple[Path, Path, List[Tuple[float, str]], List[float], bool, Optional[float]]:
     """
-    Assemble per-scene static/motion visuals + dead-air-trimmed voice WAVs into a single
-    pre-mix master MP4, returning optional SFX trigger timestamps and twist BGM drop timestamps.
+    Parallel multi-GPU / multi-core scene assembly with zero per-scene mux overhead:
+      1. Resolve all scene visual + audio assets upfront (fail-fast).
+      2. Trim all scene voice WAVs in parallel and compute exact deterministic timeline offsets.
+      3. Encode all harmonized video-only segments in parallel (round-robin `-gpu 0`/`-gpu 1`
+         when NVENC multi-GPU is active, or parallel CPU workers), baking End-Screen safe-frame
+         ONLY on tail scenes overlapping `[total_dur - endscreen_sec, total_dur]`.
+      4. Lossless `-c copy` video concat + lossless PCM voice concat, enabling zero-re-encode
+         `-c:v copy` video muxing inside `mix_and_master_video()`.
     """
-    seg_paths: List[Path] = []
+    resolved: List[Tuple[ScenePlan, Path, str, Path]] = []
+    for plan in plans:
+        visual, visual_kind = _resolve_scene_visual_asset(
+            plan=plan,
+            assets_dir=assets_dir,
+            episode_dir=episode_dir,
+            render_motion_html=render_motion_html,
+        )
+        audio = _find_scene_asset(audio_dir, plan.scene_num, (".wav", ".mp3", ".m4a", ".flac"))
+        if audio is None:
+            raise FileNotFoundError(f"Missing audio asset for scene {plan.scene_num} in {audio_dir}")
+        resolved.append((plan, visual, visual_kind, audio))
+
+    worker_count = max(1, profile.max_workers if profile is not None else 1)
+
+    # Stage 1: Parallel audio dead-air trim -> exact per-scene durations
+    def _trim_job(item: Tuple[ScenePlan, Path, str, Path]) -> Tuple[Path, float]:
+        plan, _vis, _kind, audio = item
+        trimmed_wav = work_dir / f"a_{plan.scene_num:03d}.wav"
+        actual_dur = _trim_scene_voice_audio(audio, trimmed_wav, plan.gap_after_s, max_dead_air)
+        return trimmed_wav, actual_dur
+
+    if worker_count > 1 and len(resolved) > 1:
+        with ThreadPoolExecutor(max_workers=min(worker_count, len(resolved))) as pool:
+            audio_results = list(pool.map(_trim_job, resolved))
+    else:
+        audio_results = [_trim_job(item) for item in resolved]
+
+    # Compute exact deterministic timeline & End-Screen window before video encoding
+    scene_timings: List[Tuple[int, ScenePlan, Path, str, Path, float, float]] = []
     sfx_events: List[Tuple[float, str]] = []
     twist_drops: List[float] = []
     timeline_s = 0.0
+    for idx, ((plan, visual, visual_kind, _audio), (trimmed_wav, actual_dur)) in enumerate(
+        zip(resolved, audio_results)
+    ):
+        scene_timings.append((idx, plan, visual, visual_kind, trimmed_wav, timeline_s, actual_dur))
+        if plan.bgm_silence_drop:
+            twist_drops.append(round(timeline_s, 3))
+        if enable_sfx:
+            if plan.is_guillotine:
+                sfx_events.append(
+                    (round(timeline_s + max(0.0, actual_dur - plan.gap_after_s), 3), "smash_cut.wav")
+                )
+            elif plan.sfx_file:
+                sfx_events.append((round(timeline_s, 3), plan.sfx_file))
+        timeline_s += actual_dur
 
-    for plan in plans:
-        visual = _find_scene_asset(assets_dir, plan.scene_num, (".mp4", ".mov", ".png", ".jpg", ".jpeg", ".webp"))
-        audio = _find_scene_asset(audio_dir, plan.scene_num, (".wav", ".mp3", ".m4a", ".flac"))
-        if visual is None:
-            raise FileNotFoundError(f"Missing visual asset for scene {plan.scene_num} in {assets_dir}")
-        if audio is None:
-            raise FileNotFoundError(f"Missing audio asset for scene {plan.scene_num} in {audio_dir}")
+    total_dur = timeline_s
+    endscreen_applied = bool(endscreen_safe and total_dur > endscreen_sec + 0.5)
+    endscreen_start_s: Optional[float] = (
+        round(total_dur - endscreen_sec, 3) if endscreen_applied else None
+    )
 
-        trimmed_wav = work_dir / f"a_{plan.scene_num:03d}.wav"
-        actual_dur = _trim_scene_voice_audio(audio, trimmed_wav, plan.gap_after_s, max_dead_air)
-
-        beats = compute_anti_freeze_beats(
-            duration_s=actual_dur,
-            start_s=timeline_s,
-            visual_type=plan.visual_type,
-            enable_ken_burns=enable_ken_burns,
-        )
-
+    # Stage 2: Parallel harmonized video segment encode (round-robin across GPUs when enabled)
+    def _encode_video_job(
+        item: Tuple[int, ScenePlan, Path, str, Path, float, float]
+    ) -> Path:
+        slot, plan, visual, visual_kind, _wav, scene_start_s, actual_dur = item
         v_clip = work_dir / f"v_{plan.scene_num:03d}.mp4"
-        if visual.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+        worker_enc_args = (
+            encoder_args_for_worker(profile, slot) if profile is not None else list(encoder_args)
+        )
+        scene_end_s = scene_start_s + actual_dur
+        es_local_start: Optional[float] = None
+        if endscreen_start_s is not None and scene_end_s > endscreen_start_s + 0.001:
+            es_local_start = max(0.0, round(endscreen_start_s - scene_start_s, 3))
+
+        if visual_kind == "static_image":
+            beats = compute_anti_freeze_beats(
+                duration_s=actual_dur,
+                start_s=scene_start_s,
+                visual_type=plan.visual_type,
+                enable_ken_burns=enable_ken_burns,
+            )
             _render_static_scene_clip(
                 image_path=visual,
                 out_clip=v_clip,
@@ -683,80 +1012,50 @@ def _assemble_episode_timeline(
                 beats=beats,
                 camera_motion=plan.camera_motion,
                 fps=fps,
-                encoder_args=encoder_args,
+                encoder_args=worker_enc_args,
                 enable_ken_burns=enable_ken_burns,
+                endscreen_local_start=es_local_start,
+                endscreen_scale=endscreen_scale,
+            )
+        elif visual_kind == "motion_html":
+            _render_motion_html_to_clip(
+                html_path=visual,
+                out_clip=v_clip,
+                duration_s=actual_dur,
+                fps=fps,
+                encoder_args=worker_enc_args,
+                endscreen_local_start=es_local_start,
+                endscreen_scale=endscreen_scale,
             )
         else:
-            # Motion HTML render (.mp4/.mov): conform to 1920x1080 @ fps and match audio duration
-            cmd = [
-                "ffmpeg",
-                "-y",
-                "-hide_banner",
-                "-loglevel",
-                "error",
-                "-stream_loop",
-                "-1",
-                "-i",
-                str(visual),
-                "-t",
-                f"{actual_dur:.3f}",
-                "-vf",
-                f"scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=decrease,"
-                f"pad={CANVAS_W}:{CANVAS_H}:(ow-iw)/2:(oh-ih)/2:color=#141923,setsar=1",
-                "-r",
-                str(fps),
-                "-an",
-                *encoder_args,
-                str(v_clip),
-            ]
+            cmd = _build_motion_conform_cmd(
+                visual_path=visual,
+                out_clip=v_clip,
+                duration_s=actual_dur,
+                fps=fps,
+                encoder_args=worker_enc_args,
+                endscreen_local_start=es_local_start,
+                endscreen_scale=endscreen_scale,
+            )
             proc = subprocess.run(cmd, capture_output=True, text=True)
             if proc.returncode != 0:
                 raise RuntimeError(f"Motion clip conform failed for {visual.name}: {proc.stderr.strip()}")
+        return v_clip
 
-        # Mux segment video + trimmed voice audio
-        seg_out = work_dir / f"seg_{plan.scene_num:03d}.mp4"
-        mux_cmd = [
-            "ffmpeg",
-            "-y",
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-i",
-            str(v_clip),
-            "-i",
-            str(trimmed_wav),
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-shortest",
-            str(seg_out),
-        ]
-        proc = subprocess.run(mux_cmd, capture_output=True, text=True)
-        if proc.returncode != 0:
-            raise RuntimeError(f"Segment mux failed for scene {plan.scene_num}: {proc.stderr.strip()}")
-        seg_paths.append(seg_out)
+    if worker_count > 1 and len(scene_timings) > 1:
+        with ThreadPoolExecutor(max_workers=min(worker_count, len(scene_timings))) as pool:
+            v_clips = list(pool.map(_encode_video_job, scene_timings))
+    else:
+        v_clips = [_encode_video_job(item) for item in scene_timings]
 
-        # Record exact timeline events (transition SFX only when explicitly opted in)
-        if plan.bgm_silence_drop:
-            twist_drops.append(round(timeline_s, 3))
-        if enable_sfx:
-            if plan.is_guillotine:
-                sfx_events.append((round(timeline_s + max(0.0, actual_dur - plan.gap_after_s), 3), "smash_cut.wav"))
-            elif plan.sfx_file:
-                sfx_events.append((round(timeline_s, 3), plan.sfx_file))
-
-        timeline_s += actual_dur
-
-    concat_list = work_dir / "concat_list.txt"
-    concat_list.write_text(
-        "\n".join(f"file '{p.as_posix()}'" for p in seg_paths) + "\n",
+    # Stage 3: Lossless `-c copy` video concat + lossless PCM voice concat
+    v_concat_list = work_dir / "v_concat_list.txt"
+    v_concat_list.write_text(
+        "\n".join(f"file '{p.as_posix()}'" for p in v_clips) + "\n",
         encoding="utf-8",
     )
-    assembled = work_dir / "assembled_premix.mp4"
-    cat_cmd = [
+    assembled_video = work_dir / "assembled_video.mp4"
+    v_cat_cmd = [
         "ffmpeg",
         "-y",
         "-hide_banner",
@@ -767,15 +1066,49 @@ def _assemble_episode_timeline(
         "-safe",
         "0",
         "-i",
-        str(concat_list),
+        str(v_concat_list),
         "-c",
         "copy",
-        str(assembled),
+        str(assembled_video),
     ]
-    proc = subprocess.run(cat_cmd, capture_output=True, text=True)
+    proc = subprocess.run(v_cat_cmd, capture_output=True, text=True)
     if proc.returncode != 0:
-        raise RuntimeError(f"Timeline concat failed: {proc.stderr.strip()}")
-    return assembled, sfx_events, twist_drops
+        raise RuntimeError(f"Lossless video concat failed: {proc.stderr.strip()}")
+
+    a_concat_list = work_dir / "a_concat_list.txt"
+    a_concat_list.write_text(
+        "\n".join(f"file '{item[4].as_posix()}'" for item in scene_timings) + "\n",
+        encoding="utf-8",
+    )
+    assembled_voice = work_dir / "assembled_voice.wav"
+    a_cat_cmd = [
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "concat",
+        "-safe",
+        "0",
+        "-i",
+        str(a_concat_list),
+        "-c",
+        "copy",
+        str(assembled_voice),
+    ]
+    proc = subprocess.run(a_cat_cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(f"Lossless voice concat failed: {proc.stderr.strip()}")
+
+    return (
+        assembled_video,
+        assembled_voice,
+        sfx_events,
+        twist_drops,
+        endscreen_applied,
+        endscreen_start_s,
+    )
 
 
 def _parse_manual_sfx(raw: str) -> List[Tuple[float, str]]:
@@ -828,12 +1161,16 @@ def mix_and_master_video(
     endscreen_scale: float = 0.68,
     fps: int = DEFAULT_FPS,
     enable_sfx: bool = False,
+    video_already_harmonized: bool = False,
+    endscreen_already_applied: bool = False,
+    endscreen_start_s_override: Optional[float] = None,
 ) -> dict:
     """
     Single-pass FFmpeg video+audio mastering graph:
-      - Enforces rock-steady 1920x1080 @ fps (zero zoompan/scale wobble by default)
-      - Optionally applies periodic punch-in (1.0 -> 1.08) ONLY if apply_pacing_guard=True
-      - Applies final-15s End-Screen safe-frame scaling/offset if duration allows
+      - Safe Stream Copy Guard: uses lossless `-c:v copy` (audio-only mastering) ONLY when
+        `video_already_harmonized=True`, `apply_pacing_guard=False`, and no global video filter
+        (including final-15s End-Screen safe-frame) would be dropped. Otherwise executes the
+        full video filtergraph so zero visual features ever regress.
       - Keeps 0:00..bgm_start_s voice-first (zero BGM muddying hook)
       - Layers ducked bgm_bed.wav (-24 dB to -28 dB + sidechaincompress) + 0.3s twist drops
       - Transition SFX are completely OFF by default (0 SFX mixed unless enable_sfx=True)
@@ -889,53 +1226,64 @@ def mix_and_master_video(
 
     fg: List[str] = []
 
-    # ---- VIDEO FILTERGRAPH ----
-    fg.append(
-        f"[0:v]scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=decrease,"
-        f"pad={CANVAS_W}:{CANVAS_H}:(ow-iw)/2:(oh-ih)/2:color=#141923,fps={fps},setsar=1[v_norm]"
+    # ---- VIDEO FILTERGRAPH vs SAFE LOSSLESS STREAM COPY ----
+    needs_endscreen_filter = bool(
+        endscreen_safe and (not endscreen_already_applied) and total_dur > endscreen_sec + 0.5
     )
-    current_v = "[v_norm]"
+    can_stream_copy_video = bool(
+        video_already_harmonized and (not apply_pacing_guard) and (not needs_endscreen_filter)
+    )
 
-    # FLAW-06 Anti-Freeze Punch-In Guard (1.0 -> 1.08 alternating on hook <=2.4s & body <3.8s beats)
-    if apply_pacing_guard:
-        punch_w = int(round(CANVAS_W * 1.08 / 2.0)) * 2
-        punch_h = int(round(CANVAS_H * 1.08 / 2.0)) * 2
-        crop_x = (punch_w - CANVAS_W) // 2
-        crop_y = (punch_h - CANVAS_H) // 2
-        hook_period = max(1.0, hook_max_beat_sec * 2.0)
-        body_beat = max(1.5, anti_freeze_sec - 0.20)
-        body_period = body_beat * 2.0
-        punch_enable = (
-            f"lt(t,{hook_window_sec:.2f})*gte(mod(t,{hook_period:.2f}),{hook_max_beat_sec:.2f})"
-            f"+gte(t,{hook_window_sec:.2f})*gte(mod(t,{body_period:.2f}),{body_beat:.2f})"
-        )
-        fg.append(f"{current_v}split=2[v_base][v_p_src]")
-        fg.append(f"[v_p_src]scale={punch_w}:{punch_h},crop={CANVAS_W}:{CANVAS_H}:{crop_x}:{crop_y}[v_punch]")
-        fg.append(f"[v_base][v_punch]overlay=0:0:enable='{punch_enable}'[v_paced]")
-        current_v = "[v_paced]"
+    endscreen_applied = bool(endscreen_already_applied)
+    endscreen_start_s: Optional[float] = endscreen_start_s_override
 
-    # FLAW-10 Final-15s End-Screen Safe Margin
-    endscreen_applied = False
-    endscreen_start_s: Optional[float] = None
-    if endscreen_safe and total_dur > endscreen_sec + 0.5:
-        endscreen_applied = True
-        endscreen_start_s = round(total_dur - endscreen_sec, 3)
-        es_w = int(round(CANVAS_W * endscreen_scale / 2.0)) * 2
-        es_h = int(round(CANVAS_H * endscreen_scale / 2.0)) * 2
-        es_x = (CANVAS_W - (es_w + 4)) // 2
-        es_y = 48
-        fg.append(f"{current_v}split=2[v_pre_es][v_es_src]")
+    if can_stream_copy_video:
+        current_v = "0:v:0"
+    else:
         fg.append(
-            f"color=c=#141923:s={CANVAS_W}x{CANVAS_H}:r={fps}:d={total_dur:.3f}[es_mat]"
+            f"[0:v]scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=decrease,"
+            f"pad={CANVAS_W}:{CANVAS_H}:(ow-iw)/2:(oh-ih)/2:color=#141923,fps={fps},setsar=1[v_norm]"
         )
-        fg.append(
-            f"[v_es_src]scale={es_w}:{es_h},pad={es_w + 4}:{es_h + 4}:2:2:color=#2D3748[v_es_box]"
-        )
-        fg.append(f"[es_mat][v_es_box]overlay={es_x}:{es_y}:shortest=1[v_es_comp]")
-        fg.append(
-            f"[v_pre_es][v_es_comp]overlay=0:0:enable='gte(t,{endscreen_start_s:.3f})':shortest=1[v_final]"
-        )
-        current_v = "[v_final]"
+        current_v = "[v_norm]"
+
+        # FLAW-06 Anti-Freeze Punch-In Guard (1.0 -> 1.08 alternating on hook <=2.4s & body <3.8s beats)
+        if apply_pacing_guard:
+            punch_w = int(round(CANVAS_W * 1.08 / 2.0)) * 2
+            punch_h = int(round(CANVAS_H * 1.08 / 2.0)) * 2
+            crop_x = (punch_w - CANVAS_W) // 2
+            crop_y = (punch_h - CANVAS_H) // 2
+            hook_period = max(1.0, hook_max_beat_sec * 2.0)
+            body_beat = max(1.5, anti_freeze_sec - 0.20)
+            body_period = body_beat * 2.0
+            punch_enable = (
+                f"lt(t,{hook_window_sec:.2f})*gte(mod(t,{hook_period:.2f}),{hook_max_beat_sec:.2f})"
+                f"+gte(t,{hook_window_sec:.2f})*gte(mod(t,{body_period:.2f}),{body_beat:.2f})"
+            )
+            fg.append(f"{current_v}split=2[v_base][v_p_src]")
+            fg.append(f"[v_p_src]scale={punch_w}:{punch_h},crop={CANVAS_W}:{CANVAS_H}:{crop_x}:{crop_y}[v_punch]")
+            fg.append(f"[v_base][v_punch]overlay=0:0:enable='{punch_enable}'[v_paced]")
+            current_v = "[v_paced]"
+
+        # FLAW-10 Final-15s End-Screen Safe Margin
+        if needs_endscreen_filter:
+            endscreen_applied = True
+            endscreen_start_s = round(total_dur - endscreen_sec, 3)
+            es_w = int(round(CANVAS_W * endscreen_scale / 2.0)) * 2
+            es_h = int(round(CANVAS_H * endscreen_scale / 2.0)) * 2
+            es_x = (CANVAS_W - (es_w + 4)) // 2
+            es_y = 48
+            fg.append(f"{current_v}split=2[v_pre_es][v_es_src]")
+            fg.append(
+                f"color=c=#141923:s={CANVAS_W}x{CANVAS_H}:r={fps}:d={total_dur:.3f}[es_mat]"
+            )
+            fg.append(
+                f"[v_es_src]scale={es_w}:{es_h},pad={es_w + 4}:{es_h + 4}:2:2:color=#2D3748[v_es_box]"
+            )
+            fg.append(f"[es_mat][v_es_box]overlay={es_x}:{es_y}:shortest=1[v_es_comp]")
+            fg.append(
+                f"[v_pre_es][v_es_comp]overlay=0:0:enable='gte(t,{endscreen_start_s:.3f})':shortest=1[v_final]"
+            )
+            current_v = "[v_final]"
 
     # ---- AUDIO FILTERGRAPH ----
     # Normalize voice track & split for direct mix + BGM sidechain ducking trigger
@@ -1029,9 +1377,13 @@ def mix_and_master_video(
         "[a_final]",
         "-t",
         f"{total_dur:.3f}",
-        "-r",
-        str(fps),
-        *encoder_args,
+    ]
+    if can_stream_copy_video:
+        cmd += ["-c:v", "copy"]
+    else:
+        cmd += ["-r", str(fps), *encoder_args]
+
+    cmd += [
         "-c:a",
         "aac",
         "-b:a",
@@ -1059,6 +1411,7 @@ def mix_and_master_video(
         "pacing_guard_applied": apply_pacing_guard,
         "endscreen_safe_applied": endscreen_applied,
         "endscreen_start_s": endscreen_start_s,
+        "video_stream_copied": can_stream_copy_video,
         "loudnorm": f"I={loudnorm_i}:TP={loudnorm_tp}:LRA={loudnorm_lra}",
     }
 
@@ -1068,9 +1421,9 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         prog="render_episode.py",
         description=(
             "$0 Kaggle/local FFmpeg episode renderer & audio mastering engine. "
-            "Defaults to rock-steady 1920x1080 static framing (zero zoompan/Ken Burns wobble) "
-            "and transition SFX OFF (0 SFX hits; voice + optional soft ducked BGM + loudnorm). "
-            "Use --enable-ken-burns, --enable-pacing-guard, or --enable-sfx only to explicitly opt in."
+            "Auto-detects dual GPU (NVENC) vs CPU (libx264) profiles, uses RAM-backed /dev/shm "
+            "when >= 2 GB free, defaults to rock-steady 1920x1080 @ 30fps static framing and "
+            "transition SFX OFF, and avoids double video re-encoding via lossless stream copy."
         ),
     )
     parser.add_argument(
@@ -1119,7 +1472,24 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--encoder",
         choices=("auto", "nvenc", "cpu"),
         default="auto",
-        help="Video encoder: auto probes h264_nvenc and falls back to libx264 CPU (default: auto).",
+        help="Video encoder: auto probes h264_nvenc (multi-GPU aware) and falls back to libx264 CPU (default: auto).",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=0,
+        help="Parallel scene worker count (0 = auto from hardware_profile.py).",
+    )
+    parser.add_argument(
+        "--work-dir",
+        type=Path,
+        default=None,
+        help="Optional temp work directory root (default: /dev/shm when >= 2 GB free, else /tmp).",
+    )
+    parser.add_argument(
+        "--render-motion-html",
+        action="store_true",
+        help="Opt-in piped Playwright capture for visual_type=motion HTML scenes lacking pre-rendered .mp4 (static scenes never use Playwright).",
     )
     parser.add_argument("--fps", type=int, default=DEFAULT_FPS, help=f"Output frame rate (default: {DEFAULT_FPS}).")
     parser.add_argument(
@@ -1227,7 +1597,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Inspect 04_scenes.csv render plan (beats, dead-air caps, guillotine cuts, SFX) without encoding.",
+        help="Inspect 04_scenes.csv render plan (beats, dead-air caps, guillotine cuts, SFX, hardware profile) without encoding.",
     )
     parser.add_argument(
         "--json",
@@ -1240,7 +1610,13 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
     try:
-        encoder_name, encoder_args = detect_video_encoder(args.encoder)
+        profile = detect_hardware_profile(
+            preference=args.encoder,
+            workers_override=args.workers,
+            min_shm_free_bytes=SHM_MIN_FREE_BYTES,
+        )
+        encoder_name = profile.encoder
+        encoder_args = list(profile.base_encoder_args)
 
         plans: List[ScenePlan] = []
         if args.episode is not None:
@@ -1260,10 +1636,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             if not plans:
                 raise ValueError("--dry-run requires --episode pointing to an episode directory with 04_scenes.csv")
             est_total = round(sum(p.duration_s + p.gap_after_s for p in plans), 2)
+            effective_schema = "v2" if any(p.schema_version == "v2" for p in plans) else "v1"
             report = {
                 "mode": "dry_run",
                 "episode": str(args.episode),
+                "schema_version": effective_schema,
                 "encoder_detected": encoder_name,
+                "hardware_profile": asdict(profile),
                 "scene_count": len(plans),
                 "estimated_duration_s": est_total,
                 "ken_burns_enabled": bool(args.enable_ken_burns),
@@ -1281,20 +1660,31 @@ def main(argv: Optional[List[str]] = None) -> int:
                 kb_state = "on" if args.enable_ken_burns else "off"
                 sfx_state = "on" if args.enable_sfx else "off"
                 print(
-                    f"DRY-RUN OK | episode={args.episode} | encoder={encoder_name} | "
-                    f"scenes={len(plans)} | est={est_total}s | "
+                    f"DRY-RUN OK | episode={args.episode} | schema={effective_schema} | "
+                    f"encoder={encoder_name} (gpus={profile.gpu_count}, workers={profile.max_workers}, "
+                    f"work_dir={profile.work_dir_root}) | scenes={len(plans)} | est={est_total}s | "
                     f"ken_burns={kb_state} | anti_freeze_splits={report['static_scenes_split_by_antifreeze']} | "
-                    f"guillotine={report['guillotine_cuts']} | "
-                    f"sfx={sfx_state} | sfx_hits={report['sfx_hits_scheduled']}"
+                    f"guillotine={report['guillotine_cuts']} | sfx={sfx_state} | sfx_hits={report['sfx_hits_scheduled']}"
                 )
             return 0
 
         if args.out is None:
             raise ValueError("--out is required unless --dry-run is set.")
 
-        with tempfile.TemporaryDirectory(prefix="render_ep_") as tmp_str:
+        if args.work_dir is not None:
+            work_root = args.work_dir
+            work_root.mkdir(parents=True, exist_ok=True)
+            work_is_ram = str(work_root.resolve()).startswith("/dev/shm")
+        else:
+            work_root, work_is_ram = select_work_dir_root(min_free_bytes=SHM_MIN_FREE_BYTES)
+
+        with tempfile.TemporaryDirectory(prefix="render_ep_", dir=str(work_root)) as tmp_str:
             work_dir = Path(tmp_str)
             dead_air_cuts = 0
+            video_already_harmonized = False
+            endscreen_already_applied = False
+            endscreen_start_override: Optional[float] = None
+            voice_track: Optional[Path] = args.voice_audio
 
             if args.master_video is not None:
                 if not args.master_video.is_file():
@@ -1330,7 +1720,14 @@ def main(argv: Optional[List[str]] = None) -> int:
                     raise ValueError("Provide either --master-video or (--episode + --assets-dir + --audio-dir).")
                 if args.assets_dir is None or args.audio_dir is None:
                     raise ValueError("Full episode assembly requires --assets-dir and --audio-dir.")
-                src_video, sfx_events, twist_drops = _assemble_episode_timeline(
+                (
+                    src_video,
+                    assembled_voice,
+                    sfx_events,
+                    twist_drops,
+                    endscreen_already_applied,
+                    endscreen_start_override,
+                ) = _assemble_episode_timeline(
                     plans=plans,
                     assets_dir=args.assets_dir,
                     audio_dir=args.audio_dir,
@@ -1340,7 +1737,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                     encoder_args=encoder_args,
                     enable_ken_burns=args.enable_ken_burns,
                     enable_sfx=args.enable_sfx,
+                    profile=profile,
+                    endscreen_safe=not args.no_endscreen_safe,
+                    endscreen_sec=args.endscreen_sec,
+                    endscreen_scale=args.endscreen_scale,
+                    episode_dir=args.episode,
+                    render_motion_html=args.render_motion_html,
                 )
+                voice_track = assembled_voice
+                video_already_harmonized = True
                 apply_pacing = False
 
             result = mix_and_master_video(
@@ -1348,7 +1753,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 out_mp4=args.out,
                 sfx_dir=args.sfx_dir,
                 encoder_args=encoder_args,
-                voice_audio=args.voice_audio,
+                voice_audio=voice_track,
                 sfx_events=sfx_events,
                 twist_drops=twist_drops,
                 bgm_start_s=args.bgm_start,
@@ -1362,8 +1767,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                 endscreen_scale=args.endscreen_scale,
                 fps=args.fps,
                 enable_sfx=args.enable_sfx,
+                video_already_harmonized=video_already_harmonized,
+                endscreen_already_applied=endscreen_already_applied,
+                endscreen_start_s_override=endscreen_start_override,
             )
             result["encoder"] = encoder_name
+            result["gpu_count"] = profile.gpu_count
+            result["workers"] = profile.max_workers
+            result["work_dir_root"] = str(work_root)
+            result["work_dir_is_ram"] = work_is_ram
             result["dead_air_gaps_trimmed"] = dead_air_cuts
             result["ken_burns_enabled"] = bool(args.enable_ken_burns)
             result["sfx_enabled"] = bool(args.enable_sfx)
@@ -1373,9 +1785,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             print(
                 f"OK: Rendered {result['out']} ({result['duration_s']}s, encoder={result['encoder']}, "
-                f"ken_burns={result['ken_burns_enabled']}, bgm={result['bgm_db']}dB@{result['bgm_start_s']}s, "
-                f"sfx={result['sfx_events_mixed']}, endscreen_safe={result['endscreen_safe_applied']}, "
-                f"loudnorm={result['loudnorm']})"
+                f"gpus={result['gpu_count']}, workers={result['workers']}, "
+                f"video_copy={result['video_stream_copied']}, ken_burns={result['ken_burns_enabled']}, "
+                f"bgm={result['bgm_db']}dB@{result['bgm_start_s']}s, sfx={result['sfx_events_mixed']}, "
+                f"endscreen_safe={result['endscreen_safe_applied']}, loudnorm={result['loudnorm']})"
             )
         return 0
     except Exception as exc:

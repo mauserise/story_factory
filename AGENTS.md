@@ -9,7 +9,7 @@ Automated production pipeline for **~9–10 minute 16:9 2D stick-figure Money Ps
 - **`@CHAR_REF_BG` & Pure White Skin (`ep06+`):** Attach `@CHAR_REF_BG` on every static scene depicting any unnamed/background human (omit on zero-human prop scenes). ALL human characters MUST have **pure white round head and pure white skin** (no tan/peach/beige/brown skin tones; female = small minimalist nose, male = zero nose; fully clothed PG-13 safety shield).
 
 ## Canonical Workspace Layout
-- `.agents/rules/` — Modular rules (`00_orchestrator.md` always-on; step rules on `model_decision`; file guardrails on `glob`; all `< 16 KB`).
+- `.agents/rules/` — Modular rules (`00_orchestrator.md` always-on; step rules on `model_decision`; file guardrails on `glob`; all `< 20 KB`).
 - `.agents/skills/` — On-demand skills: `new-episode` (`/new-episode`), `thumbnail-prompt-architect`, `shorts-repurposer`.
 - `.agents/environment.json` — Cloud VM bootstrap (installs `$0` `yt-dlp` quietly if absent; zero secrets).
 - `config/` — `@config/character_cast.json`, `hooks.json`, `competitor_channels.txt`.

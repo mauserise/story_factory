@@ -45,7 +45,7 @@ python3 scripts/retention_audit.py path/to/retention.csv --duration 540 --transc
 GitHub Actions (`.github/workflows/validate.yml`) runs automatically on pushes and pull requests to `main`:
 - `python3 -m py_compile scripts/*.py`
 - JSON syntax checks across `config/*.json` and `.agents/environment.json`
-- `.agents/rules/*.md` `< 16 KB` cap and legacy `.agent` directory removal check
+- `.agents/rules/*.md` `< 20 KB` cap and legacy `.agent` directory removal check
 - Read-only strict build check: `python3 scripts/validate_build.py episodes/ep05_tap_to_pay_trap --check --strict-thumbnails`
 
 ## `ep06+` Hard-Locked Cast, `@CHAR_REF_BG` & Pure White Skin Invariant
@@ -58,7 +58,7 @@ GitHub Actions (`.github/workflows/validate.yml`) runs automatically on pushes a
 
 ## Repository Layout
 - `AGENTS.md` — Always-on repository map (`< 3 KB`) with cast lock, protected episodes, `$0` budget invariant, and verification commands.
-- `.agents/rules/` — Modular production rules (`00_orchestrator.md` always-on, step-specific `model_decision` rules, and file-scoped `glob` guardrails; all `< 16 KB`).
+- `.agents/rules/` — Modular production rules (`00_orchestrator.md` always-on, step-specific `model_decision` rules, and file-scoped `glob` guardrails; all `< 20 KB`).
 - `.agents/skills/` — On-demand specialist skills (`new-episode`, `thumbnail-prompt-architect`, `shorts-repurposer`).
 - `.agents/environment.json` — Cloud VM bootstrap installing `$0` `yt-dlp` quietly when missing.
 - `.github/workflows/validate.yml` — `$0` GitHub Actions CI validation workflow.

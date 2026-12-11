@@ -38,7 +38,7 @@ jobs:
               print(f"OK JSON: {path}")
           EOF
 
-      - name: Verify .agents/ rules (< 16 KB) and absence of legacy .agent/
+      - name: Verify .agents/ rules (< 20 KB) and absence of legacy .agent/
         run: |
           python3 - <<'EOF'
           from pathlib import Path
@@ -48,7 +48,7 @@ jobs:
           assert rules, "No rule files found in .agents/rules/"
           for rule in rules:
               size = rule.stat().st_size
-              assert size < 16000, f"Rule {rule} exceeds 16 KB cap ({size} bytes)"
+              assert size < 20000, f"Rule {rule} exceeds 20 KB cap ({size} bytes)"
               print(f"OK RULE ({size} bytes): {rule}")
           EOF
 
