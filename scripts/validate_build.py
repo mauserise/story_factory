@@ -1,4 +1,5 @@
 import argparse
+from collections import Counter, defaultdict
 import csv
 import json
 import re
@@ -84,6 +85,24 @@ EP06_FTC_DISCLOSURE_LINE_RE = re.compile(
     r")",
     re.IGNORECASE,
 )
+EP07_NGRAM_SIZE = 4
+EP07_NGRAM_MAX_OCCURRENCES = 2
+EP07_NGRAM_MIN_CONTENT_TOKENS = 2
+EP07_DOLLAR_MAX_QUARTERS = 3
+EP07_NGRAM_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "been", "being", "but", "by", "can", "could",
+    "did", "do", "does", "for", "from", "had", "has", "have", "he", "her", "him", "his", "how",
+    "i", "if", "in", "into", "is", "it", "its", "just", "may", "might", "more", "most", "must",
+    "no", "not", "of", "on", "or", "our", "out", "over", "she", "should", "so", "some", "than",
+    "that", "the", "their", "them", "then", "there", "these", "they", "this", "to", "too", "up",
+    "us", "very", "was", "we", "were", "what", "when", "where", "which", "who", "why", "will",
+    "with", "would", "you", "your",
+}
+EP07_SENTENCE_SPLIT_RE = re.compile(r"[.!?\n]+")
+EP07_NGRAM_TOKEN_RE = re.compile(
+    r"\$\d+(?:,\d{3})*(?:\.\d+)?|\d+(?:[,\.]\d+)*%?|[a-z]+(?:'[a-z]+)?"
+)
+EP07_DOLLAR_TOKEN_RE = re.compile(r"\$\d+(?:,\d{3})*(?:\.\d+)?")
 PACKAGING_MAX_THUMBNAIL_WORDS = 3
 PACKAGING_STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "did", "do", "does",
@@ -1775,6 +1794,66 @@ def validate_ep06_ftc_disclosure(ep_dir: Path, errors: list) -> None:
         )
 
 
+def validate_ep07_density_and_repetition(story_text: str, errors: list) -> None:
+    """Enforce ep07+ Say-It-Once zero-repetition & high-density gates on 02_story_final.md."""
+    if not story_text or not story_text.strip():
+        return
+
+    cleaned_lines = [sanitize_text(line) for line in story_text.splitlines()]
+    cleaned_multiline = "\n".join(cleaned_lines)
+
+    # 1. Non-trivial 4-gram phrase repetition check (>= 3 occurrences across 02_story_final.md)
+    ngram_counts = Counter()
+    for segment in EP07_SENTENCE_SPLIT_RE.split(cleaned_multiline):
+        tokens = EP07_NGRAM_TOKEN_RE.findall(segment.lower())
+        if len(tokens) < EP07_NGRAM_SIZE:
+            continue
+        for idx in range(len(tokens) - EP07_NGRAM_SIZE + 1):
+            gram = tuple(tokens[idx:idx + EP07_NGRAM_SIZE])
+            content_tokens = sum(1 for tok in gram if tok not in EP07_NGRAM_STOPWORDS)
+            if content_tokens >= EP07_NGRAM_MIN_CONTENT_TOKENS:
+                ngram_counts[gram] += 1
+
+    repeated_ngrams = sorted(
+        ((gram, count) for gram, count in ngram_counts.items() if count > EP07_NGRAM_MAX_OCCURRENCES),
+        key=lambda item: (-item[1], item[0]),
+    )
+    for gram, count in repeated_ngrams[:10]:
+        phrase = " ".join(gram)
+        errors.append(
+            f"02_story_final.md: ep07+ repetition violation — non-trivial 4-gram '{phrase}' "
+            f"repeats {count} times (max {EP07_NGRAM_MAX_OCCURRENCES} allowed; enforce Say-It-Once pacing)"
+        )
+    if len(repeated_ngrams) > 10:
+        errors.append(
+            f"02_story_final.md: ep07+ repetition violation — {len(repeated_ngrams) - 10} additional "
+            f"non-trivial 4-grams repeat >={EP07_NGRAM_MAX_OCCURRENCES + 1} times"
+        )
+
+    # 2. Dollar figure looping check across >= 4 separate quarters of 02_story_final.md
+    words = sanitize_text(story_text).split()
+    total_words = len(words)
+    if total_words >= 4:
+        dollar_quarters = defaultdict(set)
+        dollar_display = {}
+        for idx, word in enumerate(words):
+            quarter = min(3, (idx * 4) // total_words)
+            for match in EP07_DOLLAR_TOKEN_RE.findall(word):
+                norm_dollar = match.replace(",", "")
+                dollar_quarters[norm_dollar].add(quarter)
+                dollar_display.setdefault(norm_dollar, match)
+        for norm_dollar in sorted(dollar_quarters):
+            quarters = sorted(dollar_quarters[norm_dollar])
+            if len(quarters) > EP07_DOLLAR_MAX_QUARTERS:
+                disp = dollar_display[norm_dollar]
+                q_labels = ", ".join(f"Q{q + 1}" for q in quarters)
+                errors.append(
+                    f"02_story_final.md: ep07+ Say-It-Once violation — dollar figure '{disp}' "
+                    f"repeats across all {len(quarters)} quarters ({q_labels}); "
+                    "state opening math ONCE and introduce fresh scenarios/facts in later blocks"
+                )
+
+
 def validate_motion_files(ep_dir: Path, rows: list, record_issue) -> None:
     """Validate motion/motion_NNN.html existence, window.renderFrame export, and zero external CDN links."""
     motion_dir = ep_dir / "motion"
@@ -2197,6 +2276,7 @@ def main():
     strict_thumbnails = bool(not legacy_mode and (args.strict_thumbnails or ep_num is None or ep_num >= 3))
     strict_char_refs = bool(not legacy_mode and (ep_num is None or ep_num >= 4))
     strict_ep06 = bool(not legacy_mode and (ep_num is None or ep_num >= 6))
+    strict_ep07 = bool(not legacy_mode and (ep_num is None or ep_num >= 7))
     single_scene_mode = bool(not legacy_mode and (ep_num is None or int(ep_num) >= 4))
     require_flow_batch = single_scene_mode
 
@@ -2414,6 +2494,8 @@ def main():
         validate_facts_bank(errors)
         validate_ep06_outro_cliches(rows, errors)
         validate_ep06_ftc_disclosure(ep_dir, errors)
+    if strict_ep07:
+        validate_ep07_density_and_repetition(story_text, errors)
 
     record_motion_issue = errors.append if single_scene_mode else warnings.append
     validate_motion_files(ep_dir, rows, record_motion_issue)
@@ -2604,6 +2686,7 @@ def main():
     thumb_mode_label = "STRICT (ep03+ / --strict-thumbnails)" if strict_thumbnails else "LEGACY (warnings only)"
     flow_batch_label = "STRICT (ep04+ standalone 16:9)" if require_flow_batch else "SKIPPED (ep01-03 / legacy)"
     ep06_label = "STRICT (ep06+)" if strict_ep06 else "SKIPPED (ep01-05 / legacy)"
+    ep07_label = "STRICT (ep07+)" if strict_ep07 else "SKIPPED (ep01-06 / legacy)"
     write_label = "CHECK-ONLY (read-only)" if check_only else ("SKIPPED (fatal CSV errors)" if fatal_csv_errors else "WRITE")
     named_sheet_count = 1 + len(iter_secondary_characters(bible))
     if named_sheet_count > 1:
@@ -2621,7 +2704,8 @@ def main():
     print(
         f"=== VALIDATION REPORT ({ep_dir.name}) | Mode: {write_label} | Intro Gate: {mode_label} | "
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} | "
-        f"Flow Batch Gate: {flow_batch_label} | EP06+ Cast/BG/Skin Gate: {ep06_label} ==="
+        f"Flow Batch Gate: {flow_batch_label} | EP06+ Cast/BG/Skin Gate: {ep06_label} | "
+        f"EP07+ Density/Repetition Gate: {ep07_label} ==="
     )
     if single_scene_mode:
         action_verb = "checked" if (check_only or fatal_csv_errors) else "generated"
