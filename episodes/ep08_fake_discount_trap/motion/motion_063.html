@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Motion 063 — meter_bar</title>
+<style>
+  :root {
+    --canvas: #F7F5F0;
+    --surface: #FFFFFF;
+    --border: #E5E0D8;
+    --ink-primary: #141414;
+    --ink-muted: #57534E;
+    --accent: #DC2626;
+    --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    background: var(--canvas);
+    font-family: "Inter", "DejaVu Sans", "Liberation Sans", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+    font-family: "Inter", "DejaVu Sans", "Liberation Sans", system-ui, sans-serif;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+</style>
+</head>
+<body data-schema-version="v2" data-theme="editorial_paper" data-archetype="meter_bar">
+<svg id="scene" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <filter id="paperGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  <!-- Editorial Paper Base Canvas (>=40% enforced whitespace around safe box) -->
+  <rect x="0" y="0" width="1920" height="1080" fill="#F7F5F0"/>
+
+  <!-- Editorial Hairline Header Chrome -->
+  <g id="editorialChrome" opacity="0">
+    <line x1="180" y1="130" x2="1740" y2="130" stroke="#E5E0D8" stroke-width="1.5"/>
+    <rect x="180" y="127" width="72" height="6" rx="2" fill="#DC2626"/>
+    <line x1="180" y1="950" x2="1740" y2="950" stroke="#E5E0D8" stroke-width="1.5"/>
+  </g>
+
+  <g id="meterCard" opacity="0" transform="translate(0 24)">
+    <rect x="230" y="274" width="1460" height="536" rx="16" fill="#E5E0D8" opacity="0.42"/>
+    <rect x="230" y="266" width="1460" height="536" rx="16" fill="#FFFFFF" stroke="#E5E0D8" stroke-width="1.5"/>
+  </g>
+  <g id="meterHeader" opacity="0" transform="translate(0 18)">
+    <text x="310" y="386" text-anchor="start" font-size="44" font-weight="700" fill="#141414">JCPenney One Year Sales</text>
+    <text x="310" y="440" text-anchor="start" font-size="44" font-weight="700" fill="#141414">Drop</text>
+    <text x="1610" y="424" text-anchor="end" font-size="110" font-weight="800" fill="#DC2626" class="num" letter-spacing="-2">25%</text>
+  </g>
+  <g id="meterTrackGroup" opacity="0">
+    <rect x="310" y="514" width="1300" height="82" rx="12" fill="#FEF2F2" stroke="#E5E0D8" stroke-width="1.5"/>
+    <rect id="meterFill" x="314" y="518" width="0" height="74" rx="9" fill="#DC2626"/>
+  </g>
+  <g id="meterTicks" opacity="0">
+    <line x1="310" y1="612" x2="310" y2="626" stroke="#E5E0D8" stroke-width="2"/>
+    <text x="310" y="660" text-anchor="start" font-size="22" font-weight="600" fill="#57534E" class="num">0%</text>
+    <line x1="635" y1="612" x2="635" y2="626" stroke="#E5E0D8" stroke-width="2"/>
+    <text x="635" y="660" text-anchor="middle" font-size="22" font-weight="600" fill="#57534E" class="num">25%</text>
+    <line x1="960" y1="612" x2="960" y2="626" stroke="#E5E0D8" stroke-width="2"/>
+    <text x="960" y="660" text-anchor="middle" font-size="22" font-weight="600" fill="#57534E" class="num">50%</text>
+    <line x1="1285" y1="612" x2="1285" y2="626" stroke="#E5E0D8" stroke-width="2"/>
+    <text x="1285" y="660" text-anchor="middle" font-size="22" font-weight="600" fill="#57534E" class="num">75%</text>
+    <line x1="1610" y1="612" x2="1610" y2="626" stroke="#E5E0D8" stroke-width="2"/>
+    <text x="1610" y="660" text-anchor="end" font-size="22" font-weight="600" fill="#57534E" class="num">100%</text>
+  </g>
+
+  <!-- Subtle 3% Offline SVG Paper-Grain Overlay -->
+  <rect x="0" y="0" width="1920" height="1080" filter="url(#paperGrain)" opacity="0.03" pointer-events="none"/>
+</svg>
+<script>
+(function() {
+  const STAGGER_MS = 90;
+  const STAGGER = 0.0375;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function seg(p, a, b) { return clamp((p - a) / Math.max(1e-6, b - a), 0, 1); }
+
+  function makeCubicBezier(p1x, p1y, p2x, p2y) {
+    function sampleX(t) { return ((1 - 3 * p2x + 3 * p1x) * t + (3 * p2x - 6 * p1x)) * t * t + 3 * p1x * t; }
+    function sampleY(t) { return ((1 - 3 * p2y + 3 * p1y) * t + (3 * p2y - 6 * p1y)) * t * t + 3 * p1y * t; }
+    function sampleDX(t) { return (3 * (1 - 3 * p2x + 3 * p1x) * t + 2 * (3 * p2x - 6 * p1x)) * t + 3 * p1x; }
+    return function(u) {
+      u = clamp(u, 0, 1);
+      if (u <= 0) return 0;
+      if (u >= 1) return 1;
+      let t = u;
+      for (let i = 0; i < 6; i++) {
+        const x = sampleX(t) - u;
+        const dx = sampleDX(t);
+        if (Math.abs(x) < 1e-6 || Math.abs(dx) < 1e-6) break;
+        t = clamp(t - x / dx, 0, 1);
+      }
+      return sampleY(t);
+    };
+  }
+
+  const ease = makeCubicBezier(0.22, 1.0, 0.36, 1.0);
+  const byId = function(id) { return document.getElementById(id); };
+  const setOp = function(id, v) { const el = byId(id); if (el) el.setAttribute('opacity', clamp(v, 0, 1).toFixed(3)); };
+  const setTy = function(id, y) { const el = byId(id); if (el) el.setAttribute('transform', 'translate(0 ' + y.toFixed(1) + ')'); };
+  const setTx = function(id, x) { const el = byId(id); if (el) el.setAttribute('transform', 'translate(' + x.toFixed(1) + ' 0)'); };
+  const setAttr = function(id, name, val) { const el = byId(id); if (el) el.setAttribute(name, String(val)); };
+
+  window.MOTION_V2_META = {
+    schema_version: 'v2',
+    archetype: "meter_bar",
+    stagger_ms: STAGGER_MS,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+  };
+
+  window.renderFrame = function(p) {
+    p = clamp(Number(p) || 0, 0, 1);
+    setOp('editorialChrome', ease(seg(p, 0.00, 0.18)));
+    const eCard = ease(seg(p, 0.00, 0.24));
+    setOp('meterCard', eCard);
+    setTy('meterCard', lerp(24, 0, eCard));
+
+    const eHead = ease(seg(p, STAGGER * 1, STAGGER * 1 + 0.28));
+    setOp('meterHeader', eHead);
+    setTy('meterHeader', lerp(18, 0, eHead));
+
+    const eTrack = ease(seg(p, STAGGER * 2, STAGGER * 2 + 0.22));
+    setOp('meterTrackGroup', eTrack);
+
+    const eFill = ease(seg(p, STAGGER * 3, STAGGER * 3 + 0.44));
+    setAttr('meterFill', 'width', lerp(0, 323.0, eFill).toFixed(1));
+
+    const eTicks = ease(seg(p, STAGGER * 4, STAGGER * 4 + 0.24));
+    setOp('meterTicks', eTicks);
+  };
+
+  let initialP = 0;
+  const hashMatch = /p=([0-9.]+)/.exec(window.location.hash || window.location.search || '');
+  if (hashMatch) {
+    initialP = clamp(parseFloat(hashMatch[1]), 0, 1);
+  }
+  window.renderFrame(initialP);
+})();
+</script>
+</body>
+</html>

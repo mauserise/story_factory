@@ -1,0 +1,28 @@
+{
+  "episode_id": "ep08_fake_discount_trap",
+  "fact_id": "crossed-out-price-anchoring",
+  "locked_title": "Why '50% Off' Sales Trick Your Brain Into Spending More",
+  "thumbnail_text": "FAKE DEAL",
+  "thumb_primary_subject": "Clothed male stick figure in vibrant cobalt-blue crewneck sweater (@CHAR_REF, pure white round head and pure white skin, zero nose) recoiling wide-eyed on the left foreground while clutching an open wallet as a giant crimson 50% OFF price tag on the right pulls green dollar bills out of the wallet",
+  "thumb_color_palette": "Cobalt blue (#1D4ED8), vivid crimson red (#DC2626), and crisp emerald green (#15803D) under bright spotlight rim lighting against muted cool slate-gray",
+  "thumb_key_prop": "Giant crimson 50% OFF discount price tag with crossed-out markup line pulling green dollar bills out of an open wallet",
+  "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that '50% off' sale tags trick everyday shoppers into spending more cash instead of saving, without assuming personal annual dollar totals or spoiling the fixes upfront.",
+  "exceed_mechanism": "Within 0:05-0:20, cite Dan Ariely, George Loewenstein, and Drazen Prelec's 2003 MIT pricing study where random Social Security digits pushed buyers to bid 3.5 times more ($56 vs $16), backed by clean Editorial Paper v2 motion cards.",
+  "variant_packages": [
+    {
+      "variant": "A",
+      "title": "Why '50% Off' Sales Trick Your Brain Into Spending More",
+      "thumbnail_text": "FAKE DEAL"
+    },
+    {
+      "variant": "B",
+      "title": "The Crossed-Out Price Trap That Makes You Overpay",
+      "thumbnail_text": "50% OFF"
+    },
+    {
+      "variant": "C",
+      "title": "Why Stores Hate Honest Everyday Prices",
+      "thumbnail_text": "ZERO SAVED"
+    }
+  ]
+}
