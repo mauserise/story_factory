@@ -26,6 +26,13 @@ STOP = {"the","a","an","of","for","to","in","on","and","or","is","are","with","y
 # flagged the front as filler and could never spot the thumbnail repeating the title.
 def words(t): return re.findall(r"[^\W_]+(?:['’][^\W_]+)*", t.casefold())
 
+ASSUMED_VIEWER_DOLLAR_RE = re.compile(
+    r"\b(?:losing|lose|loses|lost|costing|costs?|draining|drains?|wasting|wastes?|burning|burns?|bleeding|bleeds?|"
+    r"spending|spends?)\s+(?:you\s+|your\s+\w+\s+)?\$\d[\d,.]*(?:\s+(?:a|per|every)\s+(?:year|month|week|day)|/yr|/year|/mo|/month|\s+(?:yearly|monthly))?"
+    r"|\b(?:you(?:'re|\s+are)?|your)\s+(?:losing|lose|spending|spend|wasting|waste|paying|pay)\s+\$\d[\d,.]*",
+    re.IGNORECASE,
+)
+
 def check(title, thumb=None):
     t = title.strip()
     n = len(t)
@@ -40,10 +47,15 @@ def check(title, thumb=None):
     if len(caps) > 2: issues.append(("shouting", f"{len(caps)} all-caps words - two is the ceiling before it reads as spam"))
     elif caps: good.append(f"{len(caps)} all-caps word for emphasis")
     v = [w for w in words(t) if w in VAGUE]
-    if v: issues.append(("vague", f"{', '.join(sorted(set(v)))} - swap for a number, a name or a date"))
-    nums = re.findall(r"\d[\d,.]*%?", t)
-    if nums: good.append(f"carries a concrete figure ({', '.join(nums[:3])})")
-    else: issues.append(("no-number", "no figure - if there is a real number, name or date for this, use it"))
+    if v: issues.append(("vague", f"{', '.join(sorted(set(v)))} - swap for a concrete object, action, or real name"))
+    if ASSUMED_VIEWER_DOLLAR_RE.search(t):
+        issues.append(("assumed-money", "assumes/invents a personal viewer dollar loss - state generally that you pay more unless citing a concrete menu/study price"))
+    else:
+        nums = re.findall(r"\d[\d,.]*%?", t)
+        if nums:
+            good.append(f"carries a concrete figure ({', '.join(nums[:3])})")
+        else:
+            good.append("avoids assumed/random viewer dollar amounts")
     if t.rstrip().endswith(("?", "؟", "？")): good.append("open question in the title")
     front = [w for w in words(t)[:3] if w not in STOP]
     if not front: issues.append(("front-load", "the first three words are all filler - move the subject forward"))

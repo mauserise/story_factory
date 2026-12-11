@@ -1,23 +1,21 @@
 #!/usr/bin/env python3
 """
-render_episode.py — $0 Kaggle / Local FFmpeg Episode Render, Audio Mix & Anti-Freeze Engine.
+render_episode.py — $0 Kaggle / Local FFmpeg Episode Render & Audio Mastering Engine.
 
-Resolves ep06 render-layer flaws (PR-D):
-  - FLAW-06 (Shot-Pacing & Anti-Freeze Guard):
-      Applies subtle Ken Burns / micro-zoom motion to static illustrations and automatically
-      inserts a mid-scene punch-in (scale 1.0 -> 1.08 or gentle pan shift) whenever any static
-      scene runs >= 3.8s (and enforces tighter <= 2.4s visual beat pacing in 0:00–0:20).
-  - FLAW-07 (Audio Mix & Dead-Air Engine):
-      Hard-trims inter-sentence dead air > 0.30s (caps chapter seams at 0.45s), keeps
-      0:00–0:20 voice-first with zero BGM muddying the hook, layers ducked procedural
-      bgm_bed.wav (-24 dB to -28 dB under voice via sidechaincompress) with brief 0.3s
-      silence drops before major twists, mixes synced sfx_tag hits from 04_scenes.csv,
-      and masters via FFmpeg loudnorm (I=-15:TP=-1.5:LRA=11).
-  - FLAW-10 (Final-15s End-Screen Safe Margin):
+Canonical defaults (ep07+ stability & clean audio):
+  - Zero Frame Wobble (Rock-Steady Static Framing):
+      Renders static illustrations rock-steady at crisp 1920x1080 with ZERO zoompan /
+      Ken Burns micro-zoom or periodic scale-punch wobble by default. (Legacy Ken Burns /
+      anti-freeze punch-in remain opt-in via --enable-ken-burns / --enable-pacing-guard.)
+  - Zero Transition SFX by Default:
+      Transition SFX (pop, whoosh, chime, tick, smash_cut) are completely OFF by default
+      (0 SFX hits mixed) unless explicitly opted in via --enable-sfx. Keeps voice mastering
+      (loudnorm I=-15:TP=-1.5:LRA=11), dead-air trimming (<= 0.30s, chapter seams <= 0.45s,
+      guillotine cuts <= 0.05s), voice-first 0:00-0:20 hook, and optional soft ducked BGM
+      (-24 dB to -28 dB via sidechaincompress) clean.
+  - Final-15s End-Screen Safe Margin:
       Applies a clean upper-center safe-frame scaling/offset on the final 15 seconds so
       narrator & key visuals clear YouTube's End-Screen card zones.
-  - FLAW-11 (Guillotine Hook Cuts):
-      Caps guillotine hook cuts at 0.05s gap and layers smash_cut.wav on the cut.
 
 Hardware acceleration:
   Auto-detects NVIDIA GPU NVENC (h264_nvenc via 1-frame probe) and falls back cleanly
@@ -218,13 +216,15 @@ def compute_anti_freeze_beats(
     anti_freeze_sec: float = 3.8,
     hook_window_sec: float = 20.0,
     hook_max_beat_sec: float = 2.4,
+    enable_ken_burns: bool = False,
 ) -> int:
     """
-    FLAW-06 guard:
-    - Static scenes in 0:00–0:20 must keep visual beats <= 2.4s.
-    - Static scenes anywhere else >= 3.8s automatically split into mid-scene punch-in beats.
+    Static scene beat count:
+    - Default (enable_ken_burns=False): always returns 1 (rock-steady 1920x1080 static frame,
+      zero zoompan/Ken Burns sub-pixel wobble).
+    - Opt-in (enable_ken_burns=True): legacy anti-freeze mid-scene punch-in splitting.
     """
-    if visual_type != "scene":
+    if not enable_ken_burns or visual_type != "scene":
         return 1
     limit = hook_max_beat_sec if start_s < hook_window_sec else anti_freeze_sec
     if duration_s < limit:
@@ -242,8 +242,10 @@ def load_episode_plan(
     anti_freeze_sec: float = 3.8,
     hook_window_sec: float = 20.0,
     hook_max_beat_sec: float = 2.4,
+    enable_ken_burns: bool = False,
+    enable_sfx: bool = False,
 ) -> List[ScenePlan]:
-    """Parse 04_scenes.csv and compute deterministic pacing, dead-air caps, and SFX triggers."""
+    """Parse 04_scenes.csv and compute deterministic pacing, dead-air caps, and optional SFX triggers."""
     csv_path = episode_dir / "04_scenes.csv"
     if not csv_path.is_file():
         raise FileNotFoundError(f"Missing scene manifest: {csv_path}")
@@ -276,7 +278,7 @@ def load_episode_plan(
             if dur_s is None:
                 dur_s = _estimate_scene_duration_s(narration, tts_rate)
 
-            # FLAW-11 guillotine detection
+            # Guillotine cut detection (retains crisp 0.05s cut gap; SFX opt-in only)
             is_guillotine = (
                 "guillotine" in audio_cue
                 or "hard cut" in audio_cue
@@ -285,16 +287,16 @@ def load_episode_plan(
             is_chapter_seam = pause_ms >= 300 and not is_guillotine
             bgm_silence_drop = "silence drop" in audio_cue or "hard cut" in audio_cue
 
-            # FLAW-07 + FLAW-11 dead-air cap logic
+            # Dead-air cap logic (transition SFX completely OFF by default unless enable_sfx=True)
             if is_guillotine:
                 gap_after_s = guillotine_gap
-                sfx_file = "smash_cut.wav"
+                sfx_file = "smash_cut.wav" if enable_sfx else None
             elif is_chapter_seam:
                 gap_after_s = min(pause_ms / 1000.0, chapter_seam_cap)
-                sfx_file = SFX_TAG_MAP.get(sfx_tag)
+                sfx_file = SFX_TAG_MAP.get(sfx_tag) if enable_sfx else None
             else:
                 gap_after_s = min(max(0.08, pause_ms / 1000.0 if pause_ms > 0 else 0.16), max_dead_air)
-                sfx_file = SFX_TAG_MAP.get(sfx_tag)
+                sfx_file = SFX_TAG_MAP.get(sfx_tag) if enable_sfx else None
 
             beats = compute_anti_freeze_beats(
                 duration_s=dur_s,
@@ -303,6 +305,7 @@ def load_episode_plan(
                 anti_freeze_sec=anti_freeze_sec,
                 hook_window_sec=hook_window_sec,
                 hook_max_beat_sec=hook_max_beat_sec,
+                enable_ken_burns=enable_ken_burns,
             )
 
             plans.append(
@@ -460,7 +463,7 @@ def _trim_master_dead_air(
     return out_video, len(excess_cuts)
 
 
-def _render_static_scene_clip(
+def _build_static_scene_cmd(
     image_path: Path,
     out_clip: Path,
     duration_s: float,
@@ -468,12 +471,39 @@ def _render_static_scene_clip(
     camera_motion: str,
     fps: int,
     encoder_args: List[str],
-) -> None:
+    enable_ken_burns: bool = False,
+) -> List[str]:
     """
-    FLAW-06 static illustration renderer:
-    Applies smooth Ken Burns micro-zoom + automatic mid-scene punch-in (1.0 -> 1.08)
-    when beats >= 2 so no static illustration sits visibly frozen.
+    Build the FFmpeg command for a static illustration clip.
+    - Default (enable_ken_burns=False): rock-steady crisp 1920x1080 frame with ZERO zoompan,
+      ZERO pan/scale jitter, and ZERO sub-pixel wobble.
+    - Opt-in (enable_ken_burns=True): legacy Ken Burns micro-zoom + mid-scene punch-in.
     """
+    if not enable_ken_burns:
+        vf = (
+            f"scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=decrease,"
+            f"pad={CANVAS_W}:{CANVAS_H}:(ow-iw)/2:(oh-ih)/2:color=#141923,setsar=1"
+        )
+        return [
+            "ffmpeg",
+            "-y",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-loop",
+            "1",
+            "-i",
+            str(image_path),
+            "-vf",
+            vf,
+            "-t",
+            f"{duration_s:.3f}",
+            "-r",
+            str(fps),
+            *encoder_args,
+            str(out_clip),
+        ]
+
     beat_dur = duration_s / float(max(1, beats))
     beat_frames = max(2, int(round(beat_dur * fps)))
 
@@ -519,7 +549,7 @@ def _render_static_scene_clip(
         v_out = "[vout]"
         fc = ";".join(filter_parts)
 
-    cmd = [
+    return [
         "ffmpeg",
         "-y",
         "-hide_banner",
@@ -540,6 +570,29 @@ def _render_static_scene_clip(
         *encoder_args,
         str(out_clip),
     ]
+
+
+def _render_static_scene_clip(
+    image_path: Path,
+    out_clip: Path,
+    duration_s: float,
+    beats: int,
+    camera_motion: str,
+    fps: int,
+    encoder_args: List[str],
+    enable_ken_burns: bool = False,
+) -> None:
+    """Render a static illustration clip (rock-steady 1920x1080 by default; zero zoompan wobble)."""
+    cmd = _build_static_scene_cmd(
+        image_path=image_path,
+        out_clip=out_clip,
+        duration_s=duration_s,
+        beats=beats,
+        camera_motion=camera_motion,
+        fps=fps,
+        encoder_args=encoder_args,
+        enable_ken_burns=enable_ken_burns,
+    )
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         raise RuntimeError(f"Static scene render failed for {image_path.name}: {proc.stderr.strip()}")
@@ -591,10 +644,12 @@ def _assemble_episode_timeline(
     max_dead_air: float,
     fps: int,
     encoder_args: List[str],
+    enable_ken_burns: bool = False,
+    enable_sfx: bool = False,
 ) -> Tuple[Path, List[Tuple[float, str]], List[float]]:
     """
     Assemble per-scene static/motion visuals + dead-air-trimmed voice WAVs into a single
-    pre-mix master MP4, returning exact SFX trigger timestamps and twist BGM drop timestamps.
+    pre-mix master MP4, returning optional SFX trigger timestamps and twist BGM drop timestamps.
     """
     seg_paths: List[Path] = []
     sfx_events: List[Tuple[float, str]] = []
@@ -616,6 +671,7 @@ def _assemble_episode_timeline(
             duration_s=actual_dur,
             start_s=timeline_s,
             visual_type=plan.visual_type,
+            enable_ken_burns=enable_ken_burns,
         )
 
         v_clip = work_dir / f"v_{plan.scene_num:03d}.mp4"
@@ -628,6 +684,7 @@ def _assemble_episode_timeline(
                 camera_motion=plan.camera_motion,
                 fps=fps,
                 encoder_args=encoder_args,
+                enable_ken_burns=enable_ken_burns,
             )
         else:
             # Motion HTML render (.mp4/.mov): conform to 1920x1080 @ fps and match audio duration
@@ -682,14 +739,14 @@ def _assemble_episode_timeline(
             raise RuntimeError(f"Segment mux failed for scene {plan.scene_num}: {proc.stderr.strip()}")
         seg_paths.append(seg_out)
 
-        # Record exact timeline events
+        # Record exact timeline events (transition SFX only when explicitly opted in)
         if plan.bgm_silence_drop:
             twist_drops.append(round(timeline_s, 3))
-        if plan.is_guillotine:
-            # Fire smash_cut.wav right on the guillotine cut boundary
-            sfx_events.append((round(timeline_s + max(0.0, actual_dur - plan.gap_after_s), 3), "smash_cut.wav"))
-        elif plan.sfx_file:
-            sfx_events.append((round(timeline_s, 3), plan.sfx_file))
+        if enable_sfx:
+            if plan.is_guillotine:
+                sfx_events.append((round(timeline_s + max(0.0, actual_dur - plan.gap_after_s), 3), "smash_cut.wav"))
+            elif plan.sfx_file:
+                sfx_events.append((round(timeline_s, 3), plan.sfx_file))
 
         timeline_s += actual_dur
 
@@ -762,7 +819,7 @@ def mix_and_master_video(
     loudnorm_i: float = -15.0,
     loudnorm_tp: float = -1.5,
     loudnorm_lra: float = 11.0,
-    apply_pacing_guard: bool = True,
+    apply_pacing_guard: bool = False,
     anti_freeze_sec: float = 3.8,
     hook_window_sec: float = 20.0,
     hook_max_beat_sec: float = 2.4,
@@ -770,32 +827,36 @@ def mix_and_master_video(
     endscreen_sec: float = 15.0,
     endscreen_scale: float = 0.68,
     fps: int = DEFAULT_FPS,
+    enable_sfx: bool = False,
 ) -> dict:
     """
     Single-pass FFmpeg video+audio mastering graph:
-      - Enforces 1920x1080 @ fps
-      - Applies FLAW-06 anti-freeze periodic punch-in (1.0 -> 1.08) on video if enabled
-      - Applies FLAW-10 final-15s End-Screen safe-frame scaling/offset if duration allows
+      - Enforces rock-steady 1920x1080 @ fps (zero zoompan/scale wobble by default)
+      - Optionally applies periodic punch-in (1.0 -> 1.08) ONLY if apply_pacing_guard=True
+      - Applies final-15s End-Screen safe-frame scaling/offset if duration allows
       - Keeps 0:00..bgm_start_s voice-first (zero BGM muddying hook)
       - Layers ducked bgm_bed.wav (-24 dB to -28 dB + sidechaincompress) + 0.3s twist drops
-      - Layers synced SFX events via deduplicated inputs + asplit + adelay
+      - Transition SFX are completely OFF by default (0 SFX mixed unless enable_sfx=True)
       - Masters stereo bus with loudnorm (I=-15:TP=-1.5:LRA=11)
     """
     ensure_sfx_pack(sfx_dir)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
 
-    # Clamp BGM volume strictly within [-28.0, -24.0] dB per FLAW-07 spec
+    # Clamp BGM volume strictly within [-28.0, -24.0] dB
     bgm_db_clamped = max(-28.0, min(-24.0, bgm_db))
     total_dur = probe_duration(video_in)
     if voice_audio is not None:
         voice_dur = probe_duration(voice_audio)
         total_dur = min(total_dur, voice_dur) if voice_dur > 0 else total_dur
 
-    sfx_list = [
-        (t, fname)
-        for (t, fname) in (sfx_events or [])
-        if 0.0 <= t < total_dur - 0.02 and (sfx_dir / fname).is_file()
-    ]
+    if enable_sfx:
+        sfx_list = [
+            (t, fname)
+            for (t, fname) in (sfx_events or [])
+            if 0.0 <= t < total_dur - 0.02 and (sfx_dir / fname).is_file()
+        ]
+    else:
+        sfx_list = []
     drops_list = [t for t in (twist_drops or []) if bgm_start_s <= t <= total_dur]
 
     # Build FFmpeg inputs list:
@@ -1006,17 +1067,17 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="render_episode.py",
         description=(
-            "$0 Kaggle/local FFmpeg episode renderer & audio mix engine resolving "
-            "FLAW-06 (anti-freeze Ken Burns + mid-scene punch-in), FLAW-07 (dead-air trim "
-            "+ ducked BGM + SFX + loudnorm), FLAW-10 (final-15s End-Screen safe margin), "
-            "and FLAW-11 (0.05s guillotine hook cuts + smash_cut.wav)."
+            "$0 Kaggle/local FFmpeg episode renderer & audio mastering engine. "
+            "Defaults to rock-steady 1920x1080 static framing (zero zoompan/Ken Burns wobble) "
+            "and transition SFX OFF (0 SFX hits; voice + optional soft ducked BGM + loudnorm). "
+            "Use --enable-ken-burns, --enable-pacing-guard, or --enable-sfx only to explicitly opt in."
         ),
     )
     parser.add_argument(
         "--episode",
         type=Path,
         default=None,
-        help="Path to episode directory containing 04_scenes.csv (e.g. episodes/ep06_free_shipping_trap).",
+        help="Path to episode directory containing 04_scenes.csv (e.g. episodes/ep07_decoy_menu_trap).",
     )
     parser.add_argument(
         "--out",
@@ -1040,7 +1101,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--master-video",
         type=Path,
         default=None,
-        help="Optional pre-rendered 16:9 video to process through dead-air, pacing, audio mix & End-Screen guards.",
+        help="Optional pre-rendered 16:9 video to process through dead-air, audio mix & End-Screen guards.",
     )
     parser.add_argument(
         "--voice-audio",
@@ -1052,7 +1113,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--sfx-dir",
         type=Path,
         default=Path("/tmp/sfx_pack"),
-        help="Directory containing procedural SFX + BGM WAVs (auto-synthesized if absent; default: /tmp/sfx_pack).",
+        help="Directory containing procedural BGM / opt-in SFX WAVs (auto-synthesized if absent; default: /tmp/sfx_pack).",
     )
     parser.add_argument(
         "--encoder",
@@ -1101,7 +1162,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--sfx-events",
         type=str,
         default="",
-        help="Optional manual SFX list for --master-video mode, e.g. '0.5:whoosh,2.0:smash_cut,4.0:chime'.",
+        help="Optional manual SFX list for --master-video mode (requires --enable-sfx), e.g. '0.5:whoosh,2.0:smash_cut'.",
     )
     parser.add_argument(
         "--twist-drops",
@@ -1113,13 +1174,13 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--anti-freeze-sec",
         type=float,
         default=3.8,
-        help="Static scene duration threshold triggering automatic mid-scene punch-in (default: 3.8).",
+        help="Static scene duration threshold when --enable-ken-burns or --enable-pacing-guard is active (default: 3.8).",
     )
     parser.add_argument(
         "--hook-max-beat-sec",
         type=float,
         default=2.4,
-        help="Max visual beat hold inside 0:00–0:20 hook window (default: 2.4).",
+        help="Max visual beat hold inside 0:00–0:20 hook window when --enable-ken-burns is active (default: 2.4).",
     )
     parser.add_argument(
         "--endscreen-sec",
@@ -1134,6 +1195,21 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="Safe-frame scale factor during final End-Screen window (default: 0.68).",
     )
     parser.add_argument(
+        "--enable-ken-burns",
+        action="store_true",
+        help="Opt-in legacy zoompan / Ken Burns motion on static scenes (OFF by default for zero frame wobble).",
+    )
+    parser.add_argument(
+        "--enable-pacing-guard",
+        action="store_true",
+        help="Opt-in periodic 1.0->1.08 scale punch-in overlay on --master-video (OFF by default for steady framing).",
+    )
+    parser.add_argument(
+        "--enable-sfx",
+        action="store_true",
+        help="Opt-in transition SFX mixing (pop/whoosh/chime/tick/smash_cut); OFF by default (0 SFX hits).",
+    )
+    parser.add_argument(
         "--no-trim-dead-air",
         action="store_true",
         help="Disable automatic dead-air silence trimming.",
@@ -1141,12 +1217,12 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--no-pacing-guard",
         action="store_true",
-        help="Disable FLAW-06 anti-freeze punch-in guard on --master-video mode.",
+        help="Explicitly disable periodic punch-in guard on --master-video (already OFF by default).",
     )
     parser.add_argument(
         "--no-endscreen-safe",
         action="store_true",
-        help="Disable FLAW-10 final-15s End-Screen safe-frame margin.",
+        help="Disable final-15s End-Screen safe-frame margin.",
     )
     parser.add_argument(
         "--dry-run",
@@ -1176,6 +1252,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 guillotine_gap=args.guillotine_gap,
                 anti_freeze_sec=args.anti_freeze_sec,
                 hook_max_beat_sec=args.hook_max_beat_sec,
+                enable_ken_burns=args.enable_ken_burns,
+                enable_sfx=args.enable_sfx,
             )
 
         if args.dry_run:
@@ -1188,9 +1266,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "encoder_detected": encoder_name,
                 "scene_count": len(plans),
                 "estimated_duration_s": est_total,
+                "ken_burns_enabled": bool(args.enable_ken_burns),
                 "static_scenes_split_by_antifreeze": sum(1 for p in plans if p.anti_freeze_beats > 1),
                 "guillotine_cuts": [p.scene_num for p in plans if p.is_guillotine],
                 "twist_bgm_drops": [p.scene_num for p in plans if p.bgm_silence_drop],
+                "sfx_enabled": bool(args.enable_sfx),
                 "sfx_hits_scheduled": sum(1 for p in plans if p.sfx_file),
                 "endscreen_safe_window_s": [round(max(0.0, est_total - args.endscreen_sec), 2), est_total],
                 "sample_scenes": [asdict(p) for p in plans[:5]],
@@ -1198,12 +1278,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             if args.json:
                 print(json.dumps(report, indent=2))
             else:
+                kb_state = "on" if args.enable_ken_burns else "off"
+                sfx_state = "on" if args.enable_sfx else "off"
                 print(
                     f"DRY-RUN OK | episode={args.episode} | encoder={encoder_name} | "
                     f"scenes={len(plans)} | est={est_total}s | "
-                    f"anti_freeze_splits={report['static_scenes_split_by_antifreeze']} | "
+                    f"ken_burns={kb_state} | anti_freeze_splits={report['static_scenes_split_by_antifreeze']} | "
                     f"guillotine={report['guillotine_cuts']} | "
-                    f"sfx_hits={report['sfx_hits_scheduled']}"
+                    f"sfx={sfx_state} | sfx_hits={report['sfx_hits_scheduled']}"
                 )
             return 0
 
@@ -1234,13 +1316,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                     for p in plans:
                         if p.bgm_silence_drop:
                             twist_drops.append(p.start_s)
-                        if p.is_guillotine:
-                            sfx_events.append((p.start_s + p.duration_s, "smash_cut.wav"))
-                        elif p.sfx_file:
-                            sfx_events.append((p.start_s, p.sfx_file))
-                sfx_events.extend(_parse_manual_sfx(args.sfx_events))
+                        if args.enable_sfx:
+                            if p.is_guillotine:
+                                sfx_events.append((p.start_s + p.duration_s, "smash_cut.wav"))
+                            elif p.sfx_file:
+                                sfx_events.append((p.start_s, p.sfx_file))
+                if args.enable_sfx:
+                    sfx_events.extend(_parse_manual_sfx(args.sfx_events))
                 twist_drops.extend(_parse_manual_drops(args.twist_drops))
-                apply_pacing = not args.no_pacing_guard
+                apply_pacing = bool(args.enable_pacing_guard and not args.no_pacing_guard)
             else:
                 if not plans:
                     raise ValueError("Provide either --master-video or (--episode + --assets-dir + --audio-dir).")
@@ -1254,8 +1338,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                     max_dead_air=args.max_dead_air,
                     fps=args.fps,
                     encoder_args=encoder_args,
+                    enable_ken_burns=args.enable_ken_burns,
+                    enable_sfx=args.enable_sfx,
                 )
-                # Static scenes already have per-scene Ken Burns + mid-scene punch-in applied
                 apply_pacing = False
 
             result = mix_and_master_video(
@@ -1276,17 +1361,21 @@ def main(argv: Optional[List[str]] = None) -> int:
                 endscreen_sec=args.endscreen_sec,
                 endscreen_scale=args.endscreen_scale,
                 fps=args.fps,
+                enable_sfx=args.enable_sfx,
             )
             result["encoder"] = encoder_name
             result["dead_air_gaps_trimmed"] = dead_air_cuts
+            result["ken_burns_enabled"] = bool(args.enable_ken_burns)
+            result["sfx_enabled"] = bool(args.enable_sfx)
 
         if args.json:
             print(json.dumps(result, indent=2))
         else:
             print(
                 f"OK: Rendered {result['out']} ({result['duration_s']}s, encoder={result['encoder']}, "
-                f"bgm={result['bgm_db']}dB@{result['bgm_start_s']}s, sfx={result['sfx_events_mixed']}, "
-                f"endscreen_safe={result['endscreen_safe_applied']}, loudnorm={result['loudnorm']})"
+                f"ken_burns={result['ken_burns_enabled']}, bgm={result['bgm_db']}dB@{result['bgm_start_s']}s, "
+                f"sfx={result['sfx_events_mixed']}, endscreen_safe={result['endscreen_safe_applied']}, "
+                f"loudnorm={result['loudnorm']})"
             )
         return 0
     except Exception as exc:

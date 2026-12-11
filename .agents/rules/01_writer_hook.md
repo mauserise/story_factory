@@ -6,9 +6,10 @@ description: Long-form 10-minute 16:9 2D stickman explainer script and hook arch
 Input: `01_brief.md` (with approved Concept Gate) + `episodes/<ep>/00_packaging_lock.json` (locked Packaging-First Contract)
 Output: `02_story_draft.md`
 
-## 1. Readability & Target Avatar (STRICT)
-- Reading level MUST be **Grade 5 or below** (clear to an 8-year-old or non-native English speaker). The more complex the topic, the simpler the vocabulary.
-- BAN abstract/corporate jargon (`"business model"`, `"profitability"`, `"financial optimization"`). MUST use concrete, tangible, visualizable phrasing only (specific numbers, years, physical objects — NEVER vague adjectives like `"huge"`, `"strange"`, `"important"`).
+## 1. Max CEFR B1 Plain-English Law & No Assumed Dollar Claims (STRICT)
+- **Max CEFR B1 Simple English (`ep07+`):** Reading level MUST stay **<= Grade 5 / max CEFR B1**. Explain every idea with short, simple sentences (simple Subject-Verb-Object structure; one clear idea per sentence; everyday B1 words).
+- **Ban C1/C2 Academic & Corporate Jargon:** Strictly BAN unexplained jargon (`asymmetrically dominated`, `asymmetric dominance`, `hedonic adaptation`, `payment decoupling`, `hyperbolic discounting`, `cognitive dissonance`, `cognitive friction`, `ubiquitous`, `insidious`, `exacerbate`, `proliferation`, `counterintuitive`, `tactile`, `placard`, `replication`, `inferior`, `business model`, `profitability`, `financial optimization`). Use plain words (`"a worse option"`, `"a hidden trick"`, `"paying feels less painful"`, `"repeat test"`).
+- **No Assumed/Random Viewer Dollar Amounts (`ep07+`):** NEVER assume or claim how much money the viewer personally loses or spends (`"losing $156 a year"`, `"draining $3,900"`, `"costs you $X a month"`, or invented annual totals). State generally that you pay or spend more; use specific dollar figures ONLY inside a concrete menu example or a real named study's actual published numbers.
 
 ## 2. Mandatory Drafting Execution Order (Internal — Do NOT Print Scratchpad)
 1. Generate 5–10 Hook variants testing distinct emotional angles.
@@ -21,11 +22,11 @@ Write the **first 20–30 seconds strictly word-for-word**. Enforce crisp explai
 
 ### A. 0:00–0:30 Intro Sequence & Hard Length Caps
 Mandatory flow: `[0:00–0:05 Verbal Title Mirror + Concrete Anchor]` -> `[0:05–0:15 Tension / Personal Why / 70-30 Open Loop]` -> `[0:05–0:25 Input Bias Proof]` -> `[Quest 1 Launch]`.
-1. **Scene 1 (`0:00–0:05`) — Verbal Title Mirror & Instant Validation:** Sentence 1 MUST explicitly mirror `locked_title` and `expectation_contract` from `episodes/<ep>/00_packaging_lock.json` with zero warm-up. Open on a concrete number, object, date, or stark claim so target viewers verify they clicked the right video in `<5s`. Coordinate with `03_visual_director.md` so Scene 1 visually mirrors `thumb_primary_subject`, `thumb_key_prop`, and `thumb_color_palette`.
+1. **Scene 1 (`0:00–0:05`) — Verbal Title Mirror & Instant Validation:** Sentence 1 MUST mirror `locked_title` and `expectation_contract` from `episodes/<ep>/00_packaging_lock.json` with zero warm-up. Open on a concrete everyday object, moment, or stark claim (ZERO assumed viewer dollar losses like `"lose $156"`) so viewers verify the click in `<5s`. Coordinate with `03_visual_director.md` so Scene 1 mirrors `thumb_primary_subject`, `thumb_key_prop`, and `thumb_color_palette`.
 2. **Scenes 2–3 (`0:03–0:10`) — Tension, Contrast & Personal Why (Mandatory):** Break intuition by pitting opposites (simple vs. complex, tiny vs. massive, expectation vs. reality) and immediately anchor the viewer's **Personal Why** — why this hidden mechanism affects their own money, time, decisions, or daily life right now (NEVER dry textbook trivia).
 3. **Scenes 4–5 (`0:08–0:15`) — Cold-Viewer Context & 70/30 Open Loop:** Define the core rule/context for zero-context viewers in `<= 2` crisp sentences, revealing ~70% of the setup while withholding the core 30% mechanism/answer.
    - **Mandatory Self-Test:** Reading Scenes 1–5 aloud MUST naturally trigger the viewer to ask **"How?"** or **"Why?"**. Closed fact = rewrite.
-4. **Input Bias Mandate (`0:05–0:20`, within `0:05–0:25` — Exceeding Expectations):** Signal disproportionate, fact-checked effort early (`exceed_mechanism` from `00_packaging_lock.json`) using at least one concrete scale, dataset size, dollar figure, or real named mechanism. **STRICTLY BAN** vague claims (`"studies show"`, `"research proves"`, `"experts say"`) and NEVER fabricate fake budgets or unverifiable claims.
+4. **Input Bias Mandate (`0:05–0:20`, within `0:05–0:25` — Exceeding Expectations):** Signal fact-checked effort early (`exceed_mechanism` from `00_packaging_lock.json`) using a real named study, sample size, or published study number — NEVER vague `"studies show"` / `"experts say"`, fake budgets, or assumed personal viewer dollar totals.
 5. **Hard Intro Length Caps (NEVER mimic 2-minute podcast intros):**
    - Fast Tactical / Tool Explainer: `<= 10–15 seconds` (`~25–35` words).
    - Standard ~9–10 Min 2D Stickman Explainer: `15–30 seconds MAX` (`~35–70` words).
@@ -33,14 +34,14 @@ Mandatory flow: `[0:00–0:05 Verbal Title Mirror + Concrete Anchor]` -> `[0:05�
 
 ### B. Hook Archetypes (Pick 1 Primary Per Episode + Obey Guardrails)
 Select 1 primary hook archetype (topic-agnostic; adapt to any Case Study, Tool/System, or Myth-Busting episode):
-1. **Hidden Mechanism / Curiosities ("Black Box" / Cliffhanger):** Expose how something familiar works counter-intuitively without revealing the answer. *(e.g., "One hidden menu trick makes you spend forty percent more before you notice.")*
+1. **Hidden Mechanism / Curiosities ("Black Box" / Cliffhanger):** Expose how something familiar works in a surprising way without revealing the answer. *(e.g., "One hidden menu trick makes you pay more before you notice.")*
 2. **In Medias Res / Real-World Anomaly:** Open at peak failure or a verifiable incident defying common sense, zero warm-up, then rewind to explain why. *(e.g., "One missing decimal point sank a two-hundred-million-dollar project in four seconds.")*
 3. **Audience Callout + Tough Love Guardrail:** Name the viewer's exact friction immediately. **GUARDRAIL:** Attack the broken habit or system, NEVER insult the viewer *(OK: `"Most plans fail by Friday because of one silent design trap"`; BAN: `"You are terrible at planning"`)*.
 4. **Straight Contract (Anti-Fake-Stakes):** State exact deliverable and payoff upfront. **GUARDRAIL:** Strictly BAN artificial countdowns or synthetic drama (`"I must explain this in 60s or else"`); escalate tension ONLY from real, organic obstacles.
 5. **Raised Emotional Stakes / Visual Scale Contrast:** Pair an extreme physical comparison with real human emotional stakes (regret, wasted effort, quiet embarrassment) over dry numbers alone.
-6. **Spiky POV / Contrarian Claim (Payoff Gate):** Open with a counterintuitive claim (`"Wait, what?"`) that breaks autopilot. **MANDATE:** Must be backed by concrete logical proof in the body (shock without proof = clickbait).
+6. **Spiky POV / Contrarian Claim (Payoff Gate):** Open with a surprising claim (`"Wait, what?"`) that breaks autopilot. **MANDATE:** Must be backed by concrete logical proof in the body (shock without proof = clickbait).
 7. **Unexpected Visual Hook (`"Cat in a Wig"` Anti-Betrayal Rule):** Stop the scroll with bizarre/high-contrast visual juxtaposition. **MANDATE:** Must receive an explicit narrative explanation and callback later (`pending_visual_callback: true`).
-8. **Surprising Stat Ego-Trigger:** `[Verified Shocking Stat]` -> `[Binary Split: Top % vs Bottom %]` -> `[Counterintuitive Twist]` -> `[Solution Bridge]`.
+8. **Surprising Stat Ego-Trigger:** `[Verified Shocking Stat]` -> `[Binary Split: Top % vs Bottom %]` -> `[Surprising Twist]` -> `[Solution Bridge]`.
 9. **Personal Hypothetical Tension Question (Refined Question Rule):** Generic cliché questions (`"Have you ever wondered?"`, `"Who can relate?"`) remain STRICTLY BANNED. Specific, personal, high-tension hypothetical or assumption-challenging questions tied directly to the payoff ARE ALLOWED.
 
 ### C. DOAC-Inspired High-Retention Intro Levers (Deploy `>= 3` Inside `0:00–0:30`)
@@ -50,7 +51,7 @@ Compress these psychological levers strictly inside the `15–30s` (`~35–70` w
 3. **Free Micro-Payoff (Taste-Test Rule):** Deliver ONE complete, verifiable mini-insight inside the intro (`1–2` sentences) to prove density before withholding the remaining `3–4` reveals.
 4. **Internal Skeptic Clash & Tonal Whiplash (`0:12–0:19`):** Voice the viewer's sharpest objection in `1` sentence, shatter it immediately, and include ONE `2–3s` tonal pivot from cold math/logic to raw human consequence.
 5. **Dread-to-Agency Pendulum:** NEVER end an intro on pure doom or helplessness; pair high-stakes friction with a clear control lever/blueprint before Quest 1.
-6. **Mid-Sentence Guillotine (Max 1 Per Intro, `0:20–0:27`):** Cut ONE high-curiosity sentence right before naming the core culprit *(e.g., `"The hidden mechanism driving this entire trap is"` -> hard scene break with `pause_ms=0` + `sfx_tag`, zero em-dashes)*. **MANDATORY CALLBACK:** Explicitly complete that exact sentence in Quest 2 or Quest 3 (`guillotine_open_loop` in continuity tracking; unclosed = Auto-Fail).
+6. **Mid-Sentence Guillotine (Max 1 Per Intro, `0:20–0:27`):** Cut ONE high-curiosity sentence right before naming the core culprit *(e.g., `"The hidden trick behind this trap is"` -> hard scene break with `pause_ms=0`, zero em-dashes, zero mandatory transition SFX)*. **MANDATORY CALLBACK:** Explicitly complete that exact sentence in Quest 2 or Quest 3 (`guillotine_open_loop` in continuity tracking; unclosed = Auto-Fail).
 
 ### D. Banned Opening Anti-Patterns & Subscribe CTA Policy (STRICT)
 - BAN greetings (`"Hi guys"`, `"Welcome back"`), channel intros, logo animations, meta-commentary, and cliché openers (`"Have you ever wondered?"`, `"Who can relate?"`, `"Wait till the end"`, `"Today we will talk about"`, `"In today's world..."`).
