@@ -68,8 +68,22 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
    - **Binge End-Screen Bridge (`<= 6s` bridge / `<= 10s` total outro):** Specify the exact next-video link/card and `<= 6s` spoken utility bridge synced to the live End Screen (strictly zero `"in conclusion"`, `"to summarize"`, or `"thanks for watching"` farewell cliffs).
    - **Ready-to-Paste Tags:** 8–12 comma-separated tags on a single line.
    - **Pinned Comment CTA Template:** 1 short, specific question tied to the episode's twist + optional 1-line soft link to the free 1-page lead magnet or `$15` toolkit (include brief FTC note if an affiliate link is used).
+   - **Instagram / Reels Alt Text:** 1–2 natural sentences describing the visual scene with core money-psychology keywords for discoverability (required social copy field; do NOT include manual Instagram UI toggle checklists).
    - **Pre-Upload Checklist:** Rename MP4, verify `[Est.]` timestamps on rendered video, check `320px` mobile thumbnail legibility, verify FTC affiliate disclosure (if affiliate links exist) and live End-Screen binge card, select `"No, it's not made for kids"`, check `"Altered or synthetic content"`, upload Unlisted → HD/Checks → Public, post Pinned Comment, log 48h cross-platform & funnel metrics in `docs/analytics_log.md`.
 2. **Create or overwrite `episodes/<ep_name>/06_thumbnail_prompt.md`** using `.agents/skills/thumbnail-prompt-architect/SKILL.md`: 3 synchronized A/B/C clean Google Flow copy-paste prompt blocks (all 7 mandatory tricks enforced, `0–3` words max, zero title duplication, zero meta-noise, zero `--` CLI flags, and `ep06+` pure white skin invariant). Verify with `python3 scripts/validate_build.py episodes/<ep_name> --strict-thumbnails` (or `--check --strict-thumbnails` for read-only QA).
+
+## 10 Proven Vertical/Short-Form Hook Templates (Shorts / Reels / Instagram Openers)
+Scoped strictly to **Shorts / Reels / Instagram openers** (pairs with `.agents/skills/shorts-repurposer/SKILL.md` and `scripts/render_vertical.py`). **Do NOT** use raw generic clickbait alone in 10-minute long-form scripts where `In Media Res` applies; always pair the chosen template with an immediate, concrete money-psychology payoff in the same opening beat:
+1. `Here's what no one told you.`
+2. `No one told you about this.`
+3. `You're doing this wrong.`
+4. `This changed everything for me.`
+5. `[X] won't fix your [Y].`
+6. `I almost didn't post this.`
+7. `Watch this before you [X].`
+8. `This is your sign to [X].`
+9. `I wish someone told me this sooner.`
+10. `You need to hear this.`
 
 ## Strict Constraints
 - **Strict `$0.00/month` Funnel Stack:** Use ONLY Payhip Free / Gumroad revenue-share, GitHub Pages / Payhip Storefront, and manual CSV import into Kit Free / Beehiiv Free. **STRICTLY FORBID** paid custom domains, Zapier, paid email automation tiers, or paid SaaS/APIs.
