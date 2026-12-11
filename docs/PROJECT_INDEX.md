@@ -44,6 +44,9 @@ Single-screen navigation map for Cloud Conversations. Read this file and `## Top
 | [build_flow_batch.py](../scripts/build_flow_batch.py) | Compiles `flow_batch_scenes.txt` for Google Flow batch runs |
 | [social_pack_lint.py](../scripts/social_pack_lint.py) | Lints `07_vertical_clips.json` across YT/IG/FB constraints |
 
+## Permanent Test Suite (`tests/`)
+- [test_pipeline_compatibility.py](../tests/test_pipeline_compatibility.py) — `$0` stdlib `unittest` 5-pillar compatibility suite (legacy `v1`, Motion `v2`, GPU/CPU + `/dev/shm` + stream copy, 5 Red Lines, repo hygiene).
+
 ## Knowledge Docs (`docs/`)
 - [SESSION_LOG.md](SESSION_LOG.md) · [youtube_packaging_playbook.md](youtube_packaging_playbook.md) · [swipe_file.md](swipe_file.md) · [analytics_log.md](analytics_log.md) · [video_audit_log.md](video_audit_log.md) · [character_reference_sheets.md](character_reference_sheets.md) · [media_kit_template.md](media_kit_template.md)
 

@@ -21,8 +21,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Compile-check Python scripts
-        run: python3 -m py_compile scripts/*.py
+      - name: Compile-check Python scripts and tests
+        run: python3 -m py_compile scripts/*.py tests/*.py
 
       - name: Validate JSON config and environment files
         run: |
@@ -54,3 +54,6 @@ jobs:
 
       - name: Validate ep05 strictly (read-only)
         run: python3 scripts/validate_build.py episodes/ep05_tap_to_pay_trap --check --strict-thumbnails
+
+      - name: Run permanent compatibility test suite
+        run: python3 -m unittest discover -s tests -v
