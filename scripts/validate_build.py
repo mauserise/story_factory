@@ -8,8 +8,14 @@ import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+from scene_schema import V2_OPTIONAL_COLUMNS, normalize_scene_row  # noqa: E402
+
 EXPLAINER_SFX = {
-    "none", "pop", "whoosh", "click", "chime", "thud", "impact_hit",
+    "none", "off", "pop", "whoosh", "click", "chime", "thud", "impact_hit",
     "paper_flip", "pen_scribble", "stamp", "clock_tick", "glitch",
     "record_scratch", "tension_riser", "cash_register", "heartbeat",
 }
@@ -159,13 +165,120 @@ EP07_JS_MAX_MULT_RE = re.compile(
 EP07_JS_SET_ATTR_RE = re.compile(
     r"(\w+)\.setAttribute\(\s*['\"](height|y)['\"]\s*,\s*([^\n;]+)\)"
 )
-EP08_OPENING_SENTENCE_LIMIT = 6
-EP08_SENTENCE_SPLIT_RE = re.compile(r"(?:[.!?]+(?:\s+|$)|\n+)")
-EP08_OPENING_FORGET_START_RE = re.compile(r"^forget\s+", re.IGNORECASE)
-EP08_OPENING_SPREADSHEET_CLICHE_RE = re.compile(
-    r"\b(?:forget\s+spreadsheets|without\s+spreadsheets)\b",
+EP07_ASSUMED_VIEWER_DOLLAR_RE = re.compile(
+    r"(?:"
+    r"\b(?:you(?:'re|\s+are|\s+actually|\s+quietly|\s+silently|\s+secretly|\s+easily)?\s+"
+    r"(?:lose|losing|lost|spend|spending|spent|waste|wasting|wasted|pay|paying|paid|"
+    r"bleed|bleeding|burn|burning|drop|dropping|blow|blowing))\s+"
+    r"(?:up\s+to\s+|over\s+|nearly\s+|around\s+|about\s+)?\$\d+(?:,\d{3})*(?:\.\d+)?"
+    r"|\b(?:losing|lose|loses|lost|costing|costs?|draining|drains?|wasting|wastes?|"
+    r"bleeding|bleeds?|burning|burns?|robbing|robs?)\s+"
+    r"(?:you|your\s+(?:wallet|paycheck|budget|account|pocket|bank|money))\s+"
+    r"(?:up\s+to\s+|over\s+|nearly\s+|around\s+|about\s+)?\$\d+(?:,\d{3})*(?:\.\d+)?"
+    r"|\b(?:trick|tricks|tricking|push|pushes|pushing|force|forces|forcing|make|makes|making|"
+    r"get|gets|getting)\s+you\s+(?:into\s+|to\s+)?"
+    r"(?:losing|lose|spending|spend|paying|pay|wasting|waste)\s+"
+    r"(?:up\s+to\s+|over\s+|nearly\s+|around\s+|about\s+)?\$\d+(?:,\d{3})*(?:\.\d+)?"
+    r")",
     re.IGNORECASE,
 )
+EP07_RECURRING_LOSS_DOLLAR_RE = re.compile(
+    r"\b(?:losing|lose|loses|lost|draining|drains?|wasting|wastes?|"
+    r"bleeding|bleeds?|burning|burns?|spending|spends?|(?:costing|costs?)\s+(?:you|your\s+\w+))\s+"
+    r"(?:you\s+|your\s+\w+\s+)?"
+    r"(?:up\s+to\s+|over\s+|nearly\s+|around\s+|about\s+)?\$\d+(?:,\d{3})*(?:\.\d+)?"
+    r"(?:\s+(?:a|per|every)\s+(?:year|month|week|day)|/yr|/year|/mo|/month|\s+(?:yearly|monthly|annually))",
+    re.IGNORECASE,
+)
+EP07_EXAMPLE_SUBJECT_RE = re.compile(
+    r"\b(?:sam|claire|victor|ben|hannah|leo|clara|grant|dealer|he|she|his|her|"
+    r"mit|duke|yale|cornell|economist|williams-sonoma|students?|buyers?|shoppers?)\b",
+    re.IGNORECASE,
+)
+EP07_OPENING_HOOK_SCENES = 6
+EP07_B1_MAX_WORDS_PER_SENTENCE = 17
+EP07_B1_MAX_COMMAS_PER_SENTENCE = 2
+EP07_NUMERIC_COMMA_RE = re.compile(r"(?<=\d),(?=\d{3}\b)")
+EP07_B1_BANNED_JARGON = (
+    "asymmetrically dominated",
+    "asymmetric dominance",
+    "hedonic adaptation",
+    "payment decoupling",
+    "hyperbolic discounting",
+    "cognitive dissonance",
+    "cognitive friction",
+    "choice architecture",
+    "status quo bias",
+    "salience bias",
+    "loss aversion bias",
+    "financial optimization",
+    "business model",
+    "ubiquitous",
+    "insidious",
+    "exacerbate",
+    "exacerbates",
+    "exacerbated",
+    "exacerbating",
+    "proliferation",
+    "counterintuitive",
+    "counterintuitively",
+    "tactile",
+    "placard",
+    "placards",
+    "replication",
+    "replications",
+    "inferior",
+    "dichotomy",
+    "paradigm",
+    "juxtaposition",
+    "ameliorate",
+    "mitigate",
+    "mitigates",
+    "mitigating",
+    "perpetuate",
+    "perpetuates",
+    "unprecedented",
+    "synergy",
+    "profitability",
+    "subconsciously",
+    "manifestation",
+    "empirical",
+    "empirically",
+    "phenomenon",
+    "phenomena",
+    "methodology",
+    "disproportionate",
+    "disproportionately",
+    "consequently",
+    "nevertheless",
+    "furthermore",
+    "notwithstanding",
+    "whereas",
+    "albeit",
+    "quintessential",
+    "pervasive",
+    "ramifications",
+    "predominantly",
+    "inconspicuous",
+    "superfluous",
+    "detrimental",
+    "lucrative",
+    "arbitrary",
+    "arbitrarily",
+    "inherently",
+    "susceptible",
+    "predisposed",
+    "discrepancy",
+    "commensurate",
+    "exorbitant",
+    "extravagant",
+    "frivolous",
+    "ostentatious",
+)
+EP07_B1_BANNED_JARGON_PATTERNS = [
+    (term, re.compile(rf"\b{re.escape(term)}\b", re.IGNORECASE))
+    for term in EP07_B1_BANNED_JARGON
+]
 PACKAGING_MAX_THUMBNAIL_WORDS = 3
 PACKAGING_STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "did", "do", "does",
@@ -511,7 +624,112 @@ MOTION_EXTERNAL_CDN_RE = re.compile(
     r"<(?:script|link)\b[^>]*(?:src|href)\s*=\s*[\"']https?://|@import\s+(?:url\s*\(\s*)?[\"']?https?://",
     re.IGNORECASE,
 )
+MOTION_V2_EXTERNAL_URL_RE = re.compile(
+    r"https?://(?!www\.w3\.org/(?:2000/svg|1999/xlink)\b)[^\s\"'<>)]+",
+    re.IGNORECASE,
+)
 MOTION_RENDER_FRAME_RE = re.compile(r"\b(?:window\.)?renderFrame\b")
+MOTION_TOKENS_PATH = Path(__file__).resolve().parent.parent / "config" / "motion_tokens.json"
+V2_ALLOWED_MOTION_ARCHETYPES = (
+    "stat_hero",
+    "split_compare",
+    "meter_bar",
+    "flow_3step",
+    "rule_badge",
+)
+V2_LABEL_SHORT_MAX_WORDS = 8
+LOCKED_PREFERENCES_PATH = Path(__file__).resolve().parent.parent / "config" / "locked_preferences.json"
+EP08_SHAKE_NEGATION_RE = re.compile(
+    r"\b(?:no|zero|without|never|avoid)\s+"
+    r"(?:screen\s+shake|camera\s+shake|camera\s+jitter|frame\s+wobble|screen\s+wobble|"
+    r"shake|jitter|wobble|zoompan|ken\s+burns)\b",
+    re.IGNORECASE,
+)
+EP08_SHAKE_CUE_RE = re.compile(
+    r"\b(?:screen\s+shake|camera\s+shake|camera\s+jitter|frame\s+wobble|screen\s+wobble|"
+    r"shake\s+effect|jitter\s+effect|zoompan|ken\s+burns)\b",
+    re.IGNORECASE,
+)
+EP08_MOTION_SHAKE_RE = re.compile(
+    r"(?:@keyframes\s+[A-Za-z0-9_-]*(?:shake|jitter|wobble)[A-Za-z0-9_-]*"
+    r"|\b(?:screen[_-]?shake|camera[_-]?shake|shake[_-]?offset|jitter[_-]?px|wobble[_-]?px)\b)",
+    re.IGNORECASE,
+)
+EP08_SFX_NEGATION_RE = re.compile(
+    r"\b(?:no|zero|without|never|avoid)\s+(?:mandatory\s+)?"
+    r"(?:transition\s+(?:sfx|audio)|whoosh\s+sfx|swoosh\s+sfx|pop\s+sfx|dry\s+sfx|sfx)\b"
+    r"|\bsfx\s+off\b",
+    re.IGNORECASE,
+)
+EP08_TRANSITION_AUDIO_CUE_RE = re.compile(
+    r"\b(?:transition\s+(?:sfx|audio)|whoosh\s+sfx|swoosh\s+sfx|pop\s+sfx|"
+    r"smash[\s_-]?cut\s+sfx|dry\s+sfx)\b",
+    re.IGNORECASE,
+)
+EP08_TEXT_NEGATION_RE = re.compile(
+    r"\b(?:no|zero|without|never|avoid)\s+"
+    r"(?:stray\s+)?(?:opening\s+|on[-\s]?screen\s+|overlay\s+|floating\s+|intro\s+)?"
+    r"(?:text|labels?|titles?|title\s+cards?|captions?|subtitles?|lower\s+thirds?)\b"
+    r"|\btext[-\s]?free\b",
+    re.IGNORECASE,
+)
+EP08_STRAY_OPENING_TEXT_RE = re.compile(
+    r"\b(?:opening\s+(?:text|title)|title\s+(?:card|screen|overlay)|text\s+overlay|"
+    r"intro\s+text|stray\s+text|on[-\s]?screen\s+(?:text|title)|caption\s+overlay|"
+    r"lower\s+third|chapter\s+title|episode\s+title)\b",
+    re.IGNORECASE,
+)
+EP08_STRAY_NARR_PREFIX_RE = re.compile(
+    r"^\s*(?:episode\s+\d+|title|chapter\s+\d+|intro)\s*:",
+    re.IGNORECASE,
+)
+EP08_SPOKEN_MULTIPLIER_RE = re.compile(r"\b\d+(?:\.\d+)?\s*[x×]\b", re.IGNORECASE)
+EP08_SPOKEN_CURRENCY_SYM_RE = re.compile(r"\$\s*\d+(?:,\d{3})*(?:\.\d+)?|\$")
+EP08_SPOKEN_PERCENT_RE = re.compile(r"\d+(?:\.\d+)?\s*%|%")
+EP08_SPOKEN_RAW_DIGIT_RE = re.compile(r"\b\d+(?:[,\.]\d+)*(?:s|st|nd|rd|th)?\b|\d+")
+EP08_DOLLAR_WORD_RE = re.compile(r"\bdollars?\b", re.IGNORECASE)
+EP08_DEFAULT_BANNED_FLAT_TRANSITIONS = (
+    "now let's talk about",
+    "another reason is",
+    "moving on to",
+    "next, let's look at",
+)
+EP08_THREE_PLUS_NAMES_RE = re.compile(
+    r"\b([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})?)\s*,\s*"
+    r"([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})?)\s*,?\s+and\s+"
+    r"([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})?)\b"
+)
+EP08_TWO_FULL_NAMES_RE = re.compile(
+    r"\b([A-Z][a-z]{2,}\s+[A-Z][a-z]{2,})\s+and\s+([A-Z][a-z]{2,}\s+[A-Z][a-z]{2,})\b"
+)
+EP08_CITATION_CONTEXT_RE = re.compile(
+    r"\b(?:tested|proved|found|showed|studied|ran|discovered|published|measured|tracked|"
+    r"asked|checked|explored|examined|demonstrated|wrote|reported|researchers?|"
+    r"psychologists?|economists?|scientists?|professors?|study|experiment|paper|lab)\b",
+    re.IGNORECASE,
+)
+EP08_RESEARCHER_SURNAME_ALLOWLIST = {
+    "thaler", "prelec", "loewenstein", "kahneman", "tversky", "soman", "diderot", "parkinson",
+}
+EP08_NON_PERSON_CITATION_WORDS = (
+    (EP06_NON_NAME_WORDS - EP08_RESEARCHER_SURNAME_ALLOWLIST)
+    | {
+        "university", "college", "institute", "school", "department", "center", "centre",
+        "foundation", "reserve", "association", "journal", "review", "press", "times",
+        "fair", "square", "new", "york", "san", "francisco", "los", "angeles", "princeton",
+        "mit", "yale", "duke", "cornell", "jcpenney", "amazon", "google", "apple", "netflix",
+        "starbucks", "costco", "walmart", "target", "tea", "juice", "bread", "milk", "eggs",
+        "small", "medium", "large", "basic", "plus", "pro", "premium", "gold", "silver",
+        "bronze", "cash", "card", "check",
+    }
+)
+EP08_OPENING_SENTENCE_LIMIT = 6
+EP08_SENTENCE_SPLIT_RE = re.compile(r"(?:[.!?]+(?:\s+|$)|\n+)")
+EP08_OPENING_FORGET_START_RE = re.compile(r"^forget\s+", re.IGNORECASE)
+EP08_OPENING_SPREADSHEET_CLICHE_RE = re.compile(
+    r"\b(?:forget\s+spreadsheets|without\s+spreadsheets)\b",
+    re.IGNORECASE,
+)
 
 
 def sanitize_text(text: str) -> str:
@@ -2297,6 +2515,578 @@ def validate_ep07_motion_bar_charts(ep_dir: Path, errors: list) -> None:
                     )
 
 
+def validate_ep07_no_assumed_viewer_dollars(
+    ep_dir: Path,
+    story_text: str,
+    rows: list,
+    errors: list,
+) -> None:
+    """Ban ep07+ assumed/random personal viewer dollar losses in titles, hooks, and viewer-directed narration."""
+
+    def _check_title_or_hook(text: str, label: str) -> None:
+        cleaned = sanitize_text(text)
+        if not cleaned:
+            return
+        m = EP07_ASSUMED_VIEWER_DOLLAR_RE.search(cleaned) or EP07_RECURRING_LOSS_DOLLAR_RE.search(cleaned)
+        if m:
+            errors.append(
+                f"{label}: ep07+ assumed viewer dollar violation — '{m.group(0)}' "
+                "(do not guess how much money the viewer personally loses/spends; "
+                "state generally that you pay more and reserve dollar figures for concrete menu/study examples)"
+            )
+
+    # 1. Check 00_packaging_lock.json titles
+    lock_path = ep_dir / "00_packaging_lock.json"
+    if lock_path.exists():
+        try:
+            lock_data = json.loads(lock_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            lock_data = {}
+        if isinstance(lock_data, dict):
+            locked_title = str(lock_data.get("locked_title") or "")
+            if locked_title:
+                _check_title_or_hook(locked_title, "00_packaging_lock.json (locked_title)")
+            for idx, vp in enumerate(lock_data.get("variant_packages") or [], start=1):
+                if isinstance(vp, dict) and vp.get("title"):
+                    var_name = vp.get("variant") or str(idx)
+                    _check_title_or_hook(
+                        str(vp["title"]),
+                        f"00_packaging_lock.json (Variant {var_name} title)",
+                    )
+
+    # 2. Check youtube_upload_pack.md titles
+    for label, title, _thumb in parse_upload_pack_pairs(ep_dir / "youtube_upload_pack.md"):
+        _check_title_or_hook(title, label)
+
+    # 3. Check opening hook scenes (1..6) strictly, and all later scenes for viewer-targeted assumed losses
+    seen_hits = set()
+    for s_num, row, _has_mc, _v_type in rows:
+        narr = sanitize_text(row.get("narration_part", ""))
+        if not narr:
+            continue
+        if s_num <= EP07_OPENING_HOOK_SCENES:
+            m = EP07_ASSUMED_VIEWER_DOLLAR_RE.search(narr) or EP07_RECURRING_LOSS_DOLLAR_RE.search(narr)
+            if m:
+                seen_hits.add(m.group(0).lower())
+                errors.append(
+                    f"Scene {s_num}: ep07+ assumed viewer dollar violation in opening hook — '{m.group(0)}' "
+                    "(opening hook must not invent personal viewer dollar losses)"
+                )
+        else:
+            m_direct = EP07_ASSUMED_VIEWER_DOLLAR_RE.search(narr)
+            m_rec = EP07_RECURRING_LOSS_DOLLAR_RE.search(narr)
+            if m_direct:
+                seen_hits.add(m_direct.group(0).lower())
+                errors.append(
+                    f"Scene {s_num}: ep07+ assumed viewer dollar violation — '{m_direct.group(0)}' "
+                    "(do not claim how much the viewer personally loses/spends)"
+                )
+            elif m_rec and not EP07_EXAMPLE_SUBJECT_RE.search(narr):
+                seen_hits.add(m_rec.group(0).lower())
+                errors.append(
+                    f"Scene {s_num}: ep07+ assumed recurring dollar loss — '{m_rec.group(0)}' "
+                    "(use specific dollar totals only inside named concrete examples or real studies)"
+                )
+
+    # 4. Also scan 02_story_final.md directly (catches fixtures with story-only edits)
+    if story_text:
+        sentences = [sanitize_text(s) for s in EP07_SENTENCE_SPLIT_RE.split(story_text) if sanitize_text(s)]
+        for idx, sent in enumerate(sentences, start=1):
+            m_direct = EP07_ASSUMED_VIEWER_DOLLAR_RE.search(sent)
+            m_rec = EP07_RECURRING_LOSS_DOLLAR_RE.search(sent)
+            if m_direct and m_direct.group(0).lower() not in seen_hits:
+                seen_hits.add(m_direct.group(0).lower())
+                errors.append(
+                    f"02_story_final.md (Sentence {idx}): ep07+ assumed viewer dollar violation — '{m_direct.group(0)}'"
+                )
+            elif idx <= EP07_OPENING_HOOK_SCENES and m_rec and m_rec.group(0).lower() not in seen_hits:
+                seen_hits.add(m_rec.group(0).lower())
+                errors.append(
+                    f"02_story_final.md (Sentence {idx}): ep07+ assumed viewer dollar violation in hook — '{m_rec.group(0)}'"
+                )
+            elif m_rec and not EP07_EXAMPLE_SUBJECT_RE.search(sent) and m_rec.group(0).lower() not in seen_hits:
+                seen_hits.add(m_rec.group(0).lower())
+                errors.append(
+                    f"02_story_final.md (Sentence {idx}): ep07+ assumed recurring dollar loss — '{m_rec.group(0)}'"
+                )
+
+
+def validate_ep07_b1_plain_english(
+    story_text: str,
+    rows: list,
+    errors: list,
+    max_words_per_sentence: int = None,
+    max_commas_per_sentence: int = None,
+) -> None:
+    """Enforce ep07+ Max CEFR B1 Plain-English Law (harmonized with config/locked_preferences.json RL-5)."""
+    word_cap = max_words_per_sentence if isinstance(max_words_per_sentence, int) and max_words_per_sentence > 0 else EP07_B1_MAX_WORDS_PER_SENTENCE
+    comma_cap = max_commas_per_sentence if isinstance(max_commas_per_sentence, int) and max_commas_per_sentence >= 0 else EP07_B1_MAX_COMMAS_PER_SENTENCE
+    seen_jargon = set()
+
+    def _scan_sentence(text: str, label: str, dedupe: bool = False) -> None:
+        cleaned = sanitize_text(text)
+        if not cleaned:
+            return
+        for term, pat in EP07_B1_BANNED_JARGON_PATTERNS:
+            if pat.search(cleaned):
+                key = ("jargon", term)
+                if dedupe and key in seen_jargon:
+                    continue
+                seen_jargon.add(key)
+                errors.append(
+                    f"{label}: ep07+ CEFR B1 violation — banned C1/C2 jargon '{term}' "
+                    "(replace with simple, everyday B1 English words)"
+                )
+        if ";" in cleaned:
+            key = ("semi", cleaned.lower())
+            if not (dedupe and key in seen_jargon):
+                seen_jargon.add(key)
+                errors.append(
+                    f"{label}: ep07+ CEFR B1 sentence complexity violation — semicolon ';' detected "
+                    "(split into two short, simple B1 sentences)"
+                )
+        words = cleaned.split()
+        if len(words) > word_cap:
+            key = ("len", cleaned.lower())
+            if not (dedupe and key in seen_jargon):
+                seen_jargon.add(key)
+                errors.append(
+                    f"{label}: ep07+ CEFR B1 sentence length violation — {len(words)} words "
+                    f"(max {word_cap}; target 6-14 words per simple sentence)"
+                )
+        non_num_commas = EP07_NUMERIC_COMMA_RE.sub("", cleaned).count(",")
+        if non_num_commas > comma_cap:
+            key = ("comma", cleaned.lower())
+            if not (dedupe and key in seen_jargon):
+                seen_jargon.add(key)
+                errors.append(
+                    f"{label}: ep07+ CEFR B1 clause complexity violation — {non_num_commas} commas in one sentence "
+                    "(break dense multi-clause sentence into short simple B1 sentences)"
+                )
+
+    for s_num, row, _has_mc, _v_type in rows:
+        _scan_sentence(row.get("narration_part", ""), f"Scene {s_num}", dedupe=False)
+
+    if story_text:
+        for idx, sent in enumerate(
+            [sanitize_text(s) for s in EP07_SENTENCE_SPLIT_RE.split(story_text) if sanitize_text(s)],
+            start=1,
+        ):
+            _scan_sentence(sent, f"02_story_final.md (Sentence {idx})", dedupe=bool(rows))
+
+
+def load_locked_preferences(warnings: list = None, path: Path = None) -> dict:
+    """Load canonical 5-Red-Line locks from config/locked_preferences.json."""
+    defaults = {
+        "schema_version": "v1",
+        "applies_from_episode": "ep08",
+        "allow_screen_shake": False,
+        "allow_transition_audio": False,
+        "allow_stray_opening_text": False,
+        "allow_arbitrary_dollar_figures": False,
+        "target_english_level": "B1",
+        "red_lines": {
+            "RL-1_screen_shake": {
+                "allow_screen_shake": False,
+                "allow_ken_burns": False,
+                "allow_pacing_guard": False,
+                "allowed_camera_motions": ["static"],
+            },
+            "RL-2_transition_audio": {
+                "allow_transition_audio": False,
+                "allow_sfx": False,
+                "allowed_sfx_tags": ["", "none", "off"],
+            },
+            "RL-3_stray_opening_text": {
+                "allow_stray_opening_text": False,
+                "opening_scene_window": 3,
+            },
+            "RL-4_arbitrary_dollar_figures": {
+                "allow_arbitrary_dollar_figures": False,
+            },
+            "RL-5_english_level": {
+                "target_english_level": "B1",
+                "max_words_per_sentence": EP07_B1_MAX_WORDS_PER_SENTENCE,
+                "max_commas_per_sentence": EP07_B1_MAX_COMMAS_PER_SENTENCE,
+            },
+        },
+    }
+    target = path if path is not None else LOCKED_PREFERENCES_PATH
+    if not target.is_file():
+        return defaults
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+        if warnings is not None:
+            warnings.append(f"config/locked_preferences.json: expected JSON object, using defaults")
+    except (OSError, json.JSONDecodeError) as exc:
+        if warnings is not None:
+            warnings.append(f"config/locked_preferences.json: could not parse ({exc}), using defaults")
+    return defaults
+
+
+def parse_locked_min_episode(prefs: dict) -> int:
+    """Parse applies_from_episode (e.g. 'ep08') into numeric threshold (default 8)."""
+    raw = str((prefs or {}).get("applies_from_episode") or "ep08").strip()
+    m = EPISODE_NUM_RE.search(raw)
+    return int(m.group(1)) if m else 8
+
+
+def validate_ep08_locked_preferences(
+    ep_dir: Path,
+    bible: dict,
+    rows: list,
+    locked_prefs: dict,
+    errors: list,
+) -> None:
+    """Enforce ep08+ RL-1 (0 screen shake), RL-2 (0 transition audio), and RL-3 (no stray opening text) from config/locked_preferences.json."""
+    prefs = locked_prefs or {}
+    red_lines = prefs.get("red_lines") if isinstance(prefs.get("red_lines"), dict) else {}
+    rl1 = red_lines.get("RL-1_screen_shake") if isinstance(red_lines.get("RL-1_screen_shake"), dict) else {}
+    rl2 = red_lines.get("RL-2_transition_audio") if isinstance(red_lines.get("RL-2_transition_audio"), dict) else {}
+    rl3 = red_lines.get("RL-3_stray_opening_text") if isinstance(red_lines.get("RL-3_stray_opening_text"), dict) else {}
+
+    allow_shake = bool(prefs.get("allow_screen_shake", rl1.get("allow_screen_shake", False)))
+    allowed_cams = {
+        str(c).strip().lower() for c in (rl1.get("allowed_camera_motions") or ["static"])
+    }
+    allow_trans_audio = bool(prefs.get("allow_transition_audio", rl2.get("allow_transition_audio", False)))
+    allowed_sfx = {
+        str(s).strip().lower() for s in (rl2.get("allowed_sfx_tags") or ["", "none", "off"])
+    }
+    allow_stray_text = bool(prefs.get("allow_stray_opening_text", rl3.get("allow_stray_opening_text", False)))
+    raw_window = rl3.get("opening_scene_window", 3)
+    opening_window = raw_window if isinstance(raw_window, int) and raw_window > 0 else 3
+
+    # 1. Inspect 03_story_bible.json and optional render_config.json for forbidden overrides
+    config_sources = []
+    if isinstance(bible, dict):
+        config_sources.append(("03_story_bible.json", bible))
+        for sub_key in ("render_config", "preferences", "locked_preferences"):
+            if isinstance(bible.get(sub_key), dict):
+                config_sources.append((f"03_story_bible.json:{sub_key}", bible[sub_key]))
+    render_cfg_path = ep_dir / "render_config.json"
+    if render_cfg_path.is_file():
+        try:
+            rc_data = json.loads(render_cfg_path.read_text(encoding="utf-8"))
+            if isinstance(rc_data, dict):
+                config_sources.append(("render_config.json", rc_data))
+                for sub_key in ("render_config", "preferences", "locked_preferences"):
+                    if isinstance(rc_data.get(sub_key), dict):
+                        config_sources.append((f"render_config.json:{sub_key}", rc_data[sub_key]))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"render_config.json: invalid JSON ({exc})")
+
+    for src_label, cfg_obj in config_sources:
+        if not allow_shake:
+            for key in (
+                "allow_screen_shake",
+                "screen_shake",
+                "enable_ken_burns",
+                "ken_burns",
+                "enable_pacing_guard",
+                "pacing_guard",
+            ):
+                if cfg_obj.get(key) is True:
+                    errors.append(
+                        f"{src_label}: ep08+ RL-1 locked_preferences violation — '{key}=true' "
+                        "is disallowed while allow_screen_shake=false in config/locked_preferences.json"
+                    )
+        if not allow_trans_audio:
+            for key in (
+                "allow_transition_audio",
+                "transition_audio",
+                "enable_sfx",
+                "transition_sfx",
+            ):
+                if cfg_obj.get(key) is True:
+                    errors.append(
+                        f"{src_label}: ep08+ RL-2 locked_preferences violation — '{key}=true' "
+                        "is disallowed while allow_transition_audio=false in config/locked_preferences.json"
+                    )
+            raw_ev = cfg_obj.get("sfx_events")
+            if isinstance(raw_ev, (list, str)) and len(raw_ev) > 0:
+                errors.append(
+                    f"{src_label}: ep08+ RL-2 locked_preferences violation — non-empty 'sfx_events' "
+                    "is disallowed while allow_transition_audio=false in config/locked_preferences.json"
+                )
+        if not allow_stray_text:
+            for key in (
+                "allow_stray_opening_text",
+                "stray_opening_text",
+                "opening_title_card",
+                "opening_text_overlay",
+            ):
+                if cfg_obj.get(key) is True:
+                    errors.append(
+                        f"{src_label}: ep08+ RL-3 locked_preferences violation — '{key}=true' "
+                        "is disallowed while allow_stray_opening_text=false in config/locked_preferences.json"
+                    )
+
+    # 2. Per-scene RL-1, RL-2, RL-3 checks across 04_scenes.csv
+    for s_num, row, _has_mc, v_type in rows:
+        cam = (row.get("camera_motion") or "static").strip().lower()
+        sfx_tag = (row.get("sfx_tag") or "").strip().lower()
+        v_prompt = row.get("visual_prompt", "")
+        narr = row.get("narration_part", "")
+        audio_cue = sanitize_text(str(row.get("audio_cue") or ""))
+
+        if not allow_shake:
+            if cam not in allowed_cams:
+                errors.append(
+                    f"Scene {s_num}: ep08+ RL-1 locked_preferences violation — camera_motion '{cam}' "
+                    f"is disallowed while allow_screen_shake=false in config/locked_preferences.json "
+                    f"(allowed: {sorted(allowed_cams)})"
+                )
+            vp_no_neg = EP08_SHAKE_NEGATION_RE.sub(" ", v_prompt)
+            m_shake = EP08_SHAKE_CUE_RE.search(vp_no_neg)
+            if m_shake:
+                errors.append(
+                    f"Scene {s_num}: ep08+ RL-1 locked_preferences violation — shake/wobble cue "
+                    f"'{m_shake.group(0)}' in visual_prompt (0 screen shake locked in config/locked_preferences.json)"
+                )
+
+        if not allow_trans_audio:
+            if sfx_tag not in allowed_sfx:
+                errors.append(
+                    f"Scene {s_num}: ep08+ RL-2 locked_preferences violation — sfx_tag '{sfx_tag}' "
+                    f"is disallowed while allow_transition_audio=false in config/locked_preferences.json "
+                    f"(allowed: {sorted(allowed_sfx)})"
+                )
+            if audio_cue:
+                cue_no_neg = EP08_SFX_NEGATION_RE.sub(" ", audio_cue)
+                m_sfx = EP08_TRANSITION_AUDIO_CUE_RE.search(cue_no_neg)
+                if m_sfx:
+                    errors.append(
+                        f"Scene {s_num}: ep08+ RL-2 locked_preferences violation — transition audio cue "
+                        f"'{m_sfx.group(0)}' in audio_cue (0 transition audio locked in config/locked_preferences.json)"
+                    )
+
+        if not allow_stray_text and s_num <= opening_window:
+            if v_type in STATIC_VISUAL_TYPES:
+                vp_txt_clean = EP08_TEXT_NEGATION_RE.sub(" ", v_prompt)
+                m_txt = EP08_STRAY_OPENING_TEXT_RE.search(vp_txt_clean)
+                if m_txt:
+                    errors.append(
+                        f"Scene {s_num}: ep08+ RL-3 locked_preferences violation — stray opening text cue "
+                        f"'{m_txt.group(0)}' in opening static visual_prompt "
+                        "(allow_stray_opening_text=false in config/locked_preferences.json)"
+                    )
+            if s_num == 1:
+                m_pref = EP08_STRAY_NARR_PREFIX_RE.search(narr)
+                if m_pref:
+                    errors.append(
+                        f"Scene 1: ep08+ RL-3 locked_preferences violation — stray opening title prefix "
+                        f"'{m_pref.group(0).strip()}' in narration_part"
+                    )
+
+    # 3. Inspect motion/*.html for screen-shake / wobble keyframes or helpers (RL-1)
+    if not allow_shake:
+        motion_dir = ep_dir / "motion"
+        if motion_dir.exists():
+            for html_path in sorted(motion_dir.glob("*.html")):
+                try:
+                    html_text = html_path.read_text(encoding="utf-8")
+                except OSError:
+                    continue
+                m_mshake = EP08_MOTION_SHAKE_RE.search(html_text)
+                if m_mshake:
+                    errors.append(
+                        f"Motion HTML ({html_path.name}): ep08+ RL-1 locked_preferences violation — "
+                        f"shake/wobble animation token '{m_mshake.group(0)}' detected "
+                        "(0 screen shake locked in config/locked_preferences.json)"
+                    )
+
+
+def _compile_flat_transition_patterns(phrases: list) -> list:
+    patterns = []
+    for raw in phrases:
+        phrase = sanitize_text(str(raw or "")).lower()
+        if not phrase:
+            continue
+        escaped = re.escape(phrase)
+        escaped = escaped.replace(r"\ ", r"\s+")
+        escaped = escaped.replace(r",\s+", r",?\s+")
+        escaped = escaped.replace(r"'s", r"(?:'s|\s+us)")
+        patterns.append((phrase, re.compile(rf"\b{escaped}\b", re.IGNORECASE)))
+    return patterns
+
+
+def _is_person_name_candidate(name_str: str) -> bool:
+    tokens = [tok.strip(".,;:'\"()").lower() for tok in name_str.split() if tok.strip(".,;:'\"()")]
+    if not tokens:
+        return False
+    return all(tok not in EP08_NON_PERSON_CITATION_WORDS for tok in tokens)
+
+
+def _find_multi_name_researcher_citations(text: str, cast_names_lower: set) -> list:
+    hits = []
+    seen = set()
+
+    for m in EP08_THREE_PLUS_NAMES_RE.finditer(text):
+        names = [m.group(1), m.group(2), m.group(3)]
+        if not all(_is_person_name_candidate(n) for n in names):
+            continue
+        norm_names = {n.strip().lower() for n in names}
+        if norm_names.issubset(cast_names_lower):
+            continue
+        matched = m.group(0)
+        key = matched.lower()
+        if key not in seen:
+            seen.add(key)
+            hits.append(matched)
+
+    if EP08_CITATION_CONTEXT_RE.search(text):
+        for m in EP08_TWO_FULL_NAMES_RE.finditer(text):
+            n1, n2 = m.group(1), m.group(2)
+            if not (_is_person_name_candidate(n1) and _is_person_name_candidate(n2)):
+                continue
+            if n1.strip().lower() in cast_names_lower or n2.strip().lower() in cast_names_lower:
+                continue
+            matched = m.group(0)
+            key = matched.lower()
+            if key not in seen and not any(key in existing for existing in seen):
+                seen.add(key)
+                hits.append(matched)
+
+    return hits
+
+
+def validate_ep08_narration_quality_gates(
+    rows: list,
+    locked_prefs: dict,
+    global_cast: dict,
+    errors: list,
+    warnings: list,
+) -> None:
+    """Enforce ep08+ Quality Gates QG-1 (spoken narration), QG-2 (dollar cap), QG-3 (researcher citations), and QG-7 (flat transitions)."""
+    qg_map = locked_prefs.get("quality_gates") if isinstance(locked_prefs.get("quality_gates"), dict) else {}
+    qg1 = qg_map.get("QG-1_spoken_vs_visual_split") if isinstance(qg_map.get("QG-1_spoken_vs_visual_split"), dict) else {}
+    qg2 = qg_map.get("QG-2_currency_repetition_cap") if isinstance(qg_map.get("QG-2_currency_repetition_cap"), dict) else {}
+    qg7 = qg_map.get("QG-7_chapter_rehook_rule") if isinstance(qg_map.get("QG-7_chapter_rehook_rule"), dict) else {}
+
+    allow_spoken_digits = bool(qg1.get("spoken_layer_digits_allowed", False))
+    max_dollars_per_scene = qg2.get("max_per_scene", 1)
+    if not isinstance(max_dollars_per_scene, int) or max_dollars_per_scene < 0:
+        max_dollars_per_scene = 1
+    max_dollars_window = qg2.get("max_per_rolling_window", 2)
+    if not isinstance(max_dollars_window, int) or max_dollars_window < 1:
+        max_dollars_window = 2
+    rolling_window = qg2.get("rolling_window_scenes", 4)
+    if not isinstance(rolling_window, int) or rolling_window < 2:
+        rolling_window = 4
+
+    banned_phrases = qg7.get("banned_flat_transitions")
+    if not isinstance(banned_phrases, list) or not banned_phrases:
+        banned_phrases = list(EP08_DEFAULT_BANNED_FLAT_TRANSITIONS)
+    flat_transition_patterns = _compile_flat_transition_patterns(banned_phrases)
+
+    cast_names_lower = set()
+    for _handle, names in EP06_FALLBACK_ACTIVE_CAST.items():
+        cast_names_lower.update(names)
+    if isinstance(global_cast, dict):
+        for entry in global_cast.values():
+            if not isinstance(entry, dict):
+                continue
+            cname = sanitize_text(str(entry.get("name") or "")).lower()
+            if cname:
+                cast_names_lower.add(cname)
+            for alias in entry.get("aliases") or []:
+                aname = sanitize_text(str(alias or "")).lower()
+                if aname:
+                    cast_names_lower.add(aname)
+
+    scene_dollar_counts = []
+
+    for s_num, row, _has_mc, _v_type in rows:
+        narr = sanitize_text(row.get("narration_part", ""))
+        if not narr:
+            scene_dollar_counts.append((s_num, 0))
+            continue
+
+        # QG-1: Strict Two-Layer Split — spoken narration must have zero raw digits, $, %, or multipliers
+        if not allow_spoken_digits:
+            scrubbed = narr
+            for m in EP08_SPOKEN_MULTIPLIER_RE.finditer(narr):
+                errors.append(
+                    f"Scene {s_num}: ep08+ QG-1 spoken-narration violation — shorthand multiplier "
+                    f"'{m.group(0)}' in narration_part (write natural spoken English for Kokoro-82M TTS, "
+                    "e.g. 'three and a half times'; keep numeric shorthand in motion/*.html only)"
+                )
+            scrubbed = EP08_SPOKEN_MULTIPLIER_RE.sub(" ", scrubbed)
+
+            for m in EP08_SPOKEN_CURRENCY_SYM_RE.finditer(scrubbed):
+                errors.append(
+                    f"Scene {s_num}: ep08+ QG-1 spoken-narration violation — currency symbol "
+                    f"'{m.group(0)}' in narration_part (write spoken English words like "
+                    "'one hundred forty-four dollars'; keep '$' on the visual layer only)"
+                )
+            scrubbed = EP08_SPOKEN_CURRENCY_SYM_RE.sub(" ", scrubbed)
+
+            for m in EP08_SPOKEN_PERCENT_RE.finditer(scrubbed):
+                errors.append(
+                    f"Scene {s_num}: ep08+ QG-1 spoken-narration violation — percent symbol "
+                    f"'{m.group(0)}' in narration_part (write spoken English words like "
+                    "'fifty percent'; keep '%' on the visual layer only)"
+                )
+            scrubbed = EP08_SPOKEN_PERCENT_RE.sub(" ", scrubbed)
+
+            for m in EP08_SPOKEN_RAW_DIGIT_RE.finditer(scrubbed):
+                errors.append(
+                    f"Scene {s_num}: ep08+ QG-1 spoken-narration violation — raw digit token "
+                    f"'{m.group(0)}' in narration_part (write numbers and decades as spoken English words "
+                    "for Kokoro-82M TTS, e.g. 'back in the eighties'; keep digits on the visual layer only)"
+                )
+
+        # QG-2: Currency word repetition cap (per-scene and rolling 4-scene window)
+        dollar_hits = EP08_DOLLAR_WORD_RE.findall(narr)
+        d_count = len(dollar_hits)
+        scene_dollar_counts.append((s_num, d_count))
+        if d_count > max_dollars_per_scene:
+            errors.append(
+                f"Scene {s_num}: ep08+ QG-2 currency repetition violation — 'dollar'/'dollars' appears "
+                f"{d_count} times in one scene (max {max_dollars_per_scene}; pair amounts like "
+                "'one hundred forty-four and seventy-four dollars' or drop the repeated word)"
+            )
+
+        # QG-3: Researcher & citation compression (ban 2+ / 3+ named researcher lists)
+        for cite_hit in _find_multi_name_researcher_citations(narr, cast_names_lower):
+            errors.append(
+                f"Scene {s_num}: ep08+ QG-3 researcher citation violation — multi-name citation list "
+                f"'{cite_hit}' in narration_part (use at most 1 lead name plus 'and his/her colleagues' "
+                "or an unnamed collective like 'researchers')"
+            )
+
+        # QG-7: Ban flat topic-transition openers
+        for phrase, pat in flat_transition_patterns:
+            m_flat = pat.search(narr)
+            if m_flat:
+                errors.append(
+                    f"Scene {s_num}: ep08+ QG-7 flat transition violation — banned filler opener "
+                    f"'{m_flat.group(0)}' in narration_part (open every chapter or topic pivot with a "
+                    "1-2 short B1 sentence Mini-Hook)"
+                )
+
+    # QG-2 rolling 4-scene window check
+    if len(scene_dollar_counts) >= 2:
+        last_flagged_end = -1
+        for idx in range(len(scene_dollar_counts)):
+            win = scene_dollar_counts[idx : idx + rolling_window]
+            total_d = sum(c for _, c in win)
+            if total_d > max_dollars_window:
+                start_s = win[0][0]
+                end_s = win[-1][0]
+                if end_s > last_flagged_end:
+                    last_flagged_end = end_s
+                    errors.append(
+                        f"Scenes {start_s}-{end_s}: ep08+ QG-2 currency repetition violation — "
+                        f"'dollar'/'dollars' appears {total_d} times across a {len(win)}-scene window "
+                        f"(max {max_dollars_window} per {rolling_window}-scene window; omit repeated "
+                        "currency words or vary with 'bucks', 'that amount', 'the difference', or 'half as much')"
+                    )
+
+
 def validate_ep08_opening_cliches(story_text: str, errors: list) -> None:
     """Flag ep08+ dismissive 'Forget ...' / spreadsheet opening clichés in the first 6 sentences."""
     if not story_text or not story_text.strip():
@@ -2322,9 +3112,78 @@ def validate_ep08_opening_cliches(story_text: str, errors: list) -> None:
             )
 
 
-def validate_motion_files(ep_dir: Path, rows: list, record_issue) -> None:
+def load_v2_motion_constraints():
+    """Load locked v2 motion archetypes and label_short word cap from config/motion_tokens.json."""
+    allowed = V2_ALLOWED_MOTION_ARCHETYPES
+    max_words = V2_LABEL_SHORT_MAX_WORDS
+    if MOTION_TOKENS_PATH.is_file():
+        try:
+            data = json.loads(MOTION_TOKENS_PATH.read_text(encoding="utf-8"))
+            constraints = data.get("constraints", {}) if isinstance(data, dict) else {}
+            raw_allowed = constraints.get("allowed_archetypes")
+            if isinstance(raw_allowed, list) and raw_allowed:
+                allowed = tuple(str(x).strip().lower() for x in raw_allowed if str(x).strip())
+            raw_max = constraints.get("label_short_max_words")
+            if isinstance(raw_max, int) and raw_max > 0:
+                max_words = raw_max
+        except (OSError, json.JSONDecodeError):
+            pass
+    return allowed, max_words
+
+
+def validate_v2_motion_row(
+    s_num: int,
+    norm_v2: dict,
+    v_type: str,
+    allowed_archetypes: tuple,
+    max_label_words: int,
+    errors: list,
+    force_v2: bool = False,
+) -> bool:
+    """
+    Validate v2 motion_archetype and label_short caps on v2 rows/episodes.
+    Returns True if this row is a v2 motion scene (for strict v2 HTML URL checks).
+    """
+    is_v2_row = norm_v2.get("schema_version") == "v2" or force_v2
+    if not is_v2_row:
+        return False
+
+    spec = norm_v2.get("motion_spec") or {}
+    archetype = str(spec.get("motion_archetype") or "").strip().lower()
+    label_short = str(spec.get("label_short") or "").strip()
+
+    if v_type == "motion":
+        if not archetype:
+            errors.append(
+                f"Scene {s_num}: v2 motion scene missing required motion_archetype "
+                f"(allowed: {list(allowed_archetypes)})"
+            )
+        elif archetype not in allowed_archetypes:
+            errors.append(
+                f"Scene {s_num}: invalid v2 motion_archetype '{archetype}' "
+                f"(allowed: {list(allowed_archetypes)})"
+            )
+    elif archetype and archetype not in allowed_archetypes:
+        errors.append(
+            f"Scene {s_num}: invalid v2 motion_archetype '{archetype}' "
+            f"(allowed: {list(allowed_archetypes)})"
+        )
+
+    if label_short:
+        wc = len(label_short.split())
+        if wc > max_label_words:
+            errors.append(
+                f"Scene {s_num}: v2 label_short has {wc} words "
+                f"(exceeds max {max_label_words} words; target 3-6)"
+            )
+
+    return v_type == "motion"
+
+
+def validate_motion_files(ep_dir: Path, rows: list, record_issue, v2_scene_nums=None) -> None:
     """Validate motion/motion_NNN.html existence, window.renderFrame export, and zero external CDN links."""
     motion_dir = ep_dir / "motion"
+    v2_scenes = set(v2_scene_nums) if v2_scene_nums else set()
     for s_num, _row, _has_mc, v_type in rows:
         if v_type != "motion":
             continue
@@ -2349,6 +3208,14 @@ def validate_motion_files(ep_dir: Path, rows: list, record_issue) -> None:
                 f"Motion Scene {s_num}: '{html_path.name}' references an external CDN/URL "
                 f"('{sanitize_text(cdn_match.group(0))[:80]}') — motion HTML must be 100% offline/self-contained"
             )
+        is_v2_html = (s_num in v2_scenes) or ('data-schema-version="v2"' in html_text)
+        if is_v2_html and not cdn_match:
+            ext_match = MOTION_V2_EXTERNAL_URL_RE.search(html_text)
+            if ext_match:
+                record_issue(
+                    f"Motion Scene {s_num}: v2 '{html_path.name}' contains external URL "
+                    f"('{sanitize_text(ext_match.group(0))[:80]}') — v2 motion HTML must contain zero http:// or https:// links"
+                )
 
 
 def validate_intro_and_visual_locks(
@@ -2745,12 +3612,14 @@ def main():
     strict_char_refs = bool(not legacy_mode and (ep_num is None or ep_num >= 4))
     strict_ep06 = bool(not legacy_mode and (ep_num is None or ep_num >= 6))
     strict_ep07 = bool(not legacy_mode and (ep_num is None or ep_num >= 7))
-    strict_ep08 = bool(not legacy_mode and (ep_num is None or ep_num >= 8))
     single_scene_mode = bool(not legacy_mode and (ep_num is None or int(ep_num) >= 4))
     require_flow_batch = single_scene_mode
 
     errors, warnings, rows = [], [], []
     fatal_csv_errors = False
+    locked_prefs = load_locked_preferences(warnings)
+    locked_min_ep = parse_locked_min_episode(locked_prefs)
+    strict_ep08 = bool(not legacy_mode and (ep_num is None or ep_num >= locked_min_ep))
     global_cast = load_global_cast(warnings)
     global_blueprints = load_global_blueprints(warnings)
 
@@ -2797,6 +3666,10 @@ def main():
             print(f"[ERROR] CSV missing columns: {sorted(missing_cols)}")
             sys.exit(1)
         has_visual_type = "visual_type" in field_set
+        has_v2_cols = any(c in field_set for c in V2_OPTIONAL_COLUMNS)
+        v2_allowed_archetypes, v2_max_label_words = load_v2_motion_constraints()
+        ep_has_v2 = False
+        norm_v2_by_scene = {}
         char_cols = [c for c in SECONDARY_CHAR_CSV_COLS if c in field_set]
         bg_cols = [c for c in BG_HUMAN_CSV_COLS if c in field_set]
 
@@ -2813,6 +3686,17 @@ def main():
                 errors.append(f"Scene {s_num}: duplicate global_scene_number")
                 fatal_csv_errors = True
             seen_nums.add(s_num)
+
+            if has_v2_cols:
+                try:
+                    norm_v2 = normalize_scene_row(row, default_visual_type=default_v_type, strict=False)
+                    norm_v2_by_scene[s_num] = norm_v2
+                    if norm_v2.get("schema_version") == "v2":
+                        ep_has_v2 = True
+                    for v2_err in norm_v2.get("v2_validation_errors", []):
+                        errors.append(v2_err)
+                except ValueError as exc:
+                    errors.append(str(exc))
 
             narr = sanitize_text(row.get("narration_part", ""))
             v_prompt = sanitize_text(row.get("visual_prompt", ""))
@@ -2963,16 +3847,61 @@ def main():
         validate_facts_bank(errors)
         validate_ep06_outro_cliches(rows, errors)
         validate_ep06_ftc_disclosure(ep_dir, errors)
+    rl_map = locked_prefs.get("red_lines") if isinstance(locked_prefs.get("red_lines"), dict) else {}
+    rl5_cfg = rl_map.get("RL-5_english_level") if isinstance(rl_map.get("RL-5_english_level"), dict) else {}
     if strict_ep07:
         validate_ep07_density_and_repetition(story_text, errors)
         validate_ep07_tts_currency(story_text, rows, errors)
         validate_ep07_percentage_equations(story_text, ep_dir, errors)
         validate_ep07_motion_bar_charts(ep_dir, errors)
+        if (not strict_ep08) or (not bool(locked_prefs.get("allow_arbitrary_dollar_figures", False))):
+            validate_ep07_no_assumed_viewer_dollars(ep_dir, story_text, rows, errors)
+        if (not strict_ep08) or str(locked_prefs.get("target_english_level", "B1")).strip().upper() == "B1":
+            validate_ep07_b1_plain_english(
+                story_text,
+                rows,
+                errors,
+                max_words_per_sentence=rl5_cfg.get("max_words_per_sentence") if strict_ep08 else None,
+                max_commas_per_sentence=rl5_cfg.get("max_commas_per_sentence") if strict_ep08 else None,
+            )
     if strict_ep08:
+        validate_ep08_locked_preferences(ep_dir, bible, rows, locked_prefs, errors)
         validate_ep08_opening_cliches(story_text, errors)
 
+    qg_cfg = locked_prefs.get("quality_gates") if isinstance(locked_prefs.get("quality_gates"), dict) else {}
+    qg_min_ep = parse_locked_min_episode({"applies_from_episode": qg_cfg.get("applies_from_episode", "ep08")})
+    qg_grandfathered = {
+        str(x).strip().lower()
+        for x in (qg_cfg.get("grandfathered_episodes") or ["ep08_fake_discount_trap"])
+        if str(x).strip()
+    }
+    is_qg_grandfathered = (
+        ep_dir.name.strip().lower() in qg_grandfathered
+        or str(bible.get("episode_id") or "").strip().lower() in qg_grandfathered
+    )
+    strict_narration_qg = bool(
+        not legacy_mode and (ep_num is None or ep_num >= qg_min_ep) and not is_qg_grandfathered
+    )
+    if strict_narration_qg:
+        validate_ep08_narration_quality_gates(rows, locked_prefs, global_cast, errors, warnings)
+
+    v2_motion_scenes = set()
+    if ep_has_v2:
+        for s_num, _row, _has_mc, v_type in rows:
+            norm_v2 = norm_v2_by_scene.get(s_num, {"schema_version": "v2", "motion_spec": {}})
+            if validate_v2_motion_row(
+                s_num,
+                norm_v2,
+                v_type,
+                v2_allowed_archetypes,
+                v2_max_label_words,
+                errors,
+                force_v2=True,
+            ):
+                v2_motion_scenes.add(s_num)
+
     record_motion_issue = errors.append if single_scene_mode else warnings.append
-    validate_motion_files(ep_dir, rows, record_motion_issue)
+    validate_motion_files(ep_dir, rows, record_motion_issue, v2_scene_nums=v2_motion_scenes)
 
     fieldnames = [
         "global_scene_number", "narration_part", "visual_prompt",
@@ -3161,7 +4090,13 @@ def main():
     flow_batch_label = "STRICT (ep04+ standalone 16:9)" if require_flow_batch else "SKIPPED (ep01-03 / legacy)"
     ep06_label = "STRICT (ep06+)" if strict_ep06 else "SKIPPED (ep01-05 / legacy)"
     ep07_label = "STRICT (ep07+)" if strict_ep07 else "SKIPPED (ep01-06 / legacy)"
-    ep08_label = "STRICT (ep08+)" if strict_ep08 else "SKIPPED (ep01-07 / legacy)"
+    ep08_label = f"STRICT (ep{locked_min_ep:02d}+)" if strict_ep08 else f"SKIPPED (ep01-{locked_min_ep - 1:02d} / legacy)"
+    if strict_narration_qg:
+        narration_qg_label = f"STRICT (ep{qg_min_ep:02d}+)"
+    elif is_qg_grandfathered:
+        narration_qg_label = f"GRANDFATHERED ({ep_dir.name})"
+    else:
+        narration_qg_label = f"SKIPPED (ep01-{qg_min_ep - 1:02d} / legacy)"
     write_label = "CHECK-ONLY (read-only)" if check_only else ("SKIPPED (fatal CSV errors)" if fatal_csv_errors else "WRITE")
     named_sheet_count = 1 + len(iter_secondary_characters(bible))
     if named_sheet_count > 1:
@@ -3180,7 +4115,9 @@ def main():
         f"=== VALIDATION REPORT ({ep_dir.name}) | Mode: {write_label} | Intro Gate: {mode_label} | "
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} | "
         f"Flow Batch Gate: {flow_batch_label} | EP06+ Cast/BG/Skin Gate: {ep06_label} | "
-        f"EP07+ Density/Repetition Gate: {ep07_label} | EP08+ Opening Cliché Gate: {ep08_label} ==="
+        f"EP07+ Density/Repetition Gate: {ep07_label} | EP08+ Locked Prefs Gate: {ep08_label} | "
+        f"EP08+ Opening Cliché Gate: {ep08_label} | "
+        f"EP08+ Narration QG Gate: {narration_qg_label} ==="
     )
     if single_scene_mode:
         action_verb = "checked" if (check_only or fatal_csv_errors) else "generated"

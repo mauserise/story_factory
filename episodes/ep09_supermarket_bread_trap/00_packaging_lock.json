@@ -1,0 +1,28 @@
+{
+  "episode_id": "ep09_supermarket_bread_trap",
+  "fact_id": "eye-level-shrinkflation-shelf",
+  "locked_title": "Why Supermarkets Put Bread at the Very Back",
+  "thumbnail_text": "FULL BAG",
+  "thumb_primary_subject": "Clothed male stick figure in vibrant cobalt-blue crewneck sweater (@CHAR_REF, pure white round head and pure white skin, zero nose) recoiling wide-eyed on the left foreground while clutching one golden loaf of bread as a towering crimson-accented grocery cart overflowing with bright snack boxes looms along a glowing red floor path on the right",
+  "thumb_color_palette": "Cobalt blue (#1D4ED8), warm golden amber (#D97706), and vivid crimson red (#DC2626) under bright spotlight rim lighting against muted cool slate-gray",
+  "thumb_key_prop": "Single golden bakery bread loaf clutched beside a glowing crimson floor path leading past bright temptations into an overflowing shopping cart",
+  "expectation_contract": "Within 0:00-0:05, confirm verbally and visually that supermarkets put plain bread at the very back wall so everyday shoppers walk past traps and leave with a full bag, without assuming personal annual dollar losses or spoiling the fixes upfront.",
+  "exceed_mechanism": "Within 0:05-0:20, cite Professor Jeffrey Inman and his team's real RFID supermarket cart tracking study showing every extra 55 feet walked adds $1 in unplanned spending, backed by clean Editorial Paper v2 motion cards.",
+  "variant_packages": [
+    {
+      "variant": "A",
+      "title": "Why Supermarkets Put Bread at the Very Back",
+      "thumbnail_text": "FULL BAG"
+    },
+    {
+      "variant": "B",
+      "title": "The Grocery Store Layout Trick That Fills Your Bag",
+      "thumbnail_text": "BACK WALL"
+    },
+    {
+      "variant": "C",
+      "title": "How One Loaf of Bread Makes You Buy a Full Cart",
+      "thumbnail_text": "STORE MAZE"
+    }
+  ]
+}

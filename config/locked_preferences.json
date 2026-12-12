@@ -1,0 +1,128 @@
+{
+  "schema_version": "v1",
+  "applies_from_episode": "ep08",
+  "allow_screen_shake": false,
+  "allow_transition_audio": false,
+  "allow_stray_opening_text": false,
+  "allow_arbitrary_dollar_figures": false,
+  "target_english_level": "B1",
+  "red_lines": {
+    "RL-1_screen_shake": {
+      "allow_screen_shake": false,
+      "allow_ken_burns": false,
+      "allow_pacing_guard": false,
+      "allowed_camera_motions": ["static"],
+      "forbidden_effects": [
+        "screen_shake",
+        "camera_shake",
+        "shake",
+        "jitter",
+        "wobble",
+        "ken_burns",
+        "zoompan",
+        "static_punch",
+        "pacing_guard"
+      ],
+      "rule": "0 screen shake: render static 16:9 scenes rock-steady at 1920x1080 with zero shake, jitter, wobble, zoompan, or punch-in."
+    },
+    "RL-2_transition_audio": {
+      "allow_transition_audio": false,
+      "allow_sfx": false,
+      "allowed_sfx_tags": ["", "none", "off"],
+      "rule": "0 transition audio: no swoosh, whoosh, pop, chime, or transition SFX between scenes."
+    },
+    "RL-3_stray_opening_text": {
+      "allow_stray_opening_text": false,
+      "opening_scene_window": 3,
+      "rule": "No stray opening text: zero unwanted title cards, logo bumpers, captions, or overlay text artifacts at episode start."
+    },
+    "RL-4_arbitrary_dollar_figures": {
+      "allow_arbitrary_dollar_figures": false,
+      "rule": "No arbitrary/fabricated dollar figures: never assume viewer personal losses; ground currency strictly in concrete examples or real published studies."
+    },
+    "RL-5_english_level": {
+      "target_english_level": "B1",
+      "max_grade_level": 5,
+      "target_words_per_sentence": [6, 14],
+      "max_words_per_sentence": 17,
+      "max_commas_per_sentence": 2,
+      "rule": "B1-level simple English: short, clear Subject-Verb-Object sentences with accessible everyday vocabulary and zero unexplained C1/C2 jargon."
+    }
+  },
+  "quality_gates": {
+    "applies_from_episode": "ep08",
+    "grandfathered_episodes": [
+      "ep08_fake_discount_trap"
+    ],
+    "QG-1_spoken_vs_visual_split": {
+      "tts_engine": "Kokoro-82M",
+      "spoken_layer_digits_allowed": false,
+      "spoken_layer_forbidden_symbols": ["$", "%"],
+      "spoken_layer_shorthand_multipliers_allowed": false,
+      "visual_layer_numeric_notation": true,
+      "examples": {
+        "spoken_good": [
+          "three and a half times more",
+          "one hundred forty-four and seventy-four dollars",
+          "fifty percent off",
+          "back in the eighties"
+        ],
+        "spoken_bad": [
+          "3.5x more",
+          "$144 and $74",
+          "50% off",
+          "in the 80s"
+        ],
+        "visual_good": ["3.5x", "$144", "50%", "1980s"]
+      },
+      "rule": "Strict Two-Layer Split: narration_part MUST be 100% natural spoken English words for Kokoro-82M TTS (zero raw digits, $, %, or multipliers like 3.5x/2x); visual layer (image prompts, motion/*.html, SVG text labels) keeps crisp symbolic/numeric formatting."
+    },
+    "QG-2_currency_repetition_cap": {
+      "max_per_scene": 1,
+      "max_per_rolling_window": 2,
+      "rolling_window_scenes": 4,
+      "natural_alternatives": ["bucks", "that amount", "the difference", "half as much"],
+      "rule": "Never repeat 'dollar'/'dollars' back-to-back in paired comparisons or within the same scene; cap 'dollar'/'dollars' at max 2 mentions per rolling 4-scene window, dropping the currency word when context is clear or varying naturally."
+    },
+    "QG-3_researcher_citation_compression": {
+      "max_named_researchers_in_narration": 1,
+      "preferred_forms": [
+        "John Jones and his colleagues",
+        "Sarah Chen and her team",
+        "a group of psychologists",
+        "researchers"
+      ],
+      "rule": "Never list 2+ researcher/scientist names in narration_part; use at most 1 lead name plus a collective phrase or an unnamed collective."
+    },
+    "QG-4_meaningful_dates_only": {
+      "allow_non_essential_exact_years": false,
+      "preferred_decade_forms": ["back in the eighties", "in the late nineties"],
+      "rule": "Omit exact calendar years unless genuinely essential to the viewer's takeaway (e.g., 2008 financial crisis); otherwise omit the date or use a spoken decade."
+    },
+    "QG-5_human_logic_math_clarity_gate": {
+      "required_criteria": [
+        "causality_and_logic",
+        "math_and_scale_sanity",
+        "one_pass_human_comprehension"
+      ],
+      "fallback_scenarios": ["grocery tag", "coffee cup", "checkout cart"],
+      "rule": "Mandatory Critic gate auditing every example, analogy, and numerical comparison on Causality & Logic, Math & Scale Sanity, and 1-Pass Human Comprehension; rewrite abstract or convoluted examples into concrete 1-step everyday scenarios."
+    },
+    "QG-6_conceptual_visuals_and_mute_test": {
+      "allow_literal_idiom_depictions": false,
+      "require_mute_test_concept_clarity": true,
+      "rule": "Ban literal-idiom depictions of figurative speech; every static or motion scene must translate the underlying explanatory concept so muted viewers immediately grasp why the mechanism works."
+    },
+    "QG-7_chapter_rehook_rule": {
+      "chapter_break_pause_ms_min": 300,
+      "minihook_max_sentences": 2,
+      "banned_flat_transitions": [
+        "now let's talk about",
+        "another reason is",
+        "moving on to",
+        "next, let's look at"
+      ],
+      "rule": "Every topic pivot or chapter break (pause_ms >= 300) MUST open with a 1-2 short B1 sentence Mini-Hook (curiosity gap, counterintuitive twist, or personal stakes); strictly ban flat transitional fillers."
+    }
+  }
+}

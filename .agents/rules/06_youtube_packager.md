@@ -35,7 +35,7 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
    - **`Rule_1_No_Cloning`:** NEVER copy competitor/outlier titles verbatim; transfer the proven format and psychology natively to our niche.
    - **`Rule_2_Non_Redundancy`:** Thumbnail text MUST be **0–3 words max** and MUST NOT duplicate prominent words from the Title.
    - **`Rule_3_Curiosity_Twist`:** For comparison/split thumbnails (`Before/After`, `No/Yes`), prefer counter-intuitive framing that creates cognitive dissonance.
-   - **`Rule_4_Lower_Barrier_Framing`:** Prefer relatable, believable numbers/thresholds in titles over absurdly inflated numbers.
+   - **`Rule_4_Lower_Barrier_Framing`:** **STRICTLY BAN** assuming or inventing how much money the viewer personally loses or spends in titles (`"Losing $156 a Year"`, `"Costing You $X"`, `"Draining $3,900"`). State generally that the trap makes you pay or spend more; include specific dollar figures ONLY when strictly citing a concrete menu price or real named study figure.
 5. **90% Click Confidence Gate & Thumbnail-to-Scene-1 Visual Handoff (Mandatory):**
    - **90% Click Confidence Gate:** Before locking any package, verify a cold target viewer has `>= 90%` confidence they know the exact value/payoff they are clicking for (without spoiling the answer). Every locked package MUST declare:
      - `expectation_contract` (`0:00–0:05`): Exact verbal + visual promise Scene 1 MUST confirm immediately to eliminate clickbait anxiety.
@@ -53,7 +53,7 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
    - Mobile Clarity (`320px`), Viewer Language & Title Length `45–60` chars (0–25)
    - Title-Thumbnail Non-Duplication / Relay Synergy & MVP `<=3`-Element Discipline (0–25)
    - Alignment with Opening Hook Validator (`0:00–0:05` Dual Mirror + `0:05–0:25` Input Bias) (0–20)
-   - **Hard Cap (`<= 60`):** Any pair containing banned AI-slop words, insider jargon, verbatim title cloning (`Rule_1_No_Cloning`), `>3` thumbnail words or prominent Title/Thumbnail word overlap (`Rule_2_Non_Redundancy`), absurdly inflated title numbers (`Rule_4_Lower_Barrier_Framing`), `>65` chars, `>3` thumbnail elements, missing `expectation_contract` / `exceed_mechanism` / Thumbnail Visual Handoff keys, or failing Scrollback/Sharability Gates.
+   - **Hard Cap (`<= 60`):** Any pair containing banned AI-slop words, insider jargon, verbatim title cloning (`Rule_1_No_Cloning`), `>3` thumbnail words or prominent Title/Thumbnail word overlap (`Rule_2_Non_Redundancy`), assumed/invented viewer dollar losses (`Rule_4_Lower_Barrier_Framing`), `>65` chars, `>3` thumbnail elements, missing `expectation_contract` / `exceed_mechanism` / Thumbnail Visual Handoff keys, or failing Scrollback/Sharability Gates.
 4. **Select Top 3 Pairs** scoring `>= 85`.
 5. **Estimate Chapters:** Group `04_scenes.csv` into 4–7 logical narrative chapters. Calculate approximate timestamps assuming **2.4 words/second** plus `pause_ms` values, starting strictly at `00:00`. Mark timestamps with `[Est.]`.
 
@@ -68,8 +68,22 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
    - **Binge End-Screen Bridge (`<= 6s` bridge / `<= 10s` total outro):** Specify the exact next-video link/card and `<= 6s` spoken utility bridge synced to the live End Screen (strictly zero `"in conclusion"`, `"to summarize"`, or `"thanks for watching"` farewell cliffs).
    - **Ready-to-Paste Tags:** 8–12 comma-separated tags on a single line.
    - **Pinned Comment CTA Template:** 1 short, specific question tied to the episode's twist + optional 1-line soft link to the free 1-page lead magnet or `$15` toolkit (include brief FTC note if an affiliate link is used).
+   - **Instagram / Reels Alt Text:** 1–2 natural sentences describing the visual scene with core money-psychology keywords for discoverability (required social copy field; do NOT include manual Instagram UI toggle checklists).
    - **Pre-Upload Checklist:** Rename MP4, verify `[Est.]` timestamps on rendered video, check `320px` mobile thumbnail legibility, verify FTC affiliate disclosure (if affiliate links exist) and live End-Screen binge card, select `"No, it's not made for kids"`, check `"Altered or synthetic content"`, upload Unlisted → HD/Checks → Public, post Pinned Comment, log 48h cross-platform & funnel metrics in `docs/analytics_log.md`.
 2. **Create or overwrite `episodes/<ep_name>/06_thumbnail_prompt.md`** using `.agents/skills/thumbnail-prompt-architect/SKILL.md`: 3 synchronized A/B/C clean Google Flow copy-paste prompt blocks (all 7 mandatory tricks enforced, `0–3` words max, zero title duplication, zero meta-noise, zero `--` CLI flags, and `ep06+` pure white skin invariant). Verify with `python3 scripts/validate_build.py episodes/<ep_name> --strict-thumbnails` (or `--check --strict-thumbnails` for read-only QA).
+
+## 10 Proven Vertical/Short-Form Hook Templates (Shorts / Reels / Instagram Openers)
+Scoped strictly to **Shorts / Reels / Instagram openers** (pairs with `.agents/skills/shorts-repurposer/SKILL.md` and `scripts/render_vertical.py`). **Do NOT** use raw generic clickbait alone in 10-minute long-form scripts where `In Media Res` applies; always pair the chosen template with an immediate, concrete money-psychology payoff in the same opening beat:
+1. `Here's what no one told you.`
+2. `No one told you about this.`
+3. `You're doing this wrong.`
+4. `This changed everything for me.`
+5. `[X] won't fix your [Y].`
+6. `I almost didn't post this.`
+7. `Watch this before you [X].`
+8. `This is your sign to [X].`
+9. `I wish someone told me this sooner.`
+10. `You need to hear this.`
 
 ## Strict Constraints
 - **Strict `$0.00/month` Funnel Stack:** Use ONLY Payhip Free / Gumroad revenue-share, GitHub Pages / Payhip Storefront, and manual CSV import into Kit Free / Beehiiv Free. **STRICTLY FORBID** paid custom domains, Zapier, paid email automation tiers, or paid SaaS/APIs.

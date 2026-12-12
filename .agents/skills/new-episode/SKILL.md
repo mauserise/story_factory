@@ -28,7 +28,7 @@ Follow these steps strictly in order with zero skipped gates. Never edit `episod
 
 ## Step 4 — Writer (~9 Min / 1,250–1,450 Words)
 - Apply `.agents/rules/01_writer_hook.md` using `01_brief.md` + `00_packaging_lock.json`.
-- Enforce: `<= Grade 5` readability, **6–14 words/sentence** (no em-dashes), `15–30s` (`~35–70w`) intro with `>=3` DOAC levers, concrete Input Bias, `BUT/THEREFORE` conflict-before-fact body, **pattern interrupt every 60–90s (~150–225w)**, Ending Twist/Payoff, end-only CTA (max 1 final line), and **ONLY the 9 active locked characters** in `config/character_cast.json` (no invented names; avoid Claire+Clara together).
+- Enforce: **max CEFR B1 / `<= Grade 5` plain English** (zero C1/C2 jargon), **6–14 words/sentence** (no em-dashes), **zero assumed/random viewer dollar amounts** (dollar figures only in concrete menu examples or real named studies), `15–30s` (`~35–70w`) intro with `>=3` DOAC levers, concrete Input Bias, `BUT/THEREFORE` conflict-before-fact body, **pattern interrupt every 60–90s (~150–225w)**, Ending Twist/Payoff, end-only CTA (max 1 final line), and **ONLY the 9 active locked characters** in `config/character_cast.json` (no invented names; avoid Claire+Clara together).
 - Save `episodes/<ep>/02_story_draft.md`.
 
 ## Step 5 — Critic & Refiner (`>= 90` + Interest & Practicality Gate)

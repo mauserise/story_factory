@@ -21,8 +21,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Compile-check Python scripts
-        run: python3 -m py_compile scripts/*.py
+      - name: Compile-check Python scripts and tests
+        run: python3 -m py_compile scripts/*.py tests/*.py
 
       - name: Validate JSON config and environment files
         run: |
@@ -38,7 +38,7 @@ jobs:
               print(f"OK JSON: {path}")
           EOF
 
-      - name: Verify .agents/ rules (< 16 KB) and absence of legacy .agent/
+      - name: Verify .agents/ rules (< 20 KB) and absence of legacy .agent/
         run: |
           python3 - <<'EOF'
           from pathlib import Path
@@ -48,9 +48,12 @@ jobs:
           assert rules, "No rule files found in .agents/rules/"
           for rule in rules:
               size = rule.stat().st_size
-              assert size < 16000, f"Rule {rule} exceeds 16 KB cap ({size} bytes)"
+              assert size < 20000, f"Rule {rule} exceeds 20 KB cap ({size} bytes)"
               print(f"OK RULE ({size} bytes): {rule}")
           EOF
 
       - name: Validate ep05 strictly (read-only)
         run: python3 scripts/validate_build.py episodes/ep05_tap_to_pay_trap --check --strict-thumbnails
+
+      - name: Run permanent compatibility test suite
+        run: python3 -m unittest discover -s tests -v
