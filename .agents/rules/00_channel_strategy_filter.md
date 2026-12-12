@@ -7,7 +7,7 @@ Trigger: Run BEFORE `06_youtube_packager.md` (Packaging-First Lock) and BEFORE c
 Output: Approved concept brief (`01_brief.md` inputs) or `REJECT` with exact failing gate.
 
 ## 1. Transformation Lock (Point A -> Point B)
-- **Locked Promise:** Help income-earning but financially stressed viewers (**Point A:** hidden money leaks, impulse spending, status traps, living paycheck-to-paycheck) understand their money psychology and build calm, controllable financial habits without boring spreadsheets (**Point B**).
+- **Locked Promise:** Help income-earning but financially stressed viewers (**Point A:** hidden money leaks, impulse spending, status traps, living paycheck-to-paycheck) understand their money psychology and build calm, controllable financial habits through simple, automatic systems (**Point B**).
 - Every episode MUST act as a measurable progression vector from Point A to Point B. REJECT any pitch that does not tangibly move the viewer along this path.
 
 ## 2. Stepping Stone Filter & Tree Method Expansion

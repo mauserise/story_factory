@@ -55,6 +55,7 @@ Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`
 - **Cap at 65/100 (AUTO-FAIL):**
   - Off-niche / unvalidated concept failing Outlier/Dumb-Obvious Gate, or Packaging contract breach (`06_youtube_packager.md`).
   - Scene 1 warm-up cliché (`"Welcome"`, `"Today we will talk about"`, `"Have you ever wondered"`, `"Who can relate?"`, `"Wait till the end"`, `"In today's world..."`) or **banned flat mid-video transition** (`"Now let's talk about"`, `"Another reason is"`, `"Moving on to"`, `"Next, let's look at"`, violating `QG-7`).
+  - Dismissive opening cliché (`ep08+`) in `00:00–00:30` (first 6 sentences): opening any sentence with `"Forget [X]..."` / `"Forget [X] or [Y]..."` (e.g., `"Forget spreadsheets..."`, `"Forget budgeting..."`, `"Forget coupon apps..."`) or using `"without spreadsheets"`.
   - Bloated outro (`>10s` total / `>6s` bridge), wrap-up clichés (`"in conclusion"`, `"to summarize"`, `"thanks for watching"`, `"comment below"`), dead filler bridge (`"Let's get started"`), or trailing dead air.
 - **Cap at 70/100 (AUTO-FAIL):**
   - Core answer revealed before Scene 6, missing **Personal Why** in `0:00–0:20`, flat ending with no **Ending Twist / Payoff**, weak 70/30 Curiosity Gap, failing `"How? / Why?"` test on Scenes 1–5, or missing **Chapter Mini-Hook** after a chapter break (`QG-7`).

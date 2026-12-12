@@ -723,7 +723,13 @@ EP08_NON_PERSON_CITATION_WORDS = (
         "bronze", "cash", "card", "check",
     }
 )
-
+EP08_OPENING_SENTENCE_LIMIT = 6
+EP08_SENTENCE_SPLIT_RE = re.compile(r"(?:[.!?]+(?:\s+|$)|\n+)")
+EP08_OPENING_FORGET_START_RE = re.compile(r"^forget\s+", re.IGNORECASE)
+EP08_OPENING_SPREADSHEET_CLICHE_RE = re.compile(
+    r"\b(?:forget\s+spreadsheets|without\s+spreadsheets)\b",
+    re.IGNORECASE,
+)
 
 
 def sanitize_text(text: str) -> str:
@@ -3081,6 +3087,31 @@ def validate_ep08_narration_quality_gates(
                     )
 
 
+def validate_ep08_opening_cliches(story_text: str, errors: list) -> None:
+    """Flag ep08+ dismissive 'Forget ...' / spreadsheet opening clichés in the first 6 sentences."""
+    if not story_text or not story_text.strip():
+        return
+    cleaned_lines = [sanitize_text(line) for line in story_text.splitlines()]
+    cleaned_multiline = "\n".join(cleaned_lines)
+    sentences = []
+    for raw_seg in EP08_SENTENCE_SPLIT_RE.split(cleaned_multiline):
+        seg = raw_seg.strip().lstrip("\"'“‘(").strip()
+        if seg:
+            sentences.append(seg)
+        if len(sentences) >= EP08_OPENING_SENTENCE_LIMIT:
+            break
+    for idx, sent in enumerate(sentences, start=1):
+        starts_forget = bool(EP08_OPENING_FORGET_START_RE.match(sent))
+        has_spreadsheet_cliche = bool(EP08_OPENING_SPREADSHEET_CLICHE_RE.search(sent))
+        if starts_forget or has_spreadsheet_cliche:
+            snippet = sent if len(sent) <= 80 else sent[:77].rstrip() + "..."
+            errors.append(
+                f"02_story_final.md (Sentence {idx}): ep08+ opening cliché violation — "
+                f"dismissive 'Forget ...' / spreadsheet opener banned in first {EP08_OPENING_SENTENCE_LIMIT} sentences: "
+                f"'{snippet}'"
+            )
+
+
 def load_v2_motion_constraints():
     """Load locked v2 motion archetypes and label_short word cap from config/motion_tokens.json."""
     allowed = V2_ALLOWED_MOTION_ARCHETYPES
@@ -3835,6 +3866,7 @@ def main():
             )
     if strict_ep08:
         validate_ep08_locked_preferences(ep_dir, bible, rows, locked_prefs, errors)
+        validate_ep08_opening_cliches(story_text, errors)
 
     qg_cfg = locked_prefs.get("quality_gates") if isinstance(locked_prefs.get("quality_gates"), dict) else {}
     qg_min_ep = parse_locked_min_episode({"applies_from_episode": qg_cfg.get("applies_from_episode", "ep08")})
@@ -4084,6 +4116,7 @@ def main():
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} | "
         f"Flow Batch Gate: {flow_batch_label} | EP06+ Cast/BG/Skin Gate: {ep06_label} | "
         f"EP07+ Density/Repetition Gate: {ep07_label} | EP08+ Locked Prefs Gate: {ep08_label} | "
+        f"EP08+ Opening Cliché Gate: {ep08_label} | "
         f"EP08+ Narration QG Gate: {narration_qg_label} ==="
     )
     if single_scene_mode:

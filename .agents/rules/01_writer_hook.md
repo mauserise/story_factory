@@ -53,6 +53,7 @@ Flow: `[0:00–0:05 Verbal Title Mirror + Concrete Anchor]` -> `[0:05–0:15 Ten
 
 ### D. Banned Openers & End-Only Subscribe CTA Policy (STRICT)
 - BAN greetings (`"Hi guys"`, `"Welcome back"`), channel intros, logo bumpers, cliché openers (`"Have you ever wondered?"`, `"Who can relate?"`, `"Wait till the end"`, `"Today we will talk about"`, `"In today's world..."`), dead filler bridges (`"Let's get started"`, `"Now let me show you"`, `"Here is why"`), and spoiling the core answer before Scene 6.
+- **No Dismissive `"Forget [X]"` Openers (`ep08+`):** BAN dismissive opening clichés in `00:00–00:30` (first 6 sentences) — strictly forbid `"Forget spreadsheets..."`, `"Forget budgeting..."`, `"Forget coupon apps..."`, `"Forget [X] or [Y]..."`, or `"without spreadsheets"`.
 - **Retention Chain & End-Only CTA:** `Hook -> Promise -> Value -> Open Loop 1 -> Value -> Open Loop 2 -> Best Value -> Single CTA`. HARD BAN on any CTA (subscribe, bell, comment, link) in intro or mid-roll (`<= 60` auto-FAIL). ONE brief 1-line CTA is permitted **ONLY at the very end** after Best Value and Ending Twist.
 
 ## 4. 6-Block Blueprint, Pacing Caps & Chapter Re-Hooks (`ep07+` / `ep08+`)
