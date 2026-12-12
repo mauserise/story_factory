@@ -683,6 +683,46 @@ EP08_STRAY_NARR_PREFIX_RE = re.compile(
     r"^\s*(?:episode\s+\d+|title|chapter\s+\d+|intro)\s*:",
     re.IGNORECASE,
 )
+EP08_SPOKEN_MULTIPLIER_RE = re.compile(r"\b\d+(?:\.\d+)?\s*[x×]\b", re.IGNORECASE)
+EP08_SPOKEN_CURRENCY_SYM_RE = re.compile(r"\$\s*\d+(?:,\d{3})*(?:\.\d+)?|\$")
+EP08_SPOKEN_PERCENT_RE = re.compile(r"\d+(?:\.\d+)?\s*%|%")
+EP08_SPOKEN_RAW_DIGIT_RE = re.compile(r"\b\d+(?:[,\.]\d+)*(?:s|st|nd|rd|th)?\b|\d+")
+EP08_DOLLAR_WORD_RE = re.compile(r"\bdollars?\b", re.IGNORECASE)
+EP08_DEFAULT_BANNED_FLAT_TRANSITIONS = (
+    "now let's talk about",
+    "another reason is",
+    "moving on to",
+    "next, let's look at",
+)
+EP08_THREE_PLUS_NAMES_RE = re.compile(
+    r"\b([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})?)\s*,\s*"
+    r"([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})?)\s*,?\s+and\s+"
+    r"([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})?)\b"
+)
+EP08_TWO_FULL_NAMES_RE = re.compile(
+    r"\b([A-Z][a-z]{2,}\s+[A-Z][a-z]{2,})\s+and\s+([A-Z][a-z]{2,}\s+[A-Z][a-z]{2,})\b"
+)
+EP08_CITATION_CONTEXT_RE = re.compile(
+    r"\b(?:tested|proved|found|showed|studied|ran|discovered|published|measured|tracked|"
+    r"asked|checked|explored|examined|demonstrated|wrote|reported|researchers?|"
+    r"psychologists?|economists?|scientists?|professors?|study|experiment|paper|lab)\b",
+    re.IGNORECASE,
+)
+EP08_RESEARCHER_SURNAME_ALLOWLIST = {
+    "thaler", "prelec", "loewenstein", "kahneman", "tversky", "soman", "diderot", "parkinson",
+}
+EP08_NON_PERSON_CITATION_WORDS = (
+    (EP06_NON_NAME_WORDS - EP08_RESEARCHER_SURNAME_ALLOWLIST)
+    | {
+        "university", "college", "institute", "school", "department", "center", "centre",
+        "foundation", "reserve", "association", "journal", "review", "press", "times",
+        "fair", "square", "new", "york", "san", "francisco", "los", "angeles", "princeton",
+        "mit", "yale", "duke", "cornell", "jcpenney", "amazon", "google", "apple", "netflix",
+        "starbucks", "costco", "walmart", "target", "tea", "juice", "bread", "milk", "eggs",
+        "small", "medium", "large", "basic", "plus", "pro", "premium", "gold", "silver",
+        "bronze", "cash", "card", "check",
+    }
+)
 
 
 
@@ -2853,6 +2893,193 @@ def validate_ep08_locked_preferences(
                     )
 
 
+def _compile_flat_transition_patterns(phrases: list) -> list:
+    patterns = []
+    for raw in phrases:
+        phrase = sanitize_text(str(raw or "")).lower()
+        if not phrase:
+            continue
+        escaped = re.escape(phrase)
+        escaped = escaped.replace(r"\ ", r"\s+")
+        escaped = escaped.replace(r",\s+", r",?\s+")
+        escaped = escaped.replace(r"'s", r"(?:'s|\s+us)")
+        patterns.append((phrase, re.compile(rf"\b{escaped}\b", re.IGNORECASE)))
+    return patterns
+
+
+def _is_person_name_candidate(name_str: str) -> bool:
+    tokens = [tok.strip(".,;:'\"()").lower() for tok in name_str.split() if tok.strip(".,;:'\"()")]
+    if not tokens:
+        return False
+    return all(tok not in EP08_NON_PERSON_CITATION_WORDS for tok in tokens)
+
+
+def _find_multi_name_researcher_citations(text: str, cast_names_lower: set) -> list:
+    hits = []
+    seen = set()
+
+    for m in EP08_THREE_PLUS_NAMES_RE.finditer(text):
+        names = [m.group(1), m.group(2), m.group(3)]
+        if not all(_is_person_name_candidate(n) for n in names):
+            continue
+        norm_names = {n.strip().lower() for n in names}
+        if norm_names.issubset(cast_names_lower):
+            continue
+        matched = m.group(0)
+        key = matched.lower()
+        if key not in seen:
+            seen.add(key)
+            hits.append(matched)
+
+    if EP08_CITATION_CONTEXT_RE.search(text):
+        for m in EP08_TWO_FULL_NAMES_RE.finditer(text):
+            n1, n2 = m.group(1), m.group(2)
+            if not (_is_person_name_candidate(n1) and _is_person_name_candidate(n2)):
+                continue
+            if n1.strip().lower() in cast_names_lower or n2.strip().lower() in cast_names_lower:
+                continue
+            matched = m.group(0)
+            key = matched.lower()
+            if key not in seen and not any(key in existing for existing in seen):
+                seen.add(key)
+                hits.append(matched)
+
+    return hits
+
+
+def validate_ep08_narration_quality_gates(
+    rows: list,
+    locked_prefs: dict,
+    global_cast: dict,
+    errors: list,
+    warnings: list,
+) -> None:
+    """Enforce ep08+ Quality Gates QG-1 (spoken narration), QG-2 (dollar cap), QG-3 (researcher citations), and QG-7 (flat transitions)."""
+    qg_map = locked_prefs.get("quality_gates") if isinstance(locked_prefs.get("quality_gates"), dict) else {}
+    qg1 = qg_map.get("QG-1_spoken_vs_visual_split") if isinstance(qg_map.get("QG-1_spoken_vs_visual_split"), dict) else {}
+    qg2 = qg_map.get("QG-2_currency_repetition_cap") if isinstance(qg_map.get("QG-2_currency_repetition_cap"), dict) else {}
+    qg7 = qg_map.get("QG-7_chapter_rehook_rule") if isinstance(qg_map.get("QG-7_chapter_rehook_rule"), dict) else {}
+
+    allow_spoken_digits = bool(qg1.get("spoken_layer_digits_allowed", False))
+    max_dollars_per_scene = qg2.get("max_per_scene", 1)
+    if not isinstance(max_dollars_per_scene, int) or max_dollars_per_scene < 0:
+        max_dollars_per_scene = 1
+    max_dollars_window = qg2.get("max_per_rolling_window", 2)
+    if not isinstance(max_dollars_window, int) or max_dollars_window < 1:
+        max_dollars_window = 2
+    rolling_window = qg2.get("rolling_window_scenes", 4)
+    if not isinstance(rolling_window, int) or rolling_window < 2:
+        rolling_window = 4
+
+    banned_phrases = qg7.get("banned_flat_transitions")
+    if not isinstance(banned_phrases, list) or not banned_phrases:
+        banned_phrases = list(EP08_DEFAULT_BANNED_FLAT_TRANSITIONS)
+    flat_transition_patterns = _compile_flat_transition_patterns(banned_phrases)
+
+    cast_names_lower = set()
+    for _handle, names in EP06_FALLBACK_ACTIVE_CAST.items():
+        cast_names_lower.update(names)
+    if isinstance(global_cast, dict):
+        for entry in global_cast.values():
+            if not isinstance(entry, dict):
+                continue
+            cname = sanitize_text(str(entry.get("name") or "")).lower()
+            if cname:
+                cast_names_lower.add(cname)
+            for alias in entry.get("aliases") or []:
+                aname = sanitize_text(str(alias or "")).lower()
+                if aname:
+                    cast_names_lower.add(aname)
+
+    scene_dollar_counts = []
+
+    for s_num, row, _has_mc, _v_type in rows:
+        narr = sanitize_text(row.get("narration_part", ""))
+        if not narr:
+            scene_dollar_counts.append((s_num, 0))
+            continue
+
+        # QG-1: Strict Two-Layer Split — spoken narration must have zero raw digits, $, %, or multipliers
+        if not allow_spoken_digits:
+            scrubbed = narr
+            for m in EP08_SPOKEN_MULTIPLIER_RE.finditer(narr):
+                errors.append(
+                    f"Scene {s_num}: ep08+ QG-1 spoken-narration violation — shorthand multiplier "
+                    f"'{m.group(0)}' in narration_part (write natural spoken English for Kokoro-82M TTS, "
+                    "e.g. 'three and a half times'; keep numeric shorthand in motion/*.html only)"
+                )
+            scrubbed = EP08_SPOKEN_MULTIPLIER_RE.sub(" ", scrubbed)
+
+            for m in EP08_SPOKEN_CURRENCY_SYM_RE.finditer(scrubbed):
+                errors.append(
+                    f"Scene {s_num}: ep08+ QG-1 spoken-narration violation — currency symbol "
+                    f"'{m.group(0)}' in narration_part (write spoken English words like "
+                    "'one hundred forty-four dollars'; keep '$' on the visual layer only)"
+                )
+            scrubbed = EP08_SPOKEN_CURRENCY_SYM_RE.sub(" ", scrubbed)
+
+            for m in EP08_SPOKEN_PERCENT_RE.finditer(scrubbed):
+                errors.append(
+                    f"Scene {s_num}: ep08+ QG-1 spoken-narration violation — percent symbol "
+                    f"'{m.group(0)}' in narration_part (write spoken English words like "
+                    "'fifty percent'; keep '%' on the visual layer only)"
+                )
+            scrubbed = EP08_SPOKEN_PERCENT_RE.sub(" ", scrubbed)
+
+            for m in EP08_SPOKEN_RAW_DIGIT_RE.finditer(scrubbed):
+                errors.append(
+                    f"Scene {s_num}: ep08+ QG-1 spoken-narration violation — raw digit token "
+                    f"'{m.group(0)}' in narration_part (write numbers and decades as spoken English words "
+                    "for Kokoro-82M TTS, e.g. 'back in the eighties'; keep digits on the visual layer only)"
+                )
+
+        # QG-2: Currency word repetition cap (per-scene and rolling 4-scene window)
+        dollar_hits = EP08_DOLLAR_WORD_RE.findall(narr)
+        d_count = len(dollar_hits)
+        scene_dollar_counts.append((s_num, d_count))
+        if d_count > max_dollars_per_scene:
+            errors.append(
+                f"Scene {s_num}: ep08+ QG-2 currency repetition violation — 'dollar'/'dollars' appears "
+                f"{d_count} times in one scene (max {max_dollars_per_scene}; pair amounts like "
+                "'one hundred forty-four and seventy-four dollars' or drop the repeated word)"
+            )
+
+        # QG-3: Researcher & citation compression (ban 2+ / 3+ named researcher lists)
+        for cite_hit in _find_multi_name_researcher_citations(narr, cast_names_lower):
+            errors.append(
+                f"Scene {s_num}: ep08+ QG-3 researcher citation violation — multi-name citation list "
+                f"'{cite_hit}' in narration_part (use at most 1 lead name plus 'and his/her colleagues' "
+                "or an unnamed collective like 'researchers')"
+            )
+
+        # QG-7: Ban flat topic-transition openers
+        for phrase, pat in flat_transition_patterns:
+            m_flat = pat.search(narr)
+            if m_flat:
+                errors.append(
+                    f"Scene {s_num}: ep08+ QG-7 flat transition violation — banned filler opener "
+                    f"'{m_flat.group(0)}' in narration_part (open every chapter or topic pivot with a "
+                    "1-2 short B1 sentence Mini-Hook)"
+                )
+
+    # QG-2 rolling 4-scene window check
+    if len(scene_dollar_counts) >= 2:
+        last_flagged_end = -1
+        for idx in range(len(scene_dollar_counts)):
+            win = scene_dollar_counts[idx : idx + rolling_window]
+            total_d = sum(c for _, c in win)
+            if total_d > max_dollars_window:
+                start_s = win[0][0]
+                end_s = win[-1][0]
+                if end_s > last_flagged_end:
+                    last_flagged_end = end_s
+                    errors.append(
+                        f"Scenes {start_s}-{end_s}: ep08+ QG-2 currency repetition violation — "
+                        f"'dollar'/'dollars' appears {total_d} times across a {len(win)}-scene window "
+                        f"(max {max_dollars_window} per {rolling_window}-scene window; omit repeated "
+                        "currency words or vary with 'bucks', 'that amount', 'the difference', or 'half as much')"
+                    )
+
 
 def load_v2_motion_constraints():
     """Load locked v2 motion archetypes and label_short word cap from config/motion_tokens.json."""
@@ -3609,6 +3836,23 @@ def main():
     if strict_ep08:
         validate_ep08_locked_preferences(ep_dir, bible, rows, locked_prefs, errors)
 
+    qg_cfg = locked_prefs.get("quality_gates") if isinstance(locked_prefs.get("quality_gates"), dict) else {}
+    qg_min_ep = parse_locked_min_episode({"applies_from_episode": qg_cfg.get("applies_from_episode", "ep08")})
+    qg_grandfathered = {
+        str(x).strip().lower()
+        for x in (qg_cfg.get("grandfathered_episodes") or ["ep08_fake_discount_trap"])
+        if str(x).strip()
+    }
+    is_qg_grandfathered = (
+        ep_dir.name.strip().lower() in qg_grandfathered
+        or str(bible.get("episode_id") or "").strip().lower() in qg_grandfathered
+    )
+    strict_narration_qg = bool(
+        not legacy_mode and (ep_num is None or ep_num >= qg_min_ep) and not is_qg_grandfathered
+    )
+    if strict_narration_qg:
+        validate_ep08_narration_quality_gates(rows, locked_prefs, global_cast, errors, warnings)
+
     v2_motion_scenes = set()
     if ep_has_v2:
         for s_num, _row, _has_mc, v_type in rows:
@@ -3815,6 +4059,12 @@ def main():
     ep06_label = "STRICT (ep06+)" if strict_ep06 else "SKIPPED (ep01-05 / legacy)"
     ep07_label = "STRICT (ep07+)" if strict_ep07 else "SKIPPED (ep01-06 / legacy)"
     ep08_label = f"STRICT (ep{locked_min_ep:02d}+)" if strict_ep08 else f"SKIPPED (ep01-{locked_min_ep - 1:02d} / legacy)"
+    if strict_narration_qg:
+        narration_qg_label = f"STRICT (ep{qg_min_ep:02d}+)"
+    elif is_qg_grandfathered:
+        narration_qg_label = f"GRANDFATHERED ({ep_dir.name})"
+    else:
+        narration_qg_label = f"SKIPPED (ep01-{qg_min_ep - 1:02d} / legacy)"
     write_label = "CHECK-ONLY (read-only)" if check_only else ("SKIPPED (fatal CSV errors)" if fatal_csv_errors else "WRITE")
     named_sheet_count = 1 + len(iter_secondary_characters(bible))
     if named_sheet_count > 1:
@@ -3833,7 +4083,8 @@ def main():
         f"=== VALIDATION REPORT ({ep_dir.name}) | Mode: {write_label} | Intro Gate: {mode_label} | "
         f"Static>=4s Gate: {static_label} | Thumbnail Gate: {thumb_mode_label} | "
         f"Flow Batch Gate: {flow_batch_label} | EP06+ Cast/BG/Skin Gate: {ep06_label} | "
-        f"EP07+ Density/Repetition Gate: {ep07_label} | EP08+ Locked Prefs Gate: {ep08_label} ==="
+        f"EP07+ Density/Repetition Gate: {ep07_label} | EP08+ Locked Prefs Gate: {ep08_label} | "
+        f"EP08+ Narration QG Gate: {narration_qg_label} ==="
     )
     if single_scene_mode:
         action_verb = "checked" if (check_only or fatal_csv_errors) else "generated"

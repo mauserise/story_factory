@@ -8,10 +8,10 @@ Single-screen navigation map for Cloud Conversations. Read this file and `## Top
 | [00_orchestrator.md](../.agents/rules/00_orchestrator.md) | Always-on 8-step episode pipeline orchestrator |
 | [00_channel_strategy_filter.md](../.agents/rules/00_channel_strategy_filter.md) | Step 2 channel strategy & concept validation gate |
 | [00b_outlier_remix_protocol.md](../.agents/rules/00b_outlier_remix_protocol.md) | Step 2 competitor outlier filtering (`>=3.0x`) & remix |
-| [01_writer_hook.md](../.agents/rules/01_writer_hook.md) | Step 4 script, hook, B1 readability & pacing architect |
-| [02_critic_refiner.md](../.agents/rules/02_critic_refiner.md) | Step 5 script QA gate (`>=90`) & zero-repetition audit |
-| [03_visual_director.md](../.agents/rules/03_visual_director.md) | Step 6 story bible, `04_scenes.csv`, Motion v2 & audio |
-| [04_continuity_auditor.md](../.agents/rules/04_continuity_auditor.md) | Step 7 continuity, Pre-Render QA & Post-TTS audio audit |
+| [01_writer_hook.md](../.agents/rules/01_writer_hook.md) | Step 4 script, hook, B1 spoken TTS layer & chapter re-hooks |
+| [02_critic_refiner.md](../.agents/rules/02_critic_refiner.md) | Step 5 script QA (`>=90`), logic/math 1-pass clarity & anti-repetition |
+| [03_visual_director.md](../.agents/rules/03_visual_director.md) | Step 6 story bible, conceptual visuals, Motion v2 & two-layer sync |
+| [04_continuity_auditor.md](../.agents/rules/04_continuity_auditor.md) | Step 7 continuity, Mute/idiom audit, Pre-Render & Post-TTS QA |
 | [05_growth_analyst.md](../.agents/rules/05_growth_analyst.md) | Analytics audits (Modes A/B/C) & Outlier Multiplication |
 | [06_youtube_packager.md](../.agents/rules/06_youtube_packager.md) | Stage 1 lock, Stage 2 upload pack, 10-hook vertical bank |
 | [07_scripts_python_guardrails.md](../.agents/rules/07_scripts_python_guardrails.md) | Glob guardrail for `scripts/*.py` (`$0` stdlib CLI rules) |
@@ -26,7 +26,7 @@ Single-screen navigation map for Cloud Conversations. Read this file and `## Top
 
 ## Core Configs (`config/`)
 - [character_cast.json](../config/character_cast.json) — Hard-locked 9-character Global Cast (`ep06+`) & `@CHAR_REF_BG`.
-- [locked_preferences.json](../config/locked_preferences.json) — Hard-locked 5 Red Lines (`ep08+`: 0 shake, 0 transition audio, no stray opening text, grounded dollars, B1 English).
+- [locked_preferences.json](../config/locked_preferences.json) — Single source of truth for 5 Red Lines (`RL-1`–`RL-5`) & 7 Quality Gates (`QG-1`–`QG-7`: spoken TTS split, dollar cap, citation compression, decade rule, logic/math gate, conceptual visuals, chapter re-hooks).
 - [motion_tokens.json](../config/motion_tokens.json) — Editorial Paper Motion v2 design tokens (`ep08+`).
 - [facts_bank.json](../config/facts_bank.json) — Verified behavioral finance facts & usage tracking.
 - [hooks.json](../config/hooks.json) — Scored hook bank & patterns.
