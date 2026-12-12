@@ -1,0 +1,42 @@
+{
+  "score": 97,
+  "cap_triggered": null,
+  "logic_math_clarity_gate": {
+    "passed": true,
+    "causality_ok": true,
+    "math_scale_ok": true,
+    "one_pass_clarity_ok": true,
+    "rewritten_examples": [
+      "Tightened Block 2 Claire setup from 31 words (3 sentences) to 21 words (2 sentences) so the bakery-scent conflict hits immediately within the 1-Beat Setup Cap while verifying $4 planned vs $42 spent ($38 extra, >10x plan) once only.",
+      "Rewrote Leo's Rule 2 pantry scenario from mixed 'oats/boxes/jars' to a single consistent 'tomato sauce jar' high-low shelf comparison for instant 1-pass comprehension.",
+      "Rewrote Pierre Chandon's eye-tracking shelf-row phrasing to 'Twice the shelf width lifted shopper notice from sixty to seventy-six percent' and smaller-tile speed logic to 'Fast wheel clicks trick your brain into thinking you are rushing' for zero-rewind 1-pass clarity."
+    ]
+  },
+  "must_fix": [],
+  "preserve_exact": [
+    "You enter a supermarket for bread at the very back.",
+    "Yet you walk out carrying a full heavy bag.",
+    "Every fifty-five extra feet added one dollar of extras.",
+    "The real reason bread sits out back is.",
+    "The real reason bread sits out back is forced walking.",
+    "Finally, the register screen flashes forty-two bucks instead of four.",
+    "When he doubled the cart size, shoppers bought forty percent more.",
+    "Daily store sales jumped thirty-eight percent from music speed alone.",
+    "Bread is the magnet pulling your feet past high-profit shelves.",
+    "Once you see the hidden map, the maze stops working."
+  ],
+  "iterations": [
+    {
+      "iteration": 1,
+      "score": 58,
+      "cap_triggered": "60/100 RL-5 Comma Cap & 1-Beat Setup",
+      "notes": "Draft 1 (1,358 words, 135 sentences, FK Grade 4.99) breached RL-5 max 2 commas on Sentence 119 ('Third, shop with a full stomach, a short list, and earbuds.' = 3 commas), ran Block 2 Claire's setup to 31 words before conflict (>30w 1-Beat Setup cap), mixed 'oats/boxes/jars' in Leo's Rule 2 example (QG-5 1-pass clarity issue), used slightly formal terms ('superhuman', 'identical', 'human self-control'), and had awkward phrasing on S82 ('thinking you speed')."
+    },
+    {
+      "iteration": 2,
+      "score": 97,
+      "cap_triggered": null,
+      "notes": "Refined to 1,312 words across 134 crisp B1 sentences (FK Grade 4.74; 0 sentences outside 6-14 words; 0 sentences >2 commas; 0 digits/$/%/multipliers per QG-1; only 4 'dollar' mentions total spaced 5+ scenes apart per QG-2; max 1 lead researcher name per QG-3; spoken decades only per QG-4; 100% logic_math_clarity_gate PASS per QG-5; punchy 2-sentence B1 Mini-Hooks on every chapter break and 0 flat transitions per QG-7; 5 verified real-world studies; 3 fresh defense scenarios; strict retention chain with <=6s binge bridge and single end-only CTA)."
+    }
+  ]
+}
