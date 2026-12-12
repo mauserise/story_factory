@@ -275,7 +275,7 @@ def _create_clean_ep08_fixture(
         },
         {
             "global_scene_number": "4",
-            "narration_part": "One study showed 84% pick larger tiers.",
+            "narration_part": "One study showed eighty-four percent pick larger tiers.",
             "visual_prompt": "Editorial paper stat hero card displaying 84% upgrade rate.",
             "has_main_character": "false",
             "lighting": "bright indoor daylight",
@@ -342,6 +342,10 @@ def _create_clean_ep08_fixture(
                 row.update(scene_overrides[s_num])
 
     fieldnames = list(base_scenes[0].keys())
+    for row in base_scenes[1:]:
+        for k in row.keys():
+            if k not in fieldnames:
+                fieldnames.append(k)
     csv_path = ep_dir / "04_scenes.csv"
     with csv_path.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
@@ -1050,6 +1054,158 @@ class TestPillar4RedLinesRegressionLock(unittest.TestCase):
             self.assertNotEqual(val_proc.returncode, 0)
             self.assertIn("cefr b1", val_proc.stdout.lower())
 
+    def test_qg1_spoken_narration_rejects_raw_digits_symbols_and_multipliers(self) -> None:
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="compat_qg1_fail_") as tmp:
+            ep_dir = _create_clean_ep08_fixture(
+                Path(tmp),
+                scene_overrides={
+                    2: {"narration_part": "Buyers paid 3.5x more in the 80s."},
+                    3: {"narration_part": "Tags jumped between $144 and $74 fast."},
+                    5: {"narration_part": "Stores flash 50% off signs daily."},
+                },
+            )
+            val_proc = _run_script(
+                "validate_build.py", [str(ep_dir), "--check", "--strict-thumbnails"]
+            )
+            self.assertNotEqual(val_proc.returncode, 0)
+            out = val_proc.stdout
+            self.assertIn("QG-1", out)
+            self.assertIn("3.5x", out)
+            self.assertIn("80s", out)
+            self.assertIn("$144", out)
+            self.assertIn("$74", out)
+            self.assertIn("50%", out)
+
+    def test_qg2_currency_word_repetition_fails_same_scene_and_rolling_window(self) -> None:
+        # 1. Back-to-back 'dollars' inside the same scene
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="compat_qg2_same_") as tmp:
+            ep_dir = _create_clean_ep08_fixture(
+                Path(tmp),
+                scene_overrides={
+                    3: {
+                        "narration_part": "Sam compares fifty dollars and thirty dollars now."
+                    }
+                },
+            )
+            val_proc = _run_script(
+                "validate_build.py", [str(ep_dir), "--check", "--strict-thumbnails"]
+            )
+            self.assertNotEqual(val_proc.returncode, 0)
+            self.assertIn("QG-2", val_proc.stdout)
+            self.assertIn("2 times in one scene", val_proc.stdout)
+
+        # 2. Exceeds 2 mentions in a rolling 4-scene window (Scenes 1..4 -> 3 mentions)
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="compat_qg2_win_") as tmp:
+            ep_dir = _create_clean_ep08_fixture(
+                Path(tmp),
+                scene_overrides={
+                    1: {"narration_part": "Checkout shelves cost twenty dollars extra."},
+                    2: {"narration_part": "Bright snacks add ten dollars fast."},
+                    3: {"narration_part": "Sam pays five dollars for water."},
+                },
+            )
+            val_proc = _run_script(
+                "validate_build.py", [str(ep_dir), "--check", "--strict-thumbnails"]
+            )
+            self.assertNotEqual(val_proc.returncode, 0)
+            self.assertIn("QG-2", val_proc.stdout)
+            self.assertIn("4-scene window", val_proc.stdout)
+
+    def test_qg3_multi_name_researcher_citation_fails_while_lead_plus_colleagues_passes(self) -> None:
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="compat_qg3_fail_") as tmp:
+            ep_dir = _create_clean_ep08_fixture(
+                Path(tmp),
+                scene_overrides={
+                    2: {
+                        "narration_part": "Dan Ariely, George Loewenstein, and Drazen Prelec tested this."
+                    },
+                    5: {
+                        "narration_part": "Daniel Kahneman and Amos Tversky proved this bias."
+                    },
+                },
+            )
+            val_proc = _run_script(
+                "validate_build.py", [str(ep_dir), "--check", "--strict-thumbnails"]
+            )
+            self.assertNotEqual(val_proc.returncode, 0)
+            self.assertIn("QG-3", val_proc.stdout)
+            self.assertIn("Dan Ariely, George Loewenstein, and Drazen Prelec", val_proc.stdout)
+            self.assertIn("Daniel Kahneman and Amos Tversky", val_proc.stdout)
+
+    def test_qg7_flat_banned_transitions_fail(self) -> None:
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="compat_qg7_fail_") as tmp:
+            ep_dir = _create_clean_ep08_fixture(
+                Path(tmp),
+                scene_overrides={
+                    2: {"narration_part": "Now let's talk about shelf placement tricks."},
+                    5: {"narration_part": "Moving on to grocery receipt checks."},
+                },
+            )
+            val_proc = _run_script(
+                "validate_build.py", [str(ep_dir), "--check", "--strict-thumbnails"]
+            )
+            self.assertNotEqual(val_proc.returncode, 0)
+            self.assertIn("QG-7", val_proc.stdout)
+            self.assertIn("Now let's talk about", val_proc.stdout)
+            self.assertIn("Moving on to", val_proc.stdout)
+
+    def test_qg_clean_spoken_narration_pass_fixture(self) -> None:
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="compat_qg_pass_") as tmp:
+            ep_dir = _create_clean_ep08_fixture(
+                Path(tmp),
+                ep_name="ep09_clean_spoken_quality",
+                scene_overrides={
+                    2: {
+                        "narration_part": "Back in the eighties, John Jones and his colleagues tested this.",
+                        "micro_cut": "true",
+                    },
+                    3: {
+                        "narration_part": "Tags sat at one hundred forty-four and seventy-four dollars.",
+                        "micro_cut": "true",
+                    },
+                    4: {
+                        "narration_part": "Buyers still paid three and a half times more.",
+                        "hero_stat": "3.5x",
+                        "label_short": "Higher Price Paid On Impulse",
+                    },
+                    5: {
+                        "narration_part": "Wait, why did shoppers ignore that difference?",
+                        "pause_ms": "400",
+                        "micro_cut": "true",
+                    },
+                    6: {
+                        "narration_part": "One hidden label tricks your brain every time.",
+                        "micro_cut": "true",
+                    },
+                },
+            )
+            val_proc = _run_script(
+                "validate_build.py", [str(ep_dir), "--check", "--strict-thumbnails"]
+            )
+            self.assertEqual(
+                val_proc.returncode,
+                0,
+                f"Clean spoken-word ep09 fixture failed:\n{val_proc.stdout}\n{val_proc.stderr}",
+            )
+            self.assertIn("STATUS: PASS (0 errors)", val_proc.stdout)
+            self.assertIn("EP08+ Narration QG Gate: STRICT (ep08+)", val_proc.stdout)
+
+    def test_existing_ep08_fake_discount_trap_remains_grandfathered_and_passing(self) -> None:
+        ep08_dir = REPO_ROOT / "episodes" / "ep08_fake_discount_trap"
+        if not ep08_dir.is_dir():
+            self.skipTest("ep08_fake_discount_trap not present")
+        val_proc = _run_script(
+            "validate_build.py",
+            [str(ep08_dir), "--check", "--strict-thumbnails"],
+        )
+        self.assertEqual(
+            val_proc.returncode,
+            0,
+            f"Pre-existing ep08_fake_discount_trap regressed:\n{val_proc.stdout}\n{val_proc.stderr}",
+        )
+        self.assertIn("STATUS: PASS (0 errors)", val_proc.stdout)
+        self.assertIn("GRANDFATHERED (ep08_fake_discount_trap)", val_proc.stdout)
+
 
 class TestPillar5RepoAndHygiene(unittest.TestCase):
     """Pillar 5 — Repo, JSON, Rule & Index Hygiene."""
@@ -1079,8 +1235,8 @@ class TestPillar5RepoAndHygiene(unittest.TestCase):
                 size = rule_path.stat().st_size
                 self.assertLess(
                     size,
-                    20000,
-                    f"{rule_path.name} exceeds 20,000 byte cap ({size} bytes)",
+                    16000,
+                    f"{rule_path.name} exceeds 16,000 byte budget ({size} bytes)",
                 )
                 text = rule_path.read_text(encoding="utf-8")
                 lines = text.splitlines()
