@@ -17,8 +17,11 @@ Single-screen navigation map for Cloud Conversations. Read this file and `## Top
 | [07_scripts_python_guardrails.md](../.agents/rules/07_scripts_python_guardrails.md) | Glob guardrail for `scripts/*.py` (`$0` stdlib CLI rules) |
 | [08_scenes_csv_invariants.md](../.agents/rules/08_scenes_csv_invariants.md) | Glob guardrail for `episodes/*/04_scenes.csv` |
 
+## VM Bootstrap (`.agents/`)
+- [.agents/environment.json](../.agents/environment.json) — Cloud VM bootstrap (`ffmpeg`/`ffprobe` + `$0` `yt-dlp`).
+
 ## On-Demand Skills (`.agents/skills/`)
-- [new-episode](../.agents/skills/new-episode/SKILL.md) — End-to-end 8-step production workflow (`/new-episode`).
+- [new-episode](../.agents/skills/new-episode/SKILL.md) — 4-phase / 8-step production workflow (`/new-episode`, `.agents/skills/new-episode/SKILL.md`).
 - [money-facts-bank](../.agents/skills/money-facts-bank/SKILL.md) — Select & track verified unused Money Psychology facts.
 - [thumbnail-prompt-architect](../.agents/skills/thumbnail-prompt-architect/SKILL.md) — 3-variant A/B/C 16:9 Google Flow thumbnail prompts.
 - [shorts-repurposer](../.agents/skills/shorts-repurposer/SKILL.md) — 3-platform (`YT/IG/FB`) `35–55s` vertical clip packaging.
