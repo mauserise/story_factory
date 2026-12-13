@@ -4,7 +4,7 @@ Traceability proof mapping 100% of H1/H2/H3 headings, tables, numeric rules, and
 
 **Status Key:**
 - `CODIFIED` — Integrated into `.agents/skills/shorts-playbook/` (`SKILL.md` or `references/*.md`).
-- `ENFORCED_PR2` — Scheduled for deterministic schema/CLI enforcement in PR 2 (`config/shorts_specs.json`, `scripts/validate_shorts.py`, `scripts/render_vertical.py`).
+- `ENFORCED` — Deterministic schema/CLI enforcement implemented in PR 2 (`config/shorts_specs.json`, `scripts/validate_shorts.py`, `scripts/render_vertical.py`).
 - `OVERRIDDEN` — Rejected or modified due to `@config/locked_preferences.json`, `@config/character_cast.json`, or locked user decisions.
 - `ARCHIVED_RAW` — Background market stats or out-of-scope clinical notes preserved intact in `raw/youtube_shorts_2026_full_report.md`.
 
@@ -31,12 +31,12 @@ Traceability proof mapping 100% of H1/H2/H3 headings, tables, numeric rules, and
 | `# 3. Pacing, Scripting, Visual Resets, and Loop Engineering` | Section container | `CODIFIED` | `.agents/skills/shorts-playbook/references/hooks_and_pacing.md` |
 | `## Script Mechanics: WPM, Sentence Length, Readability, and Faceless Archetypes` | 140–160 WPM calm / 155–170 WPM punchy, `<15` words/sentence (`8–12` words/scene), `<=5th-grade` / `<=B1`, 20–30% draft cut, WPM & Word-Count Table (15–150s, up to 180s) | `CODIFIED` | `.agents/skills/shorts-playbook/SKILL.md`, `references/hooks_and_pacing.md` (§3) |
 | `## Script Mechanics...` — Channel benchmarks (Psych2Go, Paint Explainer, Kurzgesagt, Zack D. Films) | Subscriber/view counts for creator archetypes | `ARCHIVED_RAW` | Background reference context preserved in `docs/research/raw/youtube_shorts_2026_full_report.md`. |
-| `## Script Mechanics...` — Rule 4: GUI silence removal (DaVinci Resolve, Premiere Pro, CapCut, ElevenLabs) | Removing `>0.5s` narration pauses in GUI editors / paid TTS | `OVERRIDDEN` + `ENFORCED_PR2` | GUI editors and paid TTS tools overridden by `$0.00/mo` automated CLI policy. Replaced with TTS-agnostic (`Kokoro-82M` / `edge-tts`) per-scene `>0.4–0.5s` silence trimming *before* `ffprobe` duration measurement (`ENFORCED_PR2` in `render_vertical.py`). |
+| `## Script Mechanics...` — Rule 4: GUI silence removal (DaVinci Resolve, Premiere Pro, CapCut, ElevenLabs) | Removing `>0.5s` narration pauses in GUI editors / paid TTS | `OVERRIDDEN` + `ENFORCED` | GUI editors and paid TTS tools overridden by `$0.00/mo` automated CLI policy. Replaced with TTS-agnostic (`Kokoro-82M` / `edge-tts`) per-scene `>0.45s` (`-45dB`, `<0.2s` fallback) silence trimming *before* `ffprobe` duration measurement (`ENFORCED` via `trim_scene_silence()` in `scripts/render_vertical.py` & `config/shorts_specs.json`). |
 | `## Narrative Progression and Visual Reset Cadence` | But/Therefore pivots, 15–30s micro-rehooks, 2–4s "2 Shots Per Beat" (Shot A + Shot B), sequential frame generation | `CODIFIED` | `.agents/skills/shorts-playbook/SKILL.md`, `references/hooks_and_pacing.md` (§4) |
 | `## Narrative Progression...` — `$20` bill personal loss example | Assumed viewer dollar example (`losing a $20 bill`) | `OVERRIDDEN` | Overridden by `@config/locked_preferences.json` (`RL-4_arbitrary_dollar_figures`). Replaced with relative/percentage phrasing in `hooks_and_pacing.md`. |
 | `## Narrative Progression...` — Character cast & camera motion (`push-in, pan, tilt, static`) | Character casting & camera movement; J-cuts/L-cuts & graphic-reveal pops/clicks | `CODIFIED` + `OVERRIDDEN` | Cast locked to 9 active characters in `@config/character_cast.json` + `@CHAR_REF_BG` (`Marcus` remains `legacy_only`). Hybrid subtle camera motion (gentle push-in, gentle pan, static impact; **0% screen shake / camera wobble**) codified; graphic-reveal pops/clicks overridden by `RL-2`. |
 | `## Payoff Timing and Seamless Loop Engineering` | Script ending first, payoff in final 1–3s, ban wrap-up/subscribe clichés, 3 loop conditions for `<35s` only | `CODIFIED` | `.agents/skills/shorts-playbook/SKILL.md`, `references/hooks_and_pacing.md` (§4) |
-| `## Frame Architecture: 1080×1920 Safe Zones for 2D Diagrams and Captions` | `1080x1920` (30/60 fps H.264), `823x960 px` universal safe box (`x: 65–888`, `y: 288–1248`, center `x = 468 px`), hook text `y = 350–700 px`, subtitles `y = 900–1248 px` (2–4 words/frame), titles `<=40` chars, `0` `#shorts`, `0` watermarks | `CODIFIED` + `ENFORCED_PR2` | Codified in `SKILL.md` & `hooks_and_pacing.md`; pixel bounds & title/word caps scheduled for `config/shorts_specs.json` & `scripts/validate_shorts.py` in PR 2. |
+| `## Frame Architecture: 1080×1920 Safe Zones for 2D Diagrams and Captions` | `1080x1920` (30/60 fps H.264), `823x960 px` universal safe box (`x: 65–888`, `y: 288–1248`, center `x = 468 px`), hook text `y = 350–700 px`, subtitles `y = 900–1248 px` (2–4 words/frame), titles `<=40` chars, `0` `#shorts`, `0` watermarks | `CODIFIED` + `ENFORCED` | Codified in `SKILL.md` & `hooks_and_pacing.md`; pixel bounds & title/word caps `ENFORCED` in `config/shorts_specs.json`, `scripts/validate_shorts.py`, and `scripts/render_vertical.py`. |
 | `# 4. Repurposing Long-Form vs. Scripting Native Shorts` | Section container | `CODIFIED` | `.agents/skills/shorts-playbook/references/repurposing_and_policies.md` |
 | `## The Hybrid Economic Imperative (and Niche Exceptions)` | 13x–100x+ RPM gap (`$0.07–$0.33` vs `$2.50–$15.00+`), 20M/10M YPP thresholds, 25–35% Shorts share (25–40% safe band, `<55%`) | `CODIFIED` | `.agents/skills/shorts-playbook/references/repurposing_and_policies.md` (§1) |
 | `## Clipping vs. Conceptual Remaking vs. Reverse Repurposing` | 3-Workflow Table (Direct Clipping, Conceptual Remaking, Reverse Repurposing), Oct 1 2026 Original Content Update | `CODIFIED` | `.agents/skills/shorts-playbook/references/repurposing_and_policies.md` (§1) |
@@ -45,11 +45,11 @@ Traceability proof mapping 100% of H1/H2/H3 headings, tables, numeric rules, and
 
 ---
 
-## 2. PR 2 Schema & Validator Backlog (`ENFORCED_PR2`)
+## 2. PR 2 Schema & Validator Implementation (`ENFORCED`)
 
-1. `config/shorts_specs.json`: Store `1080x1920` canvas, `823x960` safe box (`x: 65–888`, `y: 288–1248`, center `x = 468`), hook text `y = 350–700`, subtitle `y = 900–1248`, `2–4` words/frame, `<=40` char title, `0` `#shorts`, `<=14` words/sentence, `140–170` WPM, `2–4s` reset max.
-2. `scripts/validate_shorts.py`: Deterministic checks for B1/5th-grade readability, `<15` words/sentence, `0` transition SFX, `0%` screen shake/wobble, `0` assumed dollar figures, `>60s` Content ID music warning, and cast lock (`@config/character_cast.json`).
-3. `scripts/render_vertical.py`: Per-scene TTS silence trimming (`>0.4–0.5s`) executed *before* `ffprobe` duration measurement; sequential frame assembly with hybrid subtle motion (`push-in`, `pan`, `static`).
+1. `config/shorts_specs.json` (`ENFORCED`): Stores `1080x1920` canvas, `823x960` safe box (`x: 65–888`, `y: 288–1248`, center `x = 468`), hook text `y = 350–700`, subtitle `y = 900–1248`, `2–4` words/frame, `<=40` char title, `0` `#shorts`, `<=14` words/sentence, `140–170` WPM, `2–4s` reset max, and `>0.45s` (`-45dB`, `<0.2s` fallback) audio silence-trimming parameters.
+2. `scripts/validate_shorts.py` (`ENFORCED`): Deterministic checks for B1/5th-grade readability, `<15` words/sentence, `0` transition SFX, `0%` screen shake/wobble, `0` assumed dollar figures, `>60s` Content ID music warning (`180s` hard max), `3–5` word Frame-1 hook text, and cast lock (`@config/character_cast.json`).
+3. `scripts/render_vertical.py` (`ENFORCED`): Per-scene TTS silence trimming (`trim_scene_silence()`, `>0.45s` at `-45dB` with `<0.2s` fallback) executed *before* `ffprobe` (`probe_duration()`) measurement; loads Safe Zone coordinates from `config/shorts_specs.json` and supports `--short` native Shorts assembly alongside `--episode` clip extraction.
 
 ---
 
