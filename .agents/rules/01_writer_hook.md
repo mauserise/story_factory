@@ -85,5 +85,6 @@ Every 9–10 minute episode (`~1,250–1,450` words) follows this 6-block grid:
 - **Hard-Locked Global Cast (`ep06+`):** Reuse ONLY the **9 active locked characters** in `config/character_cast.json` (`Marcus` is `legacy_only`; avoid pairing **Claire** + **Clara**). Keep all other humans unnamed (`@CHAR_REF_BG`).
 
 ## 7. Optional Shorts Addendum (9:16 Short Only)
-- **Hook + Foreshadowing (`<= 3.0s`):** Open with belief challenge, sharp question, or Personal Why; `<30s` uses seamless loop, `~30–35s` prioritizes full arc clarity.
+- **Shorts-Only Pacing & Hook (`@.agents/skills/shorts-playbook/SKILL.md`):** Target `30–58s` default (`<= 180s` max), `< 15` words/sentence, and `3–5` word Frame-1 hook text (allowed ONLY on Shorts; long-form `RL-3` remains untouched).
+- **Conceptual Remake & Related Video Handoff:** Test 3–5 Conceptual Remake angles and tailor the 3–5s Related Video handoff to the linked long-form video's existing opening without altering legacy long-form intros.
 - **Pre-Planned 3-Platform Extraction (`ep06+`):** Embed **3 standalone `35–55s` (`~85–135w`) vertical beats** (`[Fresh Opener -> BUT/THEREFORE Turn -> Hard Landing]`) for `.agents/skills/shorts-repurposer/SKILL.md` (`python3 scripts/social_pack_lint.py`).

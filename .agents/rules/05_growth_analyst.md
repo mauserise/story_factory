@@ -31,6 +31,7 @@ Triggered when the user logs new 48h/30d metrics or asks to audit `docs/analytic
 2. Identify the top-performing and worst-performing Title/Thumbnail formulas, Hook alignments, outro/End-Screen binge bridges, and CTA/funnel placements.
 3. Propose a **minimal diff** to `docs/youtube_packaging_playbook.md` (promote what lifted CTR, retention, shares, or Funnel EPM on *this* audience; add a `DON'T` rule for what caused low CTR, high 3s skip rates, or outro retention cliffs).
 4. Record the 1-line actionable lesson in `docs/analytics_log.md`.
+5. **Shorts Cohort & Content ID Audit (`@.agents/skills/shorts-playbook/references/metrics_and_diagnostics.md`):** Run 48–72h and Day-7 trailing-10-video cohort audits (`VVSA`, Engaged Views, APV) and flag any `> 60s` Short for Content ID global-block risk.
 
 ### Mode C: Quarterly Platform Hygiene
 Triggered when the user provides official YouTube Help / Creator Insider updates.
