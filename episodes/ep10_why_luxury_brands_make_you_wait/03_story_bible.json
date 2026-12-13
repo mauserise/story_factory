@@ -1,0 +1,138 @@
+{
+  "episode_id": "ep10_why_luxury_brands_make_you_wait",
+  "schema_version": 3,
+  "fact_id": "artificial-scarcity-waitlist-trap",
+  "title": "EP10: Why Luxury Brands Make You Wait Before Buying",
+  "era": "Modern Everyday Money Psychology Explainer (sleek luxury boutique sidewalk with crimson velvet rope, bright minimalist marble display hall, 1970s psychology lab with glass cookie jars, modern neuroscience fMRI scanner room, college seminar room, bustling neighborhood store vs quiet luxury salon, sunny family leather workshop, and bright plain discount store shelf)",
+  "total_scenes": 136,
+  "style_lock": "Clean bright 2D minimalist explainer illustration, stick figures with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), thick uniform crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO muddy dark palettes, NO photorealistic heavy shadows.",
+  "character_ref_handle": "@CHAR_REF",
+  "character_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure explainer host named Sam, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.",
+  "main_character_lock": "Sam (@CHAR_REF), a medium-height slim stick figure with pure white round head and pure white skin (no hair, no glasses, strictly no nose), clean black dot eyes, expressive curved ink eyebrows, and simple minimalist mouth, always fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers.",
+  "secondary_characters": {
+    "claire_everyday_spender": {
+      "name": "Claire",
+      "character_ref_handle": "@CHAR_REF_CLAIRE",
+      "recurring": true,
+      "headcount": 1,
+      "visual_traits": "Claire (@CHAR_REF_CLAIRE), a stick figure with pure white round head and pure white skin, a solid-black bob haircut and thin round black glasses, clean black dot eyes, expressive curved ink eyebrows, a small simple minimalist nose, and simple minimalist mouth, always fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers.",
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure everyday spender named Claire, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a neat solid-black bob haircut and thin round black glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons."
+    }
+  },
+  "props_continuity": {
+    "crimson_velvet_rope": "Plush vivid crimson-red velvet queue rope strung between two gleaming brass stanchion posts outside a sleek marble boutique entrance, zero readable text.",
+    "glowing_luxury_handbag": "Structured minimalist black-and-crimson leather handbag with gleaming brass clasp and one blank crimson hanging tag resting on a tall white display pedestal, zero readable text.",
+    "glass_cookie_jars": "Two clear cylindrical glass countertop jars with chrome lids holding brown flat-vector chocolate chip cookies, one full with ten cookies and one nearly empty with two cookies, zero readable text.",
+    "fmri_wine_scanner": "Clean white minimalist rounded medical brain scanner arch with a glowing bright gold brain pleasure indicator icon and a single unlabeled burgundy wine bottle beside two small tasting cups, zero readable text.",
+    "starter_purchase_items": "Small folded crimson-and-ivory silk scarf, slim leather belt box, minimalist scented candle jar, and two plain white porcelain coffee cups stacked beside a boutique counter, zero readable text.",
+    "plain_discount_bin": "Simple metal wire bargain bin inside a bright everyday store filled with identical unlabeled leather handbags and watches with zero velvet rope and zero spotlight, zero readable text."
+  },
+  "continuity_state": {
+    "cast_mode": "global_cast_v3_max2_strict",
+    "schema_version": 3,
+    "protagonist_handle": "@CHAR_REF",
+    "named_cast_handles": [
+      "@CHAR_REF",
+      "@CHAR_REF_CLAIRE"
+    ],
+    "background_blueprint_handle": "@CHAR_REF_BG",
+    "locked_preferences_ref": "config/locked_preferences.json",
+    "motion_specs_ref": "config/motion_specs.json",
+    "audio_specs_ref": "config/audio_specs.json",
+    "five_mechanisms": [
+      "1. Artificial Scarcity & Shrinking-Jar Reactance (Stephen Worchel & team 1970s cookie jar experiment: 10 vs 2 cookies, plus sudden removal of 8 spiking perceived value)",
+      "2. Price-Pleasure Brain Illusion (Hilke Plassmann & team fMRI wine study: identical bottle labeled $5 vs $45 lit up pleasure center brighter for higher price)",
+      "3. Effort Justification & Purchase History Hoops (Elliot Aronson & team severe initiation club study -> maps to luxury starter pre-spend on scarves, belts, candles)",
+      "4. Aspirational Rejection / Cool Clerk Effect (Morgan Ward & team boutique service study: rude/cold staff killed everyday sales but boosted luxury willingness to pay)",
+      "5. Act-3 Hidden Layer Twist + Claire Callback + Blind-Shelf Test (single practical shift, zero 3-rule checklist)"
+    ]
+  },
+  "forbidden_anachronisms": [
+    "knight armor",
+    "wooden catapult",
+    "pirate ship",
+    "spaceship",
+    "laser cannon",
+    "medieval castle",
+    "dinosaur",
+    "magic wand",
+    "horse carriage",
+    "stone spear",
+    "viking helmet",
+    "steam locomotive",
+    "robot butler",
+    "castle moat",
+    "ancient scroll"
+  ],
+  "guillotine_open_loop": {
+    "cut_scene": 15,
+    "resolved_scene": 61,
+    "unresolved_line": "The real reason they make you wait is.",
+    "resolution_line": "The real reason they make you wait is manufactured hunger."
+  },
+  "packaging": {
+    "locked_title": "Why Luxury Brands Make You Wait Before Buying",
+    "thumbnail_text": "SOLD OUT",
+    "thumb_primary_subject": "Claire (@CHAR_REF_CLAIRE) leaning forward wide-eyed on the left foreground behind a crimson velvet rope outside a sleek muted boutique while a single glowing crimson-accented luxury handbag sits isolated on a lit pedestal on the right",
+    "thumb_color_palette": "Vivid crimson red (#DC2626) as the single high-contrast accent color over muted cool slate-gray and warm ivory boutique walls under crisp spotlight rim lighting",
+    "thumb_key_prop": "Crimson velvet rope queue barrier separating the buyer from a single glowing crimson-accented luxury handbag with a blank hanging tag"
+  },
+  "audio_design": {
+    "intro_clean_boundary": "0:00-0:20 (Scenes 1-6): Voice-first intelligibility; zero music bed; zero transition SFX (RL-2 locked).",
+    "post_intro_bgm": "Post-0:20 (Scenes 7-136): Subtle warm minimalist explainer BGM at -20 dB sidechained under narration (audio_specs.json), zero transition SFX (RL-2 locked).",
+    "tts_engines": "draft_fast: kokoro-82m-v1.0-onnx (speed 0.92-1.04); final_expressive: chatterbox-original-500m (exaggeration 0.40-0.75).",
+    "mastering": "RMS trim -45 dBFS, 2-pass linear loudnorm (-14 LUFS, -1.5 dBTP, LRA 11), AAC 192k 48kHz stereo."
+  },
+  "lighting_timeline": [
+    {
+      "start_scene": 1,
+      "end_scene": 5,
+      "lighting": "crisp spotlight rim lighting over muted cool slate-gray boutique backdrop with vivid crimson-red accent contrast"
+    },
+    {
+      "start_scene": 6,
+      "end_scene": 17,
+      "lighting": "clean bright daytime explainer studio lighting with crisp flat colors and soft neutral ivory backdrop"
+    },
+    {
+      "start_scene": 18,
+      "end_scene": 32,
+      "lighting": "bright sunlit Saturday avenue and gleaming ivory marble boutique indoor lighting with crisp crimson rope accent"
+    },
+    {
+      "start_scene": 33,
+      "end_scene": 48,
+      "lighting": "clean bright psychology lab and crisp daylight sidewalk boutique lighting with clear flat vector contrast"
+    },
+    {
+      "start_scene": 49,
+      "end_scene": 63,
+      "lighting": "bright clinical white neuroscience lab lighting transitioning cleanly to crisp ivory explainer studio backdrop"
+    },
+    {
+      "start_scene": 64,
+      "end_scene": 82,
+      "lighting": "bright indoor luxury counter and clean university seminar room daytime lighting with crisp flat vector contrast"
+    },
+    {
+      "start_scene": 83,
+      "end_scene": 96,
+      "lighting": "bright contrasting retail daylight comparing warm everyday storefront with sleek ivory luxury salon lighting"
+    },
+    {
+      "start_scene": 97,
+      "end_scene": 110,
+      "lighting": "warm sunlit artisan leather workshop and crisp bright ivory explainer studio lighting with vivid crimson accent"
+    },
+    {
+      "start_scene": 111,
+      "end_scene": 120,
+      "lighting": "bright sunlit Saturday avenue boutique lighting mirroring opening storefront with clear calm daylight tones"
+    },
+    {
+      "start_scene": 121,
+      "end_scene": 136,
+      "lighting": "clean bright everyday discount-store daylight and crisp ivory explainer studio lighting with vibrant flat contrast"
+    }
+  ]
+}
