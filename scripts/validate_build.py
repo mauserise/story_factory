@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 import csv
 import html
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -639,6 +640,8 @@ V2_ALLOWED_MOTION_ARCHETYPES = (
 )
 V2_LABEL_SHORT_MAX_WORDS = 8
 LOCKED_PREFERENCES_PATH = Path(__file__).resolve().parent.parent / "config" / "locked_preferences.json"
+MOTION_SPECS_PATH = Path(__file__).resolve().parent.parent / "config" / "motion_specs.json"
+AUDIO_SPECS_PATH = Path(__file__).resolve().parent.parent / "config" / "audio_specs.json"
 EP08_SHAKE_NEGATION_RE = re.compile(
     r"\b(?:no|zero|without|never|avoid)\s+"
     r"(?:screen\s+shake|camera\s+shake|camera\s+jitter|frame\s+wobble|screen\s+wobble|"
@@ -3112,6 +3115,224 @@ def validate_ep08_opening_cliches(story_text: str, errors: list) -> None:
             )
 
 
+V3_TYPE_D_TOKENS = frozenset({
+    "type_d",
+    "type_d_comparison_card",
+    "d",
+    "comparison_card",
+    "split_compare",
+    "two_column_compare",
+})
+
+
+def load_motion_specs(warnings: list = None, path: Path = None) -> dict:
+    """Load v3 motion, pacing, and Act-3 retention specs from config/motion_specs.json if present."""
+    cfg_path = path or MOTION_SPECS_PATH
+    if not cfg_path.is_file():
+        return {}
+    try:
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+        if warnings is not None:
+            warnings.append("config/motion_specs.json: expected JSON object, using defaults")
+    except (OSError, json.JSONDecodeError) as exc:
+        if warnings is not None:
+            warnings.append(f"config/motion_specs.json: could not parse ({exc}), using defaults")
+    return {}
+
+
+def load_audio_specs(warnings: list = None, path: Path = None) -> dict:
+    """Load v3 TTS prosody and FFmpeg mastering specs from config/audio_specs.json if present."""
+    cfg_path = path or AUDIO_SPECS_PATH
+    if not cfg_path.is_file():
+        return {}
+    try:
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+        if warnings is not None:
+            warnings.append("config/audio_specs.json: expected JSON object, using defaults")
+    except (OSError, json.JSONDecodeError) as exc:
+        if warnings is not None:
+            warnings.append(f"config/audio_specs.json: could not parse ({exc}), using defaults")
+    return {}
+
+
+def _parse_schema_version_int(raw_val) -> int:
+    """Parse schema_version value ('v3', '3', 3) into an int (0 if absent/unparseable)."""
+    if isinstance(raw_val, bool) or raw_val is None:
+        return 0
+    if isinstance(raw_val, int):
+        return raw_val
+    text = str(raw_val).strip().lower()
+    if text.startswith("v"):
+        text = text[1:]
+    return int(text) if text.isdigit() else 0
+
+
+def episode_declares_v3(bible: dict, rows: list, norm_v2_by_scene: dict, min_ver: int = 3) -> bool:
+    """Return True strictly when episode metadata or any scene row declares schema_version >= min_ver."""
+    if isinstance(bible, dict) and _parse_schema_version_int(bible.get("schema_version")) >= min_ver:
+        return True
+    for s_num, row, _has_mc, _v_type in rows:
+        if _parse_schema_version_int(row.get("schema_version")) >= min_ver:
+            return True
+        norm = norm_v2_by_scene.get(s_num)
+        if isinstance(norm, dict) and _parse_schema_version_int(norm.get("schema_version")) >= min_ver:
+            return True
+    return False
+
+
+def _is_v3_type_d_scene(row: dict, v_type: str) -> bool:
+    """Detect whether a motion scene is a Type D comparison card."""
+    if v_type != "motion":
+        return False
+    for col in ("motion_tier", "motion_type", "motion_archetype"):
+        val = str(row.get(col) or "").strip().lower()
+        if val in V3_TYPE_D_TOKENS:
+            return True
+    return False
+
+
+def validate_v3_specs(
+    bible: dict,
+    rows: list,
+    motion_specs: dict,
+    audio_specs: dict,
+    errors: list,
+):
+    """
+    Enforce v3 Motion/Retention/Audio hard gates ONLY for episodes declaring schema_version >= 3:
+      1. Zero consecutive motion scenes and min_static_gap_sec >= 12.
+      2. Type D comparison card count <= 3 and min gap >= 150s.
+      3. Zero banned verbal closing cues in the final 15% of scenes.
+      4. Optional speed ([0.92, 1.04]) and exaggeration ([0.40, 0.75]) bounds if columns exist.
+    """
+    motion_budget = motion_specs.get("motion_budget") if isinstance(motion_specs.get("motion_budget"), dict) else {}
+    min_static_gap_sec = float(motion_budget.get("min_static_gap_sec", 12))
+    tiers = motion_budget.get("tiers") if isinstance(motion_budget.get("tiers"), dict) else {}
+    type_d_cfg = tiers.get("type_d_comparison_card") if isinstance(tiers.get("type_d_comparison_card"), dict) else {}
+    max_type_d = int(type_d_cfg.get("max_per_episode", 3))
+    type_d_min_gap_sec = float(type_d_cfg.get("min_gap_sec", 150))
+
+    act3_cfg = motion_specs.get("narrative_act3") if isinstance(motion_specs.get("narrative_act3"), dict) else {}
+    closing_cues = act3_cfg.get("forbid_verbal_closing_cues") or [
+        "in conclusion",
+        "to summarize",
+        "to recap",
+        "finally",
+        "that's it for this video",
+        "in the end",
+    ]
+
+    tts_cfg = audio_specs.get("tts_engines") if isinstance(audio_specs.get("tts_engines"), dict) else {}
+    draft_cfg = tts_cfg.get("draft_fast") if isinstance(tts_cfg.get("draft_fast"), dict) else {}
+    final_cfg = tts_cfg.get("final_expressive") if isinstance(tts_cfg.get("final_expressive"), dict) else {}
+    speed_bounds = draft_cfg.get("speed_bounds") or [0.92, 1.04]
+    exag_bounds = final_cfg.get("exaggeration_bounds") or [0.40, 0.75]
+    speed_min, speed_max = float(speed_bounds[0]), float(speed_bounds[1])
+    exag_min, exag_max = float(exag_bounds[0]), float(exag_bounds[1])
+
+    elapsed_sec = 0.0
+    prev_was_motion = False
+    prev_motion_scene = None
+    static_gap_since_motion = 0.0
+    type_d_events = []
+
+    for s_num, row, _has_mc, v_type in rows:
+        narr = sanitize_text(row.get("narration_part", ""))
+        pause_ms = str(row.get("pause_ms") or "0").strip()
+        tts_rate = str(row.get("tts_rate") or "+6%").strip()
+        dur_sec = estimate_scene_duration_sec(row, narr, pause_ms, tts_rate)
+
+        if v_type == "motion":
+            if prev_was_motion:
+                errors.append(
+                    f"Scene {s_num}: v3 motion violation — consecutive motion scene after Scene {prev_motion_scene} "
+                    "(consecutive_motion must be 0)"
+                )
+            elif prev_motion_scene is not None and static_gap_since_motion < min_static_gap_sec:
+                errors.append(
+                    f"Scene {s_num}: v3 motion violation — static gap {static_gap_since_motion:.1f}s "
+                    f"since Scene {prev_motion_scene} is below min_static_gap_sec ({min_static_gap_sec:.0f}s)"
+                )
+            if _is_v3_type_d_scene(row, v_type):
+                type_d_events.append((s_num, elapsed_sec))
+            prev_was_motion = True
+            prev_motion_scene = s_num
+            static_gap_since_motion = 0.0
+        else:
+            prev_was_motion = False
+            if prev_motion_scene is not None:
+                static_gap_since_motion += dur_sec
+
+        # Optional audio column bounds check
+        for speed_col in ("speed", "tts_speed"):
+            raw_speed = str(row.get(speed_col) or "").strip()
+            if raw_speed:
+                try:
+                    sp_val = float(raw_speed)
+                except ValueError:
+                    errors.append(
+                        f"Scene {s_num}: v3 audio violation — non-numeric {speed_col}='{raw_speed}' "
+                        f"(expected [{speed_min}, {speed_max}])"
+                    )
+                else:
+                    if sp_val < speed_min or sp_val > speed_max:
+                        errors.append(
+                            f"Scene {s_num}: v3 audio violation — {speed_col}={sp_val} outside "
+                            f"bounds [{speed_min}, {speed_max}]"
+                        )
+
+        for exag_col in ("exaggeration", "tts_exaggeration"):
+            raw_exag = str(row.get(exag_col) or "").strip()
+            if raw_exag:
+                try:
+                    ex_val = float(raw_exag)
+                except ValueError:
+                    errors.append(
+                        f"Scene {s_num}: v3 audio violation — non-numeric {exag_col}='{raw_exag}' "
+                        f"(expected [{exag_min}, {exag_max}])"
+                    )
+                else:
+                    if ex_val < exag_min or ex_val > exag_max:
+                        errors.append(
+                            f"Scene {s_num}: v3 audio violation — {exag_col}={ex_val} outside "
+                            f"bounds [{exag_min}, {exag_max}]"
+                        )
+
+        elapsed_sec += dur_sec
+
+    if len(type_d_events) > max_type_d:
+        errors.append(
+            f"v3 motion violation — Type D comparison card count ({len(type_d_events)}) "
+            f"exceeds max_per_episode ({max_type_d})"
+        )
+    for idx in range(1, len(type_d_events)):
+        prev_s, prev_t = type_d_events[idx - 1]
+        curr_s, curr_t = type_d_events[idx]
+        gap = curr_t - prev_t
+        if gap < type_d_min_gap_sec:
+            errors.append(
+                f"Scene {curr_s}: v3 motion violation — Type D gap {gap:.1f}s since Scene {prev_s} "
+                f"is below type_d_min_gap_sec ({type_d_min_gap_sec:.0f}s)"
+            )
+
+    if rows:
+        final_count = max(1, math.ceil(len(rows) * 0.15))
+        final_rows = rows[-final_count:]
+        for s_num, row, _has_mc, _v_type in final_rows:
+            narr_low = sanitize_text(row.get("narration_part", "")).lower()
+            for cue in closing_cues:
+                cue_norm = str(cue).strip().lower()
+                if cue_norm and re.search(rf"\b{re.escape(cue_norm)}\b", narr_low):
+                    errors.append(
+                        f"Scene {s_num}: v3 Act-3 violation — banned verbal closing cue '{cue}' "
+                        "in final 15% of scenes"
+                    )
+
+
 def load_v2_motion_constraints():
     """Load locked v2 motion archetypes and label_short word cap from config/motion_tokens.json."""
     allowed = V2_ALLOWED_MOTION_ARCHETYPES
@@ -3899,6 +4120,17 @@ def main():
                 force_v2=True,
             ):
                 v2_motion_scenes.add(s_num)
+
+    motion_specs = load_motion_specs(warnings)
+    audio_specs = load_audio_specs(warnings)
+    v3_enforce_cfg = (
+        motion_specs.get("validation_enforcement")
+        if isinstance(motion_specs.get("validation_enforcement"), dict)
+        else {}
+    )
+    v3_min_schema = int(v3_enforce_cfg.get("strict_error_min_schema_version", 3))
+    if episode_declares_v3(bible, rows, norm_v2_by_scene, min_ver=v3_min_schema):
+        validate_v3_specs(bible, rows, motion_specs, audio_specs, errors)
 
     record_motion_issue = errors.append if single_scene_mode else warnings.append
     validate_motion_files(ep_dir, rows, record_motion_issue, v2_scene_nums=v2_motion_scenes)
