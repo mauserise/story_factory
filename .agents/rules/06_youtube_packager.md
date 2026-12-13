@@ -73,7 +73,8 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
 2. **Create or overwrite `episodes/<ep_name>/06_thumbnail_prompt.md`** using `.agents/skills/thumbnail-prompt-architect/SKILL.md`: 3 synchronized A/B/C clean Google Flow copy-paste prompt blocks (all 7 mandatory tricks enforced, `0–3` words max, zero title duplication, zero meta-noise, zero `--` CLI flags, and `ep06+` pure white skin invariant). Verify with `python3 scripts/validate_build.py episodes/<ep_name> --strict-thumbnails` (or `--check --strict-thumbnails` for read-only QA).
 
 ## 10 Proven Vertical/Short-Form Hook Templates (Shorts / Reels / Instagram Openers)
-Scoped strictly to **Shorts / Reels / Instagram openers** (pairs with `.agents/skills/shorts-repurposer/SKILL.md` and `scripts/render_vertical.py`). **Do NOT** use raw generic clickbait alone in 10-minute long-form scripts where `In Media Res` applies; always pair the chosen template with an immediate, concrete money-psychology payoff in the same opening beat:
+Scoped strictly to **Shorts / Reels / Instagram openers** (pairs with `.agents/skills/shorts-repurposer/SKILL.md` and `scripts/render_vertical.py`). **Do NOT** use raw generic clickbait alone in 10-minute long-form scripts where `In Media Res` applies; always pair the chosen template with an immediate, concrete money-psychology payoff in the same opening beat.
+- **Native Shorts Packaging (`@config/shorts_specs.json` & `@.agents/skills/shorts-playbook/references/metrics_and_diagnostics.md`):** Enforce `<= 40` char titles, `0` `#shorts` in title, and Related Video conversion tracking.
 1. `Here's what no one told you.`
 2. `No one told you about this.`
 3. `You're doing this wrong.`

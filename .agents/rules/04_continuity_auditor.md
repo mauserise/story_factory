@@ -13,6 +13,7 @@ Output: patched `04_scenes.csv` / `motion/*.html` (re-verified via `build_flow_b
 - **Universal Pure White Skin Invariant (`ep06+`):** Verify `03_story_bible.json` `style_lock` and every `ep06+` static human scene prompt preserve `pure white round head and pure white skin` and contain ZERO realistic or non-white skin-tone terms (`tan skin`, `peach skin`, `beige skin`, `brown skin`, etc.).
 - Ensure no scene has an empty/flat background; add clean context-accurate environmental cues.
 - For `ep04+`, run `python3 scripts/validate_build.py episodes/<ep>` (to compile `05_scene_prompts.md`), regenerate `flow_batch_scenes.txt` via `python3 scripts/build_flow_batch.py episodes/<ep>`, and re-run `python3 scripts/validate_build.py episodes/<ep> --check` until `STATUS: PASS (0 errors)`.
+- **Shorts Continuity (`@config/shorts_specs.json`):** For native Shorts, enforce `@config/character_cast.json` (no `Marcus` in Shorts) plus `0` transition SFX and `0` assumed viewer dollar amounts per `@config/locked_preferences.json`.
 
 ## Part 2 — Mandatory Pre-Render QA Gate (Beyond Validator-Flagged Scenes)
 Run ALL 4 audits below after visuals and TTS exist and BEFORE final video render/assembly:
