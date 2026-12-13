@@ -6,8 +6,8 @@ description: Long-form 10-minute 16:9 2D stickman explainer script and hook arch
 Input: `01_brief.md` (with approved Concept Gate) + `episodes/<ep>/00_packaging_lock.json` (locked Packaging-First Contract)
 Output: `02_story_draft.md`
 
-## 1. Max CEFR B1 Plain-English Law & Locked Narration Gates (`@config/locked_preferences.json`)
-- **Single Source of Truth (`ep08+`):** Treat `@config/locked_preferences.json` as the canonical lock for Red Lines (`RL-1`–`RL-5`) and Quality Gates (`QG-1`–`QG-7`).
+## 1. Max CEFR B1 Plain-English Law & Locked Narration Gates (`@config/locked_preferences.json`, `@config/motion_specs.json`, `@config/audio_specs.json`)
+- **Single Source of Truth (`ep08+` / `v3`):** Treat `@config/locked_preferences.json`, `@config/motion_specs.json`, and `@config/audio_specs.json` as canonical locks for Red Lines (`RL-1`–`RL-5`), Quality Gates (`QG-1`–`QG-7`), pacing, Act-3 retention, and TTS prosody.
 - **Max CEFR B1 Simple English (`ep07+`):** Stay **<= Grade 5 / max CEFR B1** with short SVO sentences (one clear idea per sentence, max 2 commas). Strictly BAN unexplained C1/C2 academic/corporate jargon (e.g., `asymmetrically dominated`, `hedonic adaptation`, `payment decoupling`, `hyperbolic discounting`, `cognitive dissonance`, `ubiquitous`, `insidious`, `exacerbate`, `proliferation`, `counterintuitive`, `inferior`, `profitability`) — use plain everyday words (`"a worse option"`, `"a hidden trick"`, `"repeat test"`).
 - **No Assumed Viewer Dollar Totals (`RL-4`):** NEVER claim how much the viewer personally loses/spends (`"losing $156 a year"`, `"draining $3,900"`, invented annual totals). Ground specific prices ONLY in concrete examples or real published studies.
 - **Spoken-Only Narration Layer (`QG-1` — Kokoro-82M TTS):** Write `02_story_draft.md` / `narration_part` **100% as natural spoken English words** — ZERO raw digits (`\d`), currency symbols (`$`), `%`, or math/multiplier shorthand (`3.5x`, `2x`, `80s`). Write `"three and a half times more"` (NOT `3.5x more`), `"one hundred forty-four and seventy-four dollars"` (NOT `$144 and $74`), `"fifty percent off"` (NOT `50% off`), `"back in the eighties"` (NOT `in the 80s`). Leave crisp numeric/symbolic formatting (`3.5x`, `$144`, `50%`, `1980s`) strictly to the visual layer (`motion/*.html`, SVG labels).
@@ -56,33 +56,35 @@ Flow: `[0:00–0:05 Verbal Title Mirror + Concrete Anchor]` -> `[0:05–0:15 Ten
 - **No Dismissive `"Forget [X]"` Openers (`ep08+`):** BAN dismissive opening clichés in `00:00–00:30` (first 6 sentences) — strictly forbid `"Forget spreadsheets..."`, `"Forget budgeting..."`, `"Forget coupon apps..."`, `"Forget [X] or [Y]..."`, or `"without spreadsheets"`.
 - **Retention Chain & End-Only CTA:** `Hook -> Promise -> Value -> Open Loop 1 -> Value -> Open Loop 2 -> Best Value -> Single CTA`. HARD BAN on any CTA (subscribe, bell, comment, link) in intro or mid-roll (`<= 60` auto-FAIL). ONE brief 1-line CTA is permitted **ONLY at the very end** after Best Value and Ending Twist.
 
-## 4. 6-Block Blueprint, Pacing Caps & Chapter Re-Hooks (`ep07+` / `ep08+`)
-Every 9–10 minute episode (`~1,250–1,450` words) follows this 6-block grid:
+## 4. Narrative Blueprint, Re-Hooks & Act-3 Retention (`@config/motion_specs.json`)
+Every ~9-minute episode (`~1,250–1,450` words at `140` wpm) uses **max 1–2 recurring characters** and follows this structure:
 - **Block 1 — Hook & Stakes (`00:00–00:35`, ~85w):** Immediate stakes + Open Loop (Section 3A–3C). Do NOT spoil the fixes upfront.
 - **Block 2 — Fast Problem (`00:35–01:30`, ~135w):** 1 sharp everyday example + exact math stated **ONCE**.
-- **Block 3 — Why It Happens (`01:30–03:15`, ~250w):** 2 distinct psychological/industry mechanisms (`<= 125–150w` each); zero recap of Block 2.
-- **Block 4 — Experiment-Backed Proof (`03:15–07:00`, ~540w):** **Minimum 3 distinct real-world experiments/cases** (lab -> corporate -> counter-intuitive third study; `<= 180–220w` each).
-- **Block 5 — Actionable Fix (`07:00–09:15`, ~325w):** 3 concrete rules on **fresh everyday scenarios** (`<= 110w` each; NEVER replay Block 2's example).
-- **Block 6 — Final Twist & Tight Outro (`09:15–09:50`, ~80w, `<= 10s` outro):** 1 paradigm-shifting twist + `<= 6s` next-video bridge.
+- **Block 3 — Why It Happens (`01:30–03:00`, ~210w):** 2 distinct psychological/industry mechanisms; zero recap of Block 2.
+- **Re-Hook #1 (`~3:00` / `180s`) & Block 4 — Experiment-Backed Proof (`03:00–06:00`, ~420w):** Open with a fresh curiosity/stakes Re-Hook, then deliver **minimum 3 distinct real-world experiments/cases** (lab -> corporate -> counter-intuitive third study), with **Re-Hook #2 at `~5:45` (`345s`)** bridging into Act 3.
+- **Act 3 — 3-Beat Arc (`06:00–08:30`, FORBID any "3-rule checklist"):**
+  1. **Hidden Layer Twist (`6:00–7:00`):** Reveal the deeper mechanism nobody notices.
+  2. **Opening Character Callback (`7:00–7:45`):** Return to the opening character/dilemma with the new lens.
+  3. **Compressed 45s Single Practical Shift (`7:45–8:30`):** ONE crisp, memorable behavior shift (NEVER a 3-rule checklist).
+- **End-Screen Bridge (`10–15s`, `<= 2` end-screen elements):** Link–Curiosity–Promise bridge directly into the next video.
 
 ### Hard Pacing, Causal Flow & Chapter Re-Hook Laws
-- **1-Beat Setup Cap (`<= 1–2` Sentences / `<= 30` Words):** Land immediately on the conflict or pricing anomaly. Strictly BAN mundane play-by-play actions (walking into a shop, looking at a board, pausing, ordering) with zero insight.
-- **60–90s Concept Pacing Cap (`<= 220w`/Sub-Point) & 5–7 Distinct Insights:** Deliver **5–7 distinct insights/mechanisms** across the episode; spend at most `<= 220w` (`60–90s`) per sub-point, synced to a visible progress shift in `motion/*.html`.
-- **Say-It-Once:** Explain any specific example, prop, or dollar math in **ONE** block only — zero looping back.
-- **Mid-Video Chapter Re-Hook Rule (`QG-7` — `@config/locked_preferences.json`):** Every topic pivot, chapter break (`pause_ms >= 300`), or new psychological trick MUST open with a **Mini-Hook** matching the opening hook's punch (curiosity gap, counterintuitive twist, or personal stakes in **1–2 short B1 sentences**). Strictly BAN flat transitional fillers (`"Now let's talk about"`, `"Another reason is"`, `"Moving on to"`, `"Next, let's look at"`).
+- **1-Beat Setup Cap (`<= 1–2` Sentences / `<= 30` Words):** Land immediately on the conflict or pricing anomaly. Strictly BAN mundane play-by-play actions with zero insight.
+- **60–90s Concept Pacing Cap (`<= 220w`/Sub-Point) & Say-It-Once:** Deliver **5–7 distinct insights**; spend `<= 220w` per sub-point and explain any specific example, prop, or math in **ONE** block only.
+- **Mid-Video Chapter Re-Hooks (`QG-7` & `~3:00` / `~5:45`):** Every topic pivot, chapter break (`pause_ms >= 300`), or new trick MUST open with a **Mini-Hook** (1–2 short B1 sentences). BAN flat fillers (`"Now let's talk about"`, `"Another reason is"`, `"Moving on to"`, `"Next, let's look at"`).
 - **Causal Flow & 80/20 Front-Loading:** Connect every beat via **BUT / THEREFORE** conflict-before-fact tension (zero `"and then..."` chains); front-load 80% of energy and an early win before `2:00`, keeping an open loop active until the final payoff.
 
-## 5. Ending Twist, Payoff & Retention-Safe Outro (`<= 10s` Hard Cap)
-- **Mandatory Ending Twist / Payoff:** Close with the locked payoff PLUS a twist, reframe, or synthesis that elevates the opening premise.
-- **Retention-Safe Outro (`<= 10s` Total / `<= 6s` Binge Bridge):** Deliver at most a `<= 6s` bridge (`1–2` lines) into the live End Screen next video or description toolkit, plus at most ONE brief subscribe line.
-- **Hard Ban on Wrap-Up Clichés & Hard Cut:** BAN `"in conclusion"`, `"to summarize"`, `"thanks for watching"`, `"thank you for watching"`, `"comment below"`, or any farewell sign-off; cut straight into the End Screen with zero dead air.
+## 5. Ending Twist, Payoff & Link–Curiosity–Promise Bridge (`@config/motion_specs.json`)
+- **Mandatory Ending Twist / Payoff:** Close with the locked payoff PLUS a twist/reframe elevating the opening premise.
+- **Link–Curiosity–Promise End-Screen Bridge (`10–15s`, `<= 2` elements):** Flow directly from the Single Practical Shift into a `10–15s` Link–Curiosity–Promise bridge to the next video (plus at most ONE brief subscribe line).
+- **Zero Verbal Closing Cues (STRICT):** BAN `"in conclusion"`, `"to summarize"`, `"to recap"`, `"finally"`, `"that's it for this video"`, `"in the end"`, `"thanks for watching"`, `"comment below"`, or any farewell sign-off; cut straight into the End Screen with zero dead air.
 
-## 6. Hard Rules (TTS & Pipeline Constraints)
+## 6. Hard Rules (TTS & Pipeline Constraints — `@config/audio_specs.json`)
 - **Output Language & Format:** English ONLY (even if brief is Georgian); plain narration prose ONLY (no headings, scene numbers, or stage directions); aligned with `00_channel_strategy_filter.md` formats.
-- **Sentence & Total Length:** **6–14 words/sentence** (strict target `<= 14w`; Critic flags `>= 15w`, validator fails `> 17w`). Each sentence = 1 `narration_part` / 1 visual cut. Target **~9 min (`1,250–1,450` words)**.
-- **TTS Punctuation & Spoken Layer (`QG-1`):** NEVER use em-dashes (`—`), Unicode hyphens, semicolons, raw digits, `$`, `%`, or multipliers (`3.5x`, `2x`) in narration — spell every number, currency, percentage, and decade in clean spoken English words for Kokoro-82M TTS and use `pause_ms` for pacing.
+- **Varied Sentence Lengths & Rhythm (FORBID Uniform Length):** Alternate **short punch sentences (`4–6` words)** with **medium explanatory sentences (`11–14` words)** (strict target `<= 14w`; Critic flags `>= 15w`, validator fails `> 17w`). Use deliberate `pause_ms` beats and keep TTS clauses `>= 20` tokens when appropriate (`@config/audio_specs.json`). Each sentence = 1 `narration_part` / 1 visual cut; target **~9 min (`1,250–1,450` words at `140` wpm)**.
+- **TTS Punctuation & Spoken Layer (`QG-1`):** NEVER use em-dashes (`—`), Unicode hyphens, semicolons, raw digits, `$`, `%`, or multipliers (`3.5x`, `2x`) in narration — spell every number, currency, percentage, and decade in clean spoken English words and use `pause_ms` for pacing.
 - **Tone & Safety:** Warm, conversational, clear, slightly witty, PG-13 safe. BAN textbook lectures and clichés (`"in a world where"`, `"little did they know"`).
-- **Hard-Locked Global Cast (`ep06+`):** Reuse ONLY the **9 active locked characters** in `config/character_cast.json` (`Marcus` is `legacy_only`; avoid pairing **Claire** + **Clara**). Keep all other humans unnamed (`@CHAR_REF_BG`).
+- **Hard-Locked Global Cast (`ep06+`, Max 1–2 Recurring Characters):** Reuse at most **1–2 recurring characters** per episode from the **9 active locked characters** in `config/character_cast.json` (`Marcus` is `legacy_only`; avoid pairing **Claire** + **Clara**). Keep all other humans unnamed (`@CHAR_REF_BG`).
 
 ## 7. Optional Shorts Addendum (9:16 Short Only)
 - **Shorts-Only Pacing & Hook (`@.agents/skills/shorts-playbook/SKILL.md`):** Target `30–58s` default (`<= 180s` max), `< 15` words/sentence, and `3–5` word Frame-1 hook text (allowed ONLY on Shorts; long-form `RL-3` remains untouched).

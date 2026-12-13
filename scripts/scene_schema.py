@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 DEFAULT_SCHEMA_VERSION = "v1"
-SUPPORTED_SCHEMA_VERSIONS = ("v1", "v2")
+SUPPORTED_SCHEMA_VERSIONS = ("v1", "v2", "v3")
 
 V1_REQUIRED_COLUMNS: Tuple[str, ...] = (
     "global_scene_number",
@@ -118,6 +118,8 @@ def _resolve_schema_version(raw_version: str, has_v2_fields: bool, context: str)
     ver = raw_version.strip().lower()
     if not ver:
         return "v2" if has_v2_fields else DEFAULT_SCHEMA_VERSION
+    if ver in {"1", "2", "3"}:
+        ver = f"v{ver}"
     if ver not in SUPPORTED_SCHEMA_VERSIONS:
         raise ValueError(
             f"{context}: unsupported schema_version '{raw_version}' "
@@ -133,7 +135,7 @@ def normalize_scene_row(
 ) -> Dict[str, Any]:
     """
     Normalize a single `04_scenes*.csv` row while preserving all legacy v1 fields intact.
-    Defaults `schema_version` to `"v1"` unless explicitly declared `"v2"` or any optional v2
+    Defaults `schema_version` to `"v1"` unless explicitly declared `"v2"`/`"v3"` or any optional v2
     motion field (`motion_archetype`, `hero_stat`, `label_short`, `accent`) is populated.
     """
     raw_num = _clean_str(row.get("global_scene_number"))
@@ -166,7 +168,7 @@ def normalize_scene_row(
     pause_ms = int(pause_raw) if pause_raw.isdigit() else 0
 
     motion_spec: Optional[Dict[str, str]] = None
-    if schema_version == "v2" or has_v2_fields:
+    if schema_version in ("v2", "v3") or has_v2_fields:
         motion_spec = {
             "motion_archetype": motion_archetype,
             "hero_stat": hero_stat,
@@ -237,7 +239,7 @@ def normalize_motion_payload(
 
     out: Dict[str, Any] = dict(payload)
     out["schema_version"] = schema_version
-    if schema_version == "v2" or has_v2_fields:
+    if schema_version in ("v2", "v3") or has_v2_fields:
         out["motion_spec"] = {
             "motion_archetype": motion_archetype,
             "hero_stat": hero_stat,
@@ -254,7 +256,7 @@ def load_normalized_scenes_csv(
     default_visual_type: str = "scene",
     strict: bool = True,
 ) -> Dict[str, Any]:
-    """Load and normalize an episode `04_scenes*.csv` file (supports v1 legacy and v2 columns)."""
+    """Load and normalize an episode `04_scenes*.csv` file (supports v1 legacy, v2, and v3 columns)."""
     if not csv_path.is_file():
         raise FileNotFoundError(f"Scene CSV not found: {csv_path}")
 
@@ -271,16 +273,19 @@ def load_normalized_scenes_csv(
         ]
 
     v2_cols_present = [c for c in V2_OPTIONAL_COLUMNS if c in fieldnames]
-    effective_version = (
-        "v2" if any(s["schema_version"] == "v2" for s in scenes) else DEFAULT_SCHEMA_VERSION
-    )
+    if any(s["schema_version"] == "v3" for s in scenes):
+        effective_version = "v3"
+    elif any(s["schema_version"] == "v2" for s in scenes):
+        effective_version = "v2"
+    else:
+        effective_version = DEFAULT_SCHEMA_VERSION
     return {
         "csv_path": str(csv_path),
         "schema_version": effective_version,
         "columns": fieldnames,
         "v2_columns_present": v2_cols_present,
         "scene_count": len(scenes),
-        "v2_scene_count": sum(1 for s in scenes if s["schema_version"] == "v2"),
+        "v2_scene_count": sum(1 for s in scenes if s["schema_version"] in ("v2", "v3")),
         "scenes": scenes,
     }
 

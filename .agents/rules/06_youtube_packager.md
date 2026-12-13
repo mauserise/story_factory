@@ -14,18 +14,18 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
 3. `docs/analytics_log.md`
 4. Target episode's `01_brief.md` (Stage 1) and `00_packaging_lock.json`, final script + `04_scenes.csv` inside `episodes/<ep>/` (Stage 2).
 
-## Core Packaging, Retention Relay & Algorithmic Directives
+## Core Packaging, Retention Relay & Algorithmic Directives (`@config/motion_specs.json`)
 1. **The Retention Relay (`Thumbnail -> Title -> Hook`) & Strict Anti-Redundancy:**
    - **Phase 1 — Thumbnail (The Interrupt):** Stops scroll, signals visual context, triggers emotion (curiosity gap, paradox, contradiction, FOMO).
-   - **Phase 2 — Title (The Frame & Filter):** Adds NEW context + personal relevance. Acts as a self-selection filter (attracts target viewers, repels non-target viewers to protect watch duration).
-   - **Phase 3 — Hook (The Validator):** Confirms the click within `<=15s` (10-min 16:9 explainer) and launches Quest 1.
+   - **Phase 2 — Title (The Frame & Filter):** `45–60` char B1 title adding NEW context + personal relevance (self-selection filter protecting watch duration).
+   - **Phase 3 — Hook (The Validator):** `0:00–0:06` Visual Handshake + `0:00–0:15` Promise Confirm to validate the click and launch Quest 1.
    - **STRICT ANTI-REDUNDANCY:** NEVER duplicate identical words between Thumbnail text overlay and Title. Zero verbatim overlap allowed.
 2. **Viewer Language, Single Question & Thumbnail Contract (Google Flow Only):**
    - **Viewer Language:** Phrase titles/overlays in the viewer's explicit, felt problem language (`"Would a frustrated viewer click this at 2 AM?"`). BAN insider jargon or abstract framework names.
    - **Single Question & Framing:** Seed exactly ONE unresolved question. Prioritize `"Challenge a Common Belief"` or `"Simple Problem, Complex Reality"`.
-   - **Mandatory 3-Variant A/B/C Google Flow Thumbnail Contract:**
-     - Deliver **3 synchronized A/B/C thumbnail variants** (`Variant A`, `Variant B`, `Variant C`) tied to the episode's core story conflict, `00_packaging_lock.json`, and Top 3 titles.
-     - Enforce `<= 3` visual elements, **`0–3 words max`** on-thumbnail text, **zero title keyword duplication** (`Rule_2_Non_Redundancy`), and `320px` mobile clarity (immediately drop any recurring badge or frame that adds visual friction).
+   - **Mandatory 3-Variant A/B/C Google Flow Thumbnail Contract (`1280x720+` Studio A/B Test):**
+     - Deliver **3 synchronized A/B/C thumbnail variants** (`Variant A`, `Variant B`, `Variant C`) tied to the episode's core story conflict, `00_packaging_lock.json`, and Top 3 titles for YouTube Studio A/B testing (`>= 1280x720`).
+     - Enforce **1 focal concept + 1 accent color**, `<= 3` focal elements, **`0–3 words max`** on-thumbnail text, **zero title-word repetition** (`Rule_2_Non_Redundancy`), and `320px` mobile clarity.
      - Output each variant as a **clean Google Flow copy-paste prompt block** (`06_thumbnail_prompt.md`) — natural-language 2D stick-figure prompts only, **zero meta-noise**, **zero Midjourney CLI flags** (`--ar`, `--no`, `--v`, etc.), and **zero external design tools**.
      - **On-Demand Playbook (MANDATORY):** Whenever generating, auditing, or revising thumbnail prompts, load and enforce all 7 mandatory tricks from `.agents/skills/thumbnail-prompt-architect/SKILL.md`.
 3. **Algorithmic Gates:**
@@ -38,11 +38,11 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
    - **`Rule_4_Lower_Barrier_Framing`:** **STRICTLY BAN** assuming or inventing how much money the viewer personally loses or spends in titles (`"Losing $156 a Year"`, `"Costing You $X"`, `"Draining $3,900"`). State generally that the trap makes you pay or spend more; include specific dollar figures ONLY when strictly citing a concrete menu price or real named study figure.
 5. **90% Click Confidence Gate & Thumbnail-to-Scene-1 Visual Handoff (Mandatory):**
    - **90% Click Confidence Gate:** Before locking any package, verify a cold target viewer has `>= 90%` confidence they know the exact value/payoff they are clicking for (without spoiling the answer). Every locked package MUST declare:
-     - `expectation_contract` (`0:00–0:05`): Exact verbal + visual promise Scene 1 MUST confirm immediately to eliminate clickbait anxiety.
+     - `expectation_contract` (`0:00–0:06` Visual Handshake / `0:00–0:15` Promise Confirm): Exact verbal + visual promise Scene 1 MUST confirm immediately to eliminate clickbait anxiety.
      - `exceed_mechanism` (`0:05–0:25` Input Bias): Specific fact-checked effort/research/visual proof signal that EXCEEDS initial Title/Thumbnail expectations (never fabricated budgets).
-   - **Thumbnail-to-Scene-1 Visual Handoff (For `03_visual_director.md` & `scripts/validate_build.py`):** Every locked Thumbnail concept (saved in `episodes/<ep>/00_packaging_lock.json`, and mirrored in `01_brief.md`, optional `03_story_bible.json:packaging`, and `youtube_upload_pack.md`) MUST declare 3 explicit handoff keys so Scene 1 mirrors the Thumbnail silently within `0:00–0:05`:
+   - **Thumbnail-to-Scene-1 Visual Handoff (For `03_visual_director.md` & `scripts/validate_build.py`):** Every locked Thumbnail concept (saved in `episodes/<ep>/00_packaging_lock.json`, and mirrored in `01_brief.md`, optional `03_story_bible.json:packaging`, and `youtube_upload_pack.md`) MUST declare 3 explicit handoff keys so Scene 1 executes the `0:00–0:06` Visual Handshake silently:
      - `thumb_primary_subject`: Dominant focal subject/figure and spatial layout.
-     - `thumb_color_palette`: Exact `2–3` dominant high-contrast colors plus directional 2D lighting mood (so Scene 1 inherits Thumbnail lighting harmony cleanly without breaking 2D stickman clarity).
+     - `thumb_color_palette`: Exact `2–3` dominant high-contrast colors (1 accent color) plus directional 2D lighting mood.
      - `thumb_key_prop`: Single signature prop/visual anchor that reappears in Scene 1.
 
 ## Internal Process (Do NOT Print Draft Scratchpad to Final File)
@@ -60,12 +60,12 @@ description: YouTube packaging director (Step 3 Stage 1 lock & Step 8 Stage 2 up
 ## Output Deliverables
 1. **Create or overwrite `episodes/<ep_name>/youtube_upload_pack.md`** containing:
    - **Recommended Filename:** `kebab-case-keyword-filename.mp4`
-   - **Top 3 Title + Thumbnail Packages (For A/B Testing):** Rank #1, #2, #3 with Exact Title (char count), Thumbnail Visual Brief (`<=3` elements, `320px` mobile-clear), Thumbnail Text (0–3 words, zero prominent word overlap with Title), `expectation_contract` (`0:00–0:05`), `exceed_mechanism` (`0:05–0:25` Input Bias), Thumbnail Visual Handoff (`thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`), DM-Share Trigger, Score (/100), and 1-line rationale.
+   - **Top 3 Title + Thumbnail Packages (For `1280x720+` Studio A/B Testing):** Rank #1, #2, #3 with Exact B1 Title (`45–60` chars), Thumbnail Visual Brief (1 focal concept, 1 accent color, `<=3` elements, `320px` mobile-clear), Thumbnail Text (`0–3` words, zero title-word repetition), `expectation_contract` (`0:00–0:06` Visual Handshake / `0:00–0:15` Promise Confirm), `exceed_mechanism` (`0:05–0:25` Input Bias), Thumbnail Visual Handoff (`thumb_primary_subject`, `thumb_color_palette`, `thumb_key_prop`), DM-Share Trigger, Score (/100), and 1-line rationale.
    - **Ready-to-Paste Description (`ep06+` `$0.00` Monetization Slots):**
      - **Top 2–3 Lines (Above the Fold):** 1 crisp hook/SEO summary line + direct link slots for the **Free 1-Page Lead Magnet** (Payhip Free / GitHub Pages) or **`$15` Money Psychology Toolkit** (Payhip Free / Gumroad revenue-share) + optional starter affiliate tool links (strictly `$0.00/month` stack; manual CSV import into Kit Free / Beehiiv Free).
      - **Mandatory FTC Affiliate Disclosure:** Whenever ANY affiliate link/tag (`amzn.to`, `amazon.`, `affiliate`, `?ref=`, `utm_`) is included, add an explicit plain-English FTC disclosure line (e.g., `Disclosure: Some links above are affiliate links — I may earn a small commission at no extra cost to you.`).
      - **`Chapters:`** starting strictly at `00:00`.
-   - **Binge End-Screen Bridge (`<= 6s` bridge / `<= 10s` total outro):** Specify the exact next-video link/card and `<= 6s` spoken utility bridge synced to the live End Screen (strictly zero `"in conclusion"`, `"to summarize"`, or `"thanks for watching"` farewell cliffs).
+   - **Binge End-Screen Bridge (`10–15s`, `<= 2` elements):** Specify the exact next-video link/card and `10–15s` Link–Curiosity–Promise spoken bridge synced to the live End Screen (zero verbal closing cues per `@config/motion_specs.json`).
    - **Ready-to-Paste Tags:** 8–12 comma-separated tags on a single line.
    - **Pinned Comment CTA Template:** 1 short, specific question tied to the episode's twist + optional 1-line soft link to the free 1-page lead magnet or `$15` toolkit (include brief FTC note if an affiliate link is used).
    - **Instagram / Reels Alt Text:** 1–2 natural sentences describing the visual scene with core money-psychology keywords for discoverability (required social copy field; do NOT include manual Instagram UI toggle checklists).

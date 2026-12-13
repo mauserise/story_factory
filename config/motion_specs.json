@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "hard_constraints": {
+    "camera_wobble_pct": 0,
+    "transition_sfx_count": 0,
+    "english_level": "B1",
+    "assumed_viewer_dollar_amounts": false,
+    "budget_usd": 0
+  },
+  "pacing": {
+    "target_wpm": 140,
+    "target_scene_duration_sec": [4.5, 5.5],
+    "target_scenes_per_9min": [95, 115],
+    "sentence_length_variety": {
+      "short_punch_words": [4, 6],
+      "medium_explain_words": [11, 14],
+      "forbid_uniform_sentence_length": true
+    }
+  },
+  "motion_budget": {
+    "total_motion_share_pct": 20,
+    "min_static_gap_sec": 12,
+    "target_static_gap_sec": 24,
+    "max_consecutive_motion_scenes": 1,
+    "max_consecutive_same_type": 1,
+    "tiers": {
+      "type_a_svg_overlay": {
+        "target_share_of_motion_pct": 45,
+        "v1_engine": "playwright_roughjs_rgba_png",
+        "max_frame_coverage_pct": 30
+      },
+      "type_b_subpixel_ken_burns": {
+        "target_share_of_motion_pct": 25,
+        "v1_engine": "opencv_warpaffine_float32",
+        "v2_deferred": "rembg_birefnet_general_plus_lama_2_5d",
+        "min_gap_sec": 36
+      },
+      "type_c_kinetic_diagram": {
+        "target_share_of_motion_pct": 20,
+        "v1_engine": "playwright_svg_stroke_dashoffset",
+        "v2_deferred": "manim_ce_pango_no_latex",
+        "min_gap_sec": 75,
+        "hold_completed_state_min_sec": 2.0
+      },
+      "type_d_comparison_card": {
+        "target_share_of_motion_pct": 10,
+        "v1_engine": "playwright_html_2col_card",
+        "max_per_episode": 3,
+        "min_gap_sec": 150
+      }
+    }
+  },
+  "narrative_act3": {
+    "max_recurring_characters": 2,
+    "rehook_timestamps_sec": [180, 345],
+    "act3_beats": [
+      "hidden_layer_twist_6m00_7m00",
+      "opening_character_callback_7m00_7m45",
+      "single_practical_shift_7m45_8m30"
+    ],
+    "forbid_3_rule_checklist": true,
+    "forbid_verbal_closing_cues": [
+      "in conclusion",
+      "to summarize",
+      "to recap",
+      "finally",
+      "that's it for this video",
+      "in the end"
+    ],
+    "end_screen_bridge_sec": [10, 15],
+    "end_screen_max_elements": 2
+  },
+  "packaging": {
+    "title_chars": [45, 60],
+    "thumbnail_max_words": 3,
+    "thumbnail_zero_title_word_repeat": true,
+    "thumbnail_max_focal_elements": 3,
+    "thumbnail_accent_colors": 1,
+    "visual_handshake_sec": [0, 6],
+    "promise_confirm_sec": [0, 15],
+    "ab_test_variants": 3,
+    "ab_test_min_resolution": "1280x720"
+  },
+  "validation_enforcement": {
+    "strict_error_min_schema_version": 3,
+    "legacy_v2_behavior": "warn_or_skip"
+  }
+}
