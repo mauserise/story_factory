@@ -32,14 +32,14 @@
       "prosody_presets": {
         "calm_exposition": {
           "exaggeration": 0.48,
-          "cfg_weight": 0.45,
-          "temperature": 0.70,
+          "cfg_weight": 0.50,
+          "temperature": 0.60,
           "repetition_penalty": 1.2
         },
         "punchline_emphasis": {
           "exaggeration": 0.68,
           "cfg_weight": 0.32,
-          "temperature": 0.70,
+          "temperature": 0.60,
           "repetition_penalty": 1.2
         }
       },

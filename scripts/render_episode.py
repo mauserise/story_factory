@@ -27,17 +27,20 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
+import hashlib
 import importlib
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import wave
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 # Ensure sibling scripts/ imports work regardless of current working directory
 SCRIPTS_DIR = Path(__file__).resolve().parent
@@ -135,6 +138,141 @@ def load_locked_preferences(path: Optional[Path] = None) -> dict:
     if not isinstance(data, dict):
         raise ValueError(f"Invalid locked preferences at {target}: expected JSON object")
     return data
+
+
+AUDIO_SPECS_PATH = SCRIPTS_DIR.parent / "config" / "audio_specs.json"
+MOTION_SPECS_PATH = SCRIPTS_DIR.parent / "config" / "motion_specs.json"
+
+DEFAULT_AUDIO_SPECS: Dict[str, Any] = {
+    "schema_version": 3,
+    "tts_engines": {
+        "draft_fast": {
+            "model": "kokoro-82m-v1.0-onnx",
+            "voice_blend_default": "0.75 * am_michael + 0.25 * am_fenrir",
+            "speed_bounds": [0.92, 1.04],
+            "speed_presets": {"takeaway": 0.93, "baseline": 0.98, "setup": 1.03},
+            "trim": False,
+        },
+        "final_expressive": {
+            "model": "chatterbox-original-500m",
+            "fixed_seed_default": 42,
+            "cache_conditionals_per_exaggeration": True,
+            "subprocess_chunk_scenes": [25, 30],
+            "prosody_presets": {
+                "calm_exposition": {
+                    "exaggeration": 0.48,
+                    "cfg_weight": 0.50,
+                    "temperature": 0.60,
+                    "repetition_penalty": 1.2,
+                },
+                "punchline_emphasis": {
+                    "exaggeration": 0.68,
+                    "cfg_weight": 0.32,
+                    "temperature": 0.60,
+                    "repetition_penalty": 1.2,
+                },
+            },
+            "exaggeration_bounds": [0.40, 0.75],
+        },
+    },
+    "clip_boundary_trim": {
+        "rms_gate_dbfs": -45.0,
+        "frame_ms": 10.0,
+        "hop_ms": 2.0,
+        "lead_in_pad_ms": 15.0,
+        "tail_pad_ms": 70.0,
+        "fade_in_ms": 10.0,
+        "fade_out_ms": 20.0,
+    },
+    "ffmpeg_mastering": {
+        "sample_rate_hz": 48000,
+        "channels": "stereo",
+        "loudnorm_passes": 2,
+        "loudnorm_linear_required": True,
+        "target_lufs": -14.0,
+        "target_tp_dbtp": -1.5,
+        "target_lra": 11.0,
+        "pre_limiter_linear": 0.84,
+        "voice_chain": (
+            "highpass=f=80,"
+            "equalizer=f=180:t=q:w=1.2:g=2.0,"
+            "equalizer=f=3200:t=q:w=1.5:g=1.5,"
+            "deesser=i=0.35:m=0.5:f=0.5:s=o,"
+            "acompressor=threshold=0.1:ratio=2.5:attack=15:release=180:knee=4:makeup=1.25"
+        ),
+        "bgm_volume_db": -20.0,
+        "bgm_sidechain": "sidechaincompress=threshold=0.03:ratio=4:attack=15:release=750:knee=4:level_sc=1",
+        "amix_normalize": 0,
+        "output_codec": "aac",
+        "output_bitrate": "192k",
+    },
+}
+
+DEFAULT_MOTION_SPECS: Dict[str, Any] = {
+    "schema_version": 3,
+    "hard_constraints": {"camera_wobble_pct": 0, "transition_sfx_count": 0},
+    "motion_budget": {
+        "tiers": {
+            "type_a_svg_overlay": {"v1_engine": "playwright_roughjs_rgba_png"},
+            "type_b_subpixel_ken_burns": {"v1_engine": "opencv_warpaffine_float32"},
+            "type_c_kinetic_diagram": {"v1_engine": "playwright_svg_stroke_dashoffset"},
+            "type_d_comparison_card": {"v1_engine": "playwright_html_2col_card"},
+        }
+    },
+}
+
+MOTION_TIER_ALIASES: Dict[str, str] = {
+    "type_a": "type_a",
+    "type_a_svg_overlay": "type_a",
+    "type_b": "type_b",
+    "type_b_subpixel_ken_burns": "type_b",
+    "type_c": "type_c",
+    "type_c_kinetic_diagram": "type_c",
+    "type_d": "type_d",
+    "type_d_comparison_card": "type_d",
+}
+
+
+def _deep_merge_dict(base: dict, override: dict) -> dict:
+    merged = json.loads(json.dumps(base))
+    for k, v in override.items():
+        if isinstance(v, dict) and isinstance(merged.get(k), dict):
+            merged[k] = _deep_merge_dict(merged[k], v)
+        else:
+            merged[k] = v
+    return merged
+
+
+def load_audio_specs(path: Optional[Path] = None) -> dict:
+    """Load canonical v3 audio specs from config/audio_specs.json with safe defaults."""
+    target = path if path is not None else AUDIO_SPECS_PATH
+    if not target.is_file():
+        return json.loads(json.dumps(DEFAULT_AUDIO_SPECS))
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Failed to parse audio specs at {target}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError(f"Invalid audio specs at {target}: expected JSON object")
+    return _deep_merge_dict(DEFAULT_AUDIO_SPECS, data)
+
+
+def load_motion_specs(path: Optional[Path] = None) -> dict:
+    """Load canonical v3 motion specs from config/motion_specs.json with safe defaults."""
+    target = path if path is not None else MOTION_SPECS_PATH
+    if not target.is_file():
+        return json.loads(json.dumps(DEFAULT_MOTION_SPECS))
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Failed to parse motion specs at {target}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError(f"Invalid motion specs at {target}: expected JSON object")
+    return _deep_merge_dict(DEFAULT_MOTION_SPECS, data)
+
+
+def _normalize_motion_tier(raw: str) -> str:
+    return MOTION_TIER_ALIASES.get((raw or "").strip().lower(), "")
 
 
 def _parse_episode_num_from_text(text: str) -> Optional[int]:
@@ -340,6 +478,12 @@ class ScenePlan:
     narration_words: int
     schema_version: str = "v1"
     motion_spec: Optional[Dict[str, str]] = None
+    motion_tier: str = ""
+    narration_part: str = ""
+    tts_rate: str = ""
+    pause_ms: int = 0
+    prosody_preset: str = "calm_exposition"
+    exaggeration: Optional[float] = None
 
 
 def _require_binary(name: str) -> str:
@@ -507,6 +651,22 @@ def load_episode_plan(
                 enable_ken_burns=enable_ken_burns,
             )
 
+            motion_tier = _normalize_motion_tier(row.get("motion_tier") or "")
+            raw_preset = (row.get("prosody_preset") or "").strip().lower()
+            if raw_preset in ("calm_exposition", "punchline_emphasis"):
+                prosody_preset = raw_preset
+            elif "punch" in audio_cue or "reveal" in audio_cue or "emphasis" in audio_cue or is_guillotine:
+                prosody_preset = "punchline_emphasis"
+            else:
+                prosody_preset = "calm_exposition"
+            raw_exag = (row.get("exaggeration") or "").strip()
+            exaggeration: Optional[float] = None
+            if raw_exag:
+                try:
+                    exaggeration = float(raw_exag)
+                except ValueError:
+                    exaggeration = None
+
             plans.append(
                 ScenePlan(
                     scene_num=scene_num,
@@ -524,6 +684,12 @@ def load_episode_plan(
                     narration_words=len(narration.split()),
                     schema_version=norm["schema_version"],
                     motion_spec=norm["motion_spec"],
+                    motion_tier=motion_tier,
+                    narration_part=narration,
+                    tts_rate=tts_rate,
+                    pause_ms=pause_ms,
+                    prosody_preset=prosody_preset,
+                    exaggeration=exaggeration,
                 )
             )
             cursor_s += dur_s + gap_after_s
@@ -1059,20 +1225,749 @@ def _render_motion_html_to_clip(
         )
 
 
+# =============================================================================
+# v1 4-Tier Motion Renderers (Type A RGBA SVG Overlay, Type B OpenCV Ken Burns)
+# =============================================================================
+
+
+def _render_type_a_overlay_png(html_path: Path, out_png: Path) -> Path:
+    """Render a transparent 1920x1080 RGBA PNG overlay from motion/*.html via lazy Playwright."""
+    try:
+        pw_mod = importlib.import_module("playwright.sync_api")
+    except ImportError as exc:
+        raise RuntimeError(
+            f"Type A RGBA overlay capture requested for {html_path.name}, but optional 'playwright' "
+            "is not installed. Install playwright (`playwright install chromium && playwright install-deps chromium`)."
+        ) from exc
+
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    with pw_mod.sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": CANVAS_W, "height": CANVAS_H})
+        page.goto(html_path.resolve().as_uri(), wait_until="load")
+        page.evaluate("() => window.renderFrame && window.renderFrame(1.0)")
+        page.screenshot(path=str(out_png), type="png", omit_background=True)
+        browser.close()
+    return out_png
+
+
+def _build_type_a_composite_cmd(
+    base_image: Optional[Path],
+    overlay_png: Path,
+    out_clip: Path,
+    duration_s: float,
+    fps: int,
+    encoder_args: List[str],
+    endscreen_local_start: Optional[float] = None,
+    endscreen_scale: float = 0.68,
+) -> List[str]:
+    """
+    Composite a Type A transparent RGBA PNG overlay onto the scene's static base PNG using
+    `format=rgba,fade=t=in:st=0.3:d=0.2:alpha=1`. Falls back cleanly with a logged error
+    to an Editorial Paper (#FAF8F5) matte if base_image is missing.
+    """
+    timescale = str(fps * 1000)
+    cmd: List[str] = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
+    fg: List[str] = []
+
+    if base_image is not None and base_image.is_file():
+        cmd += ["-loop", "1", "-framerate", str(fps), "-i", str(base_image)]
+        cmd += ["-loop", "1", "-framerate", str(fps), "-i", str(overlay_png)]
+        fg.append(
+            f"[0:v]scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=decrease,"
+            f"pad={CANVAS_W}:{CANVAS_H}:(ow-iw)/2:(oh-ih)/2:color=#141923,setsar=1[v_bg]"
+        )
+        fg.append(
+            f"[1:v]scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=decrease,"
+            f"pad={CANVAS_W}:{CANVAS_H}:(ow-iw)/2:(oh-ih)/2:color=0x00000000,"
+            "format=rgba,fade=t=in:st=0.3:d=0.2:alpha=1[v_ov]"
+        )
+    else:
+        print(
+            f"ERROR/FALLBACK (type_a): Static base PNG missing for {overlay_png.name}; "
+            "falling back to solid #FAF8F5 editorial paper matte.",
+            file=sys.stderr,
+        )
+        cmd += ["-loop", "1", "-framerate", str(fps), "-i", str(overlay_png)]
+        fg.append(f"color=c=#FAF8F5:s={CANVAS_W}x{CANVAS_H}:r={fps}:d={duration_s:.3f}[v_bg]")
+        fg.append(
+            f"[0:v]scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=decrease,"
+            f"pad={CANVAS_W}:{CANVAS_H}:(ow-iw)/2:(oh-ih)/2:color=0x00000000,"
+            "format=rgba,fade=t=in:st=0.3:d=0.2:alpha=1[v_ov]"
+        )
+
+    fg.append("[v_bg][v_ov]overlay=0:0:shortest=1,format=yuv420p,setsar=1[v_comp]")
+    v_out = "[v_comp]"
+    if endscreen_local_start is not None:
+        es_parts, v_out = _append_endscreen_safe_filter(
+            v_out, duration_s, fps, endscreen_local_start, endscreen_scale
+        )
+        fg.extend(es_parts)
+
+    cmd += [
+        "-filter_complex",
+        ";".join(fg),
+        "-map",
+        v_out,
+        "-t",
+        f"{duration_s:.3f}",
+        "-r",
+        str(fps),
+        "-video_track_timescale",
+        timescale,
+        "-an",
+        *encoder_args,
+        str(out_clip),
+    ]
+    return cmd
+
+
+def _render_type_a_overlay_clip(
+    html_or_png_path: Path,
+    base_image: Optional[Path],
+    out_clip: Path,
+    work_dir: Path,
+    scene_num: int,
+    duration_s: float,
+    fps: int,
+    encoder_args: List[str],
+    endscreen_local_start: Optional[float] = None,
+    endscreen_scale: float = 0.68,
+) -> None:
+    """Render Type A RGBA SVG overlay and composite over static base PNG."""
+    if html_or_png_path.suffix.lower() == ".html":
+        overlay_png = work_dir / f"type_a_ov_{scene_num:03d}.png"
+        _render_type_a_overlay_png(html_or_png_path, overlay_png)
+    else:
+        overlay_png = html_or_png_path
+
+    cmd = _build_type_a_composite_cmd(
+        base_image=base_image,
+        overlay_png=overlay_png,
+        out_clip=out_clip,
+        duration_s=duration_s,
+        fps=fps,
+        encoder_args=encoder_args,
+        endscreen_local_start=endscreen_local_start,
+        endscreen_scale=endscreen_scale,
+    )
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"Type A RGBA composite failed for scene {scene_num:03d}: {proc.stderr.strip()}"
+        )
+
+
+def generate_ken_burns_frame(
+    base_img: Any,
+    progress: float,
+    zoom_start: float = 1.00,
+    zoom_end: float = 1.06,
+    out_size: Tuple[int, int] = (CANVAS_W, CANVAS_H),
+) -> Any:
+    """
+    Generate one Type B sub-pixel Ken Burns frame using OpenCV `cv2.warpAffine` with a
+    `float32` affine matrix, `INTER_CUBIC`, `BORDER_REPLICATE`, cubic ease-out
+    (`1.00 -> 1.06`), and strictly 0.0 rotation / 0.0 jitter (0% wobble).
+    """
+    try:
+        np = importlib.import_module("numpy")
+        cv2 = importlib.import_module("cv2")
+    except ImportError as exc:
+        raise RuntimeError(
+            "Type B sub-pixel Ken Burns requires optional 'opencv-python-headless' and 'numpy'."
+        ) from exc
+
+    out_w, out_h = int(out_size[0]), int(out_size[1])
+    src_h, src_w = base_img.shape[:2]
+    if (src_w, src_h) != (out_w, out_h):
+        src = cv2.resize(base_img, (out_w, out_h), interpolation=cv2.INTER_CUBIC)
+    else:
+        src = base_img
+
+    t = max(0.0, min(1.0, float(progress)))
+    eased = 1.0 - (1.0 - t) ** 3  # cubic ease-out
+    scale = float(zoom_start + (zoom_end - zoom_start) * eased)
+
+    cx = out_w * 0.5
+    cy = out_h * 0.5
+    # Pure center-locked uniform scale: 0.0 rotation, 0.0 jitter
+    mat = np.array(
+        [
+            [scale, 0.0, cx * (1.0 - scale)],
+            [0.0, scale, cy * (1.0 - scale)],
+        ],
+        dtype=np.float32,
+    )
+    return cv2.warpAffine(
+        src,
+        mat,
+        (out_w, out_h),
+        flags=cv2.INTER_CUBIC,
+        borderMode=cv2.BORDER_REPLICATE,
+    )
+
+
+def _render_type_b_ken_burns_clip(
+    image_path: Path,
+    out_clip: Path,
+    duration_s: float,
+    fps: int,
+    encoder_args: List[str],
+    endscreen_local_start: Optional[float] = None,
+    endscreen_scale: float = 0.68,
+    zoom_start: float = 1.00,
+    zoom_end: float = 1.06,
+) -> None:
+    """Render Type B sub-pixel Ken Burns clip from static base PNG via OpenCV float32 warpAffine."""
+    try:
+        cv2 = importlib.import_module("cv2")
+    except ImportError as exc:
+        raise RuntimeError(
+            f"Type B Ken Burns requested for {image_path.name}, but optional 'cv2' is not installed."
+        ) from exc
+
+    base_img = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
+    if base_img is None:
+        raise RuntimeError(f"Type B Ken Burns failed to read base image: {image_path}")
+
+    total_frames = max(1, int(round(duration_s * fps)))
+    timescale = str(fps * 1000)
+    cmd: List[str] = [
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-vcodec",
+        "rawvideo",
+        "-pix_fmt",
+        "bgr24",
+        "-s",
+        f"{CANVAS_W}x{CANVAS_H}",
+        "-r",
+        str(fps),
+        "-i",
+        "pipe:0",
+    ]
+    if endscreen_local_start is None:
+        cmd += ["-vf", "setsar=1"]
+    else:
+        fg = ["[0:v]setsar=1[v_base]"]
+        es_parts, v_out = _append_endscreen_safe_filter(
+            "[v_base]", duration_s, fps, endscreen_local_start, endscreen_scale
+        )
+        fg.extend(es_parts)
+        cmd += ["-filter_complex", ";".join(fg), "-map", v_out]
+
+    cmd += [
+        "-t",
+        f"{duration_s:.3f}",
+        "-r",
+        str(fps),
+        "-video_track_timescale",
+        timescale,
+        "-an",
+        *encoder_args,
+        str(out_clip),
+    ]
+
+    ff_proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert ff_proc.stdin is not None
+    try:
+        denom = float(max(1, total_frames - 1))
+        for frame_idx in range(total_frames):
+            progress = frame_idx / denom if total_frames > 1 else 1.0
+            frame = generate_ken_burns_frame(
+                base_img=base_img,
+                progress=progress,
+                zoom_start=zoom_start,
+                zoom_end=zoom_end,
+                out_size=(CANVAS_W, CANVAS_H),
+            )
+            ff_proc.stdin.write(frame.tobytes())
+    finally:
+        try:
+            ff_proc.stdin.close()
+        except OSError:
+            pass
+
+    stderr_bytes = ff_proc.stderr.read() if ff_proc.stderr else b""
+    rc = ff_proc.wait()
+    if rc != 0:
+        raise RuntimeError(
+            f"Type B Ken Burns pipe render failed for {image_path.name}: "
+            f"{stderr_bytes.decode('utf-8', 'replace').strip()}"
+        )
+
+
+# =============================================================================
+# v3 Audio: Breath-Safe RMS Trim, WAV Cache, Kokoro-82M & Chatterbox 500M TTS
+# =============================================================================
+
+
+def trim_clip_boundaries_rms(
+    samples: Any,
+    sample_rate: int,
+    rms_gate_dbfs: float = -45.0,
+    frame_ms: float = 10.0,
+    hop_ms: float = 2.0,
+    lead_in_pad_ms: float = 15.0,
+    tail_pad_ms: float = 70.0,
+    fade_in_ms: float = 10.0,
+    fade_out_ms: float = 20.0,
+) -> Any:
+    """
+    Breath-safe RMS clip-boundary trimmer driven by config/audio_specs.json (`clip_boundary_trim`):
+      - `-45 dBFS` RMS gate (`10ms` frame, `2ms` hop)
+      - `15ms` lead-in pad, `70ms` tail pad
+      - `10ms` fade-in, `20ms` fade-out
+    Preserves soft plosives, inhalations, and natural decay before appending `pause_ms`.
+    """
+    np = importlib.import_module("numpy")
+    arr = np.asarray(samples, dtype=np.float32)
+    if arr.size == 0:
+        return arr
+
+    mono = arr.mean(axis=1) if arr.ndim > 1 else arr
+    n_samples = int(mono.shape[0])
+    frame_len = max(1, int(round(sample_rate * (frame_ms / 1000.0))))
+    hop_len = max(1, int(round(sample_rate * (hop_ms / 1000.0))))
+    threshold = float(10.0 ** (rms_gate_dbfs / 20.0))
+
+    if n_samples <= frame_len:
+        rms_vals = np.array([float(np.sqrt(np.mean(mono * mono)))], dtype=np.float32)
+    else:
+        starts = range(0, n_samples - frame_len + 1, hop_len)
+        rms_vals = np.array(
+            [float(np.sqrt(np.mean(mono[s : s + frame_len] ** 2))) for s in starts],
+            dtype=np.float32,
+        )
+
+    active = np.where(rms_vals >= threshold)[0]
+    if active.size == 0:
+        return arr.copy()
+
+    first_idx = int(active[0]) * hop_len
+    last_idx = int(active[-1]) * hop_len + frame_len
+
+    lead_pad = int(round(sample_rate * (lead_in_pad_ms / 1000.0)))
+    tail_pad = int(round(sample_rate * (tail_pad_ms / 1000.0)))
+    start = max(0, first_idx - lead_pad)
+    end = min(n_samples, last_idx + tail_pad)
+    trimmed = arr[start:end].copy()
+
+    out_len = int(trimmed.shape[0])
+    if out_len <= 1:
+        return trimmed
+
+    fade_in_n = min(out_len, int(round(sample_rate * (fade_in_ms / 1000.0))))
+    fade_out_n = min(out_len, int(round(sample_rate * (fade_out_ms / 1000.0))))
+
+    if fade_in_n > 1:
+        ramp_in = np.linspace(0.0, 1.0, fade_in_n, dtype=np.float32)
+        if trimmed.ndim > 1:
+            trimmed[:fade_in_n] *= ramp_in[:, None]
+        else:
+            trimmed[:fade_in_n] *= ramp_in
+
+    if fade_out_n > 1:
+        ramp_out = np.linspace(1.0, 0.0, fade_out_n, dtype=np.float32)
+        if trimmed.ndim > 1:
+            trimmed[-fade_out_n:] *= ramp_out[:, None]
+        else:
+            trimmed[-fade_out_n:] *= ramp_out
+
+    return trimmed
+
+
+def _write_wav_float32(path: Path, samples: Any, sample_rate: int) -> Path:
+    """Write float32 numpy audio array to 16-bit PCM WAV using Python stdlib `wave`."""
+    np = importlib.import_module("numpy")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    arr = np.asarray(samples, dtype=np.float32)
+    channels = 1 if arr.ndim == 1 else int(arr.shape[1])
+    clipped = np.clip(arr, -1.0, 1.0)
+    pcm16 = (clipped * 32767.0).astype(np.int16)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(channels)
+        wf.setsampwidth(2)
+        wf.setframerate(int(sample_rate))
+        wf.writeframes(pcm16.tobytes())
+    return path
+
+
+def tts_cache_path(
+    cache_dir: Path,
+    scene_num: int,
+    engine: str,
+    text: str,
+    prosody: Dict[str, Any],
+) -> Path:
+    """Compute deterministic per-scene WAV cache path (`tts_cache/scene_NNN_<hash>.wav`)."""
+    payload = json.dumps(
+        {"engine": engine, "text": text.strip(), "prosody": prosody},
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+    digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+    return cache_dir / f"scene_{scene_num:03d}_{digest}.wav"
+
+
+def _resolve_kokoro_model_files() -> Optional[Tuple[Path, Path]]:
+    """Locate kokoro-v1.0.onnx and voices-v1.0.bin if present on disk."""
+    env_model = os.environ.get("KOKORO_MODEL_PATH", "").strip()
+    env_voices = os.environ.get("KOKORO_VOICES_PATH", "").strip()
+    if env_model and env_voices:
+        mp, vp = Path(env_model), Path(env_voices)
+        if mp.is_file() and vp.is_file():
+            return mp, vp
+
+    search_dirs = [
+        SCRIPTS_DIR.parent / "models",
+        Path.cwd(),
+        Path("/kaggle/working"),
+        Path("/kaggle/input/kokoro-82m-onnx"),
+        Path("/kaggle/input/kokoro-onnx"),
+        Path.home() / ".cache" / "kokoro",
+    ]
+    for base in search_dirs:
+        mp = base / "kokoro-v1.0.onnx"
+        vp = base / "voices-v1.0.bin"
+        if mp.is_file() and vp.is_file():
+            return mp, vp
+    return None
+
+
+def _compute_kokoro_speed(plan: ScenePlan, audio_specs: dict) -> float:
+    draft_cfg = audio_specs.get("tts_engines", {}).get("draft_fast", {})
+    bounds = draft_cfg.get("speed_bounds", [0.92, 1.04])
+    lo, hi = float(bounds[0]), float(bounds[1])
+    presets = draft_cfg.get("speed_presets", {"takeaway": 0.93, "baseline": 0.98, "setup": 1.03})
+    base_speed = float(presets.get("baseline", 0.98))
+    if plan.tts_rate:
+        m = re.search(r"([+-]?\d+)\s*%", plan.tts_rate)
+        if m:
+            pct = int(m.group(1))
+            base_speed = 0.98 * (1.0 + pct / 100.0)
+    elif plan.prosody_preset == "punchline_emphasis":
+        base_speed = float(presets.get("takeaway", 0.93))
+    return round(max(lo, min(hi, base_speed)), 3)
+
+
+def _compute_chatterbox_prosody(plan: ScenePlan, audio_specs: dict) -> Dict[str, Any]:
+    cb_cfg = audio_specs.get("tts_engines", {}).get("final_expressive", {})
+    presets = cb_cfg.get("prosody_presets", {})
+    preset = presets.get(plan.prosody_preset) or presets.get("calm_exposition") or {}
+    bounds = cb_cfg.get("exaggeration_bounds", [0.40, 0.75])
+    lo, hi = float(bounds[0]), float(bounds[1])
+    exag = float(plan.exaggeration if plan.exaggeration is not None else preset.get("exaggeration", 0.48))
+    exag = round(max(lo, min(hi, exag)), 3)
+    cfg_weight = 0.32 if exag >= 0.65 else 0.50
+    return {
+        "exaggeration": exag,
+        "cfg_weight": cfg_weight,
+        "temperature": float(preset.get("temperature", 0.60)),
+        "repetition_penalty": float(preset.get("repetition_penalty", 1.2)),
+        "seed": int(cb_cfg.get("fixed_seed_default", 42)),
+    }
+
+
+def _synthesize_kokoro_scenes(
+    items: List[Dict[str, Any]],
+    audio_specs: dict,
+) -> None:
+    """Synthesize uncached scenes with Kokoro-82M ONNX (0.75*am_michael + 0.25*am_fenrir, trim=False)."""
+    if not items:
+        return
+    try:
+        np = importlib.import_module("numpy")
+        kokoro_mod = importlib.import_module("kokoro_onnx")
+    except ImportError as exc:
+        raise RuntimeError(
+            "Kokoro TTS requested, but optional 'kokoro-onnx' or 'numpy' is not installed."
+        ) from exc
+
+    model_files = _resolve_kokoro_model_files()
+    if model_files is None:
+        raise FileNotFoundError(
+            "Kokoro model files (kokoro-v1.0.onnx, voices-v1.0.bin) not found. "
+            "Set KOKORO_MODEL_PATH & KOKORO_VOICES_PATH or place them in models/ or /kaggle/working."
+        )
+
+    kokoro = kokoro_mod.Kokoro(str(model_files[0]), str(model_files[1]))
+    v_michael = np.asarray(kokoro.get_voice_style("am_michael"), dtype=np.float32)
+    v_fenrir = np.asarray(kokoro.get_voice_style("am_fenrir"), dtype=np.float32)
+    blended_voice = (0.75 * v_michael + 0.25 * v_fenrir).astype(np.float32)
+
+    trim_cfg = audio_specs.get("clip_boundary_trim", {})
+    for item in items:
+        samples, sr = kokoro.create(
+            item["text"],
+            voice=blended_voice,
+            speed=float(item["speed"]),
+            lang="en-us",
+            trim=False,
+        )
+        trimmed = trim_clip_boundaries_rms(
+            samples=samples,
+            sample_rate=int(sr),
+            rms_gate_dbfs=float(trim_cfg.get("rms_gate_dbfs", -45.0)),
+            frame_ms=float(trim_cfg.get("frame_ms", 10.0)),
+            hop_ms=float(trim_cfg.get("hop_ms", 2.0)),
+            lead_in_pad_ms=float(trim_cfg.get("lead_in_pad_ms", 15.0)),
+            tail_pad_ms=float(trim_cfg.get("tail_pad_ms", 70.0)),
+            fade_in_ms=float(trim_cfg.get("fade_in_ms", 10.0)),
+            fade_out_ms=float(trim_cfg.get("fade_out_ms", 20.0)),
+        )
+        _write_wav_float32(Path(item["out_wav"]), trimmed, int(sr))
+
+
+def resolve_chatterbox_ref_wav(
+    ref_wav: Optional[Path],
+    cache_dir: Path,
+    audio_specs: dict,
+) -> Optional[Path]:
+    """
+    Safe `--ref-wav` fallback chain for Chatterbox 500M:
+      (a) explicit `--ref-wav` if provided
+      (b) auto-generate an ~8s dry mono 24kHz ref WAV via Kokoro if Kokoro model files exist
+      (c) None -> Chatterbox built-in default voice (never crash if Kokoro files are absent)
+    """
+    if ref_wav is not None:
+        if not ref_wav.is_file():
+            raise FileNotFoundError(f"Explicit --ref-wav not found: {ref_wav}")
+        return ref_wav
+
+    auto_ref = cache_dir / "_chatterbox_auto_ref.wav"
+    if auto_ref.is_file():
+        return auto_ref
+
+    model_files = _resolve_kokoro_model_files()
+    if model_files is None:
+        print(
+            "INFO: No --ref-wav provided and Kokoro model files absent; "
+            "using Chatterbox built-in default voice.",
+            file=sys.stderr,
+        )
+        return None
+
+    try:
+        ref_text = (
+            "Every single day, small pricing tricks quietly reshape what feels like a fair deal. "
+            "When you pause and look closely at the numbers, the hidden pattern becomes clear."
+        )
+        _synthesize_kokoro_scenes(
+            items=[{"text": ref_text, "speed": 0.98, "out_wav": str(auto_ref)}],
+            audio_specs=audio_specs,
+        )
+        if auto_ref.is_file():
+            return auto_ref
+    except Exception as exc:
+        print(
+            f"INFO: Auto-generating Kokoro ref WAV skipped ({exc}); "
+            "falling back to Chatterbox built-in default voice.",
+            file=sys.stderr,
+        )
+    return None
+
+
+def _run_chatterbox_worker(job_json_path: Path) -> int:
+    """
+    Isolated subprocess worker for Chatterbox 500M (processes 25-30 scenes then exits so host RAM
+    and CUDA VRAM are fully reclaimed). Strictly lazy-imports `torch` and `chatterbox.tts`.
+    """
+    job = json.loads(job_json_path.read_text(encoding="utf-8"))
+    items: List[Dict[str, Any]] = job.get("items", [])
+    if not items:
+        return 0
+
+    try:
+        np = importlib.import_module("numpy")
+        torch = importlib.import_module("torch")
+        cb_mod = importlib.import_module("chatterbox.tts")
+    except ImportError as exc:
+        raise RuntimeError(
+            "Chatterbox TTS worker requires 'torch' and 'chatterbox-tts' installed in this environment."
+        ) from exc
+
+    seed = int(job.get("seed", 42))
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = cb_mod.ChatterboxTTS.from_pretrained(device=device)
+    ref_wav_str: Optional[str] = job.get("ref_wav")
+    trim_cfg: Dict[str, Any] = job.get("clip_boundary_trim", {})
+
+    cond_cache: Dict[float, Any] = {}
+    for item in items:
+        exag = float(item["exaggeration"])
+        cfg_weight = 0.32 if exag >= 0.65 else 0.50
+        temperature = float(item.get("temperature", 0.60))
+        repetition_penalty = float(item.get("repetition_penalty", 1.2))
+
+        if ref_wav_str:
+            if exag not in cond_cache:
+                model.prepare_conditionals(ref_wav_str, exaggeration=exag)
+                cond_cache[exag] = getattr(model, "conds", None)
+            elif cond_cache[exag] is not None:
+                model.conds = cond_cache[exag]
+
+        wav_tensor = model.generate(
+            item["text"],
+            exaggeration=exag,
+            cfg_weight=cfg_weight,
+            temperature=temperature,
+            repetition_penalty=repetition_penalty,
+        )
+        samples = wav_tensor.detach().cpu().numpy().squeeze().astype(np.float32)
+        sr = int(getattr(model, "sr", 24000))
+        trimmed = trim_clip_boundaries_rms(
+            samples=samples,
+            sample_rate=sr,
+            rms_gate_dbfs=float(trim_cfg.get("rms_gate_dbfs", -45.0)),
+            frame_ms=float(trim_cfg.get("frame_ms", 10.0)),
+            hop_ms=float(trim_cfg.get("hop_ms", 2.0)),
+            lead_in_pad_ms=float(trim_cfg.get("lead_in_pad_ms", 15.0)),
+            tail_pad_ms=float(trim_cfg.get("tail_pad_ms", 70.0)),
+            fade_in_ms=float(trim_cfg.get("fade_in_ms", 10.0)),
+            fade_out_ms=float(trim_cfg.get("fade_out_ms", 20.0)),
+        )
+        _write_wav_float32(Path(item["out_wav"]), trimmed, sr)
+    return 0
+
+
+def synthesize_episode_tts(
+    plans: List[ScenePlan],
+    cache_dir: Path,
+    tts_engine: str = "kokoro",
+    ref_wav: Optional[Path] = None,
+    force_tts: bool = False,
+    audio_specs: Optional[dict] = None,
+) -> Dict[int, Path]:
+    """
+    Synthesize (or resume from `tts_cache/`) per-scene WAV files for all ScenePlans.
+    Chatterbox 500M executes uncached scenes in isolated 25-30 scene subprocess chunks.
+    """
+    specs = audio_specs if audio_specs is not None else load_audio_specs()
+    cache_dir.mkdir(parents=True, exist_ok=True)
+
+    resolved_wavs: Dict[int, Path] = {}
+    uncached: List[Dict[str, Any]] = []
+
+    cb_ref: Optional[Path] = None
+    if tts_engine == "chatterbox":
+        cb_ref = resolve_chatterbox_ref_wav(ref_wav=ref_wav, cache_dir=cache_dir, audio_specs=specs)
+
+    for plan in plans:
+        text = plan.narration_part.strip()
+        if tts_engine == "chatterbox":
+            prosody = _compute_chatterbox_prosody(plan, specs)
+            prosody["ref_wav"] = str(cb_ref.resolve()) if cb_ref is not None else "default"
+        else:
+            prosody = {
+                "voice_blend": specs.get("tts_engines", {})
+                .get("draft_fast", {})
+                .get("voice_blend_default", "0.75 * am_michael + 0.25 * am_fenrir"),
+                "speed": _compute_kokoro_speed(plan, specs),
+                "trim": False,
+            }
+        wav_path = tts_cache_path(
+            cache_dir=cache_dir,
+            scene_num=plan.scene_num,
+            engine=tts_engine,
+            text=text,
+            prosody=prosody,
+        )
+        resolved_wavs[plan.scene_num] = wav_path
+        if force_tts or not wav_path.is_file() or wav_path.stat().st_size == 0:
+            item: Dict[str, Any] = {
+                "scene_num": plan.scene_num,
+                "text": text,
+                "out_wav": str(wav_path),
+            }
+            item.update(prosody)
+            uncached.append(item)
+
+    if not uncached:
+        return resolved_wavs
+
+    if tts_engine == "kokoro":
+        _synthesize_kokoro_scenes(uncached, specs)
+    elif tts_engine == "chatterbox":
+        cb_cfg = specs.get("tts_engines", {}).get("final_expressive", {})
+        chunk_bounds = cb_cfg.get("subprocess_chunk_scenes", [25, 30])
+        chunk_size = max(1, int(chunk_bounds[0]))
+        seed = int(cb_cfg.get("fixed_seed_default", 42))
+        trim_cfg = specs.get("clip_boundary_trim", {})
+        for start in range(0, len(uncached), chunk_size):
+            chunk = uncached[start : start + chunk_size]
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                suffix=".json",
+                prefix="cb_chunk_",
+                dir=str(cache_dir),
+                delete=False,
+                encoding="utf-8",
+            ) as jf:
+                job_path = Path(jf.name)
+                json.dump(
+                    {
+                        "items": chunk,
+                        "ref_wav": str(cb_ref) if cb_ref is not None else None,
+                        "seed": seed,
+                        "clip_boundary_trim": trim_cfg,
+                    },
+                    jf,
+                )
+            try:
+                proc = subprocess.run(
+                    [sys.executable, str(Path(__file__).resolve()), "--_chatterbox-worker", str(job_path)],
+                    capture_output=True,
+                    text=True,
+                )
+                if proc.returncode != 0:
+                    raise RuntimeError(
+                        f"Chatterbox worker chunk failed (scenes {start + 1}-{start + len(chunk)}):\n"
+                        f"{proc.stderr.strip() or proc.stdout.strip()}"
+                    )
+            finally:
+                try:
+                    job_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+    else:
+        raise ValueError(f"Unsupported TTS engine: {tts_engine}")
+
+    return resolved_wavs
+
+
 def _trim_scene_voice_audio(
     src_audio: Path,
     out_wav: Path,
     gap_after_s: float,
     max_dead_air: float,
+    already_rms_trimmed: bool = False,
 ) -> float:
-    """Trim scene voice dead air > max_dead_air and append exact seam padding."""
-    af = (
-        f"aresample={DEFAULT_SAMPLE_RATE},"
-        "aformat=sample_fmts=fltp:channel_layouts=stereo,"
-        f"silenceremove=start_periods=1:start_threshold=-42dB:"
-        f"stop_periods=-1:stop_duration={max_dead_air:.3f}:stop_threshold=-42dB,"
-        f"apad=pad_dur={gap_after_s:.3f}"
-    )
+    """Trim scene voice dead air > max_dead_air (or preserve breath-safe RMS trim) and append exact seam padding."""
+    if already_rms_trimmed:
+        af = (
+            f"aresample={DEFAULT_SAMPLE_RATE},"
+            "aformat=sample_fmts=fltp:channel_layouts=stereo,"
+            f"apad=pad_dur={gap_after_s:.3f}"
+        )
+    else:
+        af = (
+            f"aresample={DEFAULT_SAMPLE_RATE},"
+            "aformat=sample_fmts=fltp:channel_layouts=stereo,"
+            f"silenceremove=start_periods=1:start_threshold=-42dB:"
+            f"stop_periods=-1:stop_duration={max_dead_air:.3f}:stop_threshold=-42dB,"
+            f"apad=pad_dur={gap_after_s:.3f}"
+        )
     cmd = [
         "ffmpeg",
         "-y",
@@ -1104,16 +1999,39 @@ def _resolve_scene_visual_asset(
     render_motion_html: bool,
 ) -> Tuple[Path, str]:
     """
-    Resolve visual asset & route cleanly:
-      - Static scenes (`visual_type != "motion"`): NEVER routed to Playwright; static image/video only.
-      - Motion scenes (`visual_type == "motion"`): prefer pre-rendered `.mp4`/`.mov` in `assets_dir`,
-        else `.html` in `episode_dir/motion/` (only when `render_motion_html=True`), else image fallback.
+    Resolve visual asset & route cleanly across legacy v1/v2 and v1 4-Tier Motion (`motion_tier`):
+      - `type_a`: transparent RGBA SVG overlay (`.html` or overlay `.png`) composited over static base PNG.
+      - `type_b`: sub-pixel OpenCV `float32` Ken Burns from static base PNG (0% wobble).
+      - `type_c` / `type_d`: Playwright HTML/SVG motion renderer (or pre-rendered `.mp4`/`.mov`).
+      - Static scenes (`visual_type != "motion"` and no `motion_tier`): NEVER routed to Playwright.
     """
-    if plan.visual_type == "motion":
+    tier = _normalize_motion_tier(plan.motion_tier)
+
+    if tier == "type_a":
+        if episode_dir is not None:
+            html_cand = episode_dir / "motion" / f"motion_{plan.scene_num:03d}.html"
+            if html_cand.is_file():
+                return html_cand, "type_a_overlay"
+        ov_png = _find_scene_asset(assets_dir, plan.scene_num, (".png",))
+        if ov_png is not None:
+            return ov_png, "type_a_overlay"
+        raise FileNotFoundError(
+            f"Missing Type A overlay HTML/PNG for scene {plan.scene_num} in {assets_dir}"
+        )
+
+    if tier == "type_b":
+        static_img = _find_scene_asset(assets_dir, plan.scene_num, (".png", ".jpg", ".jpeg", ".webp"))
+        if static_img is not None:
+            return static_img, "type_b_ken_burns"
+        raise FileNotFoundError(
+            f"Missing static base image for Type B Ken Burns scene {plan.scene_num} in {assets_dir}"
+        )
+
+    if tier in ("type_c", "type_d") or plan.visual_type == "motion":
         video_asset = _find_scene_asset(assets_dir, plan.scene_num, (".mp4", ".mov"))
         if video_asset is not None:
             return video_asset, "motion_video"
-        if render_motion_html and episode_dir is not None:
+        if (render_motion_html or tier in ("type_c", "type_d")) and episode_dir is not None:
             html_cand = episode_dir / "motion" / f"motion_{plan.scene_num:03d}.html"
             if html_cand.is_file():
                 return html_cand, "motion_html"
@@ -1137,7 +2055,7 @@ def _resolve_scene_visual_asset(
 def _assemble_episode_timeline(
     plans: List[ScenePlan],
     assets_dir: Path,
-    audio_dir: Path,
+    audio_dir: Optional[Path],
     work_dir: Path,
     max_dead_air: float,
     fps: int,
@@ -1150,6 +2068,7 @@ def _assemble_episode_timeline(
     endscreen_scale: float = 0.68,
     episode_dir: Optional[Path] = None,
     render_motion_html: bool = False,
+    scene_audio_map: Optional[Dict[int, Path]] = None,
 ) -> Tuple[Path, Path, List[Tuple[float, str]], List[float], bool, Optional[float]]:
     """
     Parallel multi-GPU / multi-core scene assembly with zero per-scene mux overhead:
@@ -1161,7 +2080,7 @@ def _assemble_episode_timeline(
       4. Lossless `-c copy` video concat + lossless PCM voice concat, enabling zero-re-encode
          `-c:v copy` video muxing inside `mix_and_master_video()`.
     """
-    resolved: List[Tuple[ScenePlan, Path, str, Path]] = []
+    resolved: List[Tuple[ScenePlan, Path, str, Path, bool]] = []
     for plan in plans:
         visual, visual_kind = _resolve_scene_visual_asset(
             plan=plan,
@@ -1169,18 +2088,33 @@ def _assemble_episode_timeline(
             episode_dir=episode_dir,
             render_motion_html=render_motion_html,
         )
-        audio = _find_scene_asset(audio_dir, plan.scene_num, (".wav", ".mp3", ".m4a", ".flac"))
-        if audio is None:
-            raise FileNotFoundError(f"Missing audio asset for scene {plan.scene_num} in {audio_dir}")
-        resolved.append((plan, visual, visual_kind, audio))
+        from_tts_cache = False
+        audio: Optional[Path] = None
+        if scene_audio_map and plan.scene_num in scene_audio_map:
+            audio = scene_audio_map[plan.scene_num]
+            from_tts_cache = True
+        elif audio_dir is not None:
+            audio = _find_scene_asset(audio_dir, plan.scene_num, (".wav", ".mp3", ".m4a", ".flac"))
+        if audio is None or not audio.is_file():
+            raise FileNotFoundError(
+                f"Missing audio asset for scene {plan.scene_num} "
+                f"(audio_dir={audio_dir}, tts_cache={bool(scene_audio_map)})"
+            )
+        resolved.append((plan, visual, visual_kind, audio, from_tts_cache))
 
     worker_count = max(1, profile.max_workers if profile is not None else 1)
 
     # Stage 1: Parallel audio dead-air trim -> exact per-scene durations
-    def _trim_job(item: Tuple[ScenePlan, Path, str, Path]) -> Tuple[Path, float]:
-        plan, _vis, _kind, audio = item
+    def _trim_job(item: Tuple[ScenePlan, Path, str, Path, bool]) -> Tuple[Path, float]:
+        plan, _vis, _kind, audio, from_tts_cache = item
         trimmed_wav = work_dir / f"a_{plan.scene_num:03d}.wav"
-        actual_dur = _trim_scene_voice_audio(audio, trimmed_wav, plan.gap_after_s, max_dead_air)
+        actual_dur = _trim_scene_voice_audio(
+            audio,
+            trimmed_wav,
+            plan.gap_after_s,
+            max_dead_air,
+            already_rms_trimmed=from_tts_cache,
+        )
         return trimmed_wav, actual_dur
 
     if worker_count > 1 and len(resolved) > 1:
@@ -1194,7 +2128,7 @@ def _assemble_episode_timeline(
     sfx_events: List[Tuple[float, str]] = []
     twist_drops: List[float] = []
     timeline_s = 0.0
-    for idx, ((plan, visual, visual_kind, _audio), (trimmed_wav, actual_dur)) in enumerate(
+    for idx, ((plan, visual, visual_kind, _audio, _cached), (trimmed_wav, actual_dur)) in enumerate(
         zip(resolved, audio_results)
     ):
         scene_timings.append((idx, plan, visual, visual_kind, trimmed_wav, timeline_s, actual_dur))
@@ -1245,6 +2179,32 @@ def _assemble_episode_timeline(
                 fps=fps,
                 encoder_args=worker_enc_args,
                 enable_ken_burns=enable_ken_burns,
+                endscreen_local_start=es_local_start,
+                endscreen_scale=endscreen_scale,
+            )
+        elif visual_kind == "type_a_overlay":
+            base_img = _find_scene_asset(assets_dir, plan.scene_num, (".png", ".jpg", ".jpeg", ".webp"))
+            if base_img is not None and base_img.resolve() == visual.resolve():
+                base_img = None
+            _render_type_a_overlay_clip(
+                html_or_png_path=visual,
+                base_image=base_img,
+                out_clip=v_clip,
+                work_dir=work_dir,
+                scene_num=plan.scene_num,
+                duration_s=actual_dur,
+                fps=fps,
+                encoder_args=worker_enc_args,
+                endscreen_local_start=es_local_start,
+                endscreen_scale=endscreen_scale,
+            )
+        elif visual_kind == "type_b_ken_burns":
+            _render_type_b_ken_burns_clip(
+                image_path=visual,
+                out_clip=v_clip,
+                duration_s=actual_dur,
+                fps=fps,
+                encoder_args=worker_enc_args,
                 endscreen_local_start=es_local_start,
                 endscreen_scale=endscreen_scale,
             )
@@ -1369,6 +2329,182 @@ def _parse_manual_drops(raw: str) -> List[float]:
     return [float(x.strip()) for x in raw.split(",") if x.strip()]
 
 
+def _parse_loudnorm_stats(stderr_text: str) -> Optional[Dict[str, str]]:
+    """Parse Pass 1 FFmpeg `loudnorm=print_format=json` JSON block from stderr."""
+    if not stderr_text:
+        return None
+    matches = re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", stderr_text, flags=re.DOTALL)
+    if not matches:
+        return None
+    try:
+        data = json.loads(matches[-1])
+    except json.JSONDecodeError:
+        return None
+    required = ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")
+    if not all(k in data for k in required):
+        return None
+    return {k: str(data[k]) for k in required}
+
+
+def build_mastering_audio_filtergraph(
+    voice_stream_ref: str,
+    total_dur: float,
+    has_bgm: bool = True,
+    bgm_stream_ref: str = "[1:a]",
+    bgm_start_s: float = 20.0,
+    bgm_db: Optional[float] = None,
+    twist_drops: Optional[List[float]] = None,
+    twist_drop_sec: float = 0.30,
+    sfx_by_file: Optional[Dict[str, List[float]]] = None,
+    sfx_input_map: Optional[Dict[str, int]] = None,
+    audio_specs: Optional[dict] = None,
+    loudnorm_pass: int = 1,
+    measured_stats: Optional[Dict[str, str]] = None,
+    loudnorm_i: Optional[float] = None,
+    loudnorm_tp: Optional[float] = None,
+    loudnorm_lra: Optional[float] = None,
+) -> Tuple[List[str], str]:
+    """
+    Build the v3 48 kHz stereo FFmpeg broadcast mastering audio filtergraph for BOTH:
+      - With BGM (`has_bgm=True`): voice chain + BGM `-20dB` with `sidechaincompress` ->
+        `amix=normalize=0` -> `alimiter=limit=0.84` -> Pass 1/Pass 2 `loudnorm`.
+      - Voice-Only (`has_bgm=False` / `--no-bgm`): voice chain -> `alimiter=limit=0.84` ->
+        Pass 1/Pass 2 `loudnorm` without any `[1:a]` BGM branch.
+    """
+    specs = audio_specs if audio_specs is not None else load_audio_specs()
+    m_cfg = specs.get("ffmpeg_mastering", {})
+
+    sr = int(m_cfg.get("sample_rate_hz", DEFAULT_SAMPLE_RATE))
+    voice_chain = str(
+        m_cfg.get(
+            "voice_chain",
+            "highpass=f=80,"
+            "equalizer=f=180:t=q:w=1.2:g=2.0,"
+            "equalizer=f=3200:t=q:w=1.5:g=1.5,"
+            "deesser=i=0.35:m=0.5:f=0.5:s=o,"
+            "acompressor=threshold=0.1:ratio=2.5:attack=15:release=180:knee=4:makeup=1.25",
+        )
+    )
+    limiter = float(m_cfg.get("pre_limiter_linear", 0.84))
+    bgm_sidechain = str(
+        m_cfg.get(
+            "bgm_sidechain",
+            "sidechaincompress=threshold=0.03:ratio=4:attack=15:release=750:knee=4:level_sc=1",
+        )
+    )
+    amix_norm = int(m_cfg.get("amix_normalize", 0))
+    target_i = float(loudnorm_i if loudnorm_i is not None else m_cfg.get("target_lufs", -14.0))
+    target_tp = float(loudnorm_tp if loudnorm_tp is not None else m_cfg.get("target_tp_dbtp", -1.5))
+    target_lra = float(loudnorm_lra if loudnorm_lra is not None else m_cfg.get("target_lra", 11.0))
+    eff_bgm_db = float(bgm_db if bgm_db is not None else m_cfg.get("bgm_volume_db", -20.0))
+
+    fg: List[str] = []
+    sfx_map = sfx_by_file or {}
+    sfx_in = sfx_input_map or {}
+    drops_list = [t for t in (twist_drops or []) if bgm_start_s <= t <= total_dur]
+
+    voice_base = (
+        f"{voice_stream_ref}atrim=0:{total_dur:.3f},asetpts=PTS-STARTPTS,"
+        f"aresample={sr},aformat=sample_fmts=fltp:channel_layouts=stereo,{voice_chain}"
+    )
+
+    if has_bgm:
+        fg.append(f"{voice_base},asplit=2[v_mix][v_sc]")
+        bgm_filters = [
+            f"atrim=0:{total_dur:.3f}",
+            "asetpts=PTS-STARTPTS",
+            f"aresample={sr}",
+            "aformat=sample_fmts=fltp:channel_layouts=stereo",
+        ]
+        if bgm_start_s > 0.0:
+            bgm_filters.append(f"volume=0:enable='lt(t,{bgm_start_s:.3f})'")
+            if bgm_start_s < total_dur - 0.6:
+                bgm_filters.append(f"afade=t=in:st={bgm_start_s:.3f}:d=0.5")
+        for drop_t in drops_list:
+            d0 = max(bgm_start_s, drop_t - twist_drop_sec)
+            d1 = min(total_dur, drop_t)
+            if d1 > d0 + 0.02:
+                bgm_filters.append(f"volume=0:enable='between(t,{d0:.3f},{d1:.3f})'")
+        if total_dur > 2.0:
+            bgm_filters.append(f"afade=t=out:st={max(0.0, total_dur - 1.0):.3f}:d=0.9")
+        bgm_filters.append(f"volume={eff_bgm_db:.1f}dB")
+
+        fg.append(f"{bgm_stream_ref}" + ",".join(bgm_filters) + "[bgm_pre]")
+        fg.append(f"[bgm_pre][v_sc]{bgm_sidechain}[bgm_ducked]")
+        mix_inputs = ["[v_mix]", "[bgm_ducked]"]
+    else:
+        fg.append(f"{voice_base}[v_mix]")
+        mix_inputs = ["[v_mix]"]
+
+    # Optional opt-in SFX bus (0 SFX by default)
+    sfx_instance_labels: List[str] = []
+    inst_idx = 0
+    for fname in sorted(sfx_map.keys()):
+        times = sfx_map[fname]
+        in_idx = sfx_in[fname]
+        gain_db = SFX_GAIN_DB.get(fname, -10.0)
+        if len(times) == 1:
+            split_labels = [f"[sfx_src_{inst_idx}]"]
+            fg.append(
+                f"[{in_idx}:a]aresample={sr},"
+                f"aformat=sample_fmts=fltp:channel_layouts=stereo{split_labels[0]}"
+            )
+            ms = max(0, int(round(times[0] * 1000.0)))
+            out_lbl = f"[sfx_ev_{inst_idx}]"
+            fg.append(f"{split_labels[0]}adelay={ms}|{ms},volume={gain_db:.1f}dB{out_lbl}")
+            sfx_instance_labels.append(out_lbl)
+            inst_idx += 1
+        else:
+            split_labels = [f"[sfx_src_{inst_idx}_{k}]" for k in range(len(times))]
+            fg.append(
+                f"[{in_idx}:a]aresample={sr},"
+                f"aformat=sample_fmts=fltp:channel_layouts=stereo,"
+                f"asplit={len(times)}" + "".join(split_labels)
+            )
+            for k, t_s in enumerate(times):
+                ms = max(0, int(round(t_s * 1000.0)))
+                out_lbl = f"[sfx_ev_{inst_idx}_{k}]"
+                fg.append(f"{split_labels[k]}adelay={ms}|{ms},volume={gain_db:.1f}dB{out_lbl}")
+                sfx_instance_labels.append(out_lbl)
+            inst_idx += 1
+
+    if len(sfx_instance_labels) == 1:
+        mix_inputs.append(sfx_instance_labels[0])
+    elif len(sfx_instance_labels) > 1:
+        fg.append(
+            "".join(sfx_instance_labels)
+            + f"amix=inputs={len(sfx_instance_labels)}:duration=longest:dropout_transition=0:normalize={amix_norm}[sfx_bus]"
+        )
+        mix_inputs.append("[sfx_bus]")
+
+    if len(mix_inputs) > 1:
+        fg.append(
+            "".join(mix_inputs)
+            + f"amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=0:normalize={amix_norm},"
+            f"alimiter=limit={limiter:.2f}[a_pre_norm]"
+        )
+    else:
+        fg.append(f"{mix_inputs[0]}alimiter=limit={limiter:.2f}[a_pre_norm]")
+
+    if loudnorm_pass == 1:
+        fg.append(
+            f"[a_pre_norm]loudnorm=I={target_i:.1f}:TP={target_tp:.1f}:LRA={target_lra:.1f}:print_format=json[a_final]"
+        )
+    elif measured_stats:
+        fg.append(
+            f"[a_pre_norm]loudnorm=I={target_i:.1f}:TP={target_tp:.1f}:LRA={target_lra:.1f}:"
+            f"measured_I={measured_stats['input_i']}:measured_TP={measured_stats['input_tp']}:"
+            f"measured_LRA={measured_stats['input_lra']}:measured_thresh={measured_stats['input_thresh']}:"
+            f"offset={measured_stats['target_offset']}:linear=true:print_format=summary[a_final]"
+        )
+    else:
+        fg.append(
+            f"[a_pre_norm]loudnorm=I={target_i:.1f}:TP={target_tp:.1f}:LRA={target_lra:.1f}[a_final]"
+        )
+
+    return fg, "[a_final]"
+
+
 def mix_and_master_video(
     video_in: Path,
     out_mp4: Path,
@@ -1378,11 +2514,11 @@ def mix_and_master_video(
     sfx_events: Optional[List[Tuple[float, str]]] = None,
     twist_drops: Optional[List[float]] = None,
     bgm_start_s: float = 20.0,
-    bgm_db: float = -26.0,
+    bgm_db: Optional[float] = None,
     twist_drop_sec: float = 0.30,
-    loudnorm_i: float = -15.0,
-    loudnorm_tp: float = -1.5,
-    loudnorm_lra: float = 11.0,
+    loudnorm_i: Optional[float] = None,
+    loudnorm_tp: Optional[float] = None,
+    loudnorm_lra: Optional[float] = None,
     apply_pacing_guard: bool = False,
     anti_freeze_sec: float = 3.8,
     hook_window_sec: float = 20.0,
@@ -1395,23 +2531,35 @@ def mix_and_master_video(
     video_already_harmonized: bool = False,
     endscreen_already_applied: bool = False,
     endscreen_start_s_override: Optional[float] = None,
+    enable_bgm: bool = True,
+    audio_specs: Optional[dict] = None,
 ) -> dict:
     """
-    Single-pass FFmpeg video+audio mastering graph:
+    2-Pass `-14 LUFS` FFmpeg broadcast video+audio mastering graph (0 SFX default, BGM-optional):
       - Safe Stream Copy Guard: uses lossless `-c:v copy` (audio-only mastering) ONLY when
         `video_already_harmonized=True`, `apply_pacing_guard=False`, and no global video filter
-        (including final-15s End-Screen safe-frame) would be dropped. Otherwise executes the
-        full video filtergraph so zero visual features ever regress.
-      - Keeps 0:00..bgm_start_s voice-first (zero BGM muddying hook)
-      - Layers ducked bgm_bed.wav (-24 dB to -28 dB + sidechaincompress) + 0.3s twist drops
-      - Transition SFX are completely OFF by default (0 SFX mixed unless enable_sfx=True)
-      - Masters stereo bus with loudnorm (I=-15:TP=-1.5:LRA=11)
+        (including final-15s End-Screen safe-frame) would be dropped.
+      - Supports BOTH with-BGM (`enable_bgm=True`, `-20dB` + sidechaincompress) and Voice-Only
+        (`enable_bgm=False` / `--no-bgm`, no `[1:a]` input).
+      - Pass 1 measures loudness (`loudnorm:print_format=json`), Pass 2 applies linear broadcast
+        loudnorm (`linear=true`, `-ar 48000 -c:a aac -b:a 192k`) and warns on Dynamic fallback.
     """
-    ensure_sfx_pack(sfx_dir)
+    specs = audio_specs if audio_specs is not None else load_audio_specs()
+    m_cfg = specs.get("ffmpeg_mastering", {})
+
+    eff_loudnorm_i = float(loudnorm_i if loudnorm_i is not None else m_cfg.get("target_lufs", -14.0))
+    eff_loudnorm_tp = float(loudnorm_tp if loudnorm_tp is not None else m_cfg.get("target_tp_dbtp", -1.5))
+    eff_loudnorm_lra = float(loudnorm_lra if loudnorm_lra is not None else m_cfg.get("target_lra", 11.0))
+    raw_bgm_db = float(bgm_db if bgm_db is not None else m_cfg.get("bgm_volume_db", -20.0))
+    bgm_db_clamped = max(-28.0, min(-14.0, raw_bgm_db))
+    sample_rate_hz = int(m_cfg.get("sample_rate_hz", DEFAULT_SAMPLE_RATE))
+    output_codec = str(m_cfg.get("output_codec", "aac"))
+    output_bitrate = str(m_cfg.get("output_bitrate", "192k"))
+
+    if enable_bgm or enable_sfx:
+        ensure_sfx_pack(sfx_dir)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
 
-    # Clamp BGM volume strictly within [-28.0, -24.0] dB
-    bgm_db_clamped = max(-28.0, min(-24.0, bgm_db))
     total_dur = probe_duration(video_in)
     if voice_audio is not None:
         voice_dur = probe_duration(voice_audio)
@@ -1425,39 +2573,80 @@ def mix_and_master_video(
         ]
     else:
         sfx_list = []
-    drops_list = [t for t in (twist_drops or []) if bgm_start_s <= t <= total_dur]
+    drops_list = [t for t in (twist_drops or []) if bgm_start_s <= t <= total_dur] if enable_bgm else []
 
-    # Build FFmpeg inputs list:
+    # Build shared FFmpeg audio+video input arguments:
     #   0: video_in
-    #   1: bgm_bed.wav (looped)
-    #   2 (optional): voice_audio (if separate from video_in)
+    #   (optional 1): bgm_bed.wav (looped) when enable_bgm=True
+    #   (optional next): voice_audio (if separate from video_in)
     #   unique SFX wavs thereafter
-    cmd: List[str] = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
-    cmd += ["-i", str(video_in)]
-    cmd += ["-stream_loop", "-1", "-i", str(sfx_dir / "bgm_bed.wav")]
+    input_args: List[str] = ["-i", str(video_in)]
+    next_input_idx = 1
+    bgm_stream_ref = "[1:a]"
+    if enable_bgm:
+        input_args += ["-stream_loop", "-1", "-i", str(sfx_dir / "bgm_bed.wav")]
+        bgm_stream_ref = f"[{next_input_idx}:a]"
+        next_input_idx += 1
 
-    next_input_idx = 2
     if voice_audio is not None:
-        cmd += ["-i", str(voice_audio)]
+        input_args += ["-i", str(voice_audio)]
         voice_stream_ref = f"[{next_input_idx}:a]"
         next_input_idx += 1
     else:
         voice_stream_ref = "[0:a]"
 
-    # Deduplicate SFX files so FFmpeg stays well under OS file descriptor limits
     sfx_by_file: Dict[str, List[float]] = {}
     for t_s, fname in sfx_list:
         sfx_by_file.setdefault(fname, []).append(t_s)
 
     sfx_input_map: Dict[str, int] = {}
     for fname in sorted(sfx_by_file.keys()):
-        cmd += ["-i", str(sfx_dir / fname)]
+        input_args += ["-i", str(sfx_dir / fname)]
         sfx_input_map[fname] = next_input_idx
         next_input_idx += 1
 
-    fg: List[str] = []
+    # ---- PASS 1: Loudness measurement (`loudnorm:print_format=json`) ----
+    audio_fg_p1, audio_out_label = build_mastering_audio_filtergraph(
+        voice_stream_ref=voice_stream_ref,
+        total_dur=total_dur,
+        has_bgm=enable_bgm,
+        bgm_stream_ref=bgm_stream_ref,
+        bgm_start_s=bgm_start_s,
+        bgm_db=bgm_db_clamped,
+        twist_drops=drops_list,
+        twist_drop_sec=twist_drop_sec,
+        sfx_by_file=sfx_by_file,
+        sfx_input_map=sfx_input_map,
+        audio_specs=specs,
+        loudnorm_pass=1,
+        loudnorm_i=eff_loudnorm_i,
+        loudnorm_tp=eff_loudnorm_tp,
+        loudnorm_lra=eff_loudnorm_lra,
+    )
+    pass1_cmd = [
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "info",
+        *input_args,
+        "-filter_complex",
+        ";".join(audio_fg_p1),
+        "-map",
+        audio_out_label,
+        "-t",
+        f"{total_dur:.3f}",
+        "-f",
+        "null",
+        "-",
+    ]
+    p1_proc = subprocess.run(pass1_cmd, capture_output=True, text=True)
+    if p1_proc.returncode != 0:
+        raise RuntimeError(f"FFmpeg loudnorm Pass 1 failed:\n{p1_proc.stderr.strip()}")
+    measured_stats = _parse_loudnorm_stats(p1_proc.stderr)
 
     # ---- VIDEO FILTERGRAPH vs SAFE LOSSLESS STREAM COPY ----
+    fg: List[str] = []
     needs_endscreen_filter = bool(
         endscreen_safe and (not endscreen_already_applied) and total_dur > endscreen_sec + 0.5
     )
@@ -1516,96 +2705,35 @@ def mix_and_master_video(
             )
             current_v = "[v_final]"
 
-    # ---- AUDIO FILTERGRAPH ----
-    # Normalize voice track & split for direct mix + BGM sidechain ducking trigger
-    fg.append(
-        f"{voice_stream_ref}atrim=0:{total_dur:.3f},asetpts=PTS-STARTPTS,"
-        f"aresample={DEFAULT_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,"
-        "highpass=f=75,asplit=2[v_mix][v_sc]"
+    # ---- PASS 2: Linear Loudnorm + Video/Audio Mux ----
+    audio_fg_p2, audio_out_label = build_mastering_audio_filtergraph(
+        voice_stream_ref=voice_stream_ref,
+        total_dur=total_dur,
+        has_bgm=enable_bgm,
+        bgm_stream_ref=bgm_stream_ref,
+        bgm_start_s=bgm_start_s,
+        bgm_db=bgm_db_clamped,
+        twist_drops=drops_list,
+        twist_drop_sec=twist_drop_sec,
+        sfx_by_file=sfx_by_file,
+        sfx_input_map=sfx_input_map,
+        audio_specs=specs,
+        loudnorm_pass=2,
+        measured_stats=measured_stats,
+        loudnorm_i=eff_loudnorm_i,
+        loudnorm_tp=eff_loudnorm_tp,
+        loudnorm_lra=eff_loudnorm_lra,
     )
+    fg.extend(audio_fg_p2)
 
-    # BGM bed: voice-first mute before bgm_start_s + 0.3s twist silence drops + ducking
-    bgm_filters = [
-        f"atrim=0:{total_dur:.3f}",
-        "asetpts=PTS-STARTPTS",
-        f"aresample={DEFAULT_SAMPLE_RATE}",
-        "aformat=sample_fmts=fltp:channel_layouts=stereo",
-    ]
-    if bgm_start_s > 0.0:
-        bgm_filters.append(f"volume=0:enable='lt(t,{bgm_start_s:.3f})'")
-        if bgm_start_s < total_dur - 0.6:
-            bgm_filters.append(f"afade=t=in:st={bgm_start_s:.3f}:d=0.5")
-    for drop_t in drops_list:
-        d0 = max(bgm_start_s, drop_t - twist_drop_sec)
-        d1 = min(total_dur, drop_t)
-        if d1 > d0 + 0.02:
-            bgm_filters.append(f"volume=0:enable='between(t,{d0:.3f},{d1:.3f})'")
-    if total_dur > 2.0:
-        bgm_filters.append(f"afade=t=out:st={max(0.0, total_dur - 1.0):.3f}:d=0.9")
-    bgm_filters.append(f"volume={bgm_db_clamped:.1f}dB")
-
-    fg.append("[1:a]" + ",".join(bgm_filters) + "[bgm_pre]")
-    # Sidechain compress BGM gently under voice so speech always cuts through cleanly
-    fg.append(
-        "[bgm_pre][v_sc]sidechaincompress=threshold=0.03:ratio=4:attack=25:release=220[bgm_ducked]"
-    )
-
-    mix_inputs = ["[v_mix]", "[bgm_ducked]"]
-
-    # Synced SFX bus via deduplicated asplit + adelay
-    sfx_instance_labels: List[str] = []
-    inst_idx = 0
-    for fname in sorted(sfx_by_file.keys()):
-        times = sfx_by_file[fname]
-        in_idx = sfx_input_map[fname]
-        gain_db = SFX_GAIN_DB.get(fname, -10.0)
-        if len(times) == 1:
-            split_labels = [f"[sfx_src_{inst_idx}]"]
-            fg.append(
-                f"[{in_idx}:a]aresample={DEFAULT_SAMPLE_RATE},"
-                f"aformat=sample_fmts=fltp:channel_layouts=stereo{split_labels[0]}"
-            )
-            ms = max(0, int(round(times[0] * 1000.0)))
-            out_lbl = f"[sfx_ev_{inst_idx}]"
-            fg.append(f"{split_labels[0]}adelay={ms}|{ms},volume={gain_db:.1f}dB{out_lbl}")
-            sfx_instance_labels.append(out_lbl)
-            inst_idx += 1
-        else:
-            split_labels = [f"[sfx_src_{inst_idx}_{k}]" for k in range(len(times))]
-            fg.append(
-                f"[{in_idx}:a]aresample={DEFAULT_SAMPLE_RATE},"
-                f"aformat=sample_fmts=fltp:channel_layouts=stereo,"
-                f"asplit={len(times)}" + "".join(split_labels)
-            )
-            for k, t_s in enumerate(times):
-                ms = max(0, int(round(t_s * 1000.0)))
-                out_lbl = f"[sfx_ev_{inst_idx}_{k}]"
-                fg.append(f"{split_labels[k]}adelay={ms}|{ms},volume={gain_db:.1f}dB{out_lbl}")
-                sfx_instance_labels.append(out_lbl)
-            inst_idx += 1
-
-    if len(sfx_instance_labels) == 1:
-        mix_inputs.append(sfx_instance_labels[0])
-    elif len(sfx_instance_labels) > 1:
-        fg.append(
-            "".join(sfx_instance_labels)
-            + f"amix=inputs={len(sfx_instance_labels)}:duration=longest:dropout_transition=0:normalize=0[sfx_bus]"
-        )
-        mix_inputs.append("[sfx_bus]")
-
-    fg.append(
-        "".join(mix_inputs)
-        + f"amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=0:normalize=0,"
-        f"loudnorm=I={loudnorm_i:.1f}:TP={loudnorm_tp:.1f}:LRA={loudnorm_lra:.1f}[a_final]"
-    )
-
+    cmd: List[str] = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "info", *input_args]
     cmd += [
         "-filter_complex",
         ";".join(fg),
         "-map",
         current_v,
         "-map",
-        "[a_final]",
+        audio_out_label,
         "-t",
         f"{total_dur:.3f}",
     ]
@@ -1616,11 +2744,11 @@ def mix_and_master_video(
 
     cmd += [
         "-c:a",
-        "aac",
+        output_codec,
         "-b:a",
-        "192k",
+        output_bitrate,
         "-ar",
-        str(DEFAULT_SAMPLE_RATE),
+        str(sample_rate_hz),
         "-ac",
         "2",
         "-movflags",
@@ -1632,18 +2760,28 @@ def mix_and_master_video(
     if proc.returncode != 0:
         raise RuntimeError(f"FFmpeg master render failed:\n{proc.stderr.strip()}")
 
+    loudnorm_mode = "linear" if measured_stats else "single_pass_fallback"
+    if re.search(r"Normalization Type:\s*Dynamic", proc.stderr or "", flags=re.IGNORECASE):
+        loudnorm_mode = "dynamic"
+        print(
+            "WARNING: FFmpeg loudnorm Pass 2 fell back from Linear to Dynamic normalization.",
+            file=sys.stderr,
+        )
+
     return {
         "out": str(out_mp4),
         "duration_s": round(probe_duration(out_mp4), 3),
-        "bgm_start_s": bgm_start_s,
-        "bgm_db": bgm_db_clamped,
+        "bgm_enabled": enable_bgm,
+        "bgm_start_s": bgm_start_s if enable_bgm else None,
+        "bgm_db": bgm_db_clamped if enable_bgm else None,
         "sfx_events_mixed": len(sfx_list),
         "twist_drops_applied": len(drops_list),
         "pacing_guard_applied": apply_pacing_guard,
         "endscreen_safe_applied": endscreen_applied,
         "endscreen_start_s": endscreen_start_s,
         "video_stream_copied": can_stream_copy_video,
-        "loudnorm": f"I={loudnorm_i}:TP={loudnorm_tp}:LRA={loudnorm_lra}",
+        "loudnorm": f"I={eff_loudnorm_i}:TP={eff_loudnorm_tp}:LRA={eff_loudnorm_lra}",
+        "loudnorm_mode": loudnorm_mode,
     }
 
 
@@ -1750,8 +2888,37 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--bgm-db",
         type=float,
-        default=-26.0,
-        help="Base BGM bed level under voice in dB, clamped to [-28.0, -24.0] (default: -26.0).",
+        default=None,
+        help="Base BGM bed level under voice in dB, clamped to [-28.0, -14.0] (default: from config/audio_specs.json, -20.0).",
+    )
+    parser.add_argument(
+        "--no-bgm",
+        action="store_true",
+        help="Disable background music bed and master voice-only (no [1:a] BGM branch).",
+    )
+    parser.add_argument(
+        "--tts",
+        choices=("kokoro", "chatterbox"),
+        default="kokoro",
+        help="TTS engine for per-scene voice synthesis when --audio-dir is omitted or --force-tts is set (default: kokoro).",
+    )
+    parser.add_argument(
+        "--ref-wav",
+        type=Path,
+        default=None,
+        help="Optional 6-10s clean dry mono 24kHz reference WAV for Chatterbox 500M voice cloning.",
+    )
+    parser.add_argument(
+        "--force-tts",
+        action="store_true",
+        help="Bypass tts_cache/ and regenerate all per-scene TTS WAV files.",
+    )
+    parser.add_argument(
+        "--_chatterbox-worker",
+        dest="_chatterbox_worker",
+        type=Path,
+        default=None,
+        help=argparse.SUPPRESS,
     )
     parser.add_argument(
         "--twist-drop-sec",
@@ -1841,6 +3008,12 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
     try:
+        if args._chatterbox_worker is not None:
+            return _run_chatterbox_worker(args._chatterbox_worker)
+
+        audio_specs = load_audio_specs()
+        _motion_specs = load_motion_specs()
+
         locked_enforced = enforce_locked_preferences(
             episode_dir=args.episode,
             master_video=args.master_video,
@@ -1876,15 +3049,27 @@ def main(argv: Optional[List[str]] = None) -> int:
             if not plans:
                 raise ValueError("--dry-run requires --episode pointing to an episode directory with 04_scenes.csv")
             est_total = round(sum(p.duration_s + p.gap_after_s for p in plans), 2)
-            effective_schema = "v2" if any(p.schema_version == "v2" for p in plans) else "v1"
+            if any(p.schema_version == "v3" for p in plans):
+                effective_schema = "v3"
+            elif any(p.schema_version == "v2" for p in plans):
+                effective_schema = "v2"
+            else:
+                effective_schema = "v1"
+            tier_counts: Dict[str, int] = {}
+            for p in plans:
+                if p.motion_tier:
+                    tier_counts[p.motion_tier] = tier_counts.get(p.motion_tier, 0) + 1
             report = {
                 "mode": "dry_run",
                 "episode": str(args.episode),
                 "schema_version": effective_schema,
+                "tts_engine": args.tts,
+                "bgm_enabled": not args.no_bgm,
                 "locked_preferences_enforced": locked_enforced,
                 "encoder_detected": encoder_name,
                 "hardware_profile": asdict(profile),
                 "scene_count": len(plans),
+                "motion_tiers": tier_counts,
                 "estimated_duration_s": est_total,
                 "ken_burns_enabled": bool(args.enable_ken_burns),
                 "static_scenes_split_by_antifreeze": sum(1 for p in plans if p.anti_freeze_beats > 1),
@@ -1903,7 +3088,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 lock_state = "on" if locked_enforced else "legacy"
                 print(
                     f"DRY-RUN OK | episode={args.episode} | schema={effective_schema} | "
-                    f"locked_prefs={lock_state} | "
+                    f"tts={args.tts} | locked_prefs={lock_state} | "
                     f"encoder={encoder_name} (gpus={profile.gpu_count}, workers={profile.max_workers}, "
                     f"work_dir={profile.work_dir_root}) | scenes={len(plans)} | est={est_total}s | "
                     f"ken_burns={kb_state} | anti_freeze_splits={report['static_scenes_split_by_antifreeze']} | "
@@ -1960,9 +3145,26 @@ def main(argv: Optional[List[str]] = None) -> int:
                 apply_pacing = bool(args.enable_pacing_guard and not args.no_pacing_guard)
             else:
                 if not plans:
-                    raise ValueError("Provide either --master-video or (--episode + --assets-dir + --audio-dir).")
-                if args.assets_dir is None or args.audio_dir is None:
-                    raise ValueError("Full episode assembly requires --assets-dir and --audio-dir.")
+                    raise ValueError("Provide either --master-video or (--episode + --assets-dir).")
+                if args.assets_dir is None:
+                    raise ValueError("Full episode assembly requires --assets-dir.")
+
+                scene_audio_map: Optional[Dict[int, Path]] = None
+                if args.audio_dir is None or args.force_tts:
+                    tts_cache_dir = (
+                        args.episode / "build" / "tts_cache"
+                        if args.episode is not None
+                        else work_root / "tts_cache"
+                    )
+                    scene_audio_map = synthesize_episode_tts(
+                        plans=plans,
+                        cache_dir=tts_cache_dir,
+                        tts_engine=args.tts,
+                        ref_wav=args.ref_wav,
+                        force_tts=args.force_tts,
+                        audio_specs=audio_specs,
+                    )
+
                 (
                     src_video,
                     assembled_voice,
@@ -1986,6 +3188,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     endscreen_scale=args.endscreen_scale,
                     episode_dir=args.episode,
                     render_motion_html=args.render_motion_html,
+                    scene_audio_map=scene_audio_map,
                 )
                 voice_track = assembled_voice
                 video_already_harmonized = True
@@ -2013,6 +3216,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 video_already_harmonized=video_already_harmonized,
                 endscreen_already_applied=endscreen_already_applied,
                 endscreen_start_s_override=endscreen_start_override,
+                enable_bgm=not args.no_bgm,
+                audio_specs=audio_specs,
             )
             result["encoder"] = encoder_name
             result["gpu_count"] = profile.gpu_count
@@ -2022,16 +3227,20 @@ def main(argv: Optional[List[str]] = None) -> int:
             result["dead_air_gaps_trimmed"] = dead_air_cuts
             result["ken_burns_enabled"] = bool(args.enable_ken_burns)
             result["sfx_enabled"] = bool(args.enable_sfx)
+            result["tts_engine"] = args.tts
 
         if args.json:
             print(json.dumps(result, indent=2))
         else:
+            bgm_label = (
+                f"{result['bgm_db']}dB@{result['bgm_start_s']}s" if result.get("bgm_enabled") else "off"
+            )
             print(
                 f"OK: Rendered {result['out']} ({result['duration_s']}s, encoder={result['encoder']}, "
-                f"gpus={result['gpu_count']}, workers={result['workers']}, "
+                f"gpus={result['gpu_count']}, workers={result['workers']}, tts={result['tts_engine']}, "
                 f"video_copy={result['video_stream_copied']}, ken_burns={result['ken_burns_enabled']}, "
-                f"bgm={result['bgm_db']}dB@{result['bgm_start_s']}s, sfx={result['sfx_events_mixed']}, "
-                f"endscreen_safe={result['endscreen_safe_applied']}, loudnorm={result['loudnorm']})"
+                f"bgm={bgm_label}, sfx={result['sfx_events_mixed']}, "
+                f"endscreen_safe={result['endscreen_safe_applied']}, loudnorm={result['loudnorm']}[{result.get('loudnorm_mode')}])"
             )
         return 0
     except Exception as exc:
