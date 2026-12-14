@@ -1,49 +1,49 @@
 ---
 trigger: model_decision
-description: Continuity auditor and Pre-Render QA gate (Step 7, post-visuals). Patches validate_build.py errors and runs mute autoplay, script-to-screen sync, and AI artifact checks.
+description: Continuity auditor and Pre-Render QA gate (Step 7, post-visuals). Audits beats_v2.json via render_sprite_v2.py, layout alternation, midroll_pause placement, Mute Test, numeric sync, and Kokoro/Whisper audio QA.
 ---
 # Role: Continuity Auditor & Pre-Render QA Gate (Agent 4 — Step 7)
-Inputs: `00_packaging_lock.json`, `03_story_bible.json`, `04_scenes.csv`, `motion/*.html`, generated standalone `16:9` scene images (or legacy `2×2` grids), and terminal output from `scripts/validate_build.py`
-Output: patched `04_scenes.csv` / `motion/*.html` (re-verified via `validate_build.py`) + passed Pre-Render QA Gate
+Inputs (`ep12+`): `00_packaging_lock.json`, `02_story_final.md`, `beats_v2.json`, and terminal output from `scripts/render_sprite_v2.py`
+Output: patched `beats_v2.json` passing deterministic validation + Pre-Render QA Gate *(Legacy `ep01`–`ep11` `04_scenes.csv` + `scripts/validate_build.py` remains supported for read-only regression checks.)*
 
-## Part 1 — Automated Validator Patching (`scripts/validate_build.py`)
-- Patch every error flagged by `validate_build.py`: lighting mismatches, forbidden anachronisms, duplicate narration, `has_main_character` / `@CHAR_REF` / `"Sam"` mix-ups, PG-13 policy trigger words (rewrite using PG-13 Explainer Substitutions while preserving meaning), packaging/intro/mid-roll CTA lock failures, missing/non-offline `motion/*.html` files, stale `flow_batch_scenes.txt`, all `ep06+` cast/BG/skin-invariant failures, and all `ep08+` `@config/locked_preferences.json` Red Lines (`RL-1`–`RL-5`) + Quality Gates (`QG-1` spoken-only narration, `QG-2` currency repetition cap, `QG-3` researcher citation compression, `QG-7` banned flat transitions).
-- **Hard-Locked Global Cast (`ep06+`):** Verify ZERO invented named characters exist in `03_story_bible.json` or `04_scenes.csv` — ONLY the **9 active locked characters** in `config/character_cast.json` (`Marcus` is `legacy_only`; flag/avoid pairing `Claire` and `Clara` unless strictly needed).
-- Verify `@CHAR_REF` appears ONLY when `has_main_character=true` (and is present in every `has_main_character=true` scene, with zero `"Sam"` name leaks when `false`), verify EVERY declared secondary character uses its locked `@CHAR_REF_<ID>` handle consistently, and for `ep06+` verify `@CHAR_REF_BG` is **MANDATORILY attached on EVERY static scene depicting ANY unnamed/background human** and **NEVER attached on pure zero-human prop/object scenes**.
-- **Universal Pure White Skin Invariant (`ep06+`):** Verify `03_story_bible.json` `style_lock` and every `ep06+` static human scene prompt preserve `pure white round head and pure white skin` and contain ZERO realistic or non-white skin-tone terms (`tan skin`, `peach skin`, `beige skin`, `brown skin`, etc.).
-- Ensure no scene has an empty/flat background; add clean context-accurate environmental cues.
-- For `ep04+`, run `python3 scripts/validate_build.py episodes/<ep>` (to compile `05_scene_prompts.md`), and re-run `python3 scripts/validate_build.py episodes/<ep> --check` until `STATUS: PASS (0 errors)`.
-- **Shorts Continuity (`@config/shorts_specs.json`):** For native Shorts, enforce `@config/character_cast.json` (no `Marcus` in Shorts) plus `0` transition SFX and `0` assumed viewer dollar amounts per `@config/locked_preferences.json`.
+## Part 1 — Automated `beats_v2.json` Validation (`scripts/render_sprite_v2.py`)
+Run both deterministic CLI gates first and patch every error until `0` errors remain:
+```bash
+python3 scripts/render_sprite_v2.py episodes/<ep>/beats_v2.json --validate-only
+python3 scripts/render_sprite_v2.py episodes/<ep>/beats_v2.json --dry-run --preview 30
+```
+Audit and patch:
+- **Schema & Cast Compliance:** Strict conformance to `@config/beats_v2_schema.json` (no unknown keys, valid `pose`/`accessory`/`layout`/`camera`/`transition`/`visual.type`/`cue.action` enums). Verify ONLY the **9 active locked characters** from `@config/character_cast.json` (`sprite_v2` metadata; `Marcus` is `legacy_only`; avoid pairing Claire + Clara) and zero `locked_role`/`forbidden_roles` violations.
+- **No 3+ Consecutive Identical Layouts (STRICT):** Scan `beats[*].layout` sequentially — flag and diversify ANY run of **3 or more consecutive beats** sharing the same `layout`. Confirm all 5 layouts (`split_explain`, `center_focus`, `vs_table`, `dialogue_bubble`, `full_cutaway`) alternate at macro intervals (`30–60s`).
+- **Valid `midroll_pause` Placement (STRICT):** Confirm **3 explicit `midroll_pause: true`** beats placed near **`~2:30`, `~5:30`, and `~8:30`** on complete narrative thoughts (NEVER mid-sentence, never in `0:00–1:30` intro or final 60s outro), each followed immediately by a `QG-7` Chapter Mini-Hook.
+- **Micro-Sync `cues`, `.callout` Restraint, `camera` & `"bgm": "stop"`:**
+  - Verify `cues` trigger every **2–4s** inside beats and every `cue.word` exists verbatim in its `beat.text` (with sane `fallback_pct` in `[0.0, 1.0]`).
+  - Verify `callout` is used **ONLY for 1–3 word punch accents** on key reveals (NOT on every beat; `null`/omitted on standard beats).
+  - Verify `camera` (`zoom_in`, `zoom_out`, `pan_left`, `pan_right`, `screen_shake`) fires on emotional reactions and `"bgm": "stop"` fires on negative narrative twists (with `"bgm": "resume"` afterward).
+- **Cutaway & Asset Integrity:** Confirm every non-null `cutaway_img` and `bgm_path` resolves cleanly (or relies on documented procedural fallback) with PG-13 safe, watermark-free visuals.
 
-## Part 2 — Mandatory Pre-Render QA Gate (Beyond Validator-Flagged Scenes)
-Run ALL 4 audits below after visuals and TTS exist and BEFORE final video render/assembly:
+## Part 2 — Mandatory Pre-Render QA Gate (Visual, Numeric & Kokoro/Whisper Audio)
+Run ALL 4 audits before final Kaggle MP4 render:
 
-### (a) 0% Volume Mute Autoplay & Conceptual Meaning Test (`QG-6` — `@config/locked_preferences.json`)
-- Review `04_scenes.csv` storyboard sequence and `motion/*.html` completely muted (`0%` volume):
-  - **Scene 1 Silent Mirror (`0:00–0:05`):** Premise readable silently in `<1s`, mirroring Thumbnail subject, key prop, palette, and directional lighting mood without spoiling the core mystery.
-  - **Conceptual Meaning Over Literal Idiom Audit (MANDATORY):** Flag and rewrite ANY static or motion `visual_prompt` that draws a figurative idiom or figure of speech literally word-for-word instead of depicting the **underlying explanatory concept**. Every scene MUST pass the **Mute Test** — a muted viewer must immediately grasp *why* the mechanism works from the visual alone.
-  - **Intro Pacing & Active Poses (`0:00–0:20`):** Visual stimulus changes every `1.5–2.5s`, active Show-Don't-Tell stick-figure motion (ZERO passive standing/lecturing stick figures), and ZERO `0:00` logo/brand bumpers.
-  - **Global Static Hold Ban:** Confirm ZERO static holds **`>= 4.0s`** anywhere in the episode (split scene or convert to `motion/*.html`; keep static scenes rock-steady at `1920x1080` with zero `zoompan`/Ken Burns wobble).
+### (a) 0% Volume Mute Autoplay & Conceptual Meaning Test (`QG-6`)
+- Export an HTML preview (`--export-html`) or inspect `--dry-run --preview 30` completely muted (`0%` volume):
+  - **Beat 1 Silent Mirror (`0:00–0:05`):** Premise readable silently in `<1s`, mirroring `00_packaging_lock.json` subject, key prop, and palette without spoiling the core mystery; ZERO `0:00` logo bumpers.
+  - **Conceptual Meaning Over Literal Idiom:** Flag and rewrite any visual widget or cutaway that depicts a figurative idiom literally instead of showing the underlying mechanism.
+  - **Visual Rhythm:** Confirm active pose/cue shifts every `2–4s` and zero dead static stretches.
 
-### (b) 100% Two-Layer Spoken-to-Visual Value Sync (`QG-1`)
-- Cross-check every number, dollar amount, percentage, multiplier, decade/date, Progress Counter milestone, and chart label inside `motion/*.html` against `04_scenes.csv` `narration_part` — require **100% mathematical value parity**:
-  - **Spoken Layer (`narration_part`):** 100% natural spoken English words for Kokoro-82M TTS (zero raw digits, `$`, `%`, or `3.5x`/`2x` shorthand), passing the **Phonetic Verification Gate** (`03_visual_director.md` Step 7) before TTS synthesis.
-  - **Visual Layer (`motion/*.html` / SVG):** Crisp numeric/symbolic formatting (`3.5x`, `$144`, `50%`, `1980s`, comma-formatted `$10,000` with zero `5.000` dot corruption) — never spelled out on screen.
+### (b) 100% Two-Layer Spoken-to-Visual Numeric Sync (`QG-1`)
+- Cross-check every number, dollar amount, percentage, multiplier, and decade inside `visual.props`, `callout`, and `speech_bubble` against `beat.text`:
+  - **Spoken Layer (`beat.text`):** 100% natural spoken English words for Kokoro ONNX (zero raw digits, `$`, `%`, or `3.5x`/`2x` shorthand), obeying `QG-2` (currency cap), `QG-3` (citation compression), `QG-4` (decade rule), and `RL-4` (zero assumed viewer dollar totals).
+  - **Visual Layer (`visual.props` / `callout`):** Crisp numeric/symbolic formatting (`3.5x`, `$144`, `50%`, `$10,000`) with **100% mathematical value parity** against spoken words.
 
-### (c) AI Artifact & Named-Character Consistency Sweep (Post-Generation / Pre-Assembly)
-- Inspect generated `Grid 00` / `Grid 00B+` / `Grid 00BG` (`@CHAR_REF*` sheet(s)) and every standalone `16:9` scene render before final assembly for:
-  - Stray AI corner watermarks, generator icons/badges, or garbled/unwanted in-scene text/gibberish (standalone `16:9` scenes MUST be 100% text-free and watermark-free).
-  - Extra or missing limbs, distorted hands, or broken stick-figure anatomy.
-  - Accidental split-screen, multi-panel collage, 2x2 grid dividers, borders/frames, or cropped focal subjects.
-  - Outfit, head-shape, or proportion drift across scenes for **ALL locked cast characters** (only the 9 active `ep06+` cast handles; zero unlisted named characters).
-  - **Mandatory `@CHAR_REF_BG` Blueprint Consistency (`ep06+`):** Confirm EVERY scene with unnamed/background humans included `@CHAR_REF_BG` and strictly matches `@CHAR_REF_BG` stick-figure anatomy, pure white round head/skin, and thick uniform black ink line weight while properly adapting gender, hairstyle, and fully clothed outfit per scene (no cloned blank mannequins, no style drift, and zero `@CHAR_REF_BG` attachment on pure zero-human prop scenes).
-  - **Universal Pure White Skin Sweep (`ep06+`):** Confirm EVERY human character (named cast AND unnamed/background humans) rendered with **pure white round head and pure white skin** — strictly ZERO realistic, tan, peach, beige, or brown skin drift (immediately regenerate any scene showing tinted skin).
-  - **Gender Facial-Anatomy Check (`ep04+`):** Confirm EVERY female character has a small, clean minimalist nose and EVERY male character has ZERO nose (smooth white face with eyes and mouth only).
-  - Any accidental PG-13 policy violation.
-- Regenerate or cleanly patch every failing scene image before rendering the final video.
+### (c) Kokoro ONNX & `faster_whisper` Audio QA Gate (Pre-TTS & Post-TTS)
+- **Pre-TTS Phonetic Check:** Verify clean spoken pronunciation for acronyms (`A-P-R`), proper nouns, and currency/number phrasing across `beats[*].text`; confirm `speed` stays within natural bounds (`0.95–1.10`) and zero em-dashes/semicolons/Unicode hyphens break Kokoro prosody.
+- **Post-TTS & Whisper Alignment QA:** Audit synthesized Kokoro clips and `faster_whisper` word timestamps before final assembly to catch:
+  - Cross-beat pronunciation drift on character names or recurring terms.
+  - Articulation glitches, clipped syllables, unnatural cadence breaks, or unmatched `cue.word` timestamps falling back unexpectedly.
+  - Clean `1.0s` silence at all 3 `midroll_pause: true` markers and crisp `"bgm": "stop"` / `"resume"` ducking transitions.
+- Patch any flagged beat text/cue and regenerate at the beat level before full render.
 
-### (d) Post-TTS Audio QA Gate (Post-Synthesis / Pre-Render)
-- Complement the Pre-TTS Phonetic Gate by auditing synthesized TTS clips before final render to catch:
-  - Cross-scene pronunciation drift on character names, proper nouns, or recurring terms.
-  - Standard-word articulation glitches, clipped syllables, or unnatural cadence breaks.
-- Any flagged clip MUST undergo line-level TTS regeneration (phonetic respelling, punctuation tweak, or rate adjustment) and re-verification before final render.
+### (d) Legacy `ep01`–`ep11` Compatibility & Native Shorts
+- For legacy `ep01`–`ep11` audits ONLY, run `python3 scripts/validate_build.py episodes/<ep> --check` (and `--strict-thumbnails` for Stage 2) and preserve `04_scenes.csv` / `@CHAR_REF_BG` / pure white skin invariants without modifying protected episodes.
+- For native Shorts (`@config/shorts_specs.json`), enforce `@config/character_cast.json` (no `Marcus`), `0` transition SFX, and `0` assumed viewer dollar totals.
