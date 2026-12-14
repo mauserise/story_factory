@@ -32,7 +32,7 @@ Execute Steps 1–8 from `@.agents/rules/00_orchestrator.md` strictly in sequenc
    - Write `episodes/<ep>/03_story_bible.json` (pure white skin lock, zero blocklisted words).
    - Write `episodes/<ep>/04_scenes.csv` (`v2` schema, `100%` verbatim spoken `narration_part` per `QG-1`, `<4s` static hold cap, `@CHAR_REF_BG` on scenes with unnamed humans, `RL-1`–`RL-3` compliance).
    - Generate offline `1920x1080` SVGs in `episodes/<ep>/motion/motion_{N:03d}.html` via `python3 scripts/generate_motion_v2.py` (inspect flags with `--help`).
-7. **Step 7 — Compile Prompts & Flow Batch:** Run `python3 scripts/validate_build.py episodes/<ep>` and `python3 scripts/build_flow_batch.py episodes/<ep>` to compile `05_scene_prompts.md` and `flow_batch_scenes.txt`.
+7. **Step 7 — Compile Prompts:** Run `python3 scripts/validate_build.py episodes/<ep>` to compile `05_scene_prompts.md`.
 8. **Step 8 — Packager Stage 2 & Thumbnails:** Apply `@.agents/rules/06_youtube_packager.md` Stage 2 and `@.agents/skills/thumbnail-prompt-architect/SKILL.md` to generate `episodes/<ep>/youtube_upload_pack.md` and `episodes/<ep>/06_thumbnail_prompt.md`.
 
 ## Phase 3: Self-Healing Validation & Compatibility Loop
@@ -40,7 +40,6 @@ Run the deterministic QA and test suite, applying `@.agents/rules/04_continuity_
 
 ```bash
 python3 scripts/validate_build.py episodes/<ep>
-python3 scripts/build_flow_batch.py episodes/<ep>
 python3 scripts/validate_build.py episodes/<ep> --check --strict-thumbnails
 python3 -m unittest tests/test_pipeline_compatibility.py
 ```

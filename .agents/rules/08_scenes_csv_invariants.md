@@ -12,4 +12,4 @@ description: Per-file schema, pacing, cast-handle, and pure-white-skin invariant
   - `has_main_character=true` -> refer to Sam strictly as `@CHAR_REF`; when `false`, NEVER mention `@CHAR_REF` or `Sam`.
   - **Mandatory `@CHAR_REF_BG`:** Attach `@CHAR_REF_BG` on EVERY static scene depicting ANY unnamed/background human; omit it on pure zero-human prop scenes.
   - **Universal Pure White Skin & Facial Anatomy:** ALL human characters MUST have **pure white round head and pure white skin** (NO tan, peach, beige, or brown skin tones; female = small minimalist nose, male = zero nose) and remain fully clothed under the Google Flow PG-13 safety shield.
-- **Post-Edit Gate:** Recompile and validate via `python3 scripts/validate_build.py episodes/<ep>` (plus `python3 scripts/build_flow_batch.py episodes/<ep>` for `ep04+`) until `STATUS: PASS (0 errors)`.
+- **Post-Edit Gate:** Recompile and validate via `python3 scripts/validate_build.py episodes/<ep>` until `STATUS: PASS (0 errors)`.

@@ -404,13 +404,8 @@ def _create_clean_ep08_fixture(
 """
     (ep_dir / "06_thumbnail_prompt.md").write_text(thumb_md, encoding="utf-8")
 
-    # Compile 05_scene_prompts.md and flow_batch_scenes.txt cleanly for this temp fixture
+    # Compile 05_scene_prompts.md cleanly for this temp fixture
     _run_script("validate_build.py", [str(ep_dir)])
-    batch_proc = _run_script("build_flow_batch.py", [str(ep_dir)])
-    if batch_proc.returncode != 0:
-        raise RuntimeError(
-            f"Fixture build_flow_batch.py failed: {batch_proc.stdout}\n{batch_proc.stderr}"
-        )
 
     return ep_dir
 
