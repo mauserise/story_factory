@@ -44,7 +44,21 @@
         "authority figure"
       ],
       "short_visual_lock": "Sam (@CHAR_REF), a medium-height slim stick figure with pure white round head and pure white skin (no hair, no glasses, strictly no nose), clean black dot eyes, expressive curved ink eyebrows, and simple minimalist mouth, always fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers.",
-      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure explainer host named Sam, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure explainer host named Sam, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.",
+      "sprite_v2": {
+        "sprite_id": "sam",
+        "shirt_color": "#2563EB",
+        "accessory": "none",
+        "poses": [
+          "neutral",
+          "explaining",
+          "shocked",
+          "confused",
+          "broke_sad",
+          "pointing",
+          "happy"
+        ]
+      }
     },
     {
       "id": "claire",
@@ -67,7 +81,21 @@
         "expert"
       ],
       "short_visual_lock": "Claire (@CHAR_REF_CLAIRE), a stick figure with pure white round head and pure white skin, a solid-black bob haircut and thin round black glasses, clean black dot eyes, expressive curved ink eyebrows, a small simple minimalist nose, and simple minimalist mouth, always fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers.",
-      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure everyday spender named Claire, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a neat solid-black bob haircut and thin round black glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure everyday spender named Claire, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a neat solid-black bob haircut and thin round black glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.",
+      "sprite_v2": {
+        "sprite_id": "claire",
+        "shirt_color": "#D97742",
+        "accessory": "glasses",
+        "poses": [
+          "neutral",
+          "explaining",
+          "shocked",
+          "confused",
+          "broke_sad",
+          "pointing",
+          "happy"
+        ]
+      }
     },
     {
       "id": "victor",
@@ -87,7 +115,21 @@
         "retail cashier"
       ],
       "short_visual_lock": "Victor (@CHAR_REF_VICTOR), a slightly taller stick figure with pure white round head and pure white skin, sleek side-parted solid-black hair and sharp rectangular thin black glasses, clean black dot eyes, expressive arched ink eyebrows, and confident minimalist mouth (strictly no nose), always fully clothed in a tailored slate-gray two-piece suit, crisp white dress shirt, bright crimson-red necktie, and polished black dress shoes.",
-      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure corporate antagonist named Victor, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: slightly taller slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), sleek side-parted solid-black hair and sharp rectangular thin black glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a tailored slate-gray two-piece suit, crisp white dress shirt, bright crimson-red necktie, and polished black dress shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure corporate antagonist named Victor, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: slightly taller slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), sleek side-parted solid-black hair and sharp rectangular thin black glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a tailored slate-gray two-piece suit, crisp white dress shirt, bright crimson-red necktie, and polished black dress shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.",
+      "sprite_v2": {
+        "sprite_id": "victor",
+        "shirt_color": "#475569",
+        "accessory": "tie",
+        "poses": [
+          "neutral",
+          "explaining",
+          "shocked",
+          "confused",
+          "broke_sad",
+          "pointing",
+          "happy"
+        ]
+      }
     },
     {
       "id": "ben",
@@ -108,7 +150,21 @@
         "expert"
       ],
       "short_visual_lock": "Ben (@CHAR_REF_BEN), a stick figure with pure white round head and pure white skin, a short messy solid-black hair tuft, clean black dot eyes, expressive curved ink eyebrows, and friendly minimalist mouth (strictly no nose), always fully clothed in a casual muted plum-purple zip-up hoodie worn open over a crisp white t-shirt, medium-gray relaxed trousers, and white-and-gray casual sneakers.",
-      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure cheerful friend named Ben, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a short messy solid-black hair tuft; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a casual muted plum-purple zip-up hoodie worn open over a crisp white t-shirt, medium-gray relaxed trousers, and white-and-gray casual sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure cheerful friend named Ben, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a short messy solid-black hair tuft; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a casual muted plum-purple zip-up hoodie worn open over a crisp white t-shirt, medium-gray relaxed trousers, and white-and-gray casual sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.",
+      "sprite_v2": {
+        "sprite_id": "ben",
+        "shirt_color": "#7E5789",
+        "accessory": "none",
+        "poses": [
+          "neutral",
+          "explaining",
+          "shocked",
+          "confused",
+          "broke_sad",
+          "pointing",
+          "happy"
+        ]
+      }
     },
     {
       "id": "hannah",
@@ -128,7 +184,21 @@
         "corporate antagonist"
       ],
       "short_visual_lock": "Hannah (@CHAR_REF_HANNAH), a stick figure with pure white round head and pure white skin, a neat round solid-black top bun, clean black dot eyes, expressive curved ink eyebrows, a small simple minimalist nose, and simple minimalist mouth, always fully clothed in a soft olive-green knitted sweater vest over a crisp white collared long-sleeve shirt, warm khaki trousers, and simple brown flat shoes.",
-      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure quiet-wealth model named Hannah, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a neat round solid-black top bun; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a soft olive-green knitted sweater vest over a crisp white collared long-sleeve shirt, warm khaki trousers, and simple brown flat shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure quiet-wealth model named Hannah, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a neat round solid-black top bun; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a soft olive-green knitted sweater vest over a crisp white collared long-sleeve shirt, warm khaki trousers, and simple brown flat shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.",
+      "sprite_v2": {
+        "sprite_id": "hannah",
+        "shirt_color": "#6B7B4C",
+        "accessory": "none",
+        "poses": [
+          "neutral",
+          "explaining",
+          "shocked",
+          "confused",
+          "broke_sad",
+          "pointing",
+          "happy"
+        ]
+      }
     },
     {
       "id": "leo",
@@ -149,7 +219,21 @@
         "expert"
       ],
       "short_visual_lock": "Leo (@CHAR_REF_LEO), a medium-height slim stick figure with pure white round head and pure white skin (no hair, no glasses, strictly no nose), clean black dot eyes, tidy curved eyebrows, and friendly minimalist mouth, always fully clothed in a sage-green rolled-sleeve button-down shirt, dark-navy chinos, and simple brown loafers.",
-      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure office worker named Leo, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle tidy curved eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a sage-green rolled-sleeve button-down shirt, dark-navy chinos, and simple brown loafers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure office worker named Leo, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle tidy curved eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a sage-green rolled-sleeve button-down shirt, dark-navy chinos, and simple brown loafers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.",
+      "sprite_v2": {
+        "sprite_id": "leo",
+        "shirt_color": "#6B8E78",
+        "accessory": "none",
+        "poses": [
+          "neutral",
+          "explaining",
+          "shocked",
+          "confused",
+          "broke_sad",
+          "pointing",
+          "happy"
+        ]
+      }
     },
     {
       "id": "clara",
@@ -170,7 +254,21 @@
         "expert"
       ],
       "short_visual_lock": "Clara (@CHAR_REF_CLARA), a medium-height slim stick figure with pure white round head and pure white skin, a small black ponytail, clean black dot eyes, subtle eyebrows, a small simple minimalist nose, and friendly minimalist mouth, always fully clothed in a mustard-yellow knit cardigan over a crisp white t-shirt, slate-gray straight trousers, and crisp white canvas sneakers.",
-      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure coworker named Clara, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a small solid-black ponytail; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a mustard-yellow knit cardigan over a crisp white t-shirt, slate-gray straight trousers, and crisp white canvas sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure coworker named Clara, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a small solid-black ponytail; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a mustard-yellow knit cardigan over a crisp white t-shirt, slate-gray straight trousers, and crisp white canvas sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.",
+      "sprite_v2": {
+        "sprite_id": "clara",
+        "shirt_color": "#D9A436",
+        "accessory": "none",
+        "poses": [
+          "neutral",
+          "explaining",
+          "shocked",
+          "confused",
+          "broke_sad",
+          "pointing",
+          "happy"
+        ]
+      }
     },
     {
       "id": "doctor_grant",
@@ -196,7 +294,21 @@
         "corporate antagonist"
       ],
       "short_visual_lock": "Doctor Grant (@CHAR_REF_GRANT, alias @CHAR_REF_DOCTOR_GRANT), a medium-height slim stick figure with pure white round head and pure white skin, round black eyeglasses, clean black dot eyes, subtle eyebrows, and friendly minimalist mouth (strictly no nose), always fully clothed in a warm tweed blazer over a sky-blue collared shirt, dark charcoal trousers, and polished dark-brown shoes.",
-      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure behavioral economist named Doctor Grant, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), wearing crisp thin round black eyeglasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a warm tweed blazer over a sky-blue collared shirt, dark charcoal trousers, and polished dark-brown shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure behavioral economist named Doctor Grant, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), wearing crisp thin round black eyeglasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a warm tweed blazer over a sky-blue collared shirt, dark charcoal trousers, and polished dark-brown shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.",
+      "sprite_v2": {
+        "sprite_id": "doctor_grant",
+        "shirt_color": "#8C6D4F",
+        "accessory": "glasses",
+        "poses": [
+          "neutral",
+          "explaining",
+          "shocked",
+          "confused",
+          "broke_sad",
+          "pointing",
+          "happy"
+        ]
+      }
     },
     {
       "id": "dealer",
@@ -216,7 +328,21 @@
         "sympathetic consumer"
       ],
       "short_visual_lock": "Dealer (@CHAR_REF_DEALER), a tall slim stick figure with pure white round head and pure white skin (no hair, no glasses, strictly no nose), clean black dot eyes, arched eyebrows, and broad confident grin, always fully clothed in a deep burgundy vest over a crisp white collared shirt, dark charcoal trousers, and polished black dress shoes.",
-      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure upgrade salesperson named Dealer, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: tall slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle arched eyebrows, confident friendly smile, and STRICTLY NO NOSE; fully clothed in a deep burgundy vest over a crisp white collared shirt, dark charcoal trousers, and sleek polished black dress shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure upgrade salesperson named Dealer, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: tall slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle arched eyebrows, confident friendly smile, and STRICTLY NO NOSE; fully clothed in a deep burgundy vest over a crisp white collared shirt, dark charcoal trousers, and sleek polished black dress shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.",
+      "sprite_v2": {
+        "sprite_id": "dealer",
+        "shirt_color": "#7F1D3A",
+        "accessory": "none",
+        "poses": [
+          "neutral",
+          "explaining",
+          "shocked",
+          "confused",
+          "broke_sad",
+          "pointing",
+          "happy"
+        ]
+      }
     },
     {
       "id": "marcus",
@@ -236,7 +362,21 @@
         "authority figure"
       ],
       "short_visual_lock": "Marcus (@CHAR_REF_MARCUS), a slightly taller white round-headed stick figure with a small neat swept-back solid-black hair tuft, clean black dot eyes, expressive curved ink eyebrows, and simple minimalist mouth, always fully clothed in a tailored camel-tan blazer over a fitted black turtleneck, slim black trousers, polished black dress shoes, and a visible bright gold wristwatch.",
-      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure status chaser named Marcus, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: slightly taller slim white round-headed stick figure with a small neat swept-back solid-black hair tuft; smooth white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a tailored camel-tan blazer over a fitted black turtleneck, slim black trousers, polished black dress shoes, and a clearly visible bright gold wristwatch on his left wrist. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
+      "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure status chaser named Marcus, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: slightly taller slim white round-headed stick figure with a small neat swept-back solid-black hair tuft; smooth white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a tailored camel-tan blazer over a fitted black turtleneck, slim black trousers, polished black dress shoes, and a clearly visible bright gold wristwatch on his left wrist. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks.",
+      "sprite_v2": {
+        "sprite_id": "marcus",
+        "shirt_color": "#C19A6B",
+        "accessory": "none",
+        "poses": [
+          "neutral",
+          "explaining",
+          "shocked",
+          "confused",
+          "broke_sad",
+          "pointing",
+          "happy"
+        ]
+      }
     }
   ],
   "npc_rule": {
