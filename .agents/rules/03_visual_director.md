@@ -66,6 +66,11 @@ Run `python3 scripts/validate_build.py episodes/<ep>` to validate and compile `0
 - **Minimalist Editorial Paper Spec (`v2`/`v3`):**
   - Set `schema_version` (`v2` or `v3`), `motion_archetype`, `hero_stat`, `label_short`, `accent` (`crimson`/`emerald`/`cobalt`/`amber`) in `04_scenes.csv`; generate via `python3 scripts/generate_motion_v2.py --episode episodes/<ep>` (`@config/motion_tokens.json`).
   - **Editorial Paper Aesthetic & Density Caps:** `#F7F5F0` canvas, `#FFFFFF` card, `#E5E0D8` hairlines, `#141414`/`#57534E` inks, `tabular-nums`, `cubic-bezier(0.22, 1, 0.36, 1)`, `>= 40%` whitespace on `1920x1080`; 5 locked archetypes (`stat_hero`, `split_compare`, `meter_bar`, `flow_3step`, `rule_badge`); max 1 hero stat per card, `label_short` 3–6 words (`<= 8w` cap).
+- **Optional PR #3 Subtle Motion & Programmatic Overlays (`04_scenes.csv`, `@config/motion_specs.json`):**
+  - `motion_style`: `""` / `static` / `pan_x` / `drift_diag` / `micro_zoom` / `auto` — deterministic **35% subtle `float32` motion / 65% static** (`0%` wobble, no back-to-back repeated styles; `camera_motion` remains `static`).
+  - `progressive_text`: Pipe-delimited `2–4` beats over clean illustrations (e.g. `|WAITLIST|WAITLIST = TROPHY`, replacing flat white stat cards). **Framing Tip:** Keep the **top 25% clean space** uncluttered in `visual_prompt` so the soft scrim + outlined text never collides with faces/props (auto-skipped in final 16s end-screen guard).
+  - `overlay_effect`: `punchline:<TEXT>`, `strike:<OLD>-><NEW>`, `mark:X`, or `mark:CHECK` (0 transition SFX).
+  - `speech_bubble`: Short `1–3` word comic reaction pill (e.g. `Wait...`), strictly capped at **max 5 speech bubbles per episode**.
 - **Offline & Deterministic Contract (`v1`–`v3`):** Fixed `1920x1080` (`overflow:hidden`), ZERO external URLs/CDNs/web fonts, export `window.renderFrame(p)` (`0.0..1.0`, call `window.renderFrame(0)` on load). Legacy `v1` (`ep01–ep07`) keeps existing SVG specs and `ep07+` bar-chart integrity (`>= 16px` gap).
 - **Progress Counter:** Render step counters (`STEP 2 / 5`) inside `motion/*.html` or transparent FFmpeg SVG overlay — NEVER in Google Flow images.
 

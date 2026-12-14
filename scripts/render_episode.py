@@ -55,7 +55,11 @@ from hardware_profile import (  # noqa: E402
     encoder_args_for_worker,
     select_work_dir_root,
 )
-from scene_schema import normalize_scene_row  # noqa: E402
+from scene_schema import (  # noqa: E402
+    normalize_scene_row,
+    parse_overlay_effect,
+    parse_progressive_text,
+)
 
 CANVAS_W = 1920
 CANVAS_H = 1080
@@ -222,6 +226,34 @@ DEFAULT_MOTION_SPECS: Dict[str, Any] = {
             "type_c_kinetic_diagram": {"v1_engine": "playwright_svg_stroke_dashoffset"},
             "type_d_comparison_card": {"v1_engine": "playwright_html_2col_card"},
         }
+    },
+    "subtle_motion": {
+        "target_ratio": 0.35,
+        "static_ratio": 0.65,
+        "max_consecutive_motion": 1,
+        "no_repeat_style": True,
+        "precision": "float32",
+        "interpolation": "INTER_LINEAR",
+        "styles": {
+            "pan_x": {"weight": 0.40, "px": 18},
+            "drift_diag": {"weight": 0.30, "px_x": 10, "px_y": 8},
+            "micro_zoom": {"weight": 0.30, "start_scale": 1.0, "end_scale": 1.035},
+        },
+    },
+    "progressive_text": {
+        "beats_min": 2,
+        "beats_max": 4,
+        "top_safe_band_pct": 25,
+        "backdrop_gradient_opacity": 0.45,
+        "replace_white_stat_cards": True,
+    },
+    "speech_bubbles": {
+        "max_per_episode": 5,
+        "max_words": 3,
+    },
+    "kinetic_overlays": {
+        "enabled": True,
+        "types": ["kinetic_punchline", "strikethrough", "check_x"],
     },
 }
 
@@ -563,6 +595,11 @@ class ScenePlan:
     pause_ms: int = 0
     prosody_preset: str = "calm_exposition"
     exaggeration: Optional[float] = None
+    motion_style: str = ""
+    progressive_text: str = ""
+    overlay_effect: str = ""
+    speech_bubble: str = ""
+    resolved_motion_style: str = "static"
 
 
 def _require_binary(name: str) -> str:
@@ -655,6 +692,139 @@ def compute_anti_freeze_beats(
     return max(2, int(math.ceil(duration_s / (limit - 0.15))))
 
 
+def enforce_speech_bubble_cap(
+    plans: List[ScenePlan],
+    motion_specs: Optional[dict] = None,
+) -> List[int]:
+    """
+    Enforce config/motion_specs.json speech_bubbles.max_per_episode cap (default 5)
+    and max_words cap (default 3). Clears speech_bubble on scenes exceeding the episode
+    cap and returns the list of suppressed scene numbers.
+    """
+    specs = motion_specs if motion_specs is not None else load_motion_specs()
+    sb_cfg = specs.get("speech_bubbles") if isinstance(specs.get("speech_bubbles"), dict) else {}
+    max_per_ep = int(sb_cfg.get("max_per_episode", 5))
+    max_words = int(sb_cfg.get("max_words", 3))
+
+    kept = 0
+    suppressed: List[int] = []
+    for plan in plans:
+        raw = (plan.speech_bubble or "").strip()
+        if not raw:
+            plan.speech_bubble = ""
+            continue
+        words = [w for w in raw.split() if w]
+        if len(words) > max_words:
+            raw = " ".join(words[:max_words])
+        if kept < max_per_ep:
+            plan.speech_bubble = raw
+            kept += 1
+        else:
+            plan.speech_bubble = ""
+            suppressed.append(plan.scene_num)
+    return suppressed
+
+
+def assign_subtle_motion_styles(
+    plans: List[ScenePlan],
+    motion_specs: Optional[dict] = None,
+    enable_auto: bool = False,
+) -> Dict[int, str]:
+    """
+    Deterministic 35% subtle float32 camera-motion / 65% static selector.
+    - Reads target_ratio, max_consecutive_motion, no_repeat_style, and style weights
+      from config/motion_specs.json (`subtle_motion`).
+    - Respects explicit per-scene `motion_style` ('static', 'pan_x', 'drift_diag', 'micro_zoom').
+    - Activates auto-selection on static scenes when `motion_style == 'auto'` OR
+      (`enable_auto=True` and `motion_style == ''`).
+    - Never exceeds `max_consecutive_motion` (default 1) and never repeats the same
+      motion style back-to-back across auto-assigned motion scenes (`no_repeat_style=True`).
+    """
+    specs = motion_specs if motion_specs is not None else load_motion_specs()
+    sm_cfg = specs.get("subtle_motion") if isinstance(specs.get("subtle_motion"), dict) else {}
+    target_ratio = max(0.0, min(1.0, float(sm_cfg.get("target_ratio", 0.35))))
+    max_consec = max(1, int(sm_cfg.get("max_consecutive_motion", 1)))
+    no_repeat = bool(sm_cfg.get("no_repeat_style", True))
+
+    styles_cfg = sm_cfg.get("styles") if isinstance(sm_cfg.get("styles"), dict) else {}
+    ordered_styles: List[Tuple[str, float]] = []
+    for style_name in ("pan_x", "drift_diag", "micro_zoom"):
+        entry = styles_cfg.get(style_name) if isinstance(styles_cfg.get(style_name), dict) else {}
+        weight = float(entry.get("weight", 0.0))
+        if weight > 0.0:
+            ordered_styles.append((style_name, weight))
+    if not ordered_styles:
+        ordered_styles = [("pan_x", 0.40), ("drift_diag", 0.30), ("micro_zoom", 0.30)]
+
+    total_w = sum(w for _, w in ordered_styles)
+    norm_styles = [(name, w / total_w) for name, w in ordered_styles]
+    explicit_motion_names = {name for name, _ in norm_styles}
+
+    style_counts: Dict[str, int] = {name: 0 for name, _ in norm_styles}
+    total_motion_assigned = 0
+    consecutive_motion = 0
+    last_motion_style = ""
+    budget = 0.0
+    assignments: Dict[int, str] = {}
+
+    def _pick_next_style() -> str:
+        candidates = [
+            (name, w)
+            for name, w in norm_styles
+            if not (no_repeat and len(norm_styles) > 1 and name == last_motion_style)
+        ]
+        if not candidates:
+            candidates = list(norm_styles)
+        # Deterministic weighted deficit selection (matches target weights without back-to-back repeats)
+        best_name, _ = max(
+            candidates,
+            key=lambda item: (
+                round(item[1] * (total_motion_assigned + 1) - style_counts[item[0]], 9),
+                item[1],
+                item[0],
+            ),
+        )
+        return best_name
+
+    for plan in plans:
+        if plan.visual_type != "scene":
+            assignments[plan.scene_num] = "static"
+            plan.resolved_motion_style = "static"
+            consecutive_motion = 0
+            continue
+
+        raw_style = (plan.motion_style or "").strip().lower()
+        if raw_style in explicit_motion_names:
+            chosen = raw_style
+            style_counts[chosen] = style_counts.get(chosen, 0) + 1
+            total_motion_assigned += 1
+            consecutive_motion += 1
+            last_motion_style = chosen
+        elif raw_style == "static":
+            chosen = "static"
+            consecutive_motion = 0
+        elif raw_style == "auto" or (raw_style == "" and enable_auto):
+            budget += target_ratio
+            if budget >= 1.0 - 1e-9 and consecutive_motion < max_consec:
+                chosen = _pick_next_style()
+                budget -= 1.0
+                style_counts[chosen] += 1
+                total_motion_assigned += 1
+                consecutive_motion += 1
+                last_motion_style = chosen
+            else:
+                chosen = "static"
+                consecutive_motion = 0
+        else:
+            chosen = "static"
+            consecutive_motion = 0
+
+        assignments[plan.scene_num] = chosen
+        plan.resolved_motion_style = chosen
+
+    return assignments
+
+
 def load_episode_plan(
     episode_dir: Path,
     audio_dir: Optional[Path] = None,
@@ -666,6 +836,8 @@ def load_episode_plan(
     hook_max_beat_sec: float = 2.4,
     enable_ken_burns: bool = False,
     enable_sfx: bool = False,
+    enable_subtle_motion: bool = False,
+    motion_specs: Optional[dict] = None,
 ) -> List[ScenePlan]:
     """Parse 04_scenes.csv and compute deterministic pacing, dead-air caps, and optional SFX triggers."""
     csv_path = episode_dir / "04_scenes.csv"
@@ -769,9 +941,22 @@ def load_episode_plan(
                     pause_ms=pause_ms,
                     prosody_preset=prosody_preset,
                     exaggeration=exaggeration,
+                    motion_style=norm.get("motion_style", ""),
+                    progressive_text=norm.get("progressive_text", ""),
+                    overlay_effect=norm.get("overlay_effect", ""),
+                    speech_bubble=norm.get("speech_bubble", ""),
                 )
             )
             cursor_s += dur_s + gap_after_s
+
+    specs = motion_specs if motion_specs is not None else load_motion_specs()
+    suppressed_bubbles = enforce_speech_bubble_cap(plans, motion_specs=specs)
+    if suppressed_bubbles:
+        print(
+            f"INFO: Capped speech_bubble to max_per_episode; suppressed on scenes {suppressed_bubbles}.",
+            file=sys.stderr,
+        )
+    assign_subtle_motion_styles(plans, motion_specs=specs, enable_auto=enable_subtle_motion)
 
     enforce_locked_preferences(
         episode_dir=episode_dir,
@@ -1628,6 +1813,639 @@ def _render_type_b_ken_burns_clip(
 
 
 # =============================================================================
+# PR #3 Visual Engine: 35% Subtle float32 Motion, Progressive Text & Overlays
+# =============================================================================
+
+
+def compute_progressive_beat_timestamps(
+    beats: List[str],
+    duration_s: float,
+    word_timestamps: Optional[List[Dict[str, Any]]] = None,
+) -> List[float]:
+    """
+    Compute per-beat reveal timestamps (seconds from scene start) for progressive_text.
+    - When `word_timestamps` (e.g. faster-whisper alignment dicts with 'word'/'start')
+      is available, aligns each non-empty beat to its matching word onset.
+    - Falls back cleanly to evenly spaced narration-duration intervals when absent.
+    """
+    n = len(beats)
+    if n == 0:
+        return []
+    safe_dur = max(0.2, float(duration_s))
+    even_times = [round((idx * safe_dur) / float(n), 3) for idx in range(n)]
+    if not word_timestamps:
+        return even_times
+
+    norm_words: List[Tuple[str, float]] = []
+    for entry in word_timestamps:
+        if not isinstance(entry, dict):
+            continue
+        w = re.sub(r"[^a-z0-9]+", "", str(entry.get("word", "")).lower())
+        if not w:
+            continue
+        try:
+            start_t = float(entry.get("start", 0.0))
+        except (TypeError, ValueError):
+            continue
+        norm_words.append((w, max(0.0, min(safe_dur, start_t))))
+    if not norm_words:
+        return even_times
+
+    result: List[float] = []
+    search_idx = 0
+    prev_t = 0.0
+    for idx, beat in enumerate(beats):
+        if idx == 0:
+            result.append(0.0)
+            continue
+        tokens = [
+            re.sub(r"[^a-z0-9]+", "", tok.lower())
+            for tok in beat.split()
+            if re.sub(r"[^a-z0-9]+", "", tok.lower())
+        ]
+        matched_t: Optional[float] = None
+        if tokens:
+            target_tok = tokens[-1]
+            for j in range(search_idx, len(norm_words)):
+                w_txt, w_start = norm_words[j]
+                if w_txt == target_tok or (len(target_tok) >= 4 and target_tok in w_txt):
+                    matched_t = w_start
+                    search_idx = j + 1
+                    break
+        if matched_t is None:
+            matched_t = even_times[idx]
+        clamped = round(max(prev_t + 0.05, min(safe_dur - 0.10, matched_t)), 3)
+        result.append(clamped)
+        prev_t = clamped
+    return result
+
+
+def _load_optional_word_timestamps(
+    episode_dir: Optional[Path],
+    audio_dir: Optional[Path],
+    scene_num: int,
+) -> Optional[List[Dict[str, Any]]]:
+    """Load optional faster-whisper word-timestamp sidecar JSON if present, else None."""
+    search_dirs: List[Path] = []
+    if audio_dir is not None and audio_dir.is_dir():
+        search_dirs.append(audio_dir)
+    if episode_dir is not None:
+        for rel in ("build/tts_cache", "build/alignment", "audio"):
+            cand = episode_dir / rel
+            if cand.is_dir():
+                search_dirs.append(cand)
+    names = (
+        f"S{scene_num:03d}.words.json",
+        f"S{scene_num:03d}.timestamps.json",
+        f"scene_{scene_num:03d}.words.json",
+    )
+    for d in search_dirs:
+        for fname in names:
+            fpath = d / fname
+            if fpath.is_file():
+                try:
+                    data = json.loads(fpath.read_text(encoding="utf-8"))
+                    if isinstance(data, list):
+                        return data
+                    if isinstance(data, dict) and isinstance(data.get("words"), list):
+                        return data["words"]
+                except (OSError, json.JSONDecodeError):
+                    continue
+    return None
+
+
+def _compute_subtle_motion_affine_params(
+    progress: float,
+    motion_style: str,
+    motion_specs: Optional[dict] = None,
+    out_size: Tuple[int, int] = (CANVAS_W, CANVAS_H),
+    direction_sign: float = 1.0,
+) -> Tuple[float, float, float]:
+    """
+    Compute (scale, tx, ty) in float32 precision for subtle 0%-wobble motion:
+      - pan_x: subtle horizontal pan (default 18px) with clean overscan
+      - drift_diag: subtle diagonal drift (default 10px x, 8px y) with clean overscan
+      - micro_zoom: cubic ease-out uniform scale (default 1.00 -> 1.035), 0.0 rotation
+    """
+    out_w, out_h = float(out_size[0]), float(out_size[1])
+    specs = motion_specs if motion_specs is not None else load_motion_specs()
+    sm_cfg = specs.get("subtle_motion") if isinstance(specs.get("subtle_motion"), dict) else {}
+    styles_cfg = sm_cfg.get("styles") if isinstance(sm_cfg.get("styles"), dict) else {}
+
+    t = max(0.0, min(1.0, float(progress)))
+    # Smooth cubic ease-in-out for pan/drift, cubic ease-out for micro_zoom
+    smooth = t * t * (3.0 - 2.0 * t)
+    style = (motion_style or "static").strip().lower()
+    sign = 1.0 if direction_sign >= 0.0 else -1.0
+
+    if style == "pan_x":
+        cfg = styles_cfg.get("pan_x") if isinstance(styles_cfg.get("pan_x"), dict) else {}
+        px = float(cfg.get("px", 18.0))
+        scale = (out_w + abs(px) + 4.0) / out_w
+        shift_x = sign * ((smooth - 0.5) * px)
+        tx = (out_w * 0.5) * (1.0 - scale) + shift_x
+        ty = (out_h * 0.5) * (1.0 - scale)
+        return scale, tx, ty
+
+    if style == "drift_diag":
+        cfg = styles_cfg.get("drift_diag") if isinstance(styles_cfg.get("drift_diag"), dict) else {}
+        px_x = float(cfg.get("px_x", 10.0))
+        px_y = float(cfg.get("px_y", 8.0))
+        scale = max(
+            (out_w + abs(px_x) + 4.0) / out_w,
+            (out_h + abs(px_y) + 4.0) / out_h,
+        )
+        shift_x = sign * ((smooth - 0.5) * px_x)
+        shift_y = sign * ((smooth - 0.5) * px_y)
+        tx = (out_w * 0.5) * (1.0 - scale) + shift_x
+        ty = (out_h * 0.5) * (1.0 - scale) + shift_y
+        return scale, tx, ty
+
+    if style == "micro_zoom":
+        cfg = styles_cfg.get("micro_zoom") if isinstance(styles_cfg.get("micro_zoom"), dict) else {}
+        z_start = float(cfg.get("start_scale", 1.0))
+        z_end = float(cfg.get("end_scale", 1.035))
+        eased = 1.0 - (1.0 - t) ** 3
+        scale = z_start + (z_end - z_start) * eased
+        tx = (out_w * 0.5) * (1.0 - scale)
+        ty = (out_h * 0.5) * (1.0 - scale)
+        return scale, tx, ty
+
+    return 1.0, 0.0, 0.0
+
+
+def generate_subtle_motion_frame(
+    base_img: Any,
+    progress: float,
+    motion_style: str,
+    motion_specs: Optional[dict] = None,
+    out_size: Tuple[int, int] = (CANVAS_W, CANVAS_H),
+    direction_sign: float = 1.0,
+) -> Any:
+    """
+    Generate one subtle float32 sub-pixel camera-motion frame (0% wobble, 0.0 rotation).
+    - Primary engine: OpenCV `cv2.warpAffine` with `np.float32` affine matrix,
+      `cv2.INTER_LINEAR`, and `cv2.BORDER_REPLICATE`.
+    - Fallback engine: Pillow `Image.transform(AFFINE, resample=BILINEAR)` when
+      `base_img` is a PIL.Image or `cv2` is unavailable.
+    """
+    out_w, out_h = int(out_size[0]), int(out_size[1])
+    style = (motion_style or "static").strip().lower()
+    scale, tx, ty = _compute_subtle_motion_affine_params(
+        progress=progress,
+        motion_style=style,
+        motion_specs=motion_specs,
+        out_size=(out_w, out_h),
+        direction_sign=direction_sign,
+    )
+
+    # PIL.Image path (used directly or as fallback when OpenCV is not installed)
+    is_pil = hasattr(base_img, "transform") and hasattr(base_img, "size")
+    if is_pil:
+        PIL_Image = importlib.import_module("PIL.Image")
+        src_pil = base_img
+        if src_pil.size != (out_w, out_h):
+            src_pil = src_pil.resize((out_w, out_h), PIL_Image.Resampling.LANCZOS)
+        if style in ("", "static") or (abs(scale - 1.0) < 1e-7 and abs(tx) < 1e-7 and abs(ty) < 1e-7):
+            return src_pil
+        inv_s = 1.0 / max(1e-6, scale)
+        inv_coeffs = (inv_s, 0.0, -tx * inv_s, 0.0, inv_s, -ty * inv_s)
+        return src_pil.transform(
+            (out_w, out_h),
+            PIL_Image.Transform.AFFINE,
+            inv_coeffs,
+            resample=PIL_Image.Resampling.BILINEAR,
+        )
+
+    # Primary OpenCV float32 warpAffine path
+    np = importlib.import_module("numpy")
+    cv2 = importlib.import_module("cv2")
+    src_h, src_w = base_img.shape[:2]
+    if (src_w, src_h) != (out_w, out_h):
+        src = cv2.resize(base_img, (out_w, out_h), interpolation=cv2.INTER_LINEAR)
+    else:
+        src = base_img
+    if style in ("", "static") or (abs(scale - 1.0) < 1e-7 and abs(tx) < 1e-7 and abs(ty) < 1e-7):
+        return src
+    mat = np.array(
+        [
+            [scale, 0.0, tx],
+            [0.0, scale, ty],
+        ],
+        dtype=np.float32,
+    )
+    return cv2.warpAffine(
+        src,
+        mat,
+        (out_w, out_h),
+        flags=cv2.INTER_LINEAR,
+        borderMode=cv2.BORDER_REPLICATE,
+    )
+
+
+def _load_bold_font(size: int) -> Any:
+    """Load a crisp system bold sans-serif TrueType font, falling back safely to PIL default."""
+    PIL_ImageFont = importlib.import_module("PIL.ImageFont")
+    candidates = (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    )
+    for fpath in candidates:
+        if Path(fpath).is_file():
+            try:
+                return PIL_ImageFont.truetype(fpath, size=size)
+            except OSError:
+                continue
+    try:
+        return PIL_ImageFont.load_default(size=size)
+    except TypeError:
+        return PIL_ImageFont.load_default()
+
+
+def _fit_font_for_width(draw: Any, text: str, max_width: int, start_size: int, min_size: int = 28) -> Any:
+    size = start_size
+    while size >= min_size:
+        font = _load_bold_font(size)
+        bbox = draw.textbbox((0, 0), text, font=font, stroke_width=max(2, size // 14))
+        if (bbox[2] - bbox[0]) <= max_width:
+            return font
+        size -= 4
+    return _load_bold_font(min_size)
+
+
+def render_scene_overlay_rgba(
+    progressive_beat_text: str = "",
+    overlay_effect: Optional[Dict[str, str]] = None,
+    speech_bubble: str = "",
+    motion_specs: Optional[dict] = None,
+    out_size: Tuple[int, int] = (CANVAS_W, CANVAS_H),
+    effect_progress: float = 1.0,
+) -> Any:
+    """
+    Render a transparent 1920x1080 RGBA Pillow overlay combining:
+      1. `progressive_beat_text`: top 25% band soft scrim + high-contrast outlined text
+      2. `overlay_effect`: kinetic_punchline, red diagonal strikethrough, or X/✓ badge
+      3. `speech_bubble`: clean comic rounded pill with pointer tail (<= 3 words)
+    """
+    PIL_Image = importlib.import_module("PIL.Image")
+    PIL_ImageDraw = importlib.import_module("PIL.ImageDraw")
+
+    specs = motion_specs if motion_specs is not None else load_motion_specs()
+    pt_cfg = specs.get("progressive_text") if isinstance(specs.get("progressive_text"), dict) else {}
+    ko_cfg = specs.get("kinetic_overlays") if isinstance(specs.get("kinetic_overlays"), dict) else {}
+    ko_enabled = bool(ko_cfg.get("enabled", True))
+
+    out_w, out_h = int(out_size[0]), int(out_size[1])
+    overlay = PIL_Image.new("RGBA", (out_w, out_h), (0, 0, 0, 0))
+    draw = PIL_ImageDraw.Draw(overlay)
+    eff_p = max(0.0, min(1.0, float(effect_progress)))
+
+    # 1. Progressive Text in Top 25% Safe Band with Soft Scrim
+    clean_beat = (progressive_beat_text or "").strip()
+    if clean_beat:
+        band_pct = float(pt_cfg.get("top_safe_band_pct", 25))
+        scrim_opacity = max(0.0, min(1.0, float(pt_cfg.get("backdrop_gradient_opacity", 0.45))))
+        band_h = max(120, int(round(out_h * (band_pct / 100.0))))
+        max_alpha = int(round(255.0 * scrim_opacity))
+        for y in range(band_h):
+            ratio = 1.0 - (y / float(max(1, band_h - 1)))
+            alpha = int(round(max_alpha * (ratio ** 1.35)))
+            if alpha > 0:
+                draw.line([(0, y), (out_w, y)], fill=(20, 18, 16, alpha))
+
+        font = _fit_font_for_width(draw, clean_beat, max_width=int(out_w * 0.86), start_size=76, min_size=34)
+        stroke_w = max(4, getattr(font, "size", 64) // 12)
+        bbox = draw.textbbox((0, 0), clean_beat, font=font, stroke_width=stroke_w)
+        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        tx = (out_w - tw) // 2 - bbox[0]
+        ty = max(28, (band_h - th) // 2 - bbox[1] - 8)
+        draw.text(
+            (tx, ty),
+            clean_beat,
+            font=font,
+            fill=(255, 255, 255, 255),
+            stroke_width=stroke_w,
+            stroke_fill=(20, 20, 20, 245),
+        )
+
+    # 2. Kinetic Punchline / Strikethrough / Check-X Badge
+    if ko_enabled and isinstance(overlay_effect, dict) and overlay_effect.get("type"):
+        etype = overlay_effect["type"]
+        if etype == "kinetic_punchline":
+            ptext = (overlay_effect.get("text") or "").strip()
+            if ptext:
+                font = _fit_font_for_width(draw, ptext, max_width=int(out_w * 0.80), start_size=72, min_size=34)
+                stroke_w = max(4, getattr(font, "size", 64) // 14)
+                bbox = draw.textbbox((0, 0), ptext, font=font, stroke_width=stroke_w)
+                tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+                pad_x, pad_y = 44, 24
+                box_w, box_h = tw + pad_x * 2, th + pad_y * 2
+                bx0 = (out_w - box_w) // 2
+                by0 = int(out_h * 0.78) - box_h // 2
+                draw.rounded_rectangle(
+                    [bx0, by0, bx0 + box_w, by0 + box_h],
+                    radius=22,
+                    fill=(20, 20, 20, 225),
+                    outline=(245, 158, 11, 255),
+                    width=5,
+                )
+                draw.text(
+                    (bx0 + pad_x - bbox[0], by0 + pad_y - bbox[1]),
+                    ptext,
+                    font=font,
+                    fill=(255, 255, 255, 255),
+                    stroke_width=stroke_w,
+                    stroke_fill=(20, 20, 20, 255),
+                )
+
+        elif etype == "strikethrough":
+            old_txt = (overlay_effect.get("old") or "").strip()
+            new_txt = (overlay_effect.get("new") or "").strip()
+            if old_txt:
+                font_old = _fit_font_for_width(draw, old_txt, max_width=int(out_w * 0.72), start_size=68, min_size=32)
+                sw = max(3, getattr(font_old, "size", 60) // 14)
+                bbox_old = draw.textbbox((0, 0), old_txt, font=font_old, stroke_width=sw)
+                ow, oh = bbox_old[2] - bbox_old[0], bbox_old[3] - bbox_old[1]
+                pad_x, pad_y = 36, 20
+                box_w, box_h = ow + pad_x * 2, oh + pad_y * 2
+                bx0 = (out_w - box_w) // 2
+                by0 = int(out_h * 0.72) if not new_txt else int(out_h * 0.68)
+                draw.rounded_rectangle(
+                    [bx0, by0, bx0 + box_w, by0 + box_h],
+                    radius=18,
+                    fill=(247, 245, 240, 235),
+                    outline=(20, 20, 20, 255),
+                    width=4,
+                )
+                tx = bx0 + pad_x - bbox_old[0]
+                ty = by0 + pad_y - bbox_old[1]
+                draw.text((tx, ty), old_txt, font=font_old, fill=(87, 83, 78, 255))
+                # Bold crimson diagonal strikethrough animated by eff_p
+                x1, y1 = bx0 + 18, by0 + box_h - 14
+                x2_full, y2_full = bx0 + box_w - 18, by0 + 14
+                x2 = int(round(x1 + (x2_full - x1) * eff_p))
+                y2 = int(round(y1 + (y2_full - y1) * eff_p))
+                draw.line([(x1, y1), (x2, y2)], fill=(220, 38, 38, 255), width=10)
+
+                if new_txt:
+                    font_new = _fit_font_for_width(draw, new_txt, max_width=int(out_w * 0.78), start_size=70, min_size=34)
+                    bbox_new = draw.textbbox((0, 0), new_txt, font=font_new, stroke_width=sw)
+                    nw, nh = bbox_new[2] - bbox_new[0], bbox_new[3] - bbox_new[1]
+                    nbw, nbh = nw + pad_x * 2, nh + pad_y * 2
+                    nbx0 = (out_w - nbw) // 2
+                    nby0 = by0 + box_h + 18
+                    draw.rounded_rectangle(
+                        [nbx0, nby0, nbx0 + nbw, nby0 + nbh],
+                        radius=18,
+                        fill=(22, 163, 74, 240),
+                        outline=(20, 20, 20, 255),
+                        width=4,
+                    )
+                    draw.text(
+                        (nbx0 + pad_x - bbox_new[0], nby0 + pad_y - bbox_new[1]),
+                        new_txt,
+                        font=font_new,
+                        fill=(255, 255, 255, 255),
+                        stroke_width=sw,
+                        stroke_fill=(20, 20, 20, 255),
+                    )
+
+        elif etype == "check_x":
+            mark = (overlay_effect.get("mark") or "").upper()
+            r = 66
+            cx, cy = out_w - 140, 150
+            if mark == "X":
+                draw.ellipse(
+                    [cx - r, cy - r, cx + r, cy + r],
+                    fill=(220, 38, 38, 245),
+                    outline=(20, 20, 20, 255),
+                    width=5,
+                )
+                d = 30
+                draw.line([(cx - d, cy - d), (cx + d, cy + d)], fill=(255, 255, 255, 255), width=12)
+                draw.line([(cx + d, cy - d), (cx - d, cy + d)], fill=(255, 255, 255, 255), width=12)
+            elif mark == "CHECK":
+                draw.ellipse(
+                    [cx - r, cy - r, cx + r, cy + r],
+                    fill=(22, 163, 74, 245),
+                    outline=(20, 20, 20, 255),
+                    width=5,
+                )
+                draw.line(
+                    [(cx - 32, cy + 2), (cx - 8, cy + 26), (cx + 34, cy - 24)],
+                    fill=(255, 255, 255, 255),
+                    width=12,
+                    joint="curve",
+                )
+
+    # 3. Clean Comic Speech Bubble (max 3 words, capped <= 5/episode)
+    clean_bubble = (speech_bubble or "").strip()
+    if clean_bubble:
+        font_sb = _fit_font_for_width(draw, clean_bubble, max_width=460, start_size=48, min_size=28)
+        bbox_sb = draw.textbbox((0, 0), clean_bubble, font=font_sb)
+        sw, sh = bbox_sb[2] - bbox_sb[0], bbox_sb[3] - bbox_sb[1]
+        pad_x, pad_y = 36, 22
+        bw, bh = max(180, sw + pad_x * 2), max(84, sh + pad_y * 2)
+        bx0 = 120
+        by0 = 290 if clean_beat else 130
+        bx1, by1 = bx0 + bw, by0 + bh
+        # Pointer tail downward toward character zone
+        tail = [(bx0 + 64, by1 - 4), (bx0 + 106, by1 - 4), (bx0 + 52, by1 + 38)]
+        draw.polygon(tail, fill=(255, 255, 255, 250), outline=(20, 20, 20, 255))
+        draw.rounded_rectangle(
+            [bx0, by0, bx1, by1],
+            radius=36,
+            fill=(255, 255, 255, 250),
+            outline=(20, 20, 20, 255),
+            width=5,
+        )
+        # Cover internal seam line where tail meets bubble
+        draw.line([(bx0 + 68, by1 - 4), (bx0 + 102, by1 - 4)], fill=(255, 255, 255, 255), width=7)
+        draw.text(
+            (bx0 + (bw - sw) // 2 - bbox_sb[0], by0 + (bh - sh) // 2 - bbox_sb[1]),
+            clean_bubble,
+            font=font_sb,
+            fill=(20, 20, 20, 255),
+        )
+
+    return overlay
+
+
+def _render_static_scene_with_motion_and_overlays(
+    image_path: Path,
+    out_clip: Path,
+    duration_s: float,
+    fps: int,
+    encoder_args: List[str],
+    motion_style: str = "static",
+    progressive_text: str = "",
+    overlay_effect_raw: str = "",
+    speech_bubble: str = "",
+    motion_specs: Optional[dict] = None,
+    word_timestamps: Optional[List[Dict[str, Any]]] = None,
+    direction_sign: float = 1.0,
+    endscreen_local_start: Optional[float] = None,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
+) -> None:
+    """
+    Render a static illustration clip with optional PR #3 subtle float32 camera motion
+    (`pan_x`, `drift_diag`, `micro_zoom`) and/or Pillow RGBA overlays (`progressive_text`,
+    `kinetic_punchline`, `strikethrough`, `check_x`, `speech_bubble`) at strict 1920x1080.
+    """
+    PIL_Image = importlib.import_module("PIL.Image")
+    specs = motion_specs if motion_specs is not None else load_motion_specs()
+
+    # Prefer OpenCV + numpy when installed for native float32 cv2.warpAffine; else Pillow
+    use_cv2 = False
+    np_mod = None
+    cv2_mod = None
+    try:
+        np_mod = importlib.import_module("numpy")
+        cv2_mod = importlib.import_module("cv2")
+        use_cv2 = True
+    except ImportError:
+        use_cv2 = False
+
+    if use_cv2:
+        base_cv = cv2_mod.imread(str(image_path), cv2_mod.IMREAD_COLOR)
+        if base_cv is None:
+            raise RuntimeError(f"Failed to read base image via OpenCV: {image_path}")
+        if (base_cv.shape[1], base_cv.shape[0]) != (CANVAS_W, CANVAS_H):
+            base_cv = cv2_mod.resize(base_cv, (CANVAS_W, CANVAS_H), interpolation=cv2_mod.INTER_LINEAR)
+        base_img: Any = base_cv
+        pix_fmt = "bgr24"
+    else:
+        with PIL_Image.open(image_path) as im:
+            base_pil = im.convert("RGB")
+        if base_pil.size != (CANVAS_W, CANVAS_H):
+            base_pil = base_pil.resize((CANVAS_W, CANVAS_H), PIL_Image.Resampling.LANCZOS)
+        base_img = base_pil
+        pix_fmt = "rgb24"
+
+    beats = parse_progressive_text(progressive_text)
+    beat_times = compute_progressive_beat_timestamps(beats, duration_s, word_timestamps=word_timestamps)
+    parsed_effect = parse_overlay_effect(overlay_effect_raw)
+    clean_bubble = (speech_bubble or "").strip()
+    has_any_overlay = bool(beats or parsed_effect or clean_bubble)
+
+    # Pre-render static overlay layer per beat so frame loop stays fast
+    overlay_cache: Dict[int, Any] = {}
+    if has_any_overlay:
+        beat_indices = list(range(len(beats))) if beats else [-1]
+        for b_idx in beat_indices:
+            b_text = beats[b_idx] if b_idx >= 0 else ""
+            rgba_pil = render_scene_overlay_rgba(
+                progressive_beat_text=b_text,
+                overlay_effect=parsed_effect,
+                speech_bubble=clean_bubble,
+                motion_specs=specs,
+                out_size=(CANVAS_W, CANVAS_H),
+                effect_progress=1.0,
+            )
+            if use_cv2:
+                arr = np_mod.asarray(rgba_pil, dtype=np_mod.uint8)
+                bgr_ov = arr[:, :, [2, 1, 0]].astype(np_mod.float32)
+                alpha_ov = (arr[:, :, 3:4].astype(np_mod.float32)) / 255.0
+                overlay_cache[b_idx] = (bgr_ov, alpha_ov)
+            else:
+                overlay_cache[b_idx] = rgba_pil
+
+    total_frames = max(1, int(round(duration_s * fps)))
+    timescale = str(fps * 1000)
+    cmd: List[str] = [
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-vcodec",
+        "rawvideo",
+        "-pix_fmt",
+        pix_fmt,
+        "-s",
+        f"{CANVAS_W}x{CANVAS_H}",
+        "-r",
+        str(fps),
+        "-i",
+        "pipe:0",
+    ]
+    if endscreen_local_start is None:
+        cmd += ["-vf", "setsar=1"]
+    else:
+        fg = ["[0:v]setsar=1[v_base]"]
+        es_parts, v_out = _append_endscreen_safe_filter(
+            "[v_base]", duration_s, fps, endscreen_local_start, endscreen_scale
+        )
+        fg.extend(es_parts)
+        cmd += ["-filter_complex", ";".join(fg), "-map", v_out]
+
+    cmd += [
+        "-t",
+        f"{duration_s:.3f}",
+        "-r",
+        str(fps),
+        "-video_track_timescale",
+        timescale,
+        "-an",
+        *encoder_args,
+        str(out_clip),
+    ]
+
+    ff_proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert ff_proc.stdin is not None
+    try:
+        denom = float(max(1, total_frames - 1))
+        for frame_idx in range(total_frames):
+            progress = frame_idx / denom if total_frames > 1 else 1.0
+            t_sec = frame_idx / float(fps)
+            frame = generate_subtle_motion_frame(
+                base_img=base_img,
+                progress=progress,
+                motion_style=motion_style,
+                motion_specs=specs,
+                out_size=(CANVAS_W, CANVAS_H),
+                direction_sign=direction_sign,
+            )
+
+            if has_any_overlay:
+                active_idx = -1
+                if beats:
+                    active_idx = 0
+                    for i, bt in enumerate(beat_times):
+                        if t_sec >= bt - 1e-6:
+                            active_idx = i
+                ov = overlay_cache[active_idx]
+                if use_cv2:
+                    bgr_ov, alpha_ov = ov
+                    blended = (
+                        frame.astype(np_mod.float32) * (1.0 - alpha_ov) + bgr_ov * alpha_ov
+                    ).clip(0, 255).astype(np_mod.uint8)
+                    ff_proc.stdin.write(blended.tobytes())
+                else:
+                    comp = PIL_Image.alpha_composite(frame.convert("RGBA"), ov).convert("RGB")
+                    ff_proc.stdin.write(comp.tobytes())
+            else:
+                ff_proc.stdin.write(frame.tobytes())
+    finally:
+        try:
+            ff_proc.stdin.close()
+        except OSError:
+            pass
+
+    stderr_bytes = ff_proc.stderr.read() if ff_proc.stderr else b""
+    rc = ff_proc.wait()
+    if rc != 0:
+        raise RuntimeError(
+            f"Subtle motion/overlay render failed for {image_path.name}: "
+            f"{stderr_bytes.decode('utf-8', 'replace').strip()}"
+        )
+
+
+# =============================================================================
 # v3 Audio: Breath-Safe RMS Trim, WAV Cache, Kokoro-82M & Chatterbox 500M TTS
 # =============================================================================
 
@@ -2193,6 +3011,7 @@ def _assemble_episode_timeline(
     episode_dir: Optional[Path] = None,
     render_motion_html: bool = False,
     scene_audio_map: Optional[Dict[int, Path]] = None,
+    motion_specs: Optional[dict] = None,
 ) -> Tuple[Path, Path, List[Tuple[float, str]], List[float], bool, Optional[float]]:
     """
     Parallel multi-GPU / multi-core scene assembly with zero per-scene mux overhead:
@@ -2204,6 +3023,7 @@ def _assemble_episode_timeline(
       4. Lossless `-c copy` video concat + lossless PCM voice concat, enabling zero-re-encode
          `-c:v copy` video muxing inside `mix_and_master_video()`.
     """
+    specs = motion_specs if motion_specs is not None else load_motion_specs()
     resolved: List[Tuple[ScenePlan, Path, str, Path, bool]] = []
     for plan in plans:
         visual, visual_kind = _resolve_scene_visual_asset(
@@ -2290,24 +3110,72 @@ def _assemble_episode_timeline(
             es_local_start = max(0.0, round(endscreen_start_s - scene_start_s, 3))
 
         if visual_kind == "static_image":
-            beats = compute_anti_freeze_beats(
-                duration_s=actual_dur,
-                start_s=scene_start_s,
-                visual_type=plan.visual_type,
-                enable_ken_burns=enable_ken_burns,
+            in_final_guard = bool(
+                endscreen_safe
+                and total_dur > ENDSCREEN_OVERLAY_GUARD_SEC + 0.5
+                and _is_in_final_overlay_guard(scene_start_s, scene_end_s, total_dur)
             )
-            _render_static_scene_clip(
-                image_path=visual,
-                out_clip=v_clip,
-                duration_s=actual_dur,
-                beats=beats,
-                camera_motion=plan.camera_motion,
-                fps=fps,
-                encoder_args=worker_enc_args,
-                enable_ken_burns=enable_ken_burns,
-                endscreen_local_start=es_local_start,
-                endscreen_scale=endscreen_scale,
+            eff_prog_text = "" if in_final_guard else plan.progressive_text
+            eff_overlay = "" if in_final_guard else plan.overlay_effect
+            eff_bubble = "" if in_final_guard else plan.speech_bubble
+            eff_motion = (plan.resolved_motion_style or "static").strip().lower()
+            needs_visual_engine = (
+                eff_motion in ("pan_x", "drift_diag", "micro_zoom")
+                or bool(eff_prog_text)
+                or bool(eff_overlay)
+                or bool(eff_bubble)
             )
+            if in_final_guard and (plan.progressive_text or plan.overlay_effect or plan.speech_bubble):
+                guard_start_s = max(0.0, total_dur - ENDSCREEN_OVERLAY_GUARD_SEC)
+                print(
+                    f"INFO: Skipping PR#3 overlays for scene S{plan.scene_num:03d} "
+                    f"(active window {scene_start_s:.2f}s-{scene_end_s:.2f}s overlaps final "
+                    f"{ENDSCREEN_OVERLAY_GUARD_SEC:.1f}s guard [{guard_start_s:.2f}s-{total_dur:.2f}s]).",
+                    file=sys.stderr,
+                )
+
+            if needs_visual_engine and not enable_ken_burns:
+                word_ts = (
+                    _load_optional_word_timestamps(episode_dir, audio_dir, plan.scene_num)
+                    if eff_prog_text
+                    else None
+                )
+                dir_sign = 1.0 if (plan.scene_num % 2 == 1) else -1.0
+                _render_static_scene_with_motion_and_overlays(
+                    image_path=visual,
+                    out_clip=v_clip,
+                    duration_s=actual_dur,
+                    fps=fps,
+                    encoder_args=worker_enc_args,
+                    motion_style=eff_motion,
+                    progressive_text=eff_prog_text,
+                    overlay_effect_raw=eff_overlay,
+                    speech_bubble=eff_bubble,
+                    motion_specs=specs,
+                    word_timestamps=word_ts,
+                    direction_sign=dir_sign,
+                    endscreen_local_start=es_local_start,
+                    endscreen_scale=endscreen_scale,
+                )
+            else:
+                beats = compute_anti_freeze_beats(
+                    duration_s=actual_dur,
+                    start_s=scene_start_s,
+                    visual_type=plan.visual_type,
+                    enable_ken_burns=enable_ken_burns,
+                )
+                _render_static_scene_clip(
+                    image_path=visual,
+                    out_clip=v_clip,
+                    duration_s=actual_dur,
+                    beats=beats,
+                    camera_motion=plan.camera_motion,
+                    fps=fps,
+                    encoder_args=worker_enc_args,
+                    enable_ken_burns=enable_ken_burns,
+                    endscreen_local_start=es_local_start,
+                    endscreen_scale=endscreen_scale,
+                )
         elif visual_kind == "type_a_overlay":
             base_img = _find_scene_asset(assets_dir, plan.scene_num, (".png", ".jpg", ".jpeg", ".webp"))
             if base_img is not None and base_img.resolve() == visual.resolve():
@@ -3144,6 +4012,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="Safe-frame scale factor during final End-Screen window (default: 1.0 = strict 1920x1080 full-frame lock).",
     )
     parser.add_argument(
+        "--enable-subtle-motion",
+        action="store_true",
+        help="Enable automatic 35% mixed float32 subtle camera motion (pan_x/drift_diag/micro_zoom, 0% wobble) on static scenes.",
+    )
+    parser.add_argument(
         "--enable-ken-burns",
         action="store_true",
         help="Opt-in legacy zoompan / Ken Burns motion on static scenes (OFF by default for zero frame wobble).",
@@ -3193,7 +4066,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             return _run_chatterbox_worker(args._chatterbox_worker)
 
         audio_specs = load_audio_specs()
-        _motion_specs = load_motion_specs()
+        motion_specs = load_motion_specs()
 
         locked_enforced = enforce_locked_preferences(
             episode_dir=args.episode,
@@ -3224,6 +4097,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 hook_max_beat_sec=args.hook_max_beat_sec,
                 enable_ken_burns=args.enable_ken_burns,
                 enable_sfx=args.enable_sfx,
+                enable_subtle_motion=args.enable_subtle_motion,
+                motion_specs=motion_specs,
             )
 
         if args.dry_run:
@@ -3238,12 +4113,17 @@ def main(argv: Optional[List[str]] = None) -> int:
                 effective_schema = "v1"
             tier_counts: Dict[str, int] = {}
             type_a_skipped_final_16s: List[int] = []
+            subtle_motion_counts: Dict[str, int] = {}
             for p in plans:
                 if p.motion_tier:
                     tier_counts[p.motion_tier] = tier_counts.get(p.motion_tier, 0) + 1
                 if _normalize_motion_tier(p.motion_tier) == "type_a":
                     if _is_in_final_overlay_guard(p.start_s, p.start_s + p.duration_s, est_total):
                         type_a_skipped_final_16s.append(p.scene_num)
+                if p.resolved_motion_style and p.resolved_motion_style != "static":
+                    subtle_motion_counts[p.resolved_motion_style] = (
+                        subtle_motion_counts.get(p.resolved_motion_style, 0) + 1
+                    )
 
             bgm_enabled = not args.no_bgm
             bgm_display_path: Optional[str] = None
@@ -3279,6 +4159,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "hardware_profile": asdict(profile),
                 "scene_count": len(plans),
                 "motion_tiers": tier_counts,
+                "subtle_motion_counts": subtle_motion_counts,
+                "progressive_text_scenes": sum(1 for p in plans if p.progressive_text),
+                "overlay_effect_scenes": sum(1 for p in plans if p.overlay_effect),
+                "speech_bubble_scenes": sum(1 for p in plans if p.speech_bubble),
                 "type_a_overlays_skipped_final_16s": type_a_skipped_final_16s,
                 "estimated_duration_s": est_total,
                 "ken_burns_enabled": bool(args.enable_ken_burns),
@@ -3406,6 +4290,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     episode_dir=args.episode,
                     render_motion_html=args.render_motion_html,
                     scene_audio_map=scene_audio_map,
+                    motion_specs=motion_specs,
                 )
                 voice_track = assembled_voice
                 video_already_harmonized = True

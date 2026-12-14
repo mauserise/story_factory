@@ -1389,5 +1389,196 @@ class TestPillar5RepoAndHygiene(unittest.TestCase):
                 )
 
 
+class TestPR3VisualMotionAndOverlays(unittest.TestCase):
+    """PR #3 — 35% Subtle float32 Motion, Progressive Text [2-4], Kinetic Overlays & Speech Bubbles."""
+
+    def test_motion_specs_pr3_schema_and_bounds(self) -> None:
+        specs = render_episode.load_motion_specs()
+        sm = specs["subtle_motion"]
+        self.assertAlmostEqual(float(sm["target_ratio"]), 0.35, places=4)
+        self.assertEqual(int(sm["max_consecutive_motion"]), 1)
+        self.assertIs(sm["no_repeat_style"], True)
+        self.assertEqual(sm["precision"], "float32")
+        styles = sm["styles"]
+        self.assertEqual(set(styles.keys()), {"pan_x", "drift_diag", "micro_zoom"})
+        self.assertAlmostEqual(
+            sum(float(styles[k]["weight"]) for k in styles), 1.0, places=4
+        )
+        self.assertEqual(int(styles["pan_x"]["px"]), 18)
+        self.assertEqual(int(styles["drift_diag"]["px_x"]), 10)
+        self.assertEqual(int(styles["drift_diag"]["px_y"]), 8)
+        self.assertAlmostEqual(float(styles["micro_zoom"]["end_scale"]), 1.035, places=4)
+
+        pt = specs["progressive_text"]
+        self.assertEqual(int(pt["beats_min"]), 2)
+        self.assertEqual(int(pt["beats_max"]), 4)
+        self.assertEqual(int(pt["top_safe_band_pct"]), 25)
+        self.assertAlmostEqual(float(pt["backdrop_gradient_opacity"]), 0.45, places=4)
+        self.assertIs(pt["replace_white_stat_cards"], True)
+
+        sb = specs["speech_bubbles"]
+        self.assertEqual(int(sb["max_per_episode"]), 5)
+        self.assertEqual(int(sb["max_words"]), 3)
+
+        ko = specs["kinetic_overlays"]
+        self.assertIs(ko["enabled"], True)
+
+    def test_optional_csv_columns_and_legacy_ep05_ep10_backward_compat(self) -> None:
+        # Legacy ep05 (v1) and ep10 (v3) parse with zero errors and safe empty defaults
+        for ep_name, expected_ver in (
+            ("ep05_tap_to_pay_trap", "v1"),
+            ("ep10_why_luxury_brands_make_you_wait", "v3"),
+        ):
+            csv_path = REPO_ROOT / "episodes" / ep_name / "04_scenes.csv"
+            if not csv_path.is_file():
+                continue
+            parsed = scene_schema.load_normalized_scenes_csv(csv_path, strict=True)
+            self.assertEqual(parsed["schema_version"], expected_ver)
+            self.assertEqual(parsed["speech_bubble_count"], 0)
+            for row in parsed["scenes"]:
+                self.assertEqual(row["motion_style"], "")
+                self.assertEqual(row["progressive_text"], "")
+                self.assertEqual(row["overlay_effect"], "")
+                self.assertEqual(row["speech_bubble"], "")
+
+        # Valid PR #3 optional columns parse cleanly
+        sample_row = {
+            "global_scene_number": "1",
+            "narration_part": "A waitlist turns delay into a trophy.",
+            "visual_prompt": "Minimalist luxury boutique interior.",
+            "has_main_character": "true",
+            "lighting": "bright indoor daylight",
+            "pause_ms": "0",
+            "tts_rate": "+6%",
+            "sfx_tag": "none",
+            "camera_motion": "static",
+            "motion_style": "pan_x",
+            "progressive_text": "|WAITLIST|WAITLIST = TROPHY",
+            "overlay_effect": "strike:DELAY->TROPHY",
+            "speech_bubble": "Wait...",
+        }
+        norm = scene_schema.normalize_scene_row(sample_row, strict=True)
+        self.assertEqual(norm["motion_style"], "pan_x")
+        self.assertEqual(norm["progressive_text_beats"], ["", "WAITLIST", "WAITLIST = TROPHY"])
+        self.assertEqual(
+            norm["overlay_effect_parsed"],
+            {"type": "strikethrough", "old": "DELAY", "new": "TROPHY"},
+        )
+        self.assertEqual(norm["speech_bubble"], "Wait...")
+
+        # Invalid beats (<2 or >4) and invalid motion_style fail strict validation
+        bad_beats = dict(sample_row, progressive_text="ONLY ONE BEAT")
+        with self.assertRaises(ValueError):
+            scene_schema.normalize_scene_row(bad_beats, strict=True)
+        bad_style = dict(sample_row, motion_style="shaky_cam")
+        with self.assertRaises(ValueError):
+            scene_schema.normalize_scene_row(bad_style, strict=True)
+
+    def test_deterministic_35_65_motion_distribution_no_back_to_back_repeat(self) -> None:
+        plans = [
+            render_episode.ScenePlan(
+                scene_num=i,
+                visual_type="scene",
+                camera_motion="static",
+                start_s=float(i * 4),
+                duration_s=4.0,
+                gap_after_s=0.16,
+                is_guillotine=False,
+                is_chapter_seam=False,
+                bgm_silence_drop=False,
+                sfx_tag="none",
+                sfx_file=None,
+                anti_freeze_beats=1,
+                narration_words=10,
+                motion_style="auto",
+            )
+            for i in range(1, 101)
+        ]
+        specs = render_episode.load_motion_specs()
+        assigned_1 = render_episode.assign_subtle_motion_styles(plans, motion_specs=specs)
+        assigned_2 = render_episode.assign_subtle_motion_styles(plans, motion_specs=specs)
+        self.assertEqual(assigned_1, assigned_2, "Motion assignment must be 100% deterministic")
+
+        motion_seq = [assigned_1[i] for i in range(1, 101)]
+        non_static = [s for s in motion_seq if s != "static"]
+        self.assertEqual(len(non_static), 35, f"Expected exact 35% motion out of 100, got {len(non_static)}")
+        self.assertEqual(motion_seq.count("static"), 65)
+
+        # Max 1 consecutive motion scene (no back-to-back motion)
+        for a, b in zip(motion_seq, motion_seq[1:]):
+            self.assertFalse(a != "static" and b != "static", f"Back-to-back motion detected: {a}, {b}")
+
+        # No back-to-back identical motion styles across motion scenes
+        for a, b in zip(non_static, non_static[1:]):
+            self.assertNotEqual(a, b, f"Repeated consecutive motion style: {a}")
+
+    def test_speech_bubble_cap_enforced_at_five(self) -> None:
+        plans = [
+            render_episode.ScenePlan(
+                scene_num=i,
+                visual_type="scene",
+                camera_motion="static",
+                start_s=float(i * 3),
+                duration_s=3.0,
+                gap_after_s=0.16,
+                is_guillotine=False,
+                is_chapter_seam=False,
+                bgm_silence_drop=False,
+                sfx_tag="none",
+                sfx_file=None,
+                anti_freeze_beats=1,
+                narration_words=8,
+                speech_bubble=f"Whoa {i}",
+            )
+            for i in range(1, 9)
+        ]
+        suppressed = render_episode.enforce_speech_bubble_cap(plans)
+        self.assertEqual(suppressed, [6, 7, 8])
+        kept = [p.scene_num for p in plans if p.speech_bubble]
+        self.assertEqual(kept, [1, 2, 3, 4, 5])
+
+        # Also verify CSV strict loader rejects >5 speech bubbles
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="pr3_sb_cap_") as tmp:
+            csv_path = Path(tmp) / "04_scenes.csv"
+            fields = list(scene_schema.V1_REQUIRED_COLUMNS) + ["speech_bubble"]
+            with csv_path.open("w", encoding="utf-8", newline="") as fh:
+                writer = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
+                writer.writeheader()
+                for i in range(1, 7):
+                    writer.writerow(
+                        {
+                            "global_scene_number": str(i),
+                            "narration_part": "Short line here.",
+                            "visual_prompt": "Clean bright room.",
+                            "has_main_character": "true",
+                            "lighting": "bright daylight",
+                            "pause_ms": "0",
+                            "tts_rate": "+6%",
+                            "sfx_tag": "none",
+                            "camera_motion": "static",
+                            "speech_bubble": "Wait...",
+                        }
+                    )
+            with self.assertRaises(ValueError):
+                scene_schema.load_normalized_scenes_csv(csv_path, strict=True)
+
+    def test_progressive_beat_timestamps_whisper_and_fallback(self) -> None:
+        beats = ["", "WAITLIST", "WAITLIST = TROPHY"]
+        even = render_episode.compute_progressive_beat_timestamps(beats, duration_s=6.0)
+        self.assertEqual(even, [0.0, 2.0, 4.0])
+
+        word_ts = [
+            {"word": "A", "start": 0.1, "end": 0.2},
+            {"word": "waitlist", "start": 1.15, "end": 1.65},
+            {"word": "becomes", "start": 1.70, "end": 2.10},
+            {"word": "a", "start": 2.15, "end": 2.25},
+            {"word": "trophy.", "start": 2.85, "end": 3.40},
+        ]
+        synced = render_episode.compute_progressive_beat_timestamps(
+            beats, duration_s=6.0, word_timestamps=word_ts
+        )
+        self.assertEqual(synced, [0.0, 1.15, 2.85])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

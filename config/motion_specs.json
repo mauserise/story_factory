@@ -81,6 +81,49 @@
     "ab_test_variants": 3,
     "ab_test_min_resolution": "1280x720"
   },
+  "subtle_motion": {
+    "target_ratio": 0.35,
+    "static_ratio": 0.65,
+    "max_consecutive_motion": 1,
+    "no_repeat_style": true,
+    "precision": "float32",
+    "interpolation": "INTER_LINEAR",
+    "styles": {
+      "pan_x": {
+        "weight": 0.40,
+        "px": 18
+      },
+      "drift_diag": {
+        "weight": 0.30,
+        "px_x": 10,
+        "px_y": 8
+      },
+      "micro_zoom": {
+        "weight": 0.30,
+        "start_scale": 1.0,
+        "end_scale": 1.035
+      }
+    }
+  },
+  "progressive_text": {
+    "beats_min": 2,
+    "beats_max": 4,
+    "top_safe_band_pct": 25,
+    "backdrop_gradient_opacity": 0.45,
+    "replace_white_stat_cards": true
+  },
+  "speech_bubbles": {
+    "max_per_episode": 5,
+    "max_words": 3
+  },
+  "kinetic_overlays": {
+    "enabled": true,
+    "types": [
+      "kinetic_punchline",
+      "strikethrough",
+      "check_x"
+    ]
+  },
   "validation_enforcement": {
     "strict_error_min_schema_version": 3,
     "legacy_v2_behavior": "warn_or_skip"
