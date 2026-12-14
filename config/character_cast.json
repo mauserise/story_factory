@@ -19,6 +19,7 @@
     ],
     "background_blueprint_handle": "@CHAR_REF_BG",
     "pairing_caution": "Avoid casting both Claire (@CHAR_REF_CLAIRE) and Clara (@CHAR_REF_CLARA) in the same episode unless strictly needed, to prevent name/tag confusion.",
+    "role_lock_policy": "Every locked character MUST strictly stay inside locked_role and NEVER be cast in forbidden_roles (e.g., Claire = everyday shopper/consumer ONLY; never cast protagonists as store clerks, salespeople, or authority figures). Unnamed staff/clerks/cashiers MUST use @CHAR_REF_BG with distinct uniform silhouettes.",
     "skin_invariant": "ALL human characters (named cast and unnamed/background humans) MUST always have pure white round heads and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones)."
   },
   "style_lock": "Clean bright 2D minimalist explainer illustration, stick figures with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), thick uniform crisp black outlines and clear expressive faces, vibrant contrasting flat colors, clean uncluttered backgrounds, well-lit daytime or bright indoor lighting, NO muddy dark palettes, NO photorealistic heavy shadows.",
@@ -34,6 +35,14 @@
       "status": "active",
       "active_ep06_plus": true,
       "role": "Host / Narrator",
+      "locked_role": "Host / Narrator / Neutral Guide ONLY",
+      "forbidden_roles": [
+        "store clerk",
+        "salesperson",
+        "corporate antagonist",
+        "cashier",
+        "authority figure"
+      ],
       "short_visual_lock": "Sam (@CHAR_REF), a medium-height slim stick figure with pure white round head and pure white skin (no hair, no glasses, strictly no nose), clean black dot eyes, expressive curved ink eyebrows, and simple minimalist mouth, always fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers.",
       "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure explainer host named Sam, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a vibrant cobalt-blue crewneck sweater with neatly cuffed sleeves, dark charcoal straight-leg trousers, and crisp white low-top sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
     },
@@ -47,6 +56,16 @@
       "status": "active",
       "active_ep06_plus": true,
       "role": "Everyday Point A Spender (hidden leaks, impulse buying, financial stress; avoid pairing with Clara in the same episode unless strictly needed)",
+      "locked_role": "Everyday Shopper / Consumer / Point A Spender ONLY",
+      "forbidden_roles": [
+        "store clerk",
+        "salesperson",
+        "authority figure",
+        "manager",
+        "boutique staff",
+        "banker",
+        "expert"
+      ],
       "short_visual_lock": "Claire (@CHAR_REF_CLAIRE), a stick figure with pure white round head and pure white skin, a solid-black bob haircut and thin round black glasses, clean black dot eyes, expressive curved ink eyebrows, a small simple minimalist nose, and simple minimalist mouth, always fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers.",
       "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure everyday spender named Claire, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a neat solid-black bob haircut and thin round black glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a warm terracotta-orange open cardigan over a crisp white crewneck t-shirt, dark navy straight-leg trousers, and flat tan loafers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
     },
@@ -60,6 +79,13 @@
       "status": "active",
       "active_ep06_plus": true,
       "role": "System / Antagonist (marketer, banker, greedy boss, corporate architect)",
+      "locked_role": "System Architect / Corporate Antagonist (marketer, banker, greedy boss, luxury executive) ONLY",
+      "forbidden_roles": [
+        "everyday shopper",
+        "sympathetic consumer",
+        "host",
+        "retail cashier"
+      ],
       "short_visual_lock": "Victor (@CHAR_REF_VICTOR), a slightly taller stick figure with pure white round head and pure white skin, sleek side-parted solid-black hair and sharp rectangular thin black glasses, clean black dot eyes, expressive arched ink eyebrows, and confident minimalist mouth (strictly no nose), always fully clothed in a tailored slate-gray two-piece suit, crisp white dress shirt, bright crimson-red necktie, and polished black dress shoes.",
       "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure corporate antagonist named Victor, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: slightly taller slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), sleek side-parted solid-black hair and sharp rectangular thin black glasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a tailored slate-gray two-piece suit, crisp white dress shirt, bright crimson-red necktie, and polished black dress shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
     },
@@ -73,6 +99,14 @@
       "status": "active",
       "active_ep06_plus": true,
       "role": "Kind Random Friend / Social Pressure & Humor (cheerful, well-meaning, financially naive peer giving bad spending advice)",
+      "locked_role": "Kind Friend / Financially Naive Peer ONLY",
+      "forbidden_roles": [
+        "store clerk",
+        "salesperson",
+        "authority figure",
+        "corporate antagonist",
+        "expert"
+      ],
       "short_visual_lock": "Ben (@CHAR_REF_BEN), a stick figure with pure white round head and pure white skin, a short messy solid-black hair tuft, clean black dot eyes, expressive curved ink eyebrows, and friendly minimalist mouth (strictly no nose), always fully clothed in a casual muted plum-purple zip-up hoodie worn open over a crisp white t-shirt, medium-gray relaxed trousers, and white-and-gray casual sneakers.",
       "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure cheerful friend named Ben, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a short messy solid-black hair tuft; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a casual muted plum-purple zip-up hoodie worn open over a crisp white t-shirt, medium-gray relaxed trousers, and white-and-gray casual sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
     },
@@ -86,6 +120,13 @@
       "status": "active",
       "active_ep06_plus": true,
       "role": "Quiet Wealth / Point B Model (calm automatic habits)",
+      "locked_role": "Quiet Wealth / Point B Role Model (calm automatic consumer habits) ONLY",
+      "forbidden_roles": [
+        "store clerk",
+        "salesperson",
+        "authority figure",
+        "corporate antagonist"
+      ],
       "short_visual_lock": "Hannah (@CHAR_REF_HANNAH), a stick figure with pure white round head and pure white skin, a neat round solid-black top bun, clean black dot eyes, expressive curved ink eyebrows, a small simple minimalist nose, and simple minimalist mouth, always fully clothed in a soft olive-green knitted sweater vest over a crisp white collared long-sleeve shirt, warm khaki trousers, and simple brown flat shoes.",
       "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure quiet-wealth model named Hannah, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a neat round solid-black top bun; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a soft olive-green knitted sweater vest over a crisp white collared long-sleeve shirt, warm khaki trousers, and simple brown flat shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
     },
@@ -99,6 +140,14 @@
       "status": "active",
       "active_ep06_plus": true,
       "role": "Everyday Office Earner / Salary & Career Protagonist",
+      "locked_role": "Everyday Office Earner / Consumer Protagonist ONLY",
+      "forbidden_roles": [
+        "store clerk",
+        "salesperson",
+        "authority figure",
+        "corporate antagonist",
+        "expert"
+      ],
       "short_visual_lock": "Leo (@CHAR_REF_LEO), a medium-height slim stick figure with pure white round head and pure white skin (no hair, no glasses, strictly no nose), clean black dot eyes, tidy curved eyebrows, and friendly minimalist mouth, always fully clothed in a sage-green rolled-sleeve button-down shirt, dark-navy chinos, and simple brown loafers.",
       "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure office worker named Leo, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle tidy curved eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a sage-green rolled-sleeve button-down shirt, dark-navy chinos, and simple brown loafers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
     },
@@ -112,6 +161,14 @@
       "status": "active",
       "active_ep06_plus": true,
       "role": "Coworker / Everyday Peer (avoid pairing with Claire in the same episode unless strictly needed)",
+      "locked_role": "Coworker / Everyday Peer Consumer ONLY",
+      "forbidden_roles": [
+        "store clerk",
+        "salesperson",
+        "authority figure",
+        "corporate antagonist",
+        "expert"
+      ],
       "short_visual_lock": "Clara (@CHAR_REF_CLARA), a medium-height slim stick figure with pure white round head and pure white skin, a small black ponytail, clean black dot eyes, subtle eyebrows, a small simple minimalist nose, and friendly minimalist mouth, always fully clothed in a mustard-yellow knit cardigan over a crisp white t-shirt, slate-gray straight trousers, and crisp white canvas sneakers.",
       "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure coworker named Clara, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at her sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), a small solid-black ponytail; smooth pure white round head with simple black oval eyes, subtle eyebrows, a small simple minimalist nose, and friendly smile; fully clothed in a mustard-yellow knit cardigan over a crisp white t-shirt, slate-gray straight trousers, and crisp white canvas sneakers. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
     },
@@ -131,6 +188,13 @@
       "status": "active",
       "active_ep06_plus": true,
       "role": "Behavioral Economist / Scientist / Expert Explainer",
+      "locked_role": "Behavioral Economist / Scientist / Expert Explainer ONLY (never credited with real published studies)",
+      "forbidden_roles": [
+        "store clerk",
+        "salesperson",
+        "everyday impulse shopper",
+        "corporate antagonist"
+      ],
       "short_visual_lock": "Doctor Grant (@CHAR_REF_GRANT, alias @CHAR_REF_DOCTOR_GRANT), a medium-height slim stick figure with pure white round head and pure white skin, round black eyeglasses, clean black dot eyes, subtle eyebrows, and friendly minimalist mouth (strictly no nose), always fully clothed in a warm tweed blazer over a sky-blue collared shirt, dark charcoal trousers, and polished dark-brown shoes.",
       "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure behavioral economist named Doctor Grant, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: medium-height slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), wearing crisp thin round black eyeglasses; smooth pure white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a warm tweed blazer over a sky-blue collared shirt, dark charcoal trousers, and polished dark-brown shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
     },
@@ -144,6 +208,13 @@
       "status": "active",
       "active_ep06_plus": true,
       "role": "Salesperson / Upgrade Pitch / Persuasive Broker",
+      "locked_role": "Salesperson / Upgrade Pitch / Persuasive Broker ONLY",
+      "forbidden_roles": [
+        "everyday shopper",
+        "host",
+        "neutral scientist",
+        "sympathetic consumer"
+      ],
       "short_visual_lock": "Dealer (@CHAR_REF_DEALER), a tall slim stick figure with pure white round head and pure white skin (no hair, no glasses, strictly no nose), clean black dot eyes, arched eyebrows, and broad confident grin, always fully clothed in a deep burgundy vest over a crisp white collared shirt, dark charcoal trousers, and polished black dress shoes.",
       "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure upgrade salesperson named Dealer, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: tall slim stick figure with pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones), no hair and no glasses; smooth pure white round head with simple black oval eyes, subtle arched eyebrows, confident friendly smile, and STRICTLY NO NOSE; fully clothed in a deep burgundy vest over a crisp white collared shirt, dark charcoal trousers, and sleek polished black dress shoes. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
     },
@@ -158,6 +229,12 @@
       "active_ep06_plus": false,
       "legacy_note": "Preserved strictly for ep01-ep05 backward compatibility. Inactive and disallowed in ep06+ episodes.",
       "role": "Legacy Only (ep01-ep05): Status Chaser / Lifestyle Creep ('Faking Rich')",
+      "locked_role": "Legacy Only (ep01-ep05): Status Chaser / Lifestyle Creep",
+      "forbidden_roles": [
+        "any ep06+ episode role",
+        "store clerk",
+        "authority figure"
+      ],
       "short_visual_lock": "Marcus (@CHAR_REF_MARCUS), a slightly taller white round-headed stick figure with a small neat swept-back solid-black hair tuft, clean black dot eyes, expressive curved ink eyebrows, and simple minimalist mouth, always fully clothed in a tailored camel-tan blazer over a fitted black turtleneck, slim black trousers, polished black dress shoes, and a visible bright gold wristwatch.",
       "reference_sheet_prompt": "Clean pure solid white background 2D Character Reference for a minimalist stick-figure status chaser named Marcus, rendered in clean bright 2D minimalist explainer illustration style with thick uniform crisp black ink outlines and vibrant flat vector colors. Exactly ONE full-body front-facing standing character centered in the frame, standing naturally straight with both arms relaxed down at his sides (single standing figure ONLY, NO extra views, NO duplicate figures, NO facial close-ups, NO handheld props, NO borders, NO text, NO labels). Character design: slightly taller slim white round-headed stick figure with a small neat swept-back solid-black hair tuft; smooth white round head with simple black oval eyes, subtle eyebrows, friendly smile, and STRICTLY NO NOSE; fully clothed in a tailored camel-tan blazer over a fitted black turtleneck, slim black trousers, polished black dress shoes, and a clearly visible bright gold wristwatch on his left wrist. Clean uncluttered pure white background, consistent proportions, crisp flat vector fills, zero text, zero labels, zero corner icons.\n\nSafety: Clean family-friendly PG educational 2D vector illustration, all characters fully clothed, zero nudity, zero blood, zero gore, no text or watermarks."
     }
@@ -171,6 +248,7 @@
     "forbidden_on_prop_only_scenes": true,
     "is_style_blueprint": true,
     "role": "MANDATORY (ep06+) anatomy, pure white skin, head-shape, proportion, and thick uniform black ink line-weight blueprint for EVERY scene depicting ANY unnamed or one-off human (managers, baristas, cashiers, coworkers, office crowds, passersby, researchers, shoppers). NEVER attach on pure zero-human prop/object scenes.",
+    "staff_uniform_rule": "Unnamed store clerks, boutique staff, baristas, cashiers, and security personnel MUST use @CHAR_REF_BG with distinct uniform silhouettes (e.g., dark boutique blazer with lanyard, apron, or collared store polo) — NEVER recast named consumer protagonists (Claire, Leo, Hannah, Ben, Clara) as staff.",
     "skin_rule": "ALL unnamed/background humans MUST strictly match @CHAR_REF_BG pure white round head and pure white skin (strictly NO realistic, tan, peach, beige, or brown skin tones).",
     "gender_anatomy_rule": "Female characters MUST have a small simple minimalist nose; male characters MUST have STRICTLY NO NOSE (eyes and mouth only).",
     "short_visual_lock": "Unnamed/one-off stick figures strictly matching @CHAR_REF_BG stick-figure anatomy, pure white round head and pure white skin, and thick uniform black ink outlines, while freely adapting gender (female = small simple minimalist nose; male = strictly no nose), hairstyle, and fully clothed outfit per scene prompt.",
