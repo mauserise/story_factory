@@ -5,7 +5,8 @@
     "target_hardware": "kaggle_t4_16gb",
     "commercial_safe_licenses_only": ["MIT", "Apache-2.0"],
     "banned_models": ["F5-TTS (CC-BY-NC-4.0)", "ChatterboxTurboTTS (no exaggeration/cfg_weight)"],
-    "transition_sfx_count": 0
+    "transition_sfx_count": 0,
+    "sfx_enabled": false
   },
   "tts_engines": {
     "draft_fast": {
@@ -65,7 +66,9 @@
     "target_lra": 11,
     "pre_limiter_linear": 0.84,
     "voice_chain": "highpass=f=80,equalizer=f=180:t=q:w=1.2:g=2.0,equalizer=f=3200:t=q:w=1.5:g=1.5,deesser=i=0.35:m=0.5:f=0.5:s=o,acompressor=threshold=0.1:ratio=2.5:attack=15:release=180:knee=4:makeup=1.25",
-    "bgm_volume_db": -20,
+    "default_bgm_path": "assets/bgm/default_ambient.mp3",
+    "default_bgm_db": -22.0,
+    "bgm_volume_db": -22.0,
     "bgm_sidechain": "sidechaincompress=threshold=0.03:ratio=4:attack=15:release=750:knee=4:level_sc=1",
     "amix_normalize": 0,
     "output_codec": "aac",
