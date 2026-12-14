@@ -774,7 +774,7 @@ class TestPillar3HardwareShmAndStreamCopy(unittest.TestCase):
                 self.assertIn("0:v:0", cmd_copy)
                 self.assertNotIn("libx264", cmd_copy)
 
-                # 2. endscreen_already_applied=False -> must re-encode to apply End-Screen filter
+                # 2. Explicit non-1.0 endscreen_scale with endscreen_already_applied=False -> must re-encode to apply End-Screen filter
                 res_es = render_episode.mix_and_master_video(
                     video_in=video_in,
                     out_mp4=out_mp4,
@@ -784,6 +784,7 @@ class TestPillar3HardwareShmAndStreamCopy(unittest.TestCase):
                     endscreen_already_applied=False,
                     apply_pacing_guard=False,
                     endscreen_safe=True,
+                    endscreen_scale=0.68,
                 )
                 cmd_es = captured_cmds[-1]
                 self.assertFalse(res_es["video_stream_copied"])
@@ -792,6 +793,28 @@ class TestPillar3HardwareShmAndStreamCopy(unittest.TestCase):
                 self.assertEqual(cmd_es[cv_idx + 1], "libx264")
                 fg_es = cmd_es[cmd_es.index("-filter_complex") + 1]
                 self.assertIn("[es_mat]", fg_es)
+
+                # 2b. Default endscreen_scale=1.0 -> strict 1920x1080 full-frame lock (no shrink, keeps -c:v copy)
+                res_es_lock = render_episode.mix_and_master_video(
+                    video_in=video_in,
+                    out_mp4=out_mp4,
+                    sfx_dir=sfx_dir,
+                    encoder_args=list(hardware_profile.CPU_BASE_ARGS),
+                    video_already_harmonized=True,
+                    endscreen_already_applied=False,
+                    apply_pacing_guard=False,
+                    endscreen_safe=True,
+                )
+                cmd_es_lock = captured_cmds[-1]
+                self.assertTrue(res_es_lock["video_stream_copied"])
+                self.assertFalse(res_es_lock["endscreen_safe_applied"])
+                self.assertEqual(res_es_lock["endscreen_scale"], 1.0)
+                self.assertEqual(res_es_lock["bgm_source"], "default_ambient")
+                self.assertEqual(res_es_lock["bgm_db"], -22.0)
+                self.assertTrue(str(res_es_lock["bgm_path"]).endswith("assets/bgm/default_ambient.mp3"))
+                fg_lock = cmd_es_lock[cmd_es_lock.index("-filter_complex") + 1]
+                self.assertNotIn("[es_mat]", fg_lock)
+                self.assertIn("volume=-22.0dB", fg_lock)
 
                 # 3. apply_pacing_guard=True -> must re-encode to apply pacing guard filter
                 res_pg = render_episode.mix_and_master_video(
@@ -811,6 +834,65 @@ class TestPillar3HardwareShmAndStreamCopy(unittest.TestCase):
                 self.assertEqual(cmd_pg[cv_idx + 1], "libx264")
                 fg_pg = cmd_pg[cmd_pg.index("-filter_complex") + 1]
                 self.assertIn("[v_punch]", fg_pg)
+
+    def test_endscreen_lock_final_16s_type_a_guard_and_default_bgm_resolution(self) -> None:
+        # 1. CLI default --endscreen-scale is 1.0
+        parsed = render_episode.parse_args([])
+        self.assertEqual(parsed.endscreen_scale, 1.0)
+        self.assertFalse(parsed.no_bgm)
+        self.assertIsNone(parsed.bgm)
+
+        # 2. _append_endscreen_safe_filter is a strict no-op at scale=1.0
+        parts, lbl = render_episode._append_endscreen_safe_filter(
+            "[v_base]", duration_s=10.0, fps=30, endscreen_local_start=0.0, endscreen_scale=1.0
+        )
+        self.assertEqual(parts, [])
+        self.assertEqual(lbl, "[v_base]")
+
+        # 3. Final-16s type_a overlay suppression guard
+        self.assertFalse(render_episode._is_in_final_overlay_guard(0.0, 3.5, total_dur=20.0))
+        self.assertTrue(render_episode._is_in_final_overlay_guard(12.0, 15.0, total_dur=20.0))
+        self.assertTrue(render_episode._is_in_final_overlay_guard(3.0, 5.0, total_dur=20.0))
+
+        # 4. config/audio_specs.json & default_ambient.mp3 resolution priority
+        specs = render_episode.load_audio_specs()
+        self.assertEqual(specs["hard_constraints"]["transition_sfx_count"], 0)
+        self.assertIs(specs["hard_constraints"]["sfx_enabled"], False)
+        self.assertEqual(specs["ffmpeg_mastering"]["default_bgm_path"], "assets/bgm/default_ambient.mp3")
+        self.assertEqual(specs["ffmpeg_mastering"]["default_bgm_db"], -22.0)
+
+        default_mp3 = REPO_ROOT / "assets" / "bgm" / "default_ambient.mp3"
+        self.assertTrue(default_mp3.is_file(), f"Missing default BGM asset: {default_mp3}")
+
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="compat_bgm_") as tmp:
+            tmp_dir = Path(tmp)
+            ep_dir = tmp_dir / "ep_test"
+            ep_dir.mkdir()
+
+            # Default fallback -> assets/bgm/default_ambient.mp3
+            bgm_p, bgm_src = render_episode.resolve_bgm_source(
+                explicit_bgm=None, episode_dir=ep_dir, audio_specs=specs, ensure_fallback=False
+            )
+            self.assertEqual(bgm_src, "default_ambient")
+            self.assertEqual(bgm_p.resolve(), default_mp3.resolve())
+
+            # Episode-local bgm.mp3 overrides default
+            ep_bgm = ep_dir / "bgm.mp3"
+            ep_bgm.write_bytes(b"fake-ep-bgm")
+            bgm_p2, bgm_src2 = render_episode.resolve_bgm_source(
+                explicit_bgm=None, episode_dir=ep_dir, audio_specs=specs, ensure_fallback=False
+            )
+            self.assertEqual(bgm_src2, "episode")
+            self.assertEqual(bgm_p2, ep_bgm)
+
+            # Explicit --bgm overrides episode-local BGM
+            explicit_bgm = tmp_dir / "custom.mp3"
+            explicit_bgm.write_bytes(b"fake-custom-bgm")
+            bgm_p3, bgm_src3 = render_episode.resolve_bgm_source(
+                explicit_bgm=explicit_bgm, episode_dir=ep_dir, audio_specs=specs, ensure_fallback=False
+            )
+            self.assertEqual(bgm_src3, "explicit")
+            self.assertEqual(bgm_p3, explicit_bgm)
 
     def test_render_vertical_safe_box_and_contract_validation(self) -> None:
         valid_box = {"x_min": 65, "x_max": 888, "y_min": 288, "y_max": 1248}

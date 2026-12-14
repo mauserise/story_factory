@@ -61,6 +61,8 @@ CANVAS_W = 1920
 CANVAS_H = 1080
 DEFAULT_FPS = 30
 DEFAULT_SAMPLE_RATE = 48000
+DEFAULT_ENDSCREEN_SCALE = 1.0
+ENDSCREEN_OVERLAY_GUARD_SEC = 16.0
 
 # Maps 04_scenes.csv sfx_tag values to our 5 procedural WAV assets
 SFX_TAG_MAP: Dict[str, str] = {
@@ -200,7 +202,9 @@ DEFAULT_AUDIO_SPECS: Dict[str, Any] = {
             "deesser=i=0.35:m=0.5:f=0.5:s=o,"
             "acompressor=threshold=0.1:ratio=2.5:attack=15:release=180:knee=4:makeup=1.25"
         ),
-        "bgm_volume_db": -20.0,
+        "default_bgm_path": "assets/bgm/default_ambient.mp3",
+        "default_bgm_db": -22.0,
+        "bgm_volume_db": -22.0,
         "bgm_sidechain": "sidechaincompress=threshold=0.03:ratio=4:attack=15:release=750:knee=4:level_sc=1",
         "amix_normalize": 0,
         "output_codec": "aac",
@@ -255,6 +259,81 @@ def load_audio_specs(path: Optional[Path] = None) -> dict:
     if not isinstance(data, dict):
         raise ValueError(f"Invalid audio specs at {target}: expected JSON object")
     return _deep_merge_dict(DEFAULT_AUDIO_SPECS, data)
+
+
+def _default_bgm_db_from_specs(audio_specs: dict) -> float:
+    """Resolve canonical default BGM level (dB) from config/audio_specs.json."""
+    m_cfg = audio_specs.get("ffmpeg_mastering", {}) if isinstance(audio_specs, dict) else {}
+    for val in (
+        m_cfg.get("default_bgm_db"),
+        audio_specs.get("default_bgm_db") if isinstance(audio_specs, dict) else None,
+        m_cfg.get("bgm_volume_db"),
+    ):
+        if val is not None:
+            return float(val)
+    return -22.0
+
+
+def resolve_bgm_source(
+    explicit_bgm: Optional[Path] = None,
+    episode_dir: Optional[Path] = None,
+    sfx_dir: Optional[Path] = None,
+    audio_specs: Optional[dict] = None,
+    ensure_fallback: bool = True,
+) -> Tuple[Optional[Path], str]:
+    """
+    Resolve BGM audio file in strict priority order:
+      1. Explicit `--bgm` CLI path
+      2. Episode-local BGM file (`bgm.{mp3,wav,m4a,flac}` or `bgm_bed.{mp3,wav}`)
+      3. Repo default ambient BGM from `config/audio_specs.json` (`assets/bgm/default_ambient.mp3`)
+      4. Procedural `sfx_dir/bgm_bed.wav` fallback
+    """
+    if explicit_bgm is not None:
+        if not explicit_bgm.is_file():
+            raise FileNotFoundError(f"Explicit --bgm file not found: {explicit_bgm}")
+        return explicit_bgm, "explicit"
+
+    if episode_dir is not None:
+        search_dirs = [episode_dir]
+        if (episode_dir / "audio").is_dir():
+            search_dirs.append(episode_dir / "audio")
+        for sdir in search_dirs:
+            for fname in ("bgm.mp3", "bgm.wav", "bgm.m4a", "bgm.flac", "bgm_bed.mp3", "bgm_bed.wav"):
+                cand = sdir / fname
+                if cand.is_file():
+                    return cand, "episode"
+
+    specs = audio_specs if audio_specs is not None else load_audio_specs()
+    m_cfg = specs.get("ffmpeg_mastering", {}) if isinstance(specs, dict) else {}
+    raw_default = (
+        m_cfg.get("default_bgm_path")
+        or (specs.get("default_bgm_path") if isinstance(specs, dict) else None)
+        or "assets/bgm/default_ambient.mp3"
+    )
+    default_path = Path(str(raw_default))
+    if not default_path.is_absolute():
+        default_path = SCRIPTS_DIR.parent / default_path
+    if default_path.is_file():
+        return default_path, "default_ambient"
+
+    if sfx_dir is not None:
+        if ensure_fallback:
+            ensure_sfx_pack(sfx_dir)
+        return sfx_dir / "bgm_bed.wav", "procedural_fallback"
+    return None, "none"
+
+
+def _is_in_final_overlay_guard(
+    scene_start_s: float,
+    scene_end_s: float,
+    total_dur: float,
+    guard_sec: float = ENDSCREEN_OVERLAY_GUARD_SEC,
+) -> bool:
+    """Return True when a scene's start or active window overlaps the final `guard_sec` seconds."""
+    if total_dur <= 0.0 or guard_sec <= 0.0:
+        return False
+    guard_start_s = max(0.0, total_dur - guard_sec)
+    return scene_start_s >= guard_start_s - 0.001 or scene_end_s > guard_start_s + 0.001
 
 
 def load_motion_specs(path: Optional[Path] = None) -> dict:
@@ -841,13 +920,15 @@ def _append_endscreen_safe_filter(
     duration_s: float,
     fps: int,
     endscreen_local_start: Optional[float],
-    endscreen_scale: float = 0.68,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
 ) -> Tuple[List[str], str]:
     """
     Append per-scene YouTube End-Screen safe-frame filter matching mix_and_master_video()
     pixel-for-pixel so Pass 1 segments stay 100% lossless `-c:v copy` eligible in Pass 2.
+    When `endscreen_scale >= 0.999` (default 1.0), preserves strict 1920x1080 full-frame lock
+    with zero border scaling or shrinking.
     """
-    if endscreen_local_start is None:
+    if endscreen_local_start is None or endscreen_scale >= 0.999:
         return [], base_label
 
     es_w = int(round(CANVAS_W * endscreen_scale / 2.0)) * 2
@@ -886,7 +967,7 @@ def _build_static_scene_cmd(
     encoder_args: List[str],
     enable_ken_burns: bool = False,
     endscreen_local_start: Optional[float] = None,
-    endscreen_scale: float = 0.68,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
 ) -> List[str]:
     """
     Build the FFmpeg command for a static illustration clip (NEVER routed through Playwright).
@@ -1046,7 +1127,7 @@ def _render_static_scene_clip(
     encoder_args: List[str],
     enable_ken_burns: bool = False,
     endscreen_local_start: Optional[float] = None,
-    endscreen_scale: float = 0.68,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
 ) -> None:
     """Render a static illustration clip (rock-steady 1920x1080 by default; zero zoompan wobble)."""
     cmd = _build_static_scene_cmd(
@@ -1073,7 +1154,7 @@ def _build_motion_conform_cmd(
     fps: int,
     encoder_args: List[str],
     endscreen_local_start: Optional[float] = None,
-    endscreen_scale: float = 0.68,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
 ) -> List[str]:
     """Conform a pre-rendered motion clip (.mp4/.mov) to harmonized 1920x1080 @ fps."""
     timescale = str(fps * 1000)
@@ -1143,7 +1224,7 @@ def _render_motion_html_to_clip(
     fps: int,
     encoder_args: List[str],
     endscreen_local_start: Optional[float] = None,
-    endscreen_scale: float = 0.68,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
 ) -> None:
     """
     Render a motion/*.html scene directly into FFmpeg via stdin `image2pipe` (ZERO disk PNG writes).
@@ -1259,7 +1340,7 @@ def _build_type_a_composite_cmd(
     fps: int,
     encoder_args: List[str],
     endscreen_local_start: Optional[float] = None,
-    endscreen_scale: float = 0.68,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
 ) -> List[str]:
     """
     Composite a Type A transparent RGBA PNG overlay onto the scene's static base PNG using
@@ -1322,6 +1403,49 @@ def _build_type_a_composite_cmd(
     return cmd
 
 
+def _render_solid_matte_clip(
+    out_clip: Path,
+    duration_s: float,
+    fps: int,
+    encoder_args: List[str],
+    color: str = "#FAF8F5",
+    endscreen_local_start: Optional[float] = None,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
+) -> None:
+    """Render a clean solid Editorial Paper matte clip when a suppressed type_a overlay has no base PNG."""
+    timescale = str(fps * 1000)
+    fg = [f"color=c={color}:s={CANVAS_W}x{CANVAS_H}:r={fps}:d={duration_s:.3f},setsar=1[v_base]"]
+    v_out = "[v_base]"
+    if endscreen_local_start is not None:
+        es_parts, v_out = _append_endscreen_safe_filter(
+            v_out, duration_s, fps, endscreen_local_start, endscreen_scale
+        )
+        fg.extend(es_parts)
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-filter_complex",
+        ";".join(fg),
+        "-map",
+        v_out,
+        "-t",
+        f"{duration_s:.3f}",
+        "-r",
+        str(fps),
+        "-video_track_timescale",
+        timescale,
+        "-an",
+        *encoder_args,
+        str(out_clip),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(f"Solid matte clip render failed: {proc.stderr.strip()}")
+
+
 def _render_type_a_overlay_clip(
     html_or_png_path: Path,
     base_image: Optional[Path],
@@ -1332,7 +1456,7 @@ def _render_type_a_overlay_clip(
     fps: int,
     encoder_args: List[str],
     endscreen_local_start: Optional[float] = None,
-    endscreen_scale: float = 0.68,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
 ) -> None:
     """Render Type A RGBA SVG overlay and composite over static base PNG."""
     if html_or_png_path.suffix.lower() == ".html":
@@ -1415,7 +1539,7 @@ def _render_type_b_ken_burns_clip(
     fps: int,
     encoder_args: List[str],
     endscreen_local_start: Optional[float] = None,
-    endscreen_scale: float = 0.68,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
     zoom_start: float = 1.00,
     zoom_end: float = 1.06,
 ) -> None:
@@ -2065,7 +2189,7 @@ def _assemble_episode_timeline(
     profile: Optional[HardwareProfile] = None,
     endscreen_safe: bool = True,
     endscreen_sec: float = 15.0,
-    endscreen_scale: float = 0.68,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
     episode_dir: Optional[Path] = None,
     render_motion_html: bool = False,
     scene_audio_map: Optional[Dict[int, Path]] = None,
@@ -2144,7 +2268,9 @@ def _assemble_episode_timeline(
         timeline_s += actual_dur
 
     total_dur = timeline_s
-    endscreen_applied = bool(endscreen_safe and total_dur > endscreen_sec + 0.5)
+    endscreen_applied = bool(
+        endscreen_safe and (endscreen_scale < 0.999) and total_dur > endscreen_sec + 0.5
+    )
     endscreen_start_s: Optional[float] = (
         round(total_dur - endscreen_sec, 3) if endscreen_applied else None
     )
@@ -2186,18 +2312,49 @@ def _assemble_episode_timeline(
             base_img = _find_scene_asset(assets_dir, plan.scene_num, (".png", ".jpg", ".jpeg", ".webp"))
             if base_img is not None and base_img.resolve() == visual.resolve():
                 base_img = None
-            _render_type_a_overlay_clip(
-                html_or_png_path=visual,
-                base_image=base_img,
-                out_clip=v_clip,
-                work_dir=work_dir,
-                scene_num=plan.scene_num,
-                duration_s=actual_dur,
-                fps=fps,
-                encoder_args=worker_enc_args,
-                endscreen_local_start=es_local_start,
-                endscreen_scale=endscreen_scale,
-            )
+            if _is_in_final_overlay_guard(scene_start_s, scene_end_s, total_dur):
+                guard_start_s = max(0.0, total_dur - ENDSCREEN_OVERLAY_GUARD_SEC)
+                print(
+                    f"INFO: Skipping type_a overlay for scene S{plan.scene_num:03d} "
+                    f"(active window {scene_start_s:.2f}s-{scene_end_s:.2f}s overlaps final "
+                    f"{ENDSCREEN_OVERLAY_GUARD_SEC:.1f}s guard [{guard_start_s:.2f}s-{total_dur:.2f}s]).",
+                    file=sys.stderr,
+                )
+                if base_img is not None:
+                    _render_static_scene_clip(
+                        image_path=base_img,
+                        out_clip=v_clip,
+                        duration_s=actual_dur,
+                        beats=1,
+                        camera_motion=plan.camera_motion,
+                        fps=fps,
+                        encoder_args=worker_enc_args,
+                        enable_ken_burns=False,
+                        endscreen_local_start=es_local_start,
+                        endscreen_scale=endscreen_scale,
+                    )
+                else:
+                    _render_solid_matte_clip(
+                        out_clip=v_clip,
+                        duration_s=actual_dur,
+                        fps=fps,
+                        encoder_args=worker_enc_args,
+                        endscreen_local_start=es_local_start,
+                        endscreen_scale=endscreen_scale,
+                    )
+            else:
+                _render_type_a_overlay_clip(
+                    html_or_png_path=visual,
+                    base_image=base_img,
+                    out_clip=v_clip,
+                    work_dir=work_dir,
+                    scene_num=plan.scene_num,
+                    duration_s=actual_dur,
+                    fps=fps,
+                    encoder_args=worker_enc_args,
+                    endscreen_local_start=es_local_start,
+                    endscreen_scale=endscreen_scale,
+                )
         elif visual_kind == "type_b_ken_burns":
             _render_type_b_ken_burns_clip(
                 image_path=visual,
@@ -2396,7 +2553,7 @@ def build_mastering_audio_filtergraph(
     target_i = float(loudnorm_i if loudnorm_i is not None else m_cfg.get("target_lufs", -14.0))
     target_tp = float(loudnorm_tp if loudnorm_tp is not None else m_cfg.get("target_tp_dbtp", -1.5))
     target_lra = float(loudnorm_lra if loudnorm_lra is not None else m_cfg.get("target_lra", 11.0))
-    eff_bgm_db = float(bgm_db if bgm_db is not None else m_cfg.get("bgm_volume_db", -20.0))
+    eff_bgm_db = float(bgm_db if bgm_db is not None else _default_bgm_db_from_specs(specs))
 
     fg: List[str] = []
     sfx_map = sfx_by_file or {}
@@ -2525,7 +2682,7 @@ def mix_and_master_video(
     hook_max_beat_sec: float = 2.4,
     endscreen_safe: bool = True,
     endscreen_sec: float = 15.0,
-    endscreen_scale: float = 0.68,
+    endscreen_scale: float = DEFAULT_ENDSCREEN_SCALE,
     fps: int = DEFAULT_FPS,
     enable_sfx: bool = False,
     video_already_harmonized: bool = False,
@@ -2533,14 +2690,16 @@ def mix_and_master_video(
     endscreen_start_s_override: Optional[float] = None,
     enable_bgm: bool = True,
     audio_specs: Optional[dict] = None,
+    bgm_path: Optional[Path] = None,
+    episode_dir: Optional[Path] = None,
 ) -> dict:
     """
     2-Pass `-14 LUFS` FFmpeg broadcast video+audio mastering graph (0 SFX default, BGM-optional):
       - Safe Stream Copy Guard: uses lossless `-c:v copy` (audio-only mastering) ONLY when
         `video_already_harmonized=True`, `apply_pacing_guard=False`, and no global video filter
-        (including final-15s End-Screen safe-frame) would be dropped.
-      - Supports BOTH with-BGM (`enable_bgm=True`, `-20dB` + sidechaincompress) and Voice-Only
-        (`enable_bgm=False` / `--no-bgm`, no `[1:a]` input).
+        (including explicit non-1.0 End-Screen safe-frame scaling) would be dropped.
+      - Supports BOTH with-BGM (`enable_bgm=True`, default `assets/bgm/default_ambient.mp3` at
+        `-22.0 dB` + sidechaincompress) and Voice-Only (`enable_bgm=False` / `--no-bgm`).
       - Pass 1 measures loudness (`loudnorm:print_format=json`), Pass 2 applies linear broadcast
         loudnorm (`linear=true`, `-ar 48000 -c:a aac -b:a 192k`) and warns on Dynamic fallback.
     """
@@ -2550,13 +2709,23 @@ def mix_and_master_video(
     eff_loudnorm_i = float(loudnorm_i if loudnorm_i is not None else m_cfg.get("target_lufs", -14.0))
     eff_loudnorm_tp = float(loudnorm_tp if loudnorm_tp is not None else m_cfg.get("target_tp_dbtp", -1.5))
     eff_loudnorm_lra = float(loudnorm_lra if loudnorm_lra is not None else m_cfg.get("target_lra", 11.0))
-    raw_bgm_db = float(bgm_db if bgm_db is not None else m_cfg.get("bgm_volume_db", -20.0))
+    raw_bgm_db = float(bgm_db if bgm_db is not None else _default_bgm_db_from_specs(specs))
     bgm_db_clamped = max(-28.0, min(-14.0, raw_bgm_db))
     sample_rate_hz = int(m_cfg.get("sample_rate_hz", DEFAULT_SAMPLE_RATE))
     output_codec = str(m_cfg.get("output_codec", "aac"))
     output_bitrate = str(m_cfg.get("output_bitrate", "192k"))
 
-    if enable_bgm or enable_sfx:
+    resolved_bgm: Optional[Path] = None
+    bgm_source = "off"
+    if enable_bgm:
+        resolved_bgm, bgm_source = resolve_bgm_source(
+            explicit_bgm=bgm_path,
+            episode_dir=episode_dir,
+            sfx_dir=sfx_dir,
+            audio_specs=specs,
+            ensure_fallback=True,
+        )
+    if enable_sfx:
         ensure_sfx_pack(sfx_dir)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
 
@@ -2577,14 +2746,14 @@ def mix_and_master_video(
 
     # Build shared FFmpeg audio+video input arguments:
     #   0: video_in
-    #   (optional 1): bgm_bed.wav (looped) when enable_bgm=True
+    #   (optional 1): resolved BGM file (looped) when enable_bgm=True
     #   (optional next): voice_audio (if separate from video_in)
     #   unique SFX wavs thereafter
     input_args: List[str] = ["-i", str(video_in)]
     next_input_idx = 1
     bgm_stream_ref = "[1:a]"
-    if enable_bgm:
-        input_args += ["-stream_loop", "-1", "-i", str(sfx_dir / "bgm_bed.wav")]
+    if enable_bgm and resolved_bgm is not None:
+        input_args += ["-stream_loop", "-1", "-i", str(resolved_bgm)]
         bgm_stream_ref = f"[{next_input_idx}:a]"
         next_input_idx += 1
 
@@ -2648,7 +2817,10 @@ def mix_and_master_video(
     # ---- VIDEO FILTERGRAPH vs SAFE LOSSLESS STREAM COPY ----
     fg: List[str] = []
     needs_endscreen_filter = bool(
-        endscreen_safe and (not endscreen_already_applied) and total_dur > endscreen_sec + 0.5
+        endscreen_safe
+        and (endscreen_scale < 0.999)
+        and (not endscreen_already_applied)
+        and total_dur > endscreen_sec + 0.5
     )
     can_stream_copy_video = bool(
         video_already_harmonized and (not apply_pacing_guard) and (not needs_endscreen_filter)
@@ -2772,12 +2944,15 @@ def mix_and_master_video(
         "out": str(out_mp4),
         "duration_s": round(probe_duration(out_mp4), 3),
         "bgm_enabled": enable_bgm,
+        "bgm_path": str(resolved_bgm) if (enable_bgm and resolved_bgm is not None) else None,
+        "bgm_source": bgm_source,
         "bgm_start_s": bgm_start_s if enable_bgm else None,
         "bgm_db": bgm_db_clamped if enable_bgm else None,
         "sfx_events_mixed": len(sfx_list),
         "twist_drops_applied": len(drops_list),
         "pacing_guard_applied": apply_pacing_guard,
         "endscreen_safe_applied": endscreen_applied,
+        "endscreen_scale": endscreen_scale,
         "endscreen_start_s": endscreen_start_s,
         "video_stream_copied": can_stream_copy_video,
         "loudnorm": f"I={eff_loudnorm_i}:TP={eff_loudnorm_tp}:LRA={eff_loudnorm_lra}",
@@ -2880,6 +3055,12 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="Gap cap on guillotine hook cuts in seconds (default: 0.05).",
     )
     parser.add_argument(
+        "--bgm",
+        type=Path,
+        default=None,
+        help="Optional explicit background music audio file (.mp3/.wav/.m4a/.flac); defaults to episode BGM or config/audio_specs.json default_bgm_path (assets/bgm/default_ambient.mp3).",
+    )
+    parser.add_argument(
         "--bgm-start",
         type=float,
         default=20.0,
@@ -2889,7 +3070,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--bgm-db",
         type=float,
         default=None,
-        help="Base BGM bed level under voice in dB, clamped to [-28.0, -14.0] (default: from config/audio_specs.json, -20.0).",
+        help="Base BGM bed level under voice in dB, clamped to [-28.0, -14.0] (default: from config/audio_specs.json, -22.0).",
     )
     parser.add_argument(
         "--no-bgm",
@@ -2959,8 +3140,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--endscreen-scale",
         type=float,
-        default=0.68,
-        help="Safe-frame scale factor during final End-Screen window (default: 0.68).",
+        default=DEFAULT_ENDSCREEN_SCALE,
+        help="Safe-frame scale factor during final End-Screen window (default: 1.0 = strict 1920x1080 full-frame lock).",
     )
     parser.add_argument(
         "--enable-ken-burns",
@@ -3056,20 +3237,49 @@ def main(argv: Optional[List[str]] = None) -> int:
             else:
                 effective_schema = "v1"
             tier_counts: Dict[str, int] = {}
+            type_a_skipped_final_16s: List[int] = []
             for p in plans:
                 if p.motion_tier:
                     tier_counts[p.motion_tier] = tier_counts.get(p.motion_tier, 0) + 1
+                if _normalize_motion_tier(p.motion_tier) == "type_a":
+                    if _is_in_final_overlay_guard(p.start_s, p.start_s + p.duration_s, est_total):
+                        type_a_skipped_final_16s.append(p.scene_num)
+
+            bgm_enabled = not args.no_bgm
+            bgm_display_path: Optional[str] = None
+            bgm_source = "off"
+            eff_bgm_db: Optional[float] = None
+            if bgm_enabled:
+                resolved_bgm, bgm_source = resolve_bgm_source(
+                    explicit_bgm=args.bgm,
+                    episode_dir=args.episode,
+                    sfx_dir=args.sfx_dir,
+                    audio_specs=audio_specs,
+                    ensure_fallback=False,
+                )
+                if resolved_bgm is not None:
+                    try:
+                        bgm_display_path = resolved_bgm.resolve().relative_to(SCRIPTS_DIR.parent.resolve()).as_posix()
+                    except ValueError:
+                        bgm_display_path = str(resolved_bgm)
+                raw_bgm_db = float(args.bgm_db if args.bgm_db is not None else _default_bgm_db_from_specs(audio_specs))
+                eff_bgm_db = max(-28.0, min(-14.0, raw_bgm_db))
+
             report = {
                 "mode": "dry_run",
                 "episode": str(args.episode),
                 "schema_version": effective_schema,
                 "tts_engine": args.tts,
-                "bgm_enabled": not args.no_bgm,
+                "bgm_enabled": bgm_enabled,
+                "bgm_path": bgm_display_path,
+                "bgm_source": bgm_source,
+                "bgm_db": eff_bgm_db,
                 "locked_preferences_enforced": locked_enforced,
                 "encoder_detected": encoder_name,
                 "hardware_profile": asdict(profile),
                 "scene_count": len(plans),
                 "motion_tiers": tier_counts,
+                "type_a_overlays_skipped_final_16s": type_a_skipped_final_16s,
                 "estimated_duration_s": est_total,
                 "ken_burns_enabled": bool(args.enable_ken_burns),
                 "static_scenes_split_by_antifreeze": sum(1 for p in plans if p.anti_freeze_beats > 1),
@@ -3077,6 +3287,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "twist_bgm_drops": [p.scene_num for p in plans if p.bgm_silence_drop],
                 "sfx_enabled": bool(args.enable_sfx),
                 "sfx_hits_scheduled": sum(1 for p in plans if p.sfx_file),
+                "endscreen_scale": args.endscreen_scale,
                 "endscreen_safe_window_s": [round(max(0.0, est_total - args.endscreen_sec), 2), est_total],
                 "sample_scenes": [asdict(p) for p in plans[:5]],
             }
@@ -3086,12 +3297,18 @@ def main(argv: Optional[List[str]] = None) -> int:
                 kb_state = "on" if args.enable_ken_burns else "off"
                 sfx_state = "on" if args.enable_sfx else "off"
                 lock_state = "on" if locked_enforced else "legacy"
+                bgm_log = (
+                    f"{bgm_display_path} ({bgm_source}, {eff_bgm_db:.1f} dB)"
+                    if bgm_enabled and bgm_display_path is not None and eff_bgm_db is not None
+                    else "off"
+                )
                 print(
                     f"DRY-RUN OK | episode={args.episode} | schema={effective_schema} | "
                     f"tts={args.tts} | locked_prefs={lock_state} | "
                     f"encoder={encoder_name} (gpus={profile.gpu_count}, workers={profile.max_workers}, "
                     f"work_dir={profile.work_dir_root}) | scenes={len(plans)} | est={est_total}s | "
-                    f"ken_burns={kb_state} | anti_freeze_splits={report['static_scenes_split_by_antifreeze']} | "
+                    f"ken_burns={kb_state} | endscreen_scale={args.endscreen_scale} | "
+                    f"bgm={bgm_log} | anti_freeze_splits={report['static_scenes_split_by_antifreeze']} | "
                     f"guillotine={report['guillotine_cuts']} | sfx={sfx_state} | sfx_hits={report['sfx_hits_scheduled']}"
                 )
             return 0
@@ -3218,6 +3435,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 endscreen_start_s_override=endscreen_start_override,
                 enable_bgm=not args.no_bgm,
                 audio_specs=audio_specs,
+                bgm_path=args.bgm,
+                episode_dir=args.episode,
             )
             result["encoder"] = encoder_name
             result["gpu_count"] = profile.gpu_count
