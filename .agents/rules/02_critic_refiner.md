@@ -8,8 +8,8 @@ Outputs: `critique.json`, `02_story_final.md`
 
 ## Scope & Hard Rules
 - **Output Language:** English ONLY (even if the user prompt or brief is written in Georgian).
-- **Standard Format:** **~9–10 minute 16:9 2D Stickman Explainer** (target **~9 min / 1,250–1,450 words**; **6–14 words/sentence**, flagging `>=15` words as over-long). *(If explicitly auditing a 9:16 Short, apply `Hook+Foreshadow <= 3.0s` and seamless loop.)*
-- **Step 5 Boundary (No Step-Order Paradox):** Audit **script, hook, narrative flow, Interest & Practicality, readability, verbal packaging alignment, and concrete visualizability** ONLY. Visual-only checks (**0% mute autoplay test, `>=4s` / `>2.5s` static holds, active vs. passive stick-figure poses, Scene 1 visual Thumbnail mirror, `0:00` logo bumper**) are audited *after* visuals exist in **Steps 6–7** (`03_visual_director.md`, `validate_build.py`, `04_continuity_auditor.md`).
+- **Standard Format:** **~9–10 minute 16:9 2D Stickman Explainer** (target **~9 min / 1,250–1,450 words**; varied **4–6w** punches alternating with **14–20w** flowing explanations — zero 4+ consecutive 7–11w metronome chunks). *(If explicitly auditing a 9:16 Short, apply `Hook+Foreshadow <= 3.0s` and seamless loop.)*
+- **Step 5 Boundary (No Step-Order Paradox):** Audit **script, hook, narrative flow, Interest & Practicality, readability, verbal packaging alignment, and concrete visualizability** ONLY. Visual-only checks (**0% mute autoplay test, `>=4s` / `>2.5s` static holds, active vs. passive stick-figure poses, Scene 1 visual Thumbnail mirror, `0:00` logo bumper**) are audited *after* visuals exist in **Steps 6–7** (`03_visual_director.md`, `validate_build.py`, `04_continuity_auditor.md`); when auditing storyboard prompts, also enforce the visual `LOCATION:` and anti-faceless binary gates below.
 
 ## Phase A — Critic (Score Only, Do NOT Rewrite Yet)
 Score `02_story_draft.md` on a strict **0–100 scale (`>= 90` = PASS)** with hard penalty caps.
@@ -18,8 +18,8 @@ Score `02_story_draft.md` on a strict **0–100 scale (`>= 90` = PASS)** with ha
 Audit strictly from Tier 1 down. Failure at an upper tier halts approval immediately:
 - **Tier 1 (Highest Weight):** Core Idea, Stepping Stone, Dumb Obvious & Outlier Validation Fit.
 - **Tier 2:** Title & Thumbnail Contract Alignment, Zero Redundancy & Verbal Promise Validation (`06_youtube_packager.md`).
-- **Tier 3:** Opening Hook Precision (`0:00–0:30` word-for-word, Personal Why, Input Bias, DOAC levers).
-- **Tier 4:** `BUT / THEREFORE` Causal Flow, **1-Beat Setup Cap (`<= 1–2` sentences / `<= 30` words)**, **60–90s Concept Pacing Cap (`<= 220` words/sub-point, 5–7 distinct insights)**, Interest & Practicality Gate, and Ending Twist/Payoff.
+- **Tier 3:** Opening Hook Precision (`0:00–0:30` word-for-word, Personal Why, Input Bias, DOAC levers, Early Mini-Payoff `<= 00:45`, zero artificial mid-sentence cutoffs).
+- **Tier 4:** `BUT / THEREFORE` Causal Flow, Anti-Metronome Cadence, **1-Beat Setup Cap (`<= 1–2` sentences / `<= 30` words)**, **60–90s Concept Pacing Cap (`<= 220` words/sub-point, 5–7 distinct insights)**, Interest & Practicality Gate, and Ending Twist/Payoff.
 - **Tier 5 (Lowest Weight):** Late-Video Polish.
 
 ### 2. Binary Pass/Fail Checklist (ALL Must Pass Before `>= 90` Approval)
@@ -28,22 +28,29 @@ Audit strictly from Tier 1 down. Failure at an upper tier halts approval immedia
 - [ ] **Packaging-First Contract:** `00_packaging_lock.json` locked BEFORE script and obeys `06_youtube_packager.md` Rules 1–4 (viewer language, `0–3` thumbnail words, zero Title/Thumbnail overlap)?
 - [ ] **0–5s Verbal Mirror & Concrete Input Bias:** Sentence 1 mirrors `locked_title` and `expectation_contract` immediately (click confirmation in `<=5s`), `0:05–0:20` (within `0:05–0:25`) delivers credible, fact-checked Input Bias proof (`exceed_mechanism`) with a real named study, dataset size, or published study figure (ZERO vague `"studies show"` / `"research proves"` claims, ZERO assumed personal viewer dollar losses), and the core mystery is NOT spoiled before Scene 6?
 - [ ] **Personal Why (Long-Form Mandatory):** Opening (`0:00–0:20`) explicitly anchors personal, real-life stakes for the viewer (never dry textbook trivia)?
-- [ ] **Max CEFR B1 Plain English, Spoken TTS Layer & Zero Assumed Dollars (`@config/locked_preferences.json` `RL-4`/`RL-5`/`QG-1`):** Strictly `<= Grade 5` / max CEFR B1 SVO sentences, ZERO unexplained C1/C2 jargon, ZERO assumed viewer dollar totals, and `ep08+` narration written **100% as natural spoken English words** for Kokoro-82M TTS (zero raw digits, `$`, `%`, or `3.5x`/`2x` multipliers).
+- [ ] **Max CEFR B1 Plain English, Spoken TTS Layer & Zero Assumed Dollars (`@config/locked_preferences.json` `RL-4`/`RL-5`/`QG-1`):** Strictly `<= Grade 5` / max CEFR B1 SVO sentences, ZERO unexplained C1/C2 jargon, ZERO assumed viewer dollar totals, and `ep08+` narration written **100% as natural spoken English words** for Kokoro-82M/Chatterbox TTS (zero raw digits, `$`, `%`, or `3.5x`/`2x` multipliers).
 - [ ] **Currency Repetition, Researcher Compression & Meaningful-Only Dates (`QG-2`/`QG-3`/`QG-4`):** ZERO back-to-back `"dollars"` in paired comparisons or same scene (`<= 2` mentions per rolling 4-scene window; drop or vary naturally with `"bucks"`, `"that amount"`, `"the difference"`, `"half as much"`); ZERO multi-name researcher lists (`<= 1` lead name + `"and his/her colleagues"`/`"team"` or unnamed collective — never credit real studies to fictional `Doctor Grant`); ZERO non-essential exact calendar years (omit or use spoken decades like `"back in the eighties"`).
 - [ ] **Mandatory Human Logic, Math & 1-Pass Clarity Gate (`QG-5` — REQUIRED BEFORE APPROVAL):** Audit EVERY example, analogy, and numerical comparison on all 3 criteria:
   1. **Causality & Logic:** Does the example logically prove the claim without hidden leaps or gaps?
   2. **Math & Scale Sanity:** Do all implied numbers, ratios, `%` markups/discounts, and outcomes add up accurately?
   3. **1-Pass Human Comprehension:** Can an average viewer grasp the example on the first listen without rewinding? Rewrite any abstract, convoluted, or illogical example into a concrete 1-step everyday scenario (grocery tag, coffee cup, checkout cart) before passing.
-- [ ] **DOAC Intro Compression & Guardrails:** Intro `<= 30s` (`~35–70w`; `<= 45s` complex investigations), deploys `>= 3` DOAC levers, includes a Dread->Agency control lever before Quest 1, attacks habits/systems (never insults viewer), zero fake countdowns, backs Spiky POV with proof, and closes every Visual Hook (`pending_visual_callback`) and Mid-Sentence Guillotine (`guillotine_open_loop`)?
+- [ ] **DOAC Intro Compression & Guardrails:** Intro `<= 30s` (`~35–70w`; `<= 45s` complex investigations), deploys `>= 3` DOAC levers, includes a Dread->Agency control lever before Quest 1, attacks habits/systems (never insults viewer), zero fake countdowns, backs Spiky POV with proof, closes every Visual Hook (`pending_visual_callback`), and contains ZERO artificial mid-sentence cutoffs or self-interrupting filler pivots?
+- [ ] **Anti-Metronome Cadence & Early Mini-Payoff (`<= 00:45`):** Alternates short punchy beats (`4–6w`) with flowing explanatory sentences (`14–20w`) with ZERO spans of `4+` consecutive `7–11w` monotone sentences, AND answers the opening hook's core curiosity question with a first concrete mini-payoff/mechanism reveal before `00:45`?
+- [ ] **Cast Role Lock, Explicit `LOCATION:` & Anti-Faceless Guard (Storyboard/Scene Audit):** Every character obeys `locked_role` / `forbidden_roles` in `config/character_cast.json` (never cast protagonists as clerks/authority figures; staff use `@CHAR_REF_BG` uniforms), every scene prompt includes an explicit `LOCATION: <exact setting>` tag, and every character scene prompt includes `NEGATIVE: faceless head, blank white circle head without eyes/mouth`?
 - [ ] **Interest, Practicality & Chapter Re-Hook Gate (`QG-7`):** Zero dry info-dumps; conflict-before-fact storytelling with usable takeaways; pattern interrupt every `60–90s` (`~150–220w`; flag boring lines `CUT_OR_UPGRADE`); EVERY topic pivot / chapter break (`pause_ms >= 300`) opens with a punchy **1–2 sentence B1 Mini-Hook** (ZERO flat fillers `"Now let's talk about"`, `"Another reason is"`, `"Moving on to"`, `"Next, let's look at"`).
 - [ ] **1-Beat Setup Cap (`<= 1–2` Sentences / `<= 30w`), 60–90s Concept Pacing & Say-It-Once:** Every character setup lands on conflict/insight in `<= 30w` (ZERO mundane play-by-play); follows the 6-Block Blueprint with **5–7 distinct insights** (`>= 4` verified studies/cases), caps every sub-point at `<= 220w`, explains opening math in **ONE** block only, and connects beats via `BUT / THEREFORE` (80/20 front-loaded in `0:00–2:00`).
 - [ ] **Ending Twist/Payoff, Retention Chain & Retention-Safe Outro (`<= 10s`):** Obeys `Hook -> Promise -> Value -> Open Loop 1 -> Value -> Open Loop 2 -> Best Value -> Single CTA` (zero CTA before Value), closes with a clear **Ending Twist / Payoff**, caps outro at `<= 10s` (`<= 6s` bridge, max 1 brief end-only CTA), bans wrap-up clichés (`"in conclusion"`, `"to summarize"`, `"thanks for watching"`), and leaves zero trailing dead air.
 
 ### 3. Immediate Auto-Fail & Hard Penalty Caps (STRICT)
 Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`):
+- **4 Mandatory Binary `AUTO-FAIL` Gates (Cap `<= 60/100` — Instant Rejection):**
+  1. **Binary Gate 1 (Fake Hook Cutoff):** Artificial mid-sentence interruption / abrupt self-interrupting filler pivot present in hook/intro (e.g., *"The real reason they make you wait is... Wait, watch Claire reach the door first."*).
+  2. **Binary Gate 2 (Metronome Cadence OR Late Payoff):** `4+` consecutive sentences all within `7–11` words (robotic metronome TTS rhythm) OR no concrete mini-payoff/mechanism reveal to the opening hook before `00:45`.
+  3. **Binary Gate 3 (Cast Role Violation OR Missing `LOCATION:`):** Character role violation against `config/character_cast.json` (`locked_role` / `forbidden_roles`, e.g., protagonist cast as store clerk/salesperson/authority figure) OR any scene prompt missing an explicit `LOCATION: <exact setting>` tag.
+  4. **Binary Gate 4 (Missing Anti-Faceless Guard):** Any human/stick-figure scene prompt missing `NEGATIVE: faceless head, blank white circle head without eyes/mouth` (or equivalent concise negative constraint).
 - **Cap at 60/100 (AUTO-FAIL — Intro Mastery, DOAC, CTA-Before-Value, Logic/Math Clarity & `@config/locked_preferences.json` Gates):**
   - Missing `0:00–0:05` Verbal Title Mirror, missing/vague `0:05–0:20` Input Bias proof (`"studies show"` without real study/data), or fabricated claim.
-  - Hook guardrail breach: insulting viewer, fake countdowns, unbacked Spiky POV, unclosed Visual Hook, or unclosed Mid-Sentence Guillotine.
+  - Hook guardrail breach: insulting viewer, fake countdowns, unbacked Spiky POV, or unclosed Visual Hook.
   - DOAC / intro / CTA breach: intro exceeds cap (`>30s` standard; `>45s` investigation), `<3` DOAC levers, ANY subscribe/channel CTA in intro or mid-roll, pure doom with no Dread->Agency lever, or **CTA-Before-Value** breaking the mandatory retention chain.
   - Fails Script Stress Test (`CUT_OR_UPGRADE` lecture lines), **Mundane Setup Fluff** (`>30w` / play-by-play setup), or **Concept Dragging** (`>220w` sub-point, paragraph repetition, `<5` distinct insights).
   - **Human Logic, Math & 1-Pass Clarity Gate Breach (`QG-5`):** ANY example, analogy, or numerical comparison fails Causality & Logic, fails Math & Scale Sanity (`%`/ratio/outcome error), or requires rewinding to understand (must be rewritten into a concrete 1-step everyday scenario).
@@ -62,7 +69,7 @@ Apply the lowest triggered cap automatically (`cap_triggered` in `critique.json`
 - **Cap at 75/100 (AUTO-FAIL — Interest, Practicality & Clarity Gate):**
   - Scenes 1–5 lack concrete anchors, dry info-dump without conflict-before-fact, missing usable takeaways, flat `>90s` (`>220w`) span with zero pattern interrupt, length far outside `1,250–1,450w`, `"and then..."` chains, factual error, or repeated beat.
 - **Cap at 78/100 (AUTO-FAIL):**
-  - Too many over-long sentences (`>15%` of sentences `>=15` words; target **6–14 words/sentence**).
+  - Too many over-long/run-on sentences (`>15%` of sentences `>20` words, or poor short/long cadence alternation).
 
 Write `critique.json` with standardized top-level fields (even on multi-iteration runs):
 - `score` (final highest 0–100 integer)

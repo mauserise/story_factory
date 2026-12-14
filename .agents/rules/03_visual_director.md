@@ -16,14 +16,16 @@ Lock global continuity before writing scenes (referencing `@config/locked_prefer
 - `lighting_timeline`: Array of `{ "start_scene": int, "end_scene": int, "lighting": string }` covering Scene 1 to final scene with ZERO unmotivated jumps.
 
 ## Step 2 — Generate `04_scenes.csv`
-Split `02_story_final.md` 100% verbatim into EXACT 1 short sentence = 1 scene (**varied `4–6w` punches + `11–14w` explanations**, ~9–10 min explainer).
+Split `02_story_final.md` 100% verbatim into EXACT 1 sentence = 1 scene (**varied `4–6w` short punches + `14–20w` flowing explanations**, ~9–10 min explainer).
 Required header: `global_scene_number,narration_part,visual_prompt,has_main_character,lighting,pause_ms,tts_rate,sfx_tag,camera_motion` *(optional: `visual_type`: `scene`/`grid`/`motion`; `has_background_humans`; `ep08+` v2/v3 columns: `schema_version,motion_archetype,hero_stat,label_short,accent,speed,exaggeration`)*.
 
 Column rules:
 - `narration_part` (**Spoken Layer — `QG-1`):** 100% natural spoken English words for TTS — ZERO raw digits, `$`, `%`, or `3.5x`/`2x` shorthand (`"three and a half times more"`, `"one hundred forty-four and seventy-four dollars"`, `"fifty percent off"`, `"back in the eighties"`).
 - `has_main_character`: `true` ONLY if Sam visibly appears; `false` otherwise.
 - `lighting`: Exact match to `lighting_timeline` for that scene number.
-- `visual_prompt`: Concrete explanatory composition matching `lighting`, **zero text/labels**, zero forbidden anachronisms.
+- `visual_prompt`: Concrete explanatory composition matching `lighting`, **zero text/labels**, zero forbidden anachronisms, PLUS two mandatory tags:
+  1. **Explicit Location Tag (MANDATORY on EVERY scene):** Include `LOCATION: <exact setting>` (e.g., `LOCATION: bright modern apartment kitchen`, `LOCATION: minimalist luxury boutique interior`) so prior-scene environments (e.g., workshop) never bleed into new scenes (e.g., home).
+  2. **Anti-Faceless-Head Guard (MANDATORY on EVERY human/stick-figure scene):** Include `NEGATIVE: faceless head, blank white circle head without eyes/mouth` so every visible character renders with clear minimal dot eyes, eyebrows, and expression.
 - `pause_ms`: `0` on normal cuts; `400` ONLY on major chapter transitions (followed by a `QG-7` Mini-Hook) and final punchline.
 - `tts_rate`: `+6%` default, `+9%` fast momentum beats, `+2%` big reveal/question *(v3 TTS prosody bounds in `@config/audio_specs.json`)*.
 - `sfx_tag`: `none` default — hard-locked `0` transition SFX (`ep08+` / `v3` via `@config/locked_preferences.json` `RL-2` & `@config/motion_specs.json`); empty/`none`/`off` only.
@@ -37,15 +39,15 @@ Column rules:
   - **Hard Cap:** Static holds **`>= 4.0s` are STRICTLY BANNED** globally (split scene, trim sentence, or convert to `motion/*.html`).
   - **`0:00–0:20` (Hook):** Target **`1.5–2.5s`** cuts (flag `>2.5s`). **`0:20–2:00` (80/20 Zone):** **`2.5–3.5s` max**, front-loading ~40–50% of `motion/*.html`. **`2:00–End`:** **`2.5–3.9s`** cuts (`<4.0s` hard cap).
 - **Unexpected Visual Callback (`"Cat in a Wig"`):** Any surreal hook in Scenes 1–3 sets `pending_visual_callback: true` + `visual_callback_scene` in `03_story_bible.json` with an explicit callback later.
-- **DOAC Visual Mechanics (`$0` 2D Stickman):** 2-Stickman Skeptic Clash (`0:12–0:19`), `2–3s` Tonal Whiplash Palette Shift (logged in `lighting_timeline`), Blurred/Silhouetted Tease (`1.5–2.5s`), and Mid-Sentence Guillotine Cut (`0:20–0:27`, `pause_ms=0`).
+- **DOAC Visual Mechanics (`$0` 2D Stickman):** 2-Stickman Skeptic Clash (`0:12–0:19`), `2–3s` Tonal Whiplash Palette Shift (logged in `lighting_timeline`), and Blurred/Silhouetted Tease (`1.5–2.5s`).
 - **Brand Bumper & `$0` Tooling:** BAN any logo/watermark splash at `0:00` and BAN paid SaaS (`Placeit`, `VideoHive`) or heavy editors (`DaVinci Resolve`, `After Effects`). *(For native 9:16 Shorts visuals, see `@config/shorts_specs.json` and `@.agents/skills/shorts-playbook/SKILL.md`: `823x960 px` safe box at `x=468`, hook `y=350–700`, subtitles `y=900–1248`, sequential `2–4s` "2 Shots Per Beat" with `0%` shake/wobble, and only the 9 active locked characters in `@config/character_cast.json`, `Marcus` `legacy_only`.)*
 
-## Step 3 — Locked Global Cast, `@CHAR_REF_BG` & Pure White Skin (`ep06+`)
-- **Hard-Locked Global Cast:** Reuse ONLY the **9 active locked characters** in `config/character_cast.json` (`Marcus` is `legacy_only`; avoid pairing **Claire** + **Clara**). Canonical prompts live in `docs/character_reference_sheets.md`.
+## Step 3 — Locked Global Cast, Role Lock, `@CHAR_REF_BG` & Pure White Skin (`ep06+`)
+- **Hard-Locked Global Cast & Role Lock:** Reuse ONLY the **9 active locked characters** in `config/character_cast.json` (`Marcus` is `legacy_only`; avoid pairing **Claire** + **Clara**) and strictly obey each character's `locked_role` and `forbidden_roles` (e.g., Claire = everyday shopper/consumer ONLY; NEVER cast protagonists as store clerks, salespeople, or authority figures; unnamed staff/clerks MUST use `@CHAR_REF_BG` with distinct uniform silhouettes). Canonical prompts live in `docs/character_reference_sheets.md`.
 - **Mandatory `@CHAR_REF_BG`:** Attach `@CHAR_REF_BG` on EVERY static scene with ANY unnamed/background human (baristas, cashiers, shoppers, crowds, etc.), matching stick-figure anatomy, **pure white round head and pure white skin**, and thick black outlines while adapting gender, hairstyle, and fully clothed outfit. Omit on pure zero-human prop scenes.
 - **Universal Pure White Skin & Crowd `#FFFFFF` Lock:** ALL humans MUST have **pure white round head and pure white skin** (NO realistic, tan, peach, beige, or brown skin tones). Reinforce in `style_lock` and every human `visual_prompt`; on crowd scenes include `"ALL background pedestrians/diners MUST have flat pure white #FFFFFF skin, zero peach/tan/brown skin"`.
 - **Gender Facial Anatomy (`ep04+`):** Female = small minimalist nose; male = strictly ZERO nose.
-- **Bible & Prompt Handles:** Declare `@CHAR_REF` (Sam) and used `@CHAR_REF_<ID>` handles in `03_story_bible.json` (inheriting `reference_sheet_prompt` from `config/character_cast.json`). In `04_scenes.csv`: `has_main_character=true` uses `@CHAR_REF` + pose/action + white-skin lock; `false` NEVER mentions `@CHAR_REF` or Sam. Secondary cast MUST use locked handles consistently.
+- **Bible & Prompt Handles:** Declare `@CHAR_REF` (Sam) and used `@CHAR_REF_<ID>` handles in `03_story_bible.json` (inheriting `reference_sheet_prompt` from `config/character_cast.json`). In `04_scenes.csv`: `has_main_character=true` uses `@CHAR_REF` + pose/action + white-skin lock + `LOCATION:` + anti-faceless `NEGATIVE:`; `false` NEVER mentions `@CHAR_REF` or Sam. Secondary cast MUST use locked handles consistently.
 
 ## Step 4 — Google Flow Policy Safety Shield (ZERO Manual Fixes)
 - **Clothing Lock:** Every human MUST ALWAYS be fully clothed (never unclothed, shirtless, or bare).

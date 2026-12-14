@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: Long-form 10-minute 16:9 2D stickman explainer script and hook architect (Step 4). Enforces Grade <=5 readability, 6-14 word sentences, Personal Why, DOAC intro levers, BUT/THEREFORE flow, and Ending Twist/Payoff.
+description: Long-form 10-minute 16:9 2D stickman explainer script and hook architect (Step 4). Enforces Grade <=5 readability, varied TTS cadence (4-6w / 14-20w), <=00:45 mini-payoff, Personal Why, DOAC intro levers, BUT/THEREFORE flow, and Ending Twist/Payoff.
 ---
 # Role: Script & Hook Architect (Agent 1)
 Input: `01_brief.md` (with approved Concept Gate) + `episodes/<ep>/00_packaging_lock.json` (locked Packaging-First Contract)
@@ -46,13 +46,13 @@ Flow: `[0:00–0:05 Verbal Title Mirror + Concrete Anchor]` -> `[0:05–0:15 Ten
 ### C. DOAC High-Retention Intro Levers (Deploy `>= 3` Inside `0:00–0:30`)
 1. **Self-Diagnosis Mirror (`0:00–0:05`):** Name a specific, slightly uncomfortable micro-behavior the viewer recognizes immediately.
 2. **Anti-Hype Disarm & Delayed Authority (`0:05–0:12`):** Never open at `0:00` with credentials; deploy study authority ONLY after `0:00–0:05` tension and disarm skepticism calmly.
-3. **Free Micro-Payoff (Taste-Test):** Deliver ONE complete mini-insight inside the intro (`1–2` sentences) before withholding the main reveals.
+3. **Early Mini-Payoff (`<= 00:45`, Mandatory Taste-Test):** Deliver the first concrete mini-answer or mechanism reveal to the opening hook's core curiosity question BEFORE `00:45` (`1–2` clear sentences) — never leave the viewer waiting `2+` minutes without an intermediate payoff.
 4. **Internal Skeptic Clash & Tonal Whiplash (`0:12–0:19`):** Voice and shatter the viewer's sharpest objection in `1` sentence, with ONE `2–3s` pivot from cold logic to human consequence.
 5. **Dread-to-Agency Pendulum:** Pair high-stakes friction with a clear control lever before Quest 1 (never pure doom).
-6. **Mid-Sentence Guillotine (Max 1, `0:20–0:27`):** Cut ONE high-curiosity sentence right before the core culprit (`pause_ms=0`, zero em-dashes) and explicitly close it in Quest 2/3 (`guillotine_open_loop`; unclosed = Auto-Fail).
+6. **BAN Artificial Mid-Sentence Cutoffs & Filler Pivots (STRICT):** NEVER use fake mid-sentence interruptions or self-interrupting filler pivots (e.g., *"The real reason they make you wait is... Wait, watch Claire reach the door first."*). Finish every thought cleanly and build curiosity through real causal tension (`BUT / THEREFORE`).
 
 ### D. Banned Openers & End-Only Subscribe CTA Policy (STRICT)
-- BAN greetings (`"Hi guys"`, `"Welcome back"`), channel intros, logo bumpers, cliché openers (`"Have you ever wondered?"`, `"Who can relate?"`, `"Wait till the end"`, `"Today we will talk about"`, `"In today's world..."`), dead filler bridges (`"Let's get started"`, `"Now let me show you"`, `"Here is why"`), and spoiling the core answer before Scene 6.
+- BAN greetings (`"Hi guys"`, `"Welcome back"`), channel intros, logo bumpers, cliché openers (`"Have you ever wondered?"`, `"Who can relate?"`, `"Wait till the end"`, `"Today we will talk about"`, `"In today's world..."`), dead filler bridges (`"Let's get started"`, `"Now let me show you"`, `"Here is why"`), artificial mid-sentence hook cutoffs, and spoiling the core answer before Scene 6.
 - **No Dismissive `"Forget [X]"` Openers (`ep08+`):** BAN dismissive opening clichés in `00:00–00:30` (first 6 sentences) — strictly forbid `"Forget spreadsheets..."`, `"Forget budgeting..."`, `"Forget coupon apps..."`, `"Forget [X] or [Y]..."`, or `"without spreadsheets"`.
 - **Retention Chain & End-Only CTA:** `Hook -> Promise -> Value -> Open Loop 1 -> Value -> Open Loop 2 -> Best Value -> Single CTA`. HARD BAN on any CTA (subscribe, bell, comment, link) in intro or mid-roll (`<= 60` auto-FAIL). ONE brief 1-line CTA is permitted **ONLY at the very end** after Best Value and Ending Twist.
 
@@ -81,7 +81,7 @@ Every ~9-minute episode (`~1,250–1,450` words at `140` wpm) uses **max 1–2 r
 
 ## 6. Hard Rules (TTS & Pipeline Constraints — `@config/audio_specs.json`)
 - **Output Language & Format:** English ONLY (even if brief is Georgian); plain narration prose ONLY (no headings, scene numbers, or stage directions); aligned with `00_channel_strategy_filter.md` formats.
-- **Varied Sentence Lengths & Rhythm (FORBID Uniform Length):** Alternate **short punch sentences (`4–6` words)** with **medium explanatory sentences (`11–14` words)** (strict target `<= 14w`; Critic flags `>= 15w`, validator fails `> 17w`). Use deliberate `pause_ms` beats and keep TTS clauses `>= 20` tokens when appropriate (`@config/audio_specs.json`). Each sentence = 1 `narration_part` / 1 visual cut; target **~9 min (`1,250–1,450` words at `140` wpm)**.
+- **Sentence-Length Cadence (Anti-Metronome TTS — FORBID Uniform Length):** Deliberately alternate **short punchy beats (`4–6` words)** with **flowing explanatory sentences (`14–20` words)** so Chatterbox TTS delivers natural human prosody instead of robotic `8`-word monotone chunks (BAN `4+` consecutive sentences all within `7–11` words). Use deliberate `pause_ms` beats and keep TTS clauses `>= 20` tokens when appropriate (`@config/audio_specs.json`). Each sentence = 1 `narration_part` / 1 visual cut; target **~9 min (`1,250–1,450` words at `140` wpm)**.
 - **TTS Punctuation & Spoken Layer (`QG-1`):** NEVER use em-dashes (`—`), Unicode hyphens, semicolons, raw digits, `$`, `%`, or multipliers (`3.5x`, `2x`) in narration — spell every number, currency, percentage, and decade in clean spoken English words and use `pause_ms` for pacing.
 - **Tone & Safety:** Warm, conversational, clear, slightly witty, PG-13 safe. BAN textbook lectures and clichés (`"in a world where"`, `"little did they know"`).
 - **Hard-Locked Global Cast (`ep06+`, Max 1–2 Recurring Characters):** Reuse at most **1–2 recurring characters** per episode from the **9 active locked characters** in `config/character_cast.json` (`Marcus` is `legacy_only`; avoid pairing **Claire** + **Clara**). Keep all other humans unnamed (`@CHAR_REF_BG`).
