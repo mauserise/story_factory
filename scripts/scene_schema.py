@@ -62,6 +62,19 @@ V2_MOTION_FIELD_NAMES: Tuple[str, ...] = (
 
 V2_OPTIONAL_COLUMNS: Tuple[str, ...] = ("schema_version",) + V2_MOTION_FIELD_NAMES
 
+V3_VISUAL_OVERLAY_COLUMNS: Tuple[str, ...] = (
+    "motion_style",
+    "progressive_text",
+    "overlay_effect",
+    "speech_bubble",
+)
+
+ALLOWED_MOTION_STYLES = frozenset({"", "static", "pan_x", "drift_diag", "micro_zoom", "auto"})
+PROGRESSIVE_TEXT_BEATS_MIN = 2
+PROGRESSIVE_TEXT_BEATS_MAX = 4
+MAX_SPEECH_BUBBLES_PER_EPISODE = 5
+MAX_SPEECH_BUBBLE_WORDS = 3
+
 V2_RECOMMENDED_ARCHETYPES: Tuple[str, ...] = (
     "stat_hero",
     "two_column_compare",
@@ -85,6 +98,97 @@ def _clean_str(value: Any) -> str:
     if value is None:
         return ""
     return str(value).strip()
+
+
+def parse_progressive_text(raw: str) -> List[str]:
+    """
+    Parse pipe-delimited progressive_text beats (e.g. '|WAITLIST|WAITLIST = TROPHY').
+    Preserves intentional empty leading beat so beat 0 can show the clean illustration first.
+    Returns [] when raw is empty/whitespace.
+    """
+    cleaned = _clean_str(raw)
+    if not cleaned:
+        return []
+    return [part.strip() for part in cleaned.split("|")]
+
+
+def parse_overlay_effect(raw: str) -> Optional[Dict[str, str]]:
+    """
+    Parse optional overlay_effect directive:
+      - '' -> None
+      - 'punchline:<TEXT>' -> {'type': 'kinetic_punchline', 'text': '<TEXT>'}
+      - 'strike:<OLD>-><NEW>' -> {'type': 'strikethrough', 'old': '<OLD>', 'new': '<NEW>'}
+      - 'mark:X' / 'mark:CHECK' -> {'type': 'check_x', 'mark': 'X' | 'CHECK'}
+    Returns None if empty or unrecognized.
+    """
+    cleaned = _clean_str(raw)
+    if not cleaned or ":" not in cleaned:
+        return None
+    prefix, payload = cleaned.split(":", 1)
+    prefix = prefix.strip().lower()
+    payload = payload.strip()
+    if not payload:
+        return None
+    if prefix == "punchline":
+        return {"type": "kinetic_punchline", "text": payload}
+    if prefix == "strike":
+        if "->" in payload:
+            old_txt, new_txt = payload.split("->", 1)
+            old_txt, new_txt = old_txt.strip(), new_txt.strip()
+            if not old_txt:
+                return None
+            return {"type": "strikethrough", "old": old_txt, "new": new_txt}
+        return {"type": "strikethrough", "old": payload, "new": ""}
+    if prefix == "mark":
+        mark_up = payload.upper()
+        if mark_up in {"X", "CROSS"}:
+            return {"type": "check_x", "mark": "X"}
+        if mark_up in {"CHECK", "✓", "OK", "TICK"}:
+            return {"type": "check_x", "mark": "CHECK"}
+        return None
+    return None
+
+
+def validate_v3_visual_overlay_fields(
+    motion_style: str,
+    progressive_text: str,
+    overlay_effect: str,
+    speech_bubble: str,
+    context: str = "row",
+    beats_min: int = PROGRESSIVE_TEXT_BEATS_MIN,
+    beats_max: int = PROGRESSIVE_TEXT_BEATS_MAX,
+    max_speech_words: int = MAX_SPEECH_BUBBLE_WORDS,
+) -> List[str]:
+    """Validate optional PR #3 visual motion & overlay fields; returns list of errors."""
+    errors: List[str] = []
+    if motion_style and motion_style not in ALLOWED_MOTION_STYLES:
+        errors.append(
+            f"{context}: invalid motion_style '{motion_style}' "
+            f"(expected one of {sorted(s for s in ALLOWED_MOTION_STYLES if s)})"
+        )
+    if progressive_text:
+        beats = parse_progressive_text(progressive_text)
+        if not (beats_min <= len(beats) <= beats_max):
+            errors.append(
+                f"{context}: progressive_text has {len(beats)} beats "
+                f"(expected [{beats_min}, {beats_max}] pipe-delimited beats)"
+            )
+        elif not any(b for b in beats):
+            errors.append(f"{context}: progressive_text must include at least one non-empty beat")
+    if overlay_effect:
+        if parse_overlay_effect(overlay_effect) is None:
+            errors.append(
+                f"{context}: invalid overlay_effect '{overlay_effect}' "
+                "(expected 'punchline:<TEXT>', 'strike:<OLD>-><NEW>', 'mark:X', or 'mark:CHECK')"
+            )
+    if speech_bubble:
+        words = [w for w in speech_bubble.split() if w]
+        if len(words) > max_speech_words:
+            errors.append(
+                f"{context}: speech_bubble has {len(words)} words "
+                f"(max {max_speech_words} words)"
+            )
+    return errors
 
 
 def validate_v2_motion_fields(
@@ -153,6 +257,11 @@ def normalize_scene_row(
         context=context,
     )
 
+    motion_style = _clean_str(row.get("motion_style")).lower()
+    progressive_text = _clean_str(row.get("progressive_text"))
+    overlay_effect = _clean_str(row.get("overlay_effect"))
+    speech_bubble = _clean_str(row.get("speech_bubble"))
+
     v2_errors = validate_v2_motion_fields(
         motion_archetype=motion_archetype,
         hero_stat=hero_stat,
@@ -160,8 +269,15 @@ def normalize_scene_row(
         accent=accent,
         context=context,
     )
-    if strict and v2_errors:
-        raise ValueError("; ".join(v2_errors))
+    v3_overlay_errors = validate_v3_visual_overlay_fields(
+        motion_style=motion_style,
+        progressive_text=progressive_text,
+        overlay_effect=overlay_effect,
+        speech_bubble=speech_bubble,
+        context=context,
+    )
+    if strict and (v2_errors or v3_overlay_errors):
+        raise ValueError("; ".join(v2_errors + v3_overlay_errors))
 
     visual_type = _clean_str(row.get("visual_type")).lower() or default_visual_type
     pause_raw = _clean_str(row.get("pause_ms"))
@@ -193,7 +309,14 @@ def normalize_scene_row(
             "visual_type": visual_type,
             "audio_cue": _clean_str(row.get("audio_cue")).lower(),
             "motion_spec": motion_spec,
+            "motion_style": motion_style,
+            "progressive_text": progressive_text,
+            "progressive_text_beats": parse_progressive_text(progressive_text),
+            "overlay_effect": overlay_effect,
+            "overlay_effect_parsed": parse_overlay_effect(overlay_effect),
+            "speech_bubble": speech_bubble,
             "v2_validation_errors": v2_errors,
+            "v3_overlay_validation_errors": v3_overlay_errors,
         }
     )
     return normalized
@@ -273,6 +396,13 @@ def load_normalized_scenes_csv(
         ]
 
     v2_cols_present = [c for c in V2_OPTIONAL_COLUMNS if c in fieldnames]
+    v3_overlay_cols_present = [c for c in V3_VISUAL_OVERLAY_COLUMNS if c in fieldnames]
+    speech_bubble_count = sum(1 for s in scenes if s.get("speech_bubble"))
+    if strict and speech_bubble_count > MAX_SPEECH_BUBBLES_PER_EPISODE:
+        raise ValueError(
+            f"{csv_path}: speech_bubble count ({speech_bubble_count}) exceeds "
+            f"max_per_episode ({MAX_SPEECH_BUBBLES_PER_EPISODE})"
+        )
     if any(s["schema_version"] == "v3" for s in scenes):
         effective_version = "v3"
     elif any(s["schema_version"] == "v2" for s in scenes):
@@ -284,6 +414,8 @@ def load_normalized_scenes_csv(
         "schema_version": effective_version,
         "columns": fieldnames,
         "v2_columns_present": v2_cols_present,
+        "v3_overlay_columns_present": v3_overlay_cols_present,
+        "speech_bubble_count": speech_bubble_count,
         "scene_count": len(scenes),
         "v2_scene_count": sum(1 for s in scenes if s["schema_version"] in ("v2", "v3")),
         "scenes": scenes,
