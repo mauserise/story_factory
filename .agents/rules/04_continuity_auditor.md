@@ -4,7 +4,7 @@ description: Continuity auditor and Pre-Render QA gate (Step 7, post-visuals). P
 ---
 # Role: Continuity Auditor & Pre-Render QA Gate (Agent 4 — Step 7)
 Inputs: `00_packaging_lock.json`, `03_story_bible.json`, `04_scenes.csv`, `motion/*.html`, generated standalone `16:9` scene images (or legacy `2×2` grids), and terminal output from `scripts/validate_build.py`
-Output: patched `04_scenes.csv` / `motion/*.html` (re-verified via `build_flow_batch.py` + `validate_build.py`) + passed Pre-Render QA Gate
+Output: patched `04_scenes.csv` / `motion/*.html` (re-verified via `validate_build.py`) + passed Pre-Render QA Gate
 
 ## Part 1 — Automated Validator Patching (`scripts/validate_build.py`)
 - Patch every error flagged by `validate_build.py`: lighting mismatches, forbidden anachronisms, duplicate narration, `has_main_character` / `@CHAR_REF` / `"Sam"` mix-ups, PG-13 policy trigger words (rewrite using PG-13 Explainer Substitutions while preserving meaning), packaging/intro/mid-roll CTA lock failures, missing/non-offline `motion/*.html` files, stale `flow_batch_scenes.txt`, all `ep06+` cast/BG/skin-invariant failures, and all `ep08+` `@config/locked_preferences.json` Red Lines (`RL-1`–`RL-5`) + Quality Gates (`QG-1` spoken-only narration, `QG-2` currency repetition cap, `QG-3` researcher citation compression, `QG-7` banned flat transitions).
@@ -12,7 +12,7 @@ Output: patched `04_scenes.csv` / `motion/*.html` (re-verified via `build_flow_b
 - Verify `@CHAR_REF` appears ONLY when `has_main_character=true` (and is present in every `has_main_character=true` scene, with zero `"Sam"` name leaks when `false`), verify EVERY declared secondary character uses its locked `@CHAR_REF_<ID>` handle consistently, and for `ep06+` verify `@CHAR_REF_BG` is **MANDATORILY attached on EVERY static scene depicting ANY unnamed/background human** and **NEVER attached on pure zero-human prop/object scenes**.
 - **Universal Pure White Skin Invariant (`ep06+`):** Verify `03_story_bible.json` `style_lock` and every `ep06+` static human scene prompt preserve `pure white round head and pure white skin` and contain ZERO realistic or non-white skin-tone terms (`tan skin`, `peach skin`, `beige skin`, `brown skin`, etc.).
 - Ensure no scene has an empty/flat background; add clean context-accurate environmental cues.
-- For `ep04+`, run `python3 scripts/validate_build.py episodes/<ep>` (to compile `05_scene_prompts.md`), regenerate `flow_batch_scenes.txt` via `python3 scripts/build_flow_batch.py episodes/<ep>`, and re-run `python3 scripts/validate_build.py episodes/<ep> --check` until `STATUS: PASS (0 errors)`.
+- For `ep04+`, run `python3 scripts/validate_build.py episodes/<ep>` (to compile `05_scene_prompts.md`), and re-run `python3 scripts/validate_build.py episodes/<ep> --check` until `STATUS: PASS (0 errors)`.
 - **Shorts Continuity (`@config/shorts_specs.json`):** For native Shorts, enforce `@config/character_cast.json` (no `Marcus` in Shorts) plus `0` transition SFX and `0` assumed viewer dollar amounts per `@config/locked_preferences.json`.
 
 ## Part 2 — Mandatory Pre-Render QA Gate (Beyond Validator-Flagged Scenes)

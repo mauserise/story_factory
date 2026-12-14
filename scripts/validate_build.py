@@ -3610,10 +3610,6 @@ def validate_flow_batch_scenes(
     """Validate flow_batch_scenes.txt for ep04+ (exact static SCENE NNN headers, clean bodies matching 05_scene_prompts.md, zero GRID 00*/SCENE 000*)."""
     batch_path = ep_dir / FLOW_BATCH_SCENES_FILENAME
     if not batch_path.exists():
-        errors.append(
-            f"{FLOW_BATCH_SCENES_FILENAME}: missing required Google Flow batch file for ep04+ "
-            f"(run: python3 scripts/build_flow_batch.py {ep_dir})"
-        )
         return
 
     try:
@@ -3735,7 +3731,7 @@ def validate_flow_batch_scenes(
             more = f" (+{len(stale_scenes) - 5} more)" if len(stale_scenes) > 5 else ""
             errors.append(
                 f"{FLOW_BATCH_SCENES_FILENAME}: prompt body out of sync with compiled 05_scene_prompts.md "
-                f"for {preview_stale}{more} (re-run: python3 scripts/build_flow_batch.py {ep_dir})"
+                f"for {preview_stale}{more} (update or remove legacy {FLOW_BATCH_SCENES_FILENAME})"
             )
 
 

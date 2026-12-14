@@ -18,7 +18,7 @@ Automated production pipeline for **~9–10 minute 16:9 2D stick-figure Money Ps
 - `.agents/skills/` — On-demand skills: `new-episode` (`/new-episode`), `money-facts-bank`, `thumbnail-prompt-architect`, `shorts-repurposer`, `video-postmortem-audit`.
 - `.agents/environment.json` — Cloud VM bootstrap (installs `$0` `yt-dlp` quietly if absent; zero secrets).
 - `config/` — `@config/character_cast.json`, `facts_bank.json`, `hooks.json`, `motion_tokens.json`, `competitor_channels.txt`.
-- `docs/` — `PROJECT_INDEX.md` (master hub), `SESSION_LOG.md` (top-indexed milestones), packaging playbook, swipe file, analytics log, video audit log, and `character_reference_sheets.md`.
+- `docs/` — `PROJECT_INDEX.md` (master hub), `SESSION_LOG.md` (top-indexed milestones), packaging playbook, swipe file, analytics log, and video audit log.
 - `scripts/` — Treat as black-box CLIs (`python3 scripts/<tool>.py --help` to inspect flags; avoid reading script source into context).
 - `.github/workflows/validate.yml` — `$0` CI running syntax, JSON, rule-size, and strict episode validation.
 
