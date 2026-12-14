@@ -1,0 +1,40 @@
+{
+  "episode_id": "ep11_why_luxury_brands_make_you_wait_v2",
+  "schema_version": 3,
+  "score": 96,
+  "cap_triggered": null,
+  "logic_math_clarity_gate": {
+    "passed": true,
+    "causality_ok": true,
+    "math_scale_ok": true,
+    "one_pass_clarity_ok": true,
+    "rewritten_examples": [
+      "Moved early mini-payoff to S09 (~0:39, <= 0:45) with zero artificial mid-sentence guillotine cutoffs.",
+      "Fixed QG-2 currency repetition in Plassmann wine study to a single 'dollars' mention ('five and another showed forty-five dollars').",
+      "Broke all 4+ consecutive 7-11w metronome spans by alternating 4-6w punches with 14-20w explanations and removed all >20w sentences, >2-comma clauses, and 'finally' mentions."
+    ]
+  },
+  "must_fix": [],
+  "preserve_exact": [
+    "Luxury brands make you wait.",
+    "Turning you away at the door makes your brain mistake rare supply for high quality and double desire.",
+    "Suddenly paying full price feels lucky.",
+    "The hidden product on a luxury waitlist is the quiet rejection of everyone else stuck outside behind the red rope.",
+    "You only need one five-second habit called the Blind-Shelf Test.",
+    "You were only buying the feeling of standing ahead of the rope."
+  ],
+  "iterations": [
+    {
+      "iteration": 1,
+      "score": 60,
+      "cap_triggered": "60/100: Binary Gate 2 (metronome span S01-S04 + late mini-payoff at 83.6s > 45s) & QG-2 repeated 'dollars' in S44 & 3 clauses with >2 commas and 'finally' mentions.",
+      "notes": "Strong 4-study structure and Act-3 twist, but opening needed tighter 4-6w/14-20w alternation, <45s mini-payoff, and QG-2/comma cleanup."
+    },
+    {
+      "iteration": 2,
+      "score": 96,
+      "cap_triggered": null,
+      "notes": "Zero fake hook cutoffs, early mini-payoff delivered at ~0:39 (<=0:45), zero 4+ consecutive 7-11w metronome spans, 100% spoken-only B1 English (QG-1), zero QG-2/QG-3/QG-4/QG-7 breaches, all 4 verified studies, Act-3 3-Beat Arc (Hidden Layer Twist -> Claire Callback -> Blind-Shelf Test), and clean Link-Curiosity-Promise end-screen bridge."
+    }
+  ]
+}
