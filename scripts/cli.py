@@ -25,8 +25,6 @@ from scripts.render.ffmpeg_muxer import (  # noqa: E402
     mux_video_and_audio,
     probe_media,
 )
-from scripts.render.opencv_compositor import render_ken_burns_clip  # noqa: E402
-from scripts.render.playwright_stage import PlaywrightStageRenderer, launch_stage_browser  # noqa: E402
 from scripts.tts.base import export_srt, export_vtt, write_timestamps_json  # noqa: E402
 from scripts.tts.chatterbox_adapter import create_tts_adapter  # noqa: E402
 from scripts.validate_build import validate_repository_and_episodes  # noqa: E402
@@ -150,10 +148,23 @@ def run_compile_pipeline(
     )
     mastered_wav = Path(audio_info["mastered_wav"])
 
-    # 2. Encoder NVENC Preflight (with clean CPU libx264 fallback)
+    # 2. Lazy-load Playwright & OpenCV render stack (allows pure-Python --dry-run / tts)
+    try:
+        from scripts.render.opencv_compositor import render_ken_burns_clip
+        from scripts.render.playwright_stage import (
+            PlaywrightStageRenderer,
+            launch_stage_browser,
+        )
+    except ImportError as exc:
+        raise RuntimeError(
+            "Rendering requires Playwright, OpenCV, Pillow, and NumPy "
+            "(install requirements-render.txt)."
+        ) from exc
+
+    # 3. Encoder NVENC Preflight (with clean CPU libx264 fallback)
     encoder_args = detect_video_encoder(cfg)
 
-    # 3. Per-Scene 4-Tier Visual Rendering (recycling Chromium across scene batches)
+    # 4. Per-Scene 4-Tier Visual Rendering (recycling Chromium across scene batches)
     scenes_work_dir = output_dir / "_scenes_tmp"
     scenes_work_dir.mkdir(parents=True, exist_ok=True)
     scene_items = _select_scenes_for_duration(episode, preview_seconds)
