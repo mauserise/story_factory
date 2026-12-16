@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "aspect_ratio": "16:9",
+    "fps": 30,
+    "min_fps_exclusive": 25,
+    "pixel_format": "yuv420p"
+  },
+  "encoding": {
+    "nvenc_codec": "h264_nvenc",
+    "nvenc_preset": "p4",
+    "nvenc_rc": "vbr",
+    "nvenc_cq": 21,
+    "cpu_fallback_codec": "libx264",
+    "cpu_fallback_crf": 19,
+    "cpu_fallback_preset": "medium",
+    "movflags": "+faststart",
+    "alpha_overlay_format": "yuva420p"
+  },
+  "playwright": {
+    "channel": "chromium",
+    "launch_args": ["--no-sandbox", "--disable-dev-shm-usage"],
+    "omit_background": true,
+    "virtual_clock_step_ms": 33.333333,
+    "rough_js_seed": 42,
+    "allow_line_boil_wobble": false,
+    "allowed_js_libs": ["roughjs", "rough-notation", "vivus"]
+  },
+  "palette_tokens": {
+    "background_paper": "#F7F5F0",
+    "background_muted_night": "#1C2331",
+    "ink_primary": "#1A1D24",
+    "accent_primary": "#2B59C3",
+    "accent_warning": "#D64545",
+    "accent_positive": "#2E8B57",
+    "accent_highlight": "#F4C430",
+    "thumb_pair1_bright_yellow": "#FFD60A",
+    "thumb_pair1_deep_navy_black": "#0B132B",
+    "thumb_pair2_white": "#FFFFFF",
+    "thumb_pair2_forest_green": "#1B4332",
+    "thumb_pair3_red_urgency": "#E63946",
+    "thumb_pair3_crisp_white": "#FFFFFF",
+    "thumb_pair3_crisp_black": "#0A0A0A"
+  },
+  "typography": {
+    "primary_font": "Inter, Arial, sans-serif",
+    "callout_weight": 800,
+    "stroke_width_px": 3
+  },
+  "sticky_academy_layering": {
+    "allow_static_backgrounds": true,
+    "intro_micro_update_interval_sec": [1.5, 3.0],
+    "body_micro_update_interval_sec": [3.0, 6.0],
+    "min_visual_activity_pct": 40
+  },
+  "characters": {
+    "core_recurring_min": 1,
+    "core_recurring_max": 2,
+    "max_per_scene": 3,
+    "distinct_visual_traits_per_character": 1,
+    "posture_over_facial_detail": true
+  },
+  "motion_tiers": {
+    "type_A_share_pct": 45,
+    "type_A_max_frame_highlight_pct": 30,
+    "type_B_share_pct": 25,
+    "type_B_interpolation": "INTER_LANCZOS4",
+    "type_B_min_scene_gap": 6,
+    "type_C_share_pct": 20,
+    "type_C_min_scene_gap": 12,
+    "type_C_min_hold_sec": 2.0,
+    "type_D_share_pct": 10,
+    "type_D_max_per_episode": 3,
+    "type_D_target_per_episode": 2,
+    "type_D_min_scene_gap": 25,
+    "consecutive_same_heavy_type": 0
+  },
+  "thumbnails": {
+    "width": 1280,
+    "height": 720,
+    "min_legibility_check_px": [168, 94],
+    "required_variants": [
+      "A_visual_conflict_split_contrast",
+      "B_extreme_emotion_mystery_object",
+      "C_contrarian_scale_shock"
+    ],
+    "max_words": 3,
+    "allow_title_duplication": false,
+    "max_visual_elements": 3,
+    "target_negative_space_pct": 50,
+    "bottom_right_empty": true,
+    "required_spatial_zones": ["foreground_left", "conflict_right", "text_zone"],
+    "max_background_contextual_symbols": 1,
+    "text_style": {
+      "font_family": "sans-serif",
+      "weight": "bold",
+      "fill": "#FFFFFF",
+      "outline": "#000000",
+      "outline_thick": true,
+      "drop_shadow": true
+    },
+    "post_polish_engine": "python_pillow_opencv"
+  },
+  "end_screen": {
+    "max_clickable_elements": 2,
+    "uncluttered_safe_zone": true
+  }
+}

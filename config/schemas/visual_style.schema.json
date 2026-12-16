@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-factory.local/schemas/visual_style.schema.json",
+  "title": "Visual Style & Programmatic 2D Motion Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "canvas",
+    "encoding",
+    "playwright",
+    "palette_tokens",
+    "typography",
+    "sticky_academy_layering",
+    "characters",
+    "motion_tiers",
+    "thumbnails",
+    "end_screen"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "aspect_ratio", "fps", "min_fps_exclusive", "pixel_format"],
+      "properties": {
+        "width": { "type": "integer", "const": 1920 },
+        "height": { "type": "integer", "const": 1080 },
+        "aspect_ratio": { "type": "string", "const": "16:9" },
+        "fps": { "type": "integer", "const": 30 },
+        "min_fps_exclusive": { "type": "integer", "const": 25 },
+        "pixel_format": { "type": "string", "const": "yuv420p" }
+      }
+    },
+    "encoding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nvenc_codec",
+        "nvenc_preset",
+        "nvenc_rc",
+        "nvenc_cq",
+        "cpu_fallback_codec",
+        "cpu_fallback_crf",
+        "cpu_fallback_preset",
+        "movflags",
+        "alpha_overlay_format"
+      ],
+      "properties": {
+        "nvenc_codec": { "type": "string", "const": "h264_nvenc" },
+        "nvenc_preset": { "type": "string" },
+        "nvenc_rc": { "type": "string" },
+        "nvenc_cq": { "type": "integer", "minimum": 15, "maximum": 28 },
+        "cpu_fallback_codec": { "type": "string", "const": "libx264" },
+        "cpu_fallback_crf": { "type": "integer", "minimum": 15, "maximum": 24 },
+        "cpu_fallback_preset": { "type": "string" },
+        "movflags": { "type": "string", "const": "+faststart" },
+        "alpha_overlay_format": { "type": "string", "const": "yuva420p" }
+      }
+    },
+    "playwright": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "launch_args",
+        "omit_background",
+        "virtual_clock_step_ms",
+        "rough_js_seed",
+        "allow_line_boil_wobble",
+        "allowed_js_libs"
+      ],
+      "properties": {
+        "channel": { "type": "string", "const": "chromium" },
+        "launch_args": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "omit_background": { "type": "boolean", "const": true },
+        "virtual_clock_step_ms": { "type": "number", "exclusiveMinimum": 0 },
+        "rough_js_seed": { "type": "integer", "minimum": 1 },
+        "allow_line_boil_wobble": { "type": "boolean", "const": false },
+        "allowed_js_libs": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["roughjs", "rough-notation", "vivus"] },
+          "uniqueItems": true
+        }
+      }
+    },
+    "palette_tokens": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+      "minProperties": 4
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary_font", "callout_weight", "stroke_width_px"],
+      "properties": {
+        "primary_font": { "type": "string", "minLength": 2 },
+        "callout_weight": { "type": "integer", "minimum": 600, "maximum": 900 },
+        "stroke_width_px": { "type": "number", "minimum": 1, "maximum": 10 }
+      }
+    },
+    "sticky_academy_layering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allow_static_backgrounds",
+        "intro_micro_update_interval_sec",
+        "body_micro_update_interval_sec",
+        "min_visual_activity_pct"
+      ],
+      "properties": {
+        "allow_static_backgrounds": { "type": "boolean", "const": true },
+        "intro_micro_update_interval_sec": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number", "minimum": 1.0, "maximum": 2.0 },
+            { "type": "number", "minimum": 2.0, "maximum": 3.0 }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "body_micro_update_interval_sec": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number", "minimum": 2.0, "maximum": 4.0 },
+            { "type": "number", "minimum": 4.0, "maximum": 6.0 }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "min_visual_activity_pct": { "type": "number", "minimum": 40, "maximum": 100 }
+      }
+    },
+    "characters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "core_recurring_min",
+        "core_recurring_max",
+        "max_per_scene",
+        "distinct_visual_traits_per_character",
+        "posture_over_facial_detail"
+      ],
+      "properties": {
+        "core_recurring_min": { "type": "integer", "const": 1 },
+        "core_recurring_max": { "type": "integer", "const": 2 },
+        "max_per_scene": { "type": "integer", "maximum": 3, "minimum": 1 },
+        "distinct_visual_traits_per_character": { "type": "integer", "const": 1 },
+        "posture_over_facial_detail": { "type": "boolean", "const": true }
+      }
+    },
+    "motion_tiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type_A_share_pct",
+        "type_A_max_frame_highlight_pct",
+        "type_B_share_pct",
+        "type_B_interpolation",
+        "type_B_min_scene_gap",
+        "type_C_share_pct",
+        "type_C_min_scene_gap",
+        "type_C_min_hold_sec",
+        "type_D_share_pct",
+        "type_D_max_per_episode",
+        "type_D_target_per_episode",
+        "type_D_min_scene_gap",
+        "consecutive_same_heavy_type"
+      ],
+      "properties": {
+        "type_A_share_pct": { "type": "number" },
+        "type_A_max_frame_highlight_pct": { "type": "number", "maximum": 30 },
+        "type_B_share_pct": { "type": "number" },
+        "type_B_interpolation": { "type": "string", "enum": ["INTER_LANCZOS4", "INTER_CUBIC"] },
+        "type_B_min_scene_gap": { "type": "integer", "minimum": 6 },
+        "type_C_share_pct": { "type": "number" },
+        "type_C_min_scene_gap": { "type": "integer", "minimum": 12 },
+        "type_C_min_hold_sec": { "type": "number", "minimum": 2.0 },
+        "type_D_share_pct": { "type": "number" },
+        "type_D_max_per_episode": { "type": "integer", "maximum": 3 },
+        "type_D_target_per_episode": { "type": "integer", "maximum": 3 },
+        "type_D_min_scene_gap": { "type": "integer", "minimum": 25 },
+        "consecutive_same_heavy_type": { "type": "integer", "const": 0 }
+      }
+    },
+    "thumbnails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "min_legibility_check_px",
+        "required_variants",
+        "max_words",
+        "allow_title_duplication",
+        "max_visual_elements",
+        "target_negative_space_pct",
+        "bottom_right_empty",
+        "required_spatial_zones",
+        "max_background_contextual_symbols",
+        "text_style",
+        "post_polish_engine"
+      ],
+      "properties": {
+        "width": { "type": "integer", "const": 1280 },
+        "height": { "type": "integer", "const": 720 },
+        "min_legibility_check_px": {
+          "type": "array",
+          "prefixItems": [{ "type": "integer", "const": 168 }, { "type": "integer", "const": 94 }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "required_variants": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "enum": [
+              "A_visual_conflict_split_contrast",
+              "B_extreme_emotion_mystery_object",
+              "C_contrarian_scale_shock"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "max_words": { "type": "integer", "maximum": 3 },
+        "allow_title_duplication": { "type": "boolean", "const": false },
+        "max_visual_elements": { "type": "integer", "maximum": 3 },
+        "target_negative_space_pct": { "type": "number", "minimum": 40, "maximum": 65 },
+        "bottom_right_empty": { "type": "boolean", "const": true },
+        "required_spatial_zones": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["foreground_left", "conflict_right", "text_zone"] },
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "max_background_contextual_symbols": { "type": "integer", "maximum": 1 },
+        "text_style": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["font_family", "weight", "fill", "outline", "outline_thick", "drop_shadow"],
+          "properties": {
+            "font_family": { "type": "string" },
+            "weight": { "type": "string", "const": "bold" },
+            "fill": { "type": "string", "const": "#FFFFFF" },
+            "outline": { "type": "string", "const": "#000000" },
+            "outline_thick": { "type": "boolean", "const": true },
+            "drop_shadow": { "type": "boolean", "const": true }
+          }
+        },
+        "post_polish_engine": { "type": "string", "const": "python_pillow_opencv" }
+      }
+    },
+    "end_screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_clickable_elements", "uncluttered_safe_zone"],
+      "properties": {
+        "max_clickable_elements": { "type": "integer", "maximum": 2 },
+        "uncluttered_safe_zone": { "type": "boolean", "const": true }
+      }
+    }
+  }
+}

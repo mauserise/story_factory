@@ -1,0 +1,201 @@
+{
+  "shard_id": "studies_05",
+  "category": "saving_debt_and_mental_accounting",
+  "studies": [
+    {
+      "study_id": "SAV-01",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Credit Card Minimum-Payment Anchoring",
+      "bias_tags": [
+        "minimum_payment_anchoring",
+        "credit_card_debt",
+        "anchoring"
+      ],
+      "researchers": [
+        "Neil Stewart"
+      ],
+      "year": 2009,
+      "journal_or_institution": "Psychological Science, 20(1), 39-41",
+      "evidence_type": "peer_reviewed_lab_and_regulator_data",
+      "sample_size_or_scope": "Controlled repayment experiments + corroborating UK FCA data",
+      "exact_experiment_setup": "Controlled repayment experiments presenting mock credit card statements with or without a minimum required payment figure to test downward anchoring among partial payers.",
+      "exact_result_metric": "Including a minimum payment significantly lowered chosen repayments among partial payers; in corroborating UK FCA data, 25% paid the contractual minimum and 48% of minimum payers thought it was recommended by their provider.",
+      "exact_raw_numbers": {
+        "uk_fca_paid_minimum_pct": 25.0,
+        "uk_fca_thought_recommended_pct": 48.0
+      },
+      "replication_or_scope_caveat": "Corroborating 25% and 48% statistics come from UK FCA consumer data.",
+      "everyday_money_trap_b1": "Seeing a small 'Minimum Due' box at the top of a credit card bill acts like a suggested target, pulling your payment down and stretching interest charges for years."
+    },
+    {
+      "study_id": "SAV-02",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Field Minimum-Payment Anchoring and Disclosure Decay",
+      "bias_tags": [
+        "minimum_payment_anchoring",
+        "disclosure_decay",
+        "card_act"
+      ],
+      "researchers": [
+        "Benjamin J. Keys",
+        "Wang"
+      ],
+      "year": 2019,
+      "journal_or_institution": "Minimum Payments and Debt Paydown in Consumer Credit Cards (NYU Stern working paper / 2019 study)",
+      "evidence_type": "empirical_panel_working_paper",
+      "sample_size_or_scope": "Panel covering 25% of the U.S. general-purpose credit card market",
+      "exact_experiment_setup": "Large-scale panel covering 25% of the U.S. general-purpose credit card market analyzing formula changes in minimum payments and the 2009 CARD Act's 3-year payoff statement disclosure.",
+      "exact_result_metric": "29% of accounts regularly paid at or near the minimum; at least 22% of near-minimum payers anchored on it; fewer than 1% adopted the 3-year payoff amount, and that tiny effect decayed by one-third within a year.",
+      "exact_raw_numbers": {
+        "us_market_panel_share_pct": 25.0,
+        "paid_near_minimum_pct": 29.0,
+        "anchored_on_minimum_min_pct": 22.0,
+        "adopted_3yr_payoff_max_pct": 1.0
+      },
+      "replication_or_scope_caveat": "U.S. general-purpose credit card market data analyzing the 2009 U.S. CARD Act disclosure.",
+      "everyday_money_trap_b1": "Even when banks print a warning table showing how much interest you will pay, most people pay through an app without opening the full statement and stay anchored to the minimum."
+    },
+    {
+      "study_id": "SAV-03",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Default Bias (Status Quo Inertia)",
+      "bias_tags": [
+        "default_bias",
+        "auto_enrollment",
+        "retirement_inertia"
+      ],
+      "researchers": [
+        "Brigitte C. Madrian",
+        "Dennis F. Shea"
+      ],
+      "year": 2001,
+      "journal_or_institution": "Quarterly Journal of Economics, 116, 1149-1187",
+      "evidence_type": "peer_reviewed_natural_experiment",
+      "sample_size_or_scope": "Fortune 500 U.S. health-care and insurance company 401(k) participants",
+      "exact_experiment_setup": "Natural experiment at a Fortune 500 U.S. health-care and insurance company comparing 401(k) enrollment of newly eligible workers before vs. after switching from opt-in to opt-out automatic enrollment.",
+      "exact_result_metric": "Automatic enrollment raised 401(k) participation from 49% (37% for newly hired comparison group) to 86%—a +37 to +49 percentage point jump from changing the default alone, largest among younger and lower-income workers.",
+      "exact_raw_numbers": {
+        "before_participation_pct": 49.0,
+        "new_hire_comparison_pct": 37.0,
+        "after_participation_pct": 86.0
+      },
+      "replication_or_scope_caveat": null,
+      "everyday_money_trap_b1": "Leaving savings to manual monthly transfers means most people postpone starting; setting an automatic transfer right after payday turns laziness into an advantage."
+    },
+    {
+      "study_id": "SAV-04",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Pre-Commitment and Loss-Aversion Bypass (SMarT)",
+      "bias_tags": [
+        "pre_commitment",
+        "save_more_tomorrow",
+        "loss_aversion"
+      ],
+      "researchers": [
+        "Richard H. Thaler",
+        "Shlomo Benartzi"
+      ],
+      "year": 2004,
+      "journal_or_institution": "Journal of Political Economy, 112(S1), S164-S187",
+      "evidence_type": "peer_reviewed_field_implementation",
+      "sample_size_or_scope": "3 firms (Firm 1: 315 eligible workers, 286 met an investment consultant)",
+      "exact_experiment_setup": "Field implementation across 3 firms (Firm 1: 315 eligible workers, 286 met an investment consultant) offering employees who declined immediate cuts to commit future pay raises (+3 pp/yr) to retirement savings.",
+      "exact_result_metric": "Only 28% (79/286) raised savings immediately, yet 78% of those offered SMarT joined; 80% stayed through four raises, lifting savings rates from 3.5% to 13.6% over 40 months.",
+      "exact_raw_numbers": {
+        "immediate_cut_pct": 28.0,
+        "smart_joined_pct": 78.0,
+        "stayed_4_raises_pct": 80.0,
+        "start_savings_rate_pct": 3.5,
+        "end_savings_rate_pct": 13.6,
+        "months": 40
+      },
+      "replication_or_scope_caveat": "Voluntary enrollment implementation rather than a randomized controlled trial.",
+      "everyday_money_trap_b1": "Cutting today's spending feels like an immediate loss, so people refuse to save more now—yet committing to automatically save part of future extra income feels painless."
+    },
+    {
+      "study_id": "SAV-05",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Mental Accounting (Transaction Framing)",
+      "bias_tags": [
+        "mental_accounting",
+        "transaction_framing",
+        "fungibility"
+      ],
+      "researchers": [
+        "Amos Tversky",
+        "Daniel Kahneman"
+      ],
+      "year": 1981,
+      "journal_or_institution": "Science, 211 (1981)",
+      "evidence_type": "peer_reviewed_lab_experiment",
+      "sample_size_or_scope": "Group 1 N = 183 (lost $10 bill); Group 2 N = 200 (lost $10 ticket)",
+      "exact_experiment_setup": "Hypothetical choice experiment with two groups going to a $10 play: Group 1 (N = 183) lost a $10 cash bill on the way; Group 2 (N = 200) lost a $10 ticket already bought.",
+      "exact_result_metric": "88% of those who lost a $10 bill still bought a ticket, vs. only 46% of those who lost the $10 ticket—even though both suffered the exact same $10 wealth loss.",
+      "exact_raw_numbers": {
+        "lost_bill_bought_pct": 88.0,
+        "lost_ticket_bought_pct": 46.0
+      },
+      "replication_or_scope_caveat": null,
+      "everyday_money_trap_b1": "People treat a lost banknote as general cash but treat a lost ticket as making the show cost double, showing how invisible mental labels twist identical money choices."
+    },
+    {
+      "study_id": "SAV-06",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Category Budgeting (Violation of Fungibility)",
+      "bias_tags": [
+        "category_budgeting",
+        "mental_buckets",
+        "fungibility_violation"
+      ],
+      "researchers": [
+        "Justine S. Hastings",
+        "Jesse M. Shapiro"
+      ],
+      "year": 2013,
+      "journal_or_institution": "Quarterly Journal of Economics, 128(4), 1449-1498",
+      "evidence_type": "peer_reviewed_empirical_panel",
+      "sample_size_or_scope": "Three-year household retail gasoline octane panel",
+      "exact_experiment_setup": "Three-year retail panel tracking household gasoline octane choices (regular vs. premium) across sharp commodity price swings to test money fungibility.",
+      "exact_result_metric": "Rising gas prices shifted regular-gas share up by ~1.4 percentage points—a move requiring an almost $100,000 rational income drop, whereas the actual $1,313 gas-cost hit should only shift share by 0.02 percentage points.",
+      "exact_raw_numbers": {
+        "regular_gas_shift_pp": 1.4,
+        "rational_equivalent_income_drop_usd": 100000,
+        "actual_gas_cost_hit_usd": 1313,
+        "rational_predicted_shift_pp": 0.02
+      },
+      "replication_or_scope_caveat": null,
+      "everyday_money_trap_b1": "When fuel prices spike, drivers downgrade to regular gas to protect their 'fuel budget,' yet keep buying pricey snacks inside the station because those sit in a different mental bucket."
+    },
+    {
+      "study_id": "SAV-07",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Balance-Matching Debt Repayment Heuristic",
+      "bias_tags": [
+        "credit_card_debt",
+        "balance_matching",
+        "apr_neglect",
+        "repayment"
+      ],
+      "researchers": [
+        "John Gathergood",
+        "Neale Mahoney",
+        "Neil Stewart",
+        "Jorg Weber"
+      ],
+      "year": 2019,
+      "journal_or_institution": "American Economic Review, 109(3), 844-875",
+      "evidence_type": "peer_reviewed_empirical_panel",
+      "sample_size_or_scope": "UK multi-card credit cardholders (replicated in U.S. data)",
+      "exact_experiment_setup": "Empirical analysis of UK credit cardholders with multiple cards carrying different interest rates and balances (replicated in U.S. data), comparing actual repayments to interest-minimizing ('avalanche') allocation.",
+      "exact_result_metric": "Only 1 in 10 borrowers paid optimally; borrowers put ~20% on their lowest-APR card instead of 0% (rather than ~60% on their highest-APR card), costing GBP 65/year on 2 cards and ~GBP 250/year on 5 cards.",
+      "exact_raw_numbers": {
+        "optimal_repayers_pct": 10.0,
+        "lowest_apr_card_allocation_pct": 20.0,
+        "annual_cost_two_cards_gbp": 65,
+        "annual_cost_five_cards_gbp": 250
+      },
+      "replication_or_scope_caveat": "Currency losses measured in GBP on UK revolving accounts; replicated directionally in U.S. credit card data.",
+      "everyday_money_trap_b1": "Because card balances look bigger on screen than small APR percentages, borrowers split payments by balance size instead of attacking the highest-interest debt first."
+    }
+  ]
+}

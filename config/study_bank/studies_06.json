@@ -1,0 +1,177 @@
+{
+  "shard_id": "studies_06",
+  "category": "saving_debt_and_mental_accounting",
+  "studies": [
+    {
+      "study_id": "SAV-08",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Mental Earmarking and Partitioning",
+      "bias_tags": [
+        "earmarking",
+        "partitioning",
+        "savings_buckets"
+      ],
+      "researchers": [
+        "Dilip Soman",
+        "Amar Cheema"
+      ],
+      "year": 2011,
+      "journal_or_institution": "Journal of Marketing Research, 48(SPL), S14-S22",
+      "evidence_type": "peer_reviewed_field_experiment",
+      "sample_size_or_scope": "Rural India married laborers with 1 vs. 2 sealed envelopes (plain vs. child photos)",
+      "exact_experiment_setup": "Field experiment in rural India with married laborers earning identical wages whose weekly earmarked savings were sealed into 1 vs. 2 envelopes, either plain white or printed with photos of their children.",
+      "exact_result_metric": "Partitioning savings into 2 envelopes significantly increased net savings by stopping total raiding after one envelope was opened, and child photos reinforced restraint; 1 unpartitioned envelope with a high target saved the least (follow-up replication: 8.46% vs. 6.90%, p < 0.005).",
+      "exact_raw_numbers": {
+        "followup_partitioned_savings_pct": 8.46,
+        "followup_control_savings_pct": 6.9
+      },
+      "replication_or_scope_caveat": null,
+      "everyday_money_trap_b1": "Keeping all savings in one unmarked bank account makes it easy to dip into the whole pile; splitting money into labeled sub-accounts ('Emergency', 'Family') creates a healthy mental wall."
+    },
+    {
+      "study_id": "SAV-09",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Future-Self Continuity Deficit",
+      "bias_tags": [
+        "future_self_continuity",
+        "retirement_saving",
+        "present_bias"
+      ],
+      "researchers": [
+        "Hal E. Hershfield",
+        "D. G. Goldstein",
+        "W. F. Sharpe",
+        "J. Fox",
+        "L. Yeykelis",
+        "L. L. Carstensen",
+        "J. N. Bailenson"
+      ],
+      "year": 2011,
+      "journal_or_institution": "Journal of Marketing Research, 48(SPL), S23-S37",
+      "evidence_type": "peer_reviewed_lab_experiment",
+      "sample_size_or_scope": "4 experiments (3 student VR/decision-aid studies + Study 4 working adults)",
+      "exact_experiment_setup": "Four experiments (3 student VR/decision-aid studies + Study 4 with working adults using an interactive emotional age-progressed avatar) exposing participants to current vs. aged renderings before retirement allocation choices.",
+      "exact_result_metric": "Interacting with an age-progressed future self increased delayed allocations across all 4 studies; in Study 4 (working adults), treated participants allocated 6.17% of pay to retirement vs. 4.41% for controls (emotional rendering test: +1.56 pp, d = 0.771, p = 0.023).",
+      "exact_raw_numbers": {
+        "study4_treated_allocation_pct": 6.17,
+        "study4_control_allocation_pct": 4.41,
+        "emotional_rendering_lift_pp": 1.56,
+        "cohens_d": 0.771
+      },
+      "replication_or_scope_caveat": null,
+      "everyday_money_trap_b1": "Your brain thinks of your older self decades from now almost like a stranger, so spending today feels like rewarding yourself while saving feels like giving money away."
+    },
+    {
+      "study_id": "SAV-10",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Commitment Savings (Self-Control Devices)",
+      "bias_tags": [
+        "commitment_savings",
+        "self_control",
+        "withdrawal_friction"
+      ],
+      "researchers": [
+        "Nava Ashraf",
+        "Dean Karlan",
+        "Wesley Yin"
+      ],
+      "year": 2006,
+      "journal_or_institution": "Quarterly Journal of Economics (2006)",
+      "evidence_type": "peer_reviewed_rct",
+      "sample_size_or_scope": "1,777 bank clients in the Philippines",
+      "exact_experiment_setup": "Randomized controlled trial with 1,777 bank clients in the Philippines offered a 'SEED' commitment account (and lockbox) restricting withdrawals until a self-set date or goal, paying no extra interest.",
+      "exact_result_metric": "After 12 months, those offered the commitment account held 81% higher bank savings than controls (+300% among the 28% who opened it), though active use was 10% and gains faded to a statistically insignificant +33% at 2.5 years.",
+      "exact_raw_numbers": {
+        "offered_12mo_savings_lift_pct": 81.0,
+        "openers_12mo_lift_pct": 300.0,
+        "opened_pct": 28.0,
+        "active_use_pct": 10.0,
+        "fade_2_5yr_insignificant_pct": 33.0
+      },
+      "replication_or_scope_caveat": "Active use was 10% and gains faded to a statistically insignificant +33% at 2.5 years.",
+      "everyday_money_trap_b1": "Putting money in a separate account without a debit card—or setting a timed lock—helps people save far more than willpower alone, because breaking your own rule feels painful."
+    },
+    {
+      "study_id": "SAV-11",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Limited Attention and Overdraft Fee Salience",
+      "bias_tags": [
+        "overdraft_fees",
+        "limited_attention",
+        "balance_alerts"
+      ],
+      "researchers": [
+        "Victor Stango",
+        "Jonathan Zinman"
+      ],
+      "year": 2014,
+      "journal_or_institution": "Review of Financial Studies, 27(4)",
+      "evidence_type": "peer_reviewed_field_panel_and_survey",
+      "sample_size_or_scope": "U.S. checking-account panel + UK FCA Occasional Paper 36 (925,027 customers)",
+      "exact_experiment_setup": "U.S. checking-account panel combining transaction data with randomly assigned surveys that incidentally asked about overdraft fees, shocking fee salience without teaching new rules.",
+      "exact_result_metric": "Over 50% of U.S. overdraft fees were avoidable using cash in other accounts, and 60% overdrew because they 'thought there was enough money'; survey salience cut overdrafts for up to 2 years. (UK FCA Occasional Paper 36 on 925,027 customers: auto-enrolled text alerts cut unarranged overdraft fees 25%).",
+      "exact_raw_numbers": {
+        "avoidable_overdrafts_min_pct": 50.0,
+        "thought_enough_money_pct": 60.0,
+        "uk_fca_text_alert_reduction_pct": 25.0,
+        "uk_fca_customers": 925027
+      },
+      "replication_or_scope_caveat": "Text-alert 25% reduction is from UK FCA Occasional Paper 36 (925,027 UK customers).",
+      "everyday_money_trap_b1": "Most overdraft fees happen not because a person has zero money anywhere, but because they forgot a small recurring bill—and turning on free low-balance phone alerts stops a quarter of those charges."
+    },
+    {
+      "study_id": "SAV-12",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Debt Account Aversion",
+      "bias_tags": [
+        "debt_account_aversion",
+        "debt_snowball_cost",
+        "multi_debt"
+      ],
+      "researchers": [
+        "Moty Amar",
+        "Dan Ariely",
+        "Shahar Ayal",
+        "Cynthia E. Cryder",
+        "Scott I. Rick"
+      ],
+      "year": 2011,
+      "journal_or_institution": "Journal of Marketing Research, 48(SPL), S38-S50",
+      "evidence_type": "peer_reviewed_lab_experiment",
+      "sample_size_or_scope": "Incentive-compatible multi-round laboratory debt-management game",
+      "exact_experiment_setup": "Incentive-compatible multi-round laboratory debt-management game where players allocated cash each round across multiple open debts carrying different balances and interest rates.",
+      "exact_result_metric": "Participants systematically paid off small, low-interest balances first to reduce the number of open accounts rather than paying highest-interest debt, finishing with significantly higher total debt at real financial cost (exact % penalty not printed in retrieved record).",
+      "exact_raw_numbers": {},
+      "replication_or_scope_caveat": "Exact percentage penalty not printed in retrieved record; state directional finding only.",
+      "everyday_money_trap_b1": "Closing a tiny debt feels like a quick win, so borrowers often clear small cheap loans first while letting a bigger high-interest credit card quietly grow in the background."
+    },
+    {
+      "study_id": "SAV-13",
+      "category": "saving_debt_and_mental_accounting",
+      "bias_name": "Debt Illiteracy and Compounding Neglect",
+      "bias_tags": [
+        "debt_illiteracy",
+        "compounding_neglect",
+        "time_value_of_money"
+      ],
+      "researchers": [
+        "Annamaria Lusardi",
+        "Peter Tufano"
+      ],
+      "year": 2015,
+      "journal_or_institution": "Journal of Pension Economics and Finance, 14(4), 332-368",
+      "evidence_type": "peer_reviewed_national_survey",
+      "sample_size_or_scope": "Nationally representative U.S. survey linked to fee history and overindebtedness",
+      "exact_experiment_setup": "Nationally representative U.S. survey measuring understanding of interest compounding, credit card minimum payments, and time value of money, linked to fee history and overindebtedness.",
+      "exact_result_metric": "Only ~1/3 understood compounding or credit card mechanics; slightly over 35% knew interest-only payments never clear debt; ~39% ignored time value of money; up to 1/3 of fees paid by less-knowledgeable borrowers traced to ignorance.",
+      "exact_raw_numbers": {
+        "understood_compounding_pct": 33.3,
+        "knew_interest_only_never_clears_min_pct": 35.0,
+        "ignored_time_value_pct": 39.0,
+        "fees_traced_to_ignorance_max_pct": 33.3
+      },
+      "replication_or_scope_caveat": null,
+      "everyday_money_trap_b1": "Many borrowers underestimate how fast compound interest doubles a balance, so paying late fees or rolling over balances feels harmless until the debt snowballs out of control."
+    }
+  ]
+}

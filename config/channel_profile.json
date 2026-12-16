@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "channel_name": "Money Psychology Lab",
+  "niche_slug": "money_psychology_behavioral_economics",
+  "format": "faceless_2d_explainer",
+  "aspect_ratio": "16:9",
+  "optional_vertical_shorts_module": "scripts/render_vertical.py",
+  "language_level": "CEFR_B1",
+  "original_language": "English (United States)",
+  "target_geos": ["US", "UK", "CA", "AU", "CH", "DE"],
+  "naming_convention": {
+    "episode_id_pattern": "^ep[0-9]{3}$",
+    "episode_dir_pattern": "^ep[0-9]{3}_[a-z0-9_]+$",
+    "smoke_fixture_dir": "episodes/_fixtures/smoke_ep000",
+    "purge_glob": "episodes/ep*"
+  },
+  "target_runtime": {
+    "min_midroll_seconds": 485,
+    "ideal_min_seconds": 720,
+    "ideal_max_seconds": 960
+  },
+  "compliance_firewall": {
+    "framing": "educational_behavioral_psychology",
+    "allow_ai_financial_advisor_persona": false,
+    "allow_personalized_financial_advice": false,
+    "allow_individual_stock_picks": false,
+    "allow_wealth_management_directives": false,
+    "require_non_advisory_disclaimer": true,
+    "require_country_and_year_stamp_on_rules": true,
+    "paid_promo_checkbox_required_if_sponsored": true,
+    "not_made_for_kids": true,
+    "studio_ai_use_default": "No",
+    "about_section_methodology_required": true,
+    "ypp_2027_maintenance_min_longform_per_90d": 2,
+    "dedicated_isolated_adsense_2fa": true
+  },
+  "data_banks": {
+    "study_bank_index": "config/study_bank/index.json",
+    "topic_roadmap_defaults": "config/topic_roadmap/defaults.json"
+  },
+  "mla_rollout": {
+    "manual_review_before_publish": true,
+    "english_baseline_min_uploads": 5,
+    "wave_1_expressive": ["de", "es", "fr"],
+    "wave_2_expressive": ["pt"],
+    "wave_3_custom_mla": ["ja", "ko", "nl"],
+    "hold_conditional": ["hi"],
+    "retention_30d_drop_threshold_pct": 25
+  }
+}

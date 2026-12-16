@@ -43,7 +43,7 @@ jobs:
           import json
           from pathlib import Path
 
-          targets = sorted(Path("config").glob("*.json")) + [Path(".agents/environment.json")]
+          targets = sorted(Path("config").rglob("*.json")) + [Path(".agents/environment.json")]
           assert targets, "No JSON files found to validate"
           for path in targets:
               with path.open("r", encoding="utf-8") as fh:
@@ -66,7 +66,7 @@ jobs:
           EOF
 
       - name: Validate ep05 strictly (read-only)
-        run: python3 scripts/validate_build.py episodes/ep05_tap_to_pay_trap --check --strict-thumbnails
+        run: python3 scripts/validate_build.py episodes/_archive/ep05_tap_to_pay_trap --check --strict-thumbnails
 
       - name: Run permanent compatibility test suite
         run: python3 -m unittest discover -s tests -v
