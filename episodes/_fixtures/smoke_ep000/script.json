@@ -81,16 +81,24 @@
       "stage_spec": "Deep navy and crisp white split stage with bright yellow highlight where Sam watches an iron anchor drop from the Minimum Due box.",
       "characters_in_scene": ["sam"],
       "motion_tier": "type_A",
+      "layout_template": "thumbnail_mirror",
+      "character_pose": "bracing_pull",
+      "character_expression": "worried",
+      "prop_ids": ["credit_statement"],
       "incremental_layers": [
         {
           "offset_sec": 0.0,
           "layer_type": "prop_add",
-          "description": "Iron anchor drops onto crisp white statement on deep navy background with bright yellow arrow"
+          "description": "Iron anchor drops onto crisp white statement on deep navy background with bright yellow arrow",
+          "prop_id": "iron_anchor",
+          "anchor_word": "minimum"
         },
         {
           "offset_sec": 2.0,
           "layer_type": "kinetic_callout",
-          "description": "Flash 25% UK FCA minimum payer stat beside Sam"
+          "description": "Flash 25% UK FCA minimum payer stat beside Sam",
+          "label": "25% ANCHORED",
+          "anchor_word": "multiplies"
         }
       ],
       "kinetic_callouts": ["MINIMUM TRAP", "25% ANCHORED"],
@@ -104,11 +112,18 @@
       "stage_spec": "Subpixel push-in on Sam comparing a full balance column with the tiny minimum due line.",
       "characters_in_scene": ["sam"],
       "motion_tier": "type_B",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "curious",
+      "prop_ids": ["credit_statement", "scale_balance"],
       "incremental_layers": [
         {
           "offset_sec": 1.5,
           "layer_type": "icon",
-          "description": "Add study badge highlighting 48% lender-recommendation misconception"
+          "description": "Add study badge highlighting 48% lender-recommendation misconception",
+          "label": "48% MISLED",
+          "prop_id": "warning_stamp",
+          "anchor_word": "shows"
         }
       ],
       "kinetic_callouts": ["48% MISLED"],
@@ -122,11 +137,36 @@
       "stage_spec": "Progressive stroke-draw curve comparing minimum repayment versus full payment over 36 months.",
       "characters_in_scene": ["sam"],
       "motion_tier": "type_C",
+      "layout_template": "chart_focus",
+      "character_pose": "pointing_callout",
+      "character_expression": "shocked",
+      "prop_ids": ["credit_card"],
+      "chart_spec": {
+        "x_label": "Months",
+        "y_label": "Total Paid",
+        "x_ticks": ["0", "12", "24", "36"],
+        "y_ticks": ["Low", "Mid", "High"],
+        "highlight_gap_label": "EXTRA INTEREST",
+        "subtitle_tag": "36-Month Cost",
+        "series": [
+          {
+            "label": "Minimum Payment",
+            "tone": "warning",
+            "points": [[0, 12], [25, 28], [50, 48], [75, 72], [100, 92]]
+          },
+          {
+            "label": "Full Payment",
+            "tone": "positive",
+            "points": [[0, 12], [25, 22], [50, 30], [75, 36], [100, 40]]
+          }
+        ]
+      },
       "incremental_layers": [
         {
           "offset_sec": 1.5,
           "layer_type": "diagram_step",
-          "description": "Draw diverging interest curve holding final state cleanly"
+          "description": "Draw diverging interest curve holding final state cleanly",
+          "label": "INTEREST GROWS"
         }
       ],
       "kinetic_callouts": ["INTEREST GROWS"],

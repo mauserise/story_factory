@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="coin_stack">
+  <ellipse cx="120" cy="198" rx="68" ry="16" fill="var(--ink)" opacity="0.14"/>
+  <!-- Coin stack cylinders bottom to top -->
+  <path d="M 60 166 L 60 186 A 60 16 0 0 0 180 186 L 180 166 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <ellipse cx="120" cy="166" rx="60" ry="16" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <path d="M 60 132 L 60 152 A 60 16 0 0 0 180 152 L 180 132 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <ellipse cx="120" cy="132" rx="60" ry="16" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <path d="M 60 98 L 60 118 A 60 16 0 0 0 180 118 L 180 98 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <ellipse cx="120" cy="98" rx="60" ry="16" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <path d="M 60 64 L 60 84 A 60 16 0 0 0 180 84 L 180 64 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <ellipse cx="120" cy="64" rx="60" ry="16" fill="var(--white)" stroke="var(--ink)" stroke-width="4.5"/>
+  <ellipse cx="120" cy="64" rx="44" ry="10" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/>
+</svg>

@@ -60,13 +60,21 @@
     "mastering": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["method", "target_lufs", "max_true_peak_dbtp", "lra", "sample_rate_hz"],
+      "required": [
+        "method",
+        "target_lufs",
+        "max_true_peak_dbtp",
+        "lra",
+        "sample_rate_hz",
+        "scene_audio_tail_pad_sec"
+      ],
       "properties": {
         "method": { "type": "string", "const": "ffmpeg_2pass_ebu_r128" },
         "target_lufs": { "type": "number", "const": -14.0 },
         "max_true_peak_dbtp": { "type": "number", "maximum": -1.5 },
         "lra": { "type": "number", "minimum": 5.0, "maximum": 15.0 },
-        "sample_rate_hz": { "type": "integer", "const": 48000 }
+        "sample_rate_hz": { "type": "integer", "const": 48000 },
+        "scene_audio_tail_pad_sec": { "type": "number", "minimum": 0.1, "maximum": 1.0 }
       }
     },
     "subtitles": {

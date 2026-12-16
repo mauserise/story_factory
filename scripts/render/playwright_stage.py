@@ -1,19 +1,31 @@
-"""Headless Chromium Playwright renderer with virtual JS clock and seeded Rough-SVG."""
+"""Headless Chromium Playwright renderer for Sticky Academy 2D scenes and thumbnails."""
 
 from __future__ import annotations
 
 import html
 import json
 import os
+import re
 import shutil
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
-from typing import Any, Iterator
+from typing import TYPE_CHECKING, Any, Iterator
 
-from playwright.sync_api import Browser, Page, sync_playwright
+from scripts.core.contracts import (
+    ChannelConfig,
+    ChartSeriesSpec,
+    ChartSpec,
+    ColumnCardSide,
+    ColumnCardsSpec,
+    EpisodeScript,
+    IncrementalLayerEvent,
+    Scene,
+    ThumbnailVariant,
+)
 
-from scripts.core.contracts import ChannelConfig, EpisodeScript, Scene, ThumbnailVariant
-from scripts.render.opencv_compositor import polish_thumbnail
+if TYPE_CHECKING:
+    from playwright.sync_api import Browser, Page
 
 VIRTUAL_CLOCK_INIT_JS = """
 (() => {
@@ -63,32 +75,115 @@ VIRTUAL_CLOCK_INIT_JS = """
 })();
 """
 
-OFFLINE_ROUGH_HELPER_JS = """
-function createSeededRng(seed) {
-  let a = (seed >>> 0) || 1;
-  return function() {
-    a |= 0;
-    a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+VALID_POSES = frozenset(
+    {
+        "standing_explain",
+        "bracing_pull",
+        "pointing_callout",
+        "leaning_inspect",
+        "head_scratch",
+        "arms_crossed_skeptic",
+        "straining_lift",
+    }
+)
+VALID_EXPRESSIONS = frozenset(
+    {"curious", "worried", "shocked", "realization", "calm", "confident"}
+)
+VALID_PROPS = frozenset(
+    {
+        "iron_anchor",
+        "credit_statement",
+        "credit_card",
+        "coin_stack",
+        "price_tag",
+        "scale_balance",
+        "clock_timer",
+        "magnifying_glass",
+        "warning_stamp",
+        "brain_bulb",
+        "wallet",
+        "subscription_box",
+    }
+)
+HEAD_TRAITS = frozenset({"glasses", "hat"})
+CHEST_TRAITS = frozenset({"tie", "scarf"})
 
-function roughPathD(points, seed) {
-  const rng = createSeededRng(seed);
-  if (!points || points.length < 2) return '';
-  let d = `M ${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
-  for (let i = 1; i < points.length; i++) {
-    const [x0, y0] = points[i - 1];
-    const [x1, y1] = points[i];
-    const mx = (x0 + x1) / 2 + (rng() - 0.5) * 3.5;
-    const my = (y0 + y1) / 2 + (rng() - 0.5) * 3.5;
-    d += ` Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-  }
-  return d;
-}
-"""
+_INNER_G_RE = re.compile(r"<svg\b[^>]*>(.*)</svg>", re.DOTALL | re.IGNORECASE)
+_STAT_TOKEN_RE = re.compile(r"\b\d+(?:\.\d+)?%\b|\b\d+(?:\.\d+)?x\b", re.IGNORECASE)
+
+
+def _assets_root(cfg: ChannelConfig) -> Path:
+    candidate = cfg.repo_root / "assets"
+    if candidate.is_dir():
+        return candidate
+    return Path(__file__).resolve().parents[2] / "assets"
+
+
+@lru_cache(maxsize=64)
+def _read_text_cached(path_str: str) -> str:
+    return Path(path_str).read_text(encoding="utf-8")
+
+
+def _extract_svg_inner(svg_text: str) -> str:
+    match = _INNER_G_RE.search(svg_text)
+    return match.group(1).strip() if match else svg_text.strip()
+
+
+def _load_rough_stage_js(cfg: ChannelConfig) -> str:
+    js_path = _assets_root(cfg) / "js" / "rough_stage.js"
+    if js_path.is_file():
+        return _read_text_cached(str(js_path.resolve()))
+    return ""
+
+
+def _load_prop_svg(cfg: ChannelConfig, prop_id: str) -> str:
+    safe_id = prop_id if prop_id in VALID_PROPS else "credit_statement"
+    svg_path = _assets_root(cfg) / "svg" / "props" / f"{safe_id}.svg"
+    if not svg_path.is_file():
+        svg_path = _assets_root(cfg) / "svg" / "props" / "credit_statement.svg"
+    raw = _read_text_cached(str(svg_path.resolve()))
+    return raw.replace("<svg ", '<svg width="100%" height="100%" ', 1)
+
+
+def _build_character_svg(
+    cfg: ChannelConfig,
+    pose: str,
+    expression: str,
+    trait_kind: str | None,
+    trait_color: str,
+) -> str:
+    safe_pose = pose if pose in VALID_POSES else "standing_explain"
+    safe_expr = expression if expression in VALID_EXPRESSIONS else "curious"
+    char_dir = _assets_root(cfg) / "svg" / "characters"
+    rig_svg = _read_text_cached(str((char_dir / f"{safe_pose}.svg").resolve()))
+    expr_svg = _read_text_cached(
+        str((char_dir / "expressions" / f"{safe_expr}.svg").resolve())
+    )
+    expr_inner = _extract_svg_inner(expr_svg)
+
+    rig_svg = re.sub(
+        r'(<g\s+data-slot="expression"[^>]*>)(.*?)(</g>)',
+        lambda m: f'{m.group(1)}<g data-expression="{safe_expr}">{expr_inner}</g>{m.group(3)}',
+        rig_svg,
+        flags=re.DOTALL,
+    )
+
+    if trait_kind in HEAD_TRAITS or trait_kind in CHEST_TRAITS:
+        trait_path = _assets_root(cfg) / "svg" / "traits" / f"{trait_kind}.svg"
+        if trait_path.is_file():
+            trait_inner = _extract_svg_inner(_read_text_cached(str(trait_path.resolve())))
+            slot = "trait-head" if trait_kind in HEAD_TRAITS else "trait-chest"
+            rig_svg = re.sub(
+                rf'(<g\s+data-slot="{slot}"[^>]*>)(.*?)(</g>)',
+                lambda m: (
+                    f'{m.group(1)}<g data-trait="{trait_kind}">{trait_inner}</g>{m.group(3)}'
+                ),
+                rig_svg,
+                flags=re.DOTALL,
+            )
+
+    style_attr = f'style="--trait-color: {html.escape(trait_color)};" '
+    return rig_svg.replace("<svg ", f'<svg width="100%" height="100%" {style_attr}', 1)
 
 
 def resolve_palette_colors(episode: EpisodeScript, cfg: ChannelConfig) -> dict[str, str]:
@@ -127,6 +222,7 @@ def resolve_palette_colors(episode: EpisodeScript, cfg: ChannelConfig) -> dict[s
         "bg": default_bg,
         "night": default_night,
         "ink": default_ink,
+        "cobalt": default_primary,
         "primary": resolved[0] if len(resolved) > 0 else default_primary,
         "accent": resolved[1] if len(resolved) > 1 else default_highlight,
         "contrast": resolved[2] if len(resolved) > 2 else default_ink,
@@ -142,6 +238,162 @@ def resolve_palette_colors(episode: EpisodeScript, cfg: ChannelConfig) -> dict[s
     }
 
 
+def _css_root_vars(colors: dict[str, str], trait_color: str) -> str:
+    return (
+        f"--paper: {colors['bg']};"
+        f"--night: {colors['night']};"
+        f"--ink: {colors['ink']};"
+        f"--primary: {colors['primary']};"
+        f"--accent: {colors['accent']};"
+        f"--warning: {colors['warning']};"
+        f"--positive: {colors['positive']};"
+        f"--highlight: {colors['highlight']};"
+        f"--white: {colors['thumb_white']};"
+        f"--trait-color: {trait_color};"
+    )
+
+
+def _resolve_character_trait(
+    episode: EpisodeScript, scene: Scene | None, colors: dict[str, str]
+) -> tuple[str | None, str]:
+    chars_by_id = {
+        c.character_id: c.distinct_visual_trait
+        for c in (*episode.characters.core_recurring, *episode.characters.supporting)
+    }
+    trait_desc = ""
+    if scene and scene.characters_in_scene:
+        for cid in scene.characters_in_scene:
+            if cid in chars_by_id:
+                trait_desc = chars_by_id[cid]
+                break
+    if not trait_desc and episode.characters.core_recurring:
+        trait_desc = episode.characters.core_recurring[0].distinct_visual_trait
+
+    low = trait_desc.lower()
+    kind: str | None = None
+    for candidate in ("tie", "glasses", "hat", "scarf"):
+        if candidate in low:
+            kind = candidate
+            break
+
+    color = colors["cobalt"]
+    if "cobalt" in low or "blue" in low:
+        color = colors["cobalt"]
+    elif "yellow" in low or "gold" in low:
+        color = colors["thumb_yellow"]
+    elif "red" in low or "crimson" in low:
+        color = colors["warning"]
+    elif "green" in low or "emerald" in low:
+        color = colors["positive"]
+    elif "navy" in low or "black" in low:
+        color = colors["night"]
+    return kind, color
+
+
+def _resolve_pose(scene: Scene) -> str:
+    if scene.character_pose in VALID_POSES:
+        return scene.character_pose
+    text = f"{scene.stage_spec} {scene.block_role}".lower()
+    if "pull" in text or "brace" in text or "anchor" in text:
+        return "bracing_pull"
+    if "point" in text:
+        return "pointing_callout"
+    if "compar" in text or "inspect" in text or "look" in text:
+        return "leaning_inspect"
+    if "strain" in text or "lift" in text or "heavy" in text:
+        return "straining_lift"
+    if "skeptic" in text or "doubt" in text:
+        return "arms_crossed_skeptic"
+    if "confus" in text or "scratch" in text or "why" in text:
+        return "head_scratch"
+    return "standing_explain"
+
+
+def _resolve_expression(scene: Scene) -> str:
+    if scene.character_expression in VALID_EXPRESSIONS:
+        return scene.character_expression
+    text = f"{scene.stage_spec} {scene.block_role}".lower()
+    if "shock" in text or "surpris" in text:
+        return "shocked"
+    if "anchor" in text or "trap" in text or "worr" in text or "stress" in text:
+        return "worried"
+    if "realiz" in text or "aha" in text or "twist" in text:
+        return "realization"
+    if "calm" in text or "shift" in text:
+        return "calm"
+    if "confid" in text or "bridge" in text:
+        return "confident"
+    return "curious"
+
+
+def _match_props_in_text(text: str) -> list[str]:
+    low = text.lower()
+    rules = (
+        ("iron_anchor", ("anchor", "heavy")),
+        ("credit_statement", ("statement", "bill", "minimum", "balance")),
+        ("credit_card", ("card",)),
+        ("coin_stack", ("coin", "interest", "savings", "money")),
+        ("price_tag", ("price", "tag", "discount", "fee")),
+        ("scale_balance", ("scale", "compar", "balance", "weight")),
+        ("clock_timer", ("clock", "month", "year", "time", "decay")),
+        ("magnifying_glass", ("inspect", "study", "find", "fca", "data")),
+        ("warning_stamp", ("warn", "misled", "trap", "alert", "misconception")),
+        ("brain_bulb", ("brain", "bias", "rule", "filter", "idea")),
+        ("wallet", ("wallet", "cash", "spend")),
+        ("subscription_box", ("subscript", "renew", "auto")),
+    )
+    matched: list[str] = []
+    for prop_id, keywords in rules:
+        if any(kw in low for kw in keywords):
+            matched.append(prop_id)
+    return matched
+
+
+def _resolve_scene_props(episode: EpisodeScript, scene: Scene) -> list[str]:
+    if scene.prop_ids:
+        return [p for p in scene.prop_ids if p in VALID_PROPS]
+    matched = _match_props_in_text(scene.stage_spec)
+    if scene.scene_number == 1:
+        for kp in _match_props_in_text(episode.visual_lock.thumb_key_prop):
+            if kp not in matched:
+                matched.append(kp)
+    return matched[:2] if matched else ["credit_statement", "coin_stack"]
+
+
+def _clamp_callout_words(text: str, max_words: int) -> str:
+    words = [w for w in text.strip().split() if w]
+    return " ".join(words[:max_words]).upper()
+
+
+def _resolve_layer_label(
+    ev: IncrementalLayerEvent,
+    idx: int,
+    scene: Scene,
+    max_words: int,
+) -> str:
+    if ev.label and ev.label.strip():
+        return _clamp_callout_words(ev.label, max_words)
+    if idx < len(scene.kinetic_callouts):
+        return _clamp_callout_words(scene.kinetic_callouts[idx], max_words)
+    stat_match = _STAT_TOKEN_RE.search(ev.description)
+    if stat_match and ev.layer_type in {"kinetic_callout", "icon"}:
+        return stat_match.group(0).upper()
+    if scene.kinetic_callouts and ev.layer_type in {"kinetic_callout", "icon"}:
+        return _clamp_callout_words(scene.kinetic_callouts[0], max_words)
+    return ""
+
+
+def _resolve_layer_prop(ev: IncrementalLayerEvent, scene_props: list[str]) -> str:
+    if ev.prop_id and ev.prop_id in VALID_PROPS:
+        return ev.prop_id
+    matched = _match_props_in_text(ev.description)
+    if matched:
+        return matched[0]
+    if ev.layer_type == "icon":
+        return "warning_stamp"
+    return scene_props[-1] if scene_props else "iron_anchor"
+
+
 def _build_base_plate_html(
     episode: EpisodeScript,
     scene: Scene,
@@ -149,85 +401,132 @@ def _build_base_plate_html(
     colors: dict[str, str],
 ) -> str:
     w, h = cfg.width, cfg.height
-    font_family = html.escape(cfg.visual_style.typography.primary_font)
-    stroke_w = cfg.visual_style.typography.stroke_width_px
+    sl = cfg.visual_style.stage_layout
+    tp = cfg.visual_style.typography
+    font_family = html.escape(tp.primary_font)
+    stroke_w = tp.stroke_width_px
     seed = cfg.visual_style.playwright.rough_js_seed
-    is_scene_one = scene.scene_number == 1
-    bg_color = colors["night"] if scene.motion_tier == "type_B" else colors["bg"]
-    fg_color = colors["thumb_white"] if scene.motion_tier == "type_B" else colors["ink"]
-    accent = colors["accent"]
-    primary = colors["primary"]
-    subject = html.escape(episode.visual_lock.thumb_primary_subject)
-    key_prop = html.escape(episode.visual_lock.thumb_key_prop)
-    stage_summary = html.escape(scene.stage_spec[:140])
+    rough_js = _load_rough_stage_js(cfg)
 
-    scene_badge = f"SCENE {scene.scene_number:02d}" if not is_scene_one else key_prop.upper()
+    is_thumb_mirror = scene.scene_number == 1 or scene.layout_template == "thumbnail_mirror"
+    is_night = scene.motion_tier == "type_B"
+
+    trait_kind, trait_color = _resolve_character_trait(episode, scene, colors)
+    pose = _resolve_pose(scene)
+    expr = _resolve_expression(scene)
+    char_svg = _build_character_svg(cfg, pose, expr, trait_kind, trait_color)
+    props = _resolve_scene_props(episode, scene)
+    primary_prop_svg = _load_prop_svg(cfg, props[0])
+    secondary_prop_svg = _load_prop_svg(cfg, props[1]) if len(props) > 1 else ""
+
+    safe_x = int(round(w * sl.safe_margin_pct / 100.0))
+    ground_y = int(round(h * sl.ground_line_y_pct / 100.0))
+    char_w = int(round(w * 0.25))
+    char_h = int(round(h * 0.56))
+    char_bottom = max(24, h - ground_y - int(round(h * 0.02)))
+    prop_main_w = int(round(w * 0.22))
+    prop_sub_w = int(round(w * 0.17))
+
+    if is_thumb_mirror:
+        split_pct = 44
+        bg_css = (
+            f"linear-gradient(90deg, {colors['thumb_navy']} 0%, "
+            f"{colors['thumb_navy']} {split_pct}%, "
+            f"{colors['bg']} {split_pct}%, {colors['bg']} 100%)"
+        )
+        figure_line = colors["thumb_white"]
+        ground_stroke = colors["accent"]
+    elif is_night:
+        bg_css = colors["night"]
+        figure_line = colors["thumb_white"]
+        ground_stroke = colors["accent"]
+    else:
+        bg_css = colors["bg"]
+        figure_line = colors["ink"]
+        ground_stroke = colors["ink"]
+
+    root_vars = _css_root_vars(colors, trait_color)
+    halo_color = colors["thumb_yellow"] if is_thumb_mirror else colors["accent"]
+    halo_opacity = "0.28" if is_thumb_mirror else "0.18"
+    spotlight_bg = colors["bg"] if is_night else "transparent"
+    spotlight_border = (
+        f"border: {stroke_w + 1}px solid {colors['accent']};" if is_night else ""
+    )
+
+    secondary_html = (
+        f'<div class="prop-secondary">{secondary_prop_svg}</div>' if secondary_prop_svg else ""
+    )
+
     return f"""<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <style>
+  :root {{
+    {root_vars}
+    --figure-line: {figure_line};
+  }}
   * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
-    background: {bg_color}; font-family: {font_family}; color: {fg_color};
+    background: {bg_css}; font-family: {font_family}; color: var(--ink);
   }}
-  .grid-bg {{
-    position: absolute; inset: 0;
-    background-image: radial-gradient({primary}22 2px, transparent 2px);
-    background-size: 40px 40px;
+  .paper-grain {{
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
   }}
-  .stage-card {{
-    position: absolute; left: 72px; top: 64px; right: 72px; bottom: 64px;
-    border-radius: 28px; border: {stroke_w + 1}px solid {primary};
-    background: {colors["bg"] if scene.motion_tier != "type_B" else colors["night"]};
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 56px 72px;
+  svg.stage-ground {{
+    position: absolute; inset: 0; pointer-events: none;
   }}
-  .left-zone {{ width: 46%; display: flex; flex-direction: column; gap: 20px; }}
-  .right-zone {{
-    width: 48%; height: 100%; display: flex; align-items: center; justify-content: center;
+  .char-stage {{
+    position: absolute; left: {safe_x + int(w * 0.04)}px; bottom: {char_bottom}px;
+    width: {char_w}px; height: {char_h}px;
+    display: flex; align-items: flex-end; justify-content: center;
   }}
-  .pill {{
-    display: inline-block; padding: 10px 22px; border-radius: 999px;
-    background: {accent}; color: {colors["ink"]}; font-weight: 800; font-size: 24px;
-    letter-spacing: 0.04em; width: fit-content;
+  .prop-stage {{
+    position: absolute; left: {int(w * 0.46)}px; right: {safe_x}px;
+    top: {int(h * 0.23)}px; bottom: {char_bottom + int(h * 0.02)}px;
+    display: flex; align-items: center; justify-content: center; gap: {int(w * 0.03)}px;
+    border-radius: 36px;
+    background: {spotlight_bg};
+    {spotlight_border}
   }}
-  .headline {{ font-size: 46px; font-weight: 800; line-height: 1.15; margin: 0; }}
-  .subnote {{ font-size: 26px; opacity: 0.85; line-height: 1.35; margin: 0; }}
+  .focal-halo {{
+    position: absolute; width: {int(w * 0.30)}px; height: {int(w * 0.30)}px;
+    border-radius: 50%; background: {halo_color}; opacity: {halo_opacity};
+    z-index: 0;
+  }}
+  .prop-primary, .prop-secondary {{
+    position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
+  }}
+  .prop-primary {{ width: {prop_main_w}px; height: {prop_main_w}px; }}
+  .prop-secondary {{ width: {prop_sub_w}px; height: {prop_sub_w}px; }}
 </style>
 </head>
 <body>
-  <div class="grid-bg"></div>
-  <div class="stage-card">
-    <div class="left-zone">
-      <div class="pill">{scene_badge}</div>
-      <h1 class="headline">{subject if is_scene_one else stage_summary}</h1>
-      <p class="subnote">{html.escape(scene.block_role.replace("_", " ").upper())}</p>
-    </div>
-    <div class="right-zone">
-      <svg width="640" height="640" viewBox="0 0 640 640">
-        <circle cx="320" cy="320" r="230" fill="{primary}18"
-                stroke="{primary}" stroke-width="{stroke_w + 2}" />
-        <path id="rough-prop" fill="none" stroke="{accent}"
-              stroke-width="{stroke_w + 5}" stroke-linecap="round" />
-        <circle cx="220" cy="240" r="46" fill="{colors["thumb_white"]}"
-                stroke="{fg_color}" stroke-width="{stroke_w + 2}" />
-        <line x1="220" y1="286" x2="220" y2="430" stroke="{fg_color}"
-              stroke-width="{stroke_w + 3}" stroke-linecap="round" />
-        <line x1="220" y1="330" x2="350" y2="310" stroke="{fg_color}"
-              stroke-width="{stroke_w + 3}" stroke-linecap="round" />
-        <rect x="355" y="255" width="175" height="125" rx="16" fill="{accent}"
-              stroke="{fg_color}" stroke-width="{stroke_w + 2}" />
-        <text x="442" y="328" text-anchor="middle" font-size="30"
-              font-weight="800" fill="{colors["ink"]}">{key_prop[:14].upper()}</text>
-      </svg>
-    </div>
+  <div class="paper-grain"></div>
+  <svg class="stage-ground" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
+    <path id="ground-path" fill="none" stroke="{ground_stroke}"
+          stroke-width="{stroke_w + 1}" stroke-linecap="round" opacity="0.55" />
+    <path id="ground-path-2" fill="none" stroke="{ground_stroke}"
+          stroke-width="{stroke_w}" stroke-linecap="round" opacity="0.32" />
+  </svg>
+  <div class="char-stage">{char_svg}</div>
+  <div class="prop-stage">
+    <div class="focal-halo"></div>
+    <div class="prop-primary">{primary_prop_svg}</div>
+    {secondary_html}
   </div>
   <script>
-    {OFFLINE_ROUGH_HELPER_JS}
-    const pts = [[120, 490], [260, 470], [420, 495], [530, 475]];
-    document.getElementById('rough-prop').setAttribute('d', roughPathD(pts, {seed}));
+    {rough_js}
+    const pts = [[{safe_x}, {ground_y}], [{int(w * 0.35)}, {ground_y - 3}],
+                 [{int(w * 0.68)}, {ground_y + 2}], [{w - safe_x}, {ground_y}]];
+    const [d1, d2] = window.StoryRough.roughDoublePaths(
+      pts, {seed}, {sl.rough_roughness}, {sl.rough_bowing}
+    );
+    document.getElementById('ground-path').setAttribute('d', d1);
+    document.getElementById('ground-path-2').setAttribute('d', d2);
   </script>
 </body>
 </html>
@@ -239,105 +538,281 @@ def _build_overlay_html(
     scene: Scene,
     cfg: ChannelConfig,
     colors: dict[str, str],
+    *,
+    layer_offsets_sec: list[float] | None = None,
 ) -> str:
     w, h = cfg.width, cfg.height
-    font_family = html.escape(cfg.visual_style.typography.primary_font)
-    callout_weight = cfg.visual_style.typography.callout_weight
-    stroke_w = cfg.visual_style.typography.stroke_width_px
+    sl = cfg.visual_style.stage_layout
+    tp = cfg.visual_style.typography
+    font_family = html.escape(tp.primary_font)
+    callout_weight = tp.callout_weight
+    stroke_w = tp.stroke_width_px
     seed = cfg.visual_style.playwright.rough_js_seed
+    max_words = cfg.voice_profile.subtitles.kinetic_callout_max_words
+    rough_js = _load_rough_stage_js(cfg)
 
-    layers_payload = [
-        {
-            "offset_ms": ev.offset_sec * 1000.0,
-            "layer_type": ev.layer_type,
-            "description": ev.description,
-        }
-        for ev in scene.incremental_layers
-    ]
-    callouts_payload = list(scene.kinetic_callouts)
-    initial_callout = html.escape(
-        callouts_payload[0] if callouts_payload else episode.visual_lock.thumb_key_prop.upper()
+    trait_kind, trait_color = _resolve_character_trait(episode, scene, colors)
+    root_vars = _css_root_vars(colors, trait_color)
+    scene_props = _resolve_scene_props(episode, scene)
+
+    safe_x = int(round(w * sl.safe_margin_pct / 100.0))
+    safe_y = int(round(h * sl.safe_margin_pct / 100.0))
+
+    events_spec: list[dict[str, Any]] = []
+    prop_svgs_html: list[str] = []
+    stat_badges_html: list[str] = []
+    arrow_specs: list[dict[str, Any]] = []
+
+    for idx, ev in enumerate(scene.incremental_layers):
+        eff_sec = (
+            layer_offsets_sec[idx]
+            if layer_offsets_sec is not None and idx < len(layer_offsets_sec)
+            else ev.offset_sec
+        )
+        eff_ms = max(0.0, eff_sec * 1000.0)
+        label_txt = _resolve_layer_label(ev, idx, scene, max_words)
+
+        if ev.layer_type == "prop_add":
+            pid = _resolve_layer_prop(ev, scene_props)
+            dom_id = f"ov-prop-{idx}"
+            prop_svgs_html.append(
+                f'<div id="{dom_id}" class="ov-prop">{_load_prop_svg(cfg, pid)}</div>'
+            )
+            events_spec.append(
+                {
+                    "id": dom_id,
+                    "kind": "prop_add",
+                    "offset_ms": eff_ms,
+                    "label": "",
+                }
+            )
+        elif ev.layer_type == "icon":
+            pid = _resolve_layer_prop(ev, ["warning_stamp"])
+            dom_id = f"ov-stat-{idx}"
+            badge_label = html.escape(label_txt) if label_txt else ""
+            text_span = f'<span class="stat-label">{badge_label}</span>' if badge_label else ""
+            stat_badges_html.append(
+                f'<div id="{dom_id}" class="ov-stat">'
+                f'<div class="stat-icon">{_load_prop_svg(cfg, pid)}</div>'
+                f"{text_span}</div>"
+            )
+            events_spec.append(
+                {
+                    "id": dom_id,
+                    "kind": "icon",
+                    "offset_ms": eff_ms,
+                    "label": label_txt,
+                }
+            )
+        elif ev.layer_type == "arrow_rough":
+            dom_id = f"ov-arrow-{idx}"
+            arrow_specs.append(
+                {
+                    "id": dom_id,
+                    "x1": int(round(w * 0.50)),
+                    "y1": int(round(h * 0.21)),
+                    "cx": int(round(w * 0.62)),
+                    "cy": int(round(h * 0.26)),
+                    "x2": int(round(w * 0.67)),
+                    "y2": int(round(h * 0.39)),
+                }
+            )
+            events_spec.append(
+                {
+                    "id": dom_id,
+                    "kind": "arrow_rough",
+                    "offset_ms": eff_ms,
+                    "label": "",
+                }
+            )
+        elif ev.layer_type == "pose_expression_change":
+            events_spec.append(
+                {
+                    "id": "callout-banner",
+                    "kind": "kinetic_callout",
+                    "offset_ms": eff_ms,
+                    "label": label_txt,
+                }
+            )
+        else:
+            events_spec.append(
+                {
+                    "id": "callout-banner",
+                    "kind": "kinetic_callout",
+                    "offset_ms": eff_ms,
+                    "label": label_txt,
+                }
+            )
+
+    initial_raw = (
+        _clamp_callout_words(scene.kinetic_callouts[0], max_words)
+        if scene.kinetic_callouts
+        else ""
     )
-    arrow_pts = [
-        [int(w * 0.56), int(h * 0.24)],
-        [int(w * 0.64), int(h * 0.33)],
-        [int(w * 0.69), int(h * 0.42)],
-    ]
+    initial_callout = html.escape(initial_raw)
+    icon_labels = {e["label"] for e in events_spec if e["kind"] == "icon" and e["label"]}
+    distinct_kinetic = any(
+        e["kind"] == "kinetic_callout" and e["label"] and e["label"] != initial_raw
+        for e in events_spec
+    )
+    has_callout = (bool(initial_raw) and (initial_raw not in icon_labels)) or distinct_kinetic
+    callout_display = "flex" if has_callout else "none"
+
+    arrow_paths_markup = "".join(
+        f'<path id="{a["id"]}-shaft" fill="none" stroke="var(--warning)" '
+        f'stroke-width="{stroke_w + 4}" stroke-linecap="round" />'
+        f'<path id="{a["id"]}-head" fill="none" stroke="var(--warning)" '
+        f'stroke-width="{stroke_w + 4}" stroke-linecap="round" stroke-linejoin="round" />'
+        for a in arrow_specs
+    )
 
     return f"""<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <style>
+  :root {{ {root_vars} }}
   * {{ box-sizing: border-box; }}
   html, body {{
     background: transparent !important;
     margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
     font-family: {font_family};
   }}
-  .layer-stack {{
-    position: absolute; left: 96px; bottom: 92px; width: 920px;
-    display: flex; flex-direction: column; gap: 16px;
-  }}
-  .layer-badge {{
-    opacity: 0; transform: translateY(14px);
-    padding: 16px 26px; border-radius: 16px;
-    background: {colors["night"]}EE; color: {colors["thumb_white"]};
-    border-left: 10px solid {colors["accent"]};
-    font-size: 32px; font-weight: {callout_weight};
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  svg.rough-overlay {{ position: absolute; inset: 0; pointer-events: none; }}
+  .top-callout-band {{
+    position: absolute; left: {safe_x}px; right: {safe_x}px; top: {safe_y}px;
+    height: {int(h * 0.14)}px;
+    display: flex; align-items: center; justify-content: flex-end; gap: {int(w * 0.02)}px;
   }}
   .callout-pill {{
-    position: absolute; right: 110px; top: 96px;
-    padding: 18px 34px; border-radius: 18px;
-    background: {colors["highlight"]}; color: {colors["ink"]};
-    border: {stroke_w + 1}px solid {colors["ink"]};
-    font-size: 46px; font-weight: {callout_weight};
-    letter-spacing: 0.03em; text-transform: uppercase;
-    opacity: 0; transform: scale(0.92);
+    display: {callout_display}; align-items: center; justify-content: center;
+    max-width: {int(w * 0.42)}px; max-height: {int(h * 0.12)}px;
+    padding: 14px 28px; border-radius: 18px;
+    background: var(--highlight); color: var(--ink);
+    border: {stroke_w + 1}px solid var(--ink);
+    font-size: {tp.callout_size_px}px; font-weight: {callout_weight};
+    letter-spacing: 0.02em; text-transform: uppercase;
+    box-shadow: 0 8px 0 var(--ink);
+    opacity: 0; transform: translateY(-10px);
+    overflow: hidden; white-space: nowrap;
   }}
-  svg.rough-overlay {{ position: absolute; inset: 0; pointer-events: none; }}
+  .ov-stat {{
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 24px; border-radius: 18px;
+    background: var(--white); color: var(--ink);
+    border: {stroke_w + 1}px solid var(--ink);
+    box-shadow: 0 8px 0 var(--ink);
+    max-width: {int(w * 0.34)}px; max-height: {int(h * 0.12)}px;
+    opacity: 0; transform: translateY(10px);
+  }}
+  .stat-icon {{ width: {int(h * 0.065)}px; height: {int(h * 0.065)}px; flex-shrink: 0; }}
+  .stat-label {{
+    font-size: {int(tp.callout_size_px * 0.85)}px; font-weight: {callout_weight};
+    text-transform: uppercase; white-space: nowrap; overflow: hidden;
+  }}
+  .ov-prop-stage {{
+    position: absolute; right: {safe_x + int(w * 0.02)}px; bottom: {int(h * 0.21)}px;
+    width: {int(w * 0.16)}px; height: {int(w * 0.16)}px;
+    pointer-events: none;
+  }}
+  .ov-prop {{
+    position: absolute; inset: 0; opacity: 0; transform: translateY(-28px) scale(0.92);
+  }}
 </style>
 </head>
 <body>
   <svg class="rough-overlay" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-    <path id="rough-arrow" fill="none" stroke="{colors["warning"]}" stroke-width="{stroke_w + 3}"
-          stroke-linecap="round" stroke-dasharray="900" stroke-dashoffset="900" />
+    {arrow_paths_markup}
   </svg>
-  <div id="callout" class="callout-pill">{initial_callout}</div>
-  <div class="layer-stack" id="stack"></div>
+  <div class="top-callout-band">
+    {"".join(stat_badges_html)}
+    <div id="callout-banner" class="callout-pill">{initial_callout}</div>
+  </div>
+  <div class="ov-prop-stage">
+    {"".join(prop_svgs_html)}
+  </div>
   <script>
-    {OFFLINE_ROUGH_HELPER_JS}
-    const LAYERS = {json.dumps(layers_payload)};
-    const CALLOUTS = {json.dumps(callouts_payload)};
-    const stack = document.getElementById('stack');
-    const arrow = document.getElementById('rough-arrow');
-    const calloutEl = document.getElementById('callout');
-    arrow.setAttribute('d', roughPathD({json.dumps(arrow_pts)}, {seed}));
+    {rough_js}
+    const EVENTS = {json.dumps(events_spec)};
+    const ARROWS = {json.dumps(arrow_specs)};
+    const calloutEl = document.getElementById('callout-banner');
 
-    const nodes = LAYERS.map((ev) => {{
-      const div = document.createElement('div');
-      div.className = 'layer-badge';
-      div.textContent = ev.description.slice(0, 72);
-      stack.appendChild(div);
-      return {{ el: div, offset_ms: ev.offset_ms }};
-    }});
+    if (calloutEl && calloutEl.textContent.trim()) {{
+      window.StoryRough.shrinkToFit(calloutEl, {tp.callout_size_px}, 22);
+    }}
+
+    const arrowLengths = {{}};
+    for (const ar of ARROWS) {{
+      const geom = window.StoryRough.roughArrowGeometry(
+        ar.x1, ar.y1, ar.cx, ar.cy, ar.x2, ar.y2, 24, {seed}
+      );
+      const shaftEl = document.getElementById(`${{ar.id}}-shaft`);
+      const headEl = document.getElementById(`${{ar.id}}-head`);
+      if (shaftEl && headEl) {{
+        shaftEl.setAttribute('d', geom.shaftD);
+        headEl.setAttribute('d', geom.headD);
+        arrowLengths[ar.id] = {{
+          shaftEl,
+          headEl,
+          shaftLen: window.StoryRough.initStrokeDraw(shaftEl),
+          headLen: window.StoryRough.initStrokeDraw(headEl),
+        }};
+      }}
+    }}
 
     window.__SF_ON_TICK = (ms) => {{
-      const introProgress = Math.max(0, Math.min(1, ms / 380.0));
-      arrow.style.strokeDashoffset = String(900 * (1 - introProgress));
-      calloutEl.style.opacity = String(introProgress);
-      calloutEl.style.transform = `scale(${{0.92 + 0.08 * introProgress}})`;
+      const introP = Math.max(0, Math.min(1, ms / 360.0));
+      if (calloutEl && calloutEl.style.display !== 'none') {{
+        calloutEl.style.opacity = String(introP);
+        const yOff = (-10 * (1 - introP)).toFixed(2);
+        calloutEl.style.transform = introP >= 1 ? 'none' : `translateY(${{yOff}}px)`;
+      }}
 
-      nodes.forEach((item, idx) => {{
-        const dt = ms - item.offset_ms;
-        const p = Math.max(0, Math.min(1, dt / 360.0));
-        item.el.style.opacity = String(p);
-        item.el.style.transform = `translateY(${{(1 - p) * 14}}px)`;
-        if (CALLOUTS.length > 1 && dt >= 0 && idx < CALLOUTS.length) {{
-          calloutEl.textContent = CALLOUTS[idx];
+      for (const ev of EVENTS) {{
+        const dt = ms - ev.offset_ms;
+        if (ev.kind === 'prop_add') {{
+          const el = document.getElementById(ev.id);
+          if (!el) continue;
+          if (ev.offset_ms <= 1.0) {{
+            const p = Math.max(0, Math.min(1, ms / 380.0));
+            el.style.opacity = '1';
+            el.style.transform = p >= 1 ? 'none' : `translateY(${{(-18 * (1 - p)).toFixed(2)}}px)`;
+          }} else {{
+            const p = Math.max(0, Math.min(1, dt / 380.0));
+            el.style.opacity = String(p);
+            const dy = (-28 * (1 - p)).toFixed(2);
+            const sc = (0.92 + 0.08 * p).toFixed(3);
+            el.style.transform = p >= 1 ? 'none' : `translateY(${{dy}}px) scale(${{sc}})`;
+          }}
+        }} else if (ev.kind === 'icon') {{
+          const el = document.getElementById(ev.id);
+          if (!el) continue;
+          const p = Math.max(0, Math.min(1, dt / 340.0));
+          el.style.opacity = String(p);
+          el.style.transform = p >= 1 ? 'none' : `translateY(${{(10 * (1 - p)).toFixed(2)}}px)`;
+          if (p > 0) {{
+            const lbl = el.querySelector('.stat-label');
+            if (lbl) window.StoryRough.shrinkToFit(lbl, {int(tp.callout_size_px * 0.85)}, 18);
+          }}
+        }} else if (ev.kind === 'arrow_rough') {{
+          const arObj = arrowLengths[ev.id];
+          if (!arObj) continue;
+          const p = Math.max(0, Math.min(1, dt / 420.0));
+          const shaftP = Math.min(1, p / 0.78);
+          const headP = Math.max(0, Math.min(1, (p - 0.72) / 0.28));
+          window.StoryRough.stepStrokeDraw(arObj.shaftEl, arObj.shaftLen, shaftP);
+          window.StoryRough.stepStrokeDraw(arObj.headEl, arObj.headLen, headP);
+        }} else if (ev.kind === 'kinetic_callout' && dt >= 0 && ev.label && calloutEl) {{
+          if (calloutEl.textContent !== ev.label) {{
+            calloutEl.textContent = ev.label;
+            window.StoryRough.shrinkToFit(calloutEl, {tp.callout_size_px}, 22);
+          }}
+          const pulse = Math.max(0, Math.min(1, dt / 320.0));
+          const ps = (0.94 + 0.06 * pulse).toFixed(3);
+          calloutEl.style.opacity = '1';
+          calloutEl.style.transform = pulse >= 1 ? 'none' : `scale(${{ps}})`;
         }}
-      }});
+      }}
     }};
   </script>
 </body>
@@ -345,23 +820,192 @@ def _build_overlay_html(
 """
 
 
+def _default_chart_spec(scene: Scene) -> ChartSpec:
+    if scene.chart_spec is not None:
+        return scene.chart_spec
+    return ChartSpec(
+        x_label="Months",
+        y_label="Total Paid",
+        x_ticks=("0", "12", "24", "36"),
+        y_ticks=("Low", "Mid", "High"),
+        highlight_gap_label="EXTRA INTEREST",
+        series=(
+            ChartSeriesSpec(
+                label="Minimum Payment",
+                tone="warning",
+                points=((0.0, 14.0), (25.0, 30.0), (50.0, 52.0), (75.0, 74.0), (100.0, 92.0)),
+            ),
+            ChartSeriesSpec(
+                label="Full Payment",
+                tone="positive",
+                points=((0.0, 14.0), (25.0, 22.0), (50.0, 30.0), (75.0, 36.0), (100.0, 42.0)),
+            ),
+        ),
+    )
+
+
+def _tone_to_color(tone: str, colors: dict[str, str]) -> str:
+    return {
+        "warning": colors["warning"],
+        "positive": colors["positive"],
+        "primary": colors["primary"],
+        "accent": colors["accent"],
+    }.get(tone, colors["primary"])
+
+
 def _build_type_c_html(
     scene: Scene,
     cfg: ChannelConfig,
     colors: dict[str, str],
+    *,
+    episode: EpisodeScript | None = None,
+    duration_sec: float | None = None,
 ) -> str:
     w, h = cfg.width, cfg.height
-    font_family = html.escape(cfg.visual_style.typography.primary_font)
-    callout_weight = cfg.visual_style.typography.callout_weight
-    stroke_w = cfg.visual_style.typography.stroke_width_px
+    sl = cfg.visual_style.stage_layout
+    tp = cfg.visual_style.typography
+    font_family = html.escape(tp.primary_font)
+    callout_weight = tp.callout_weight
+    stroke_w = tp.stroke_width_px
     seed = cfg.visual_style.playwright.rough_js_seed
+    max_words = cfg.voice_profile.subtitles.kinetic_callout_max_words
     hold_ms = cfg.visual_style.motion_tiers.type_C_min_hold_sec * 1000.0
-    total_ms = scene.duration_sec * 1000.0
+    total_ms = (scene.duration_sec if duration_sec is None else duration_sec) * 1000.0
     draw_ms = max(400.0, total_ms - hold_ms)
-    title_label = html.escape(
-        scene.kinetic_callouts[0]
+    rough_js = _load_rough_stage_js(cfg)
+
+    title_text = (
+        _clamp_callout_words(scene.kinetic_callouts[0], max_words)
         if scene.kinetic_callouts
-        else scene.block_role.replace("_", " ").upper()
+        else "COST OVER TIME"
+    )
+    chart = _default_chart_spec(scene)
+    safe_x = int(round(w * sl.safe_margin_pct / 100.0))
+    safe_y = int(round(h * sl.safe_margin_pct / 100.0))
+
+    char_html = ""
+    trait_color = colors["primary"]
+    if episode is not None:
+        trait_kind, trait_color = _resolve_character_trait(episode, scene, colors)
+        pose = _resolve_pose(scene)
+        expr = _resolve_expression(scene)
+        char_svg = _build_character_svg(cfg, pose, expr, trait_kind, trait_color)
+        char_html = f'<div class="chart-char">{char_svg}</div>'
+
+    root_vars = _css_root_vars(colors, trait_color)
+
+    # SVG plot geometry inside a responsive chart canvas
+    svg_w = int(round(w * 0.72)) if char_html else (w - 2 * safe_x)
+    svg_h = int(round(h * 0.74))
+    pad_l, pad_r, pad_t, pad_b = (
+        int(svg_w * 0.11),
+        int(svg_w * 0.21),
+        int(svg_h * 0.08),
+        int(svg_h * 0.15),
+    )
+    plot_x0, plot_x1 = pad_l, svg_w - pad_r
+    plot_y0, plot_y1 = pad_t, svg_h - pad_b
+    plot_w = plot_x1 - plot_x0
+    plot_h = plot_y1 - plot_y0
+
+    series_data: list[dict[str, Any]] = []
+    all_x = [pt[0] for s in chart.series for pt in s.points]
+    all_y = [pt[1] for s in chart.series for pt in s.points]
+    min_x, max_x = min(all_x), max(all_x)
+    min_y, max_y = min(0.0, min(all_y)), max(all_y)
+    span_x = max(1e-6, max_x - min_x)
+    span_y = max(1e-6, max_y - min_y)
+
+    for s_idx, sr in enumerate(chart.series):
+        px_pts = [
+            [
+                round(plot_x0 + ((x_val - min_x) / span_x) * plot_w, 1),
+                round(plot_y1 - ((y_val - min_y) / span_y) * plot_h, 1),
+            ]
+            for x_val, y_val in sr.points
+        ]
+        series_data.append(
+            {
+                "id": f"series-{s_idx}",
+                "label": sr.label,
+                "color": _tone_to_color(sr.tone, colors),
+                "points": px_pts,
+            }
+        )
+
+    # Shaded gap area polygon between first two series
+    gap_polygon_pts = ""
+    if len(series_data) >= 2:
+        top_pts = series_data[0]["points"]
+        bot_pts = list(reversed(series_data[1]["points"]))
+        combined = top_pts + bot_pts
+        gap_polygon_pts = " ".join(f"{p[0]},{p[1]}" for p in combined)
+
+    grid_lines = "".join(
+        f'<line x1="{plot_x0}" y1="{int(plot_y0 + plot_h * frac)}" '
+        f'x2="{plot_x1}" y2="{int(plot_y0 + plot_h * frac)}" '
+        f'stroke="{colors["ink"]}" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.18" />'
+        for frac in (0.0, 0.33, 0.66)
+    )
+
+    x_ticks = chart.x_ticks or ("0", "12", "24", "36")
+    x_tick_markup = ""
+    for ti, t_lbl in enumerate(x_ticks):
+        frac = ti / float(max(1, len(x_ticks) - 1))
+        tx = int(round(plot_x0 + frac * plot_w))
+        x_tick_markup += (
+            f'<line x1="{tx}" y1="{plot_y1}" x2="{tx}" y2="{plot_y1 + 10}" '
+            f'stroke="{colors["ink"]}" stroke-width="3" />'
+            f'<text x="{tx}" y="{plot_y1 + 36}" text-anchor="middle" '
+            f'font-size="{tp.chart_label_size_px - 4}" font-weight="700" '
+            f'fill="{colors["ink"]}">{html.escape(t_lbl)}</text>'
+        )
+
+    y_ticks = chart.y_ticks or ("", "", "")
+    y_tick_markup = ""
+    if any(y_ticks):
+        for ti, t_lbl in enumerate(y_ticks):
+            frac = ti / float(max(1, len(y_ticks) - 1))
+            ty = int(round(plot_y1 - frac * plot_h))
+            y_tick_markup += (
+                f'<text x="{plot_x0 - 16}" y="{ty + 6}" text-anchor="end" '
+                f'font-size="{tp.chart_label_size_px - 6}" font-weight="700" '
+                f'fill="{colors["ink"]}" opacity="0.78">{html.escape(t_lbl)}</text>'
+            )
+
+    gap_label_html = ""
+    if chart.highlight_gap_label and len(series_data) >= 2:
+        mid_idx = len(series_data[0]["points"]) // 2
+        gx = int(series_data[0]["points"][mid_idx][0])
+        gy_top = series_data[0]["points"][mid_idx][1]
+        gy_bot = series_data[1]["points"][min(mid_idx, len(series_data[1]["points"]) - 1)][1]
+        gy = int(round((gy_top + gy_bot) * 0.5))
+        gap_label_html = (
+            f'<g id="gap-callout" opacity="0">'
+            f'<rect x="{gx - 115}" y="{gy - 22}" width="230" height="42" rx="10" '
+            f'fill="{colors["accent"]}" stroke="{colors["ink"]}" stroke-width="3" />'
+            f'<text x="{gx}" y="{gy + 6}" text-anchor="middle" '
+            f'font-size="{tp.chart_label_size_px - 5}" font-weight="800" '
+            f'fill="{colors["ink"]}">{html.escape(chart.highlight_gap_label)}</text>'
+            f"</g>"
+        )
+
+    series_paths_markup = "".join(
+        f'<path id="{sr["id"]}" fill="none" stroke="{sr["color"]}" '
+        f'stroke-width="{stroke_w + 5}" stroke-linecap="round" />'
+        f'<g id="{sr["id"]}-tag" opacity="0">'
+        f'<circle cx="{sr["points"][-1][0]}" cy="{sr["points"][-1][1]}" r="8" '
+        f'fill="{sr["color"]}" stroke="{colors["ink"]}" stroke-width="3" />'
+        f'<text x="{sr["points"][-1][0] + 16}" y="{sr["points"][-1][1] + 7}" '
+        f'font-size="{tp.chart_label_size_px - 2}" font-weight="800" '
+        f'fill="{sr["color"]}">{html.escape(sr["label"])}</text></g>'
+        for sr in series_data
+    )
+
+    subtitle_pill = (
+        f'<div class="chart-sub">{html.escape(chart.subtitle_tag)}</div>'
+        if chart.subtitle_tag
+        else ""
     )
 
     return f"""<!doctype html>
@@ -369,52 +1013,162 @@ def _build_type_c_html(
 <head>
 <meta charset="utf-8">
 <style>
+  :root {{ {root_vars} }}
+  * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
-    background: {colors["bg"]}; font-family: {font_family}; color: {colors["ink"]};
+    background: var(--paper); font-family: {font_family}; color: var(--ink);
   }}
-  .diagram-wrap {{
-    position: absolute; inset: 72px; border-radius: 28px;
-    border: {stroke_w + 1}px solid {colors["primary"]};
-    background: {colors["thumb_white"]}; padding: 48px 64px;
+  .chart-header {{
+    position: absolute; left: {safe_x}px; right: {safe_x}px; top: {safe_y}px;
+    height: {int(h * 0.11)}px; display: flex; align-items: center;
+    justify-content: space-between; gap: 24px;
   }}
-  .diagram-title {{
-    font-size: 52px; font-weight: {callout_weight}; margin: 0 0 24px 0; color: {colors["primary"]};
+  .chart-title {{
+    margin: 0; font-size: {tp.stat_size_px}px; font-weight: {callout_weight};
+    color: var(--ink); max-width: {int(w * 0.68)}px; max-height: {int(h * 0.10)}px;
+    overflow: hidden; white-space: nowrap;
+  }}
+  .chart-sub {{
+    padding: 10px 22px; border-radius: 14px; background: var(--accent);
+    border: {stroke_w}px solid var(--ink); font-size: {tp.chart_label_size_px}px;
+    font-weight: {callout_weight}; white-space: nowrap;
+  }}
+  .chart-char {{
+    position: absolute; left: {safe_x}px; bottom: {int(h * 0.08)}px;
+    width: {int(w * 0.18)}px; height: {int(h * 0.46)}px;
+    display: flex; align-items: flex-end; justify-content: center;
+  }}
+  .chart-canvas {{
+    position: absolute; right: {safe_x}px; top: {int(h * 0.18)}px;
+    width: {svg_w}px; height: {svg_h}px;
   }}
 </style>
 </head>
 <body>
-  <div class="diagram-wrap">
-    <h1 class="diagram-title">{title_label}</h1>
-    <svg width="{w - 272}" height="{h - 340}" viewBox="0 0 1600 700">
-      <line x1="120" y1="600" x2="1480" y2="600"
-            stroke="{colors["ink"]}" stroke-width="{stroke_w + 2}" />
-      <line x1="120" y1="80" x2="120" y2="600"
-            stroke="{colors["ink"]}" stroke-width="{stroke_w + 2}" />
-      <path id="curve-actual" fill="none" stroke="{colors["warning"]}"
-            stroke-width="{stroke_w + 6}"
-            stroke-linecap="round" stroke-dasharray="1800" stroke-dashoffset="1800" />
-      <path id="curve-expect" fill="none" stroke="{colors["positive"]}"
-            stroke-width="{stroke_w + 4}"
-            stroke-linecap="round" stroke-dasharray="1600" stroke-dashoffset="1600" />
+  <div class="chart-header">
+    <h1 id="chart-title" class="chart-title">{html.escape(title_text)}</h1>
+    {subtitle_pill}
+  </div>
+  {char_html}
+  <div class="chart-canvas">
+    <svg width="{svg_w}" height="{svg_h}" viewBox="0 0 {svg_w} {svg_h}">
+      {grid_lines}
+      <polygon id="gap-area" points="{gap_polygon_pts}" fill="{colors["warning"]}" opacity="0" />
+      <path id="axis-x" fill="none" stroke="{colors["ink"]}" stroke-width="{stroke_w + 2}"
+            stroke-linecap="round" />
+      <path id="axis-y" fill="none" stroke="{colors["ink"]}" stroke-width="{stroke_w + 2}"
+            stroke-linecap="round" />
+      {x_tick_markup}
+      {y_tick_markup}
+      <text x="{int((plot_x0 + plot_x1) * 0.5)}" y="{svg_h - 14}" text-anchor="middle"
+            font-size="{tp.chart_label_size_px}" font-weight="800" fill="{colors["ink"]}">
+        {html.escape(chart.x_label)}
+      </text>
+      <text x="{int(pad_l * 0.28)}" y="{int((plot_y0 + plot_y1) * 0.5)}" text-anchor="middle"
+            transform="rotate(-90 {int(pad_l * 0.28)} {int((plot_y0 + plot_y1) * 0.5)})"
+            font-size="{tp.chart_label_size_px}" font-weight="800" fill="{colors["ink"]}">
+        {html.escape(chart.y_label)}
+      </text>
+      {series_paths_markup}
+      {gap_label_html}
     </svg>
   </div>
   <script>
-    {OFFLINE_ROUGH_HELPER_JS}
-    const p1 = [[140, 550], [450, 490], [820, 380], [1160, 230], [1440, 120]];
-    const p2 = [[140, 550], [500, 530], [880, 505], [1220, 470], [1440, 420]];
-    document.getElementById('curve-actual').setAttribute('d', roughPathD(p1, {seed}));
-    document.getElementById('curve-expect').setAttribute('d', roughPathD(p2, {seed + 7}));
+    {rough_js}
+    const titleEl = document.getElementById('chart-title');
+    if (titleEl) window.StoryRough.shrinkToFit(titleEl, {tp.stat_size_px}, 28);
+
+    const axX = window.StoryRough.roughStrokePath(
+      [[{plot_x0}, {plot_y1}], [{plot_x1}, {plot_y1}]], {seed}, 0.9, 0.8
+    );
+    const axY = window.StoryRough.roughStrokePath(
+      [[{plot_x0}, {plot_y0}], [{plot_x0}, {plot_y1}]], {seed + 3}, 0.9, 0.8
+    );
+    document.getElementById('axis-x').setAttribute('d', axX);
+    document.getElementById('axis-y').setAttribute('d', axY);
+
+    const SERIES = {json.dumps(series_data)};
     const DRAW_MS = {draw_ms:.2f};
+    const curves = SERIES.map((sr, idx) => {{
+      const el = document.getElementById(sr.id);
+      const tag = document.getElementById(`${{sr.id}}-tag`);
+      const dPath = window.StoryRough.roughStrokePath(sr.points, {seed} + idx * 11, 1.0, 0.9);
+      el.setAttribute('d', dPath);
+      const len = window.StoryRough.initStrokeDraw(el);
+      return {{ el, tag, len }};
+    }});
+    const gapArea = document.getElementById('gap-area');
+    const gapCallout = document.getElementById('gap-callout');
+
     window.__SF_ON_TICK = (ms) => {{
       const p = Math.max(0, Math.min(1, ms / DRAW_MS));
-      document.getElementById('curve-actual').style.strokeDashoffset = String(1800 * (1 - p));
-      document.getElementById('curve-expect').style.strokeDashoffset = String(1600 * (1 - p));
+      for (const c of curves) {{
+        window.StoryRough.stepStrokeDraw(c.el, c.len, p);
+        if (c.tag) {{
+          const tagP = Math.max(0, Math.min(1, (p - 0.75) / 0.25));
+          c.tag.style.opacity = String(tagP);
+        }}
+      }}
+      if (gapArea) {{
+        gapArea.style.opacity = String(0.16 * Math.max(0, Math.min(1, (p - 0.35) / 0.65)));
+      }}
+      if (gapCallout) {{
+        gapCallout.style.opacity = String(Math.max(0, Math.min(1, (p - 0.65) / 0.35)));
+      }}
     }};
   </script>
 </body>
 </html>
 """
+
+
+def _default_column_cards(scene: Scene, max_words: int) -> ColumnCardsSpec:
+    if scene.column_cards is not None:
+        return scene.column_cards
+    left_title = (
+        _clamp_callout_words(scene.kinetic_callouts[0], max_words)
+        if len(scene.kinetic_callouts) > 0
+        else "INTUITION"
+    )
+    right_title = (
+        _clamp_callout_words(scene.kinetic_callouts[1], max_words)
+        if len(scene.kinetic_callouts) > 1
+        else "MECHANISM"
+    )
+    props = [p for p in scene.prop_ids if p in VALID_PROPS]
+    left_prop = props[0] if len(props) > 0 else "credit_statement"
+    right_prop = props[1] if len(props) > 1 else "iron_anchor"
+    return ColumnCardsSpec(
+        left=ColumnCardSide(title=left_title, prop_id=left_prop),
+        right=ColumnCardSide(title=right_title, prop_id=right_prop),
+    )
+
+
+def _render_column_side_html(
+    side: ColumnCardSide,
+    side_id: str,
+    cfg: ChannelConfig,
+    is_dark: bool,
+) -> str:
+    prop_html = (
+        f'<div class="col-prop">{_load_prop_svg(cfg, side.prop_id)}</div>'
+        if side.prop_id
+        else ""
+    )
+    metric_html = f'<div class="col-metric">{html.escape(side.metric)}</div>' if side.metric else ""
+    pts_html = (
+        "".join(f'<li class="col-point">{html.escape(p)}</li>' for p in side.points)
+        if side.points
+        else ""
+    )
+    ul_html = f'<ul class="col-list">{pts_html}</ul>' if pts_html else ""
+    cls = "col col-right" if is_dark else "col col-left"
+    return (
+        f'<div id="{side_id}" class="{cls}">'
+        f"<h2>{html.escape(side.title)}</h2>"
+        f"{prop_html}{metric_html}{ul_html}</div>"
+    )
 
 
 def _build_type_d_html(
@@ -423,62 +1177,82 @@ def _build_type_d_html(
     colors: dict[str, str],
 ) -> str:
     w, h = cfg.width, cfg.height
-    font_family = html.escape(cfg.visual_style.typography.primary_font)
-    callout_weight = cfg.visual_style.typography.callout_weight
-    stroke_w = cfg.visual_style.typography.stroke_width_px
-    left_label = html.escape(
-        scene.kinetic_callouts[0] if len(scene.kinetic_callouts) > 0 else "INTUITION"
-    )
-    right_label = html.escape(
-        scene.kinetic_callouts[1] if len(scene.kinetic_callouts) > 1 else "MECHANISM"
-    )
-    body_text = html.escape(scene.stage_spec[:160])
+    sl = cfg.visual_style.stage_layout
+    tp = cfg.visual_style.typography
+    font_family = html.escape(tp.primary_font)
+    callout_weight = tp.callout_weight
+    stroke_w = tp.stroke_width_px
+    max_words = cfg.voice_profile.subtitles.kinetic_callout_max_words
+    cards = _default_column_cards(scene, max_words)
+    root_vars = _css_root_vars(colors, colors["primary"])
+    safe_x = int(round(w * sl.safe_margin_pct / 100.0))
+    safe_y = int(round(h * sl.safe_margin_pct / 100.0))
+
+    left_html = _render_column_side_html(cards.left, "col-l", cfg, is_dark=False)
+    right_html = _render_column_side_html(cards.right, "col-r", cfg, is_dark=True)
 
     return f"""<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <style>
+  :root {{ {root_vars} }}
+  * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
-    background: {colors["bg"]}; font-family: {font_family}; color: {colors["ink"]};
+    background: var(--paper); font-family: {font_family}; color: var(--ink);
   }}
   .cols {{
-    position: absolute; inset: 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+    position: absolute; left: {safe_x}px; right: {safe_x}px;
+    top: {safe_y}px; bottom: {safe_y}px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: {int(w * 0.03)}px;
   }}
   .col {{
-    border-radius: 28px; padding: 56px; border: {stroke_w + 2}px solid {colors["ink"]};
-    display: flex; flex-direction: column; justify-content: center; gap: 24px;
-    opacity: 0; transform: translateY(16px);
+    border-radius: 26px; padding: {int(h * 0.05)}px {int(w * 0.03)}px;
+    border: {stroke_w + 2}px solid var(--ink);
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: {int(h * 0.03)}px;
+    text-align: center; opacity: 0; transform: translateY(16px);
   }}
-  .col-left {{ background: {colors["thumb_white"]}; }}
+  .col-left {{ background: var(--white); color: var(--ink); }}
   .col-right {{
-    background: {colors["night"]}; color: {colors["thumb_white"]};
-    border-color: {colors["accent"]};
+    background: var(--night); color: var(--white);
+    border-color: var(--accent);
   }}
-  .col h2 {{ font-size: 56px; font-weight: {callout_weight}; margin: 0; }}
-  .col p {{ font-size: 32px; line-height: 1.4; margin: 0; }}
+  .col h2 {{
+    font-size: {tp.stat_size_px}px; font-weight: {callout_weight};
+    margin: 0; text-transform: uppercase;
+  }}
+  .col-prop {{ width: {int(w * 0.14)}px; height: {int(w * 0.14)}px; }}
+  .col-metric {{
+    padding: 10px 26px; border-radius: 14px;
+    background: var(--accent); color: var(--ink);
+    font-size: {tp.callout_size_px}px; font-weight: {callout_weight};
+  }}
+  .col-list {{
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 12px;
+  }}
+  .col-point {{
+    font-size: {tp.chart_label_size_px + 4}px; font-weight: 700;
+  }}
 </style>
 </head>
 <body>
   <div class="cols">
-    <div id="col-l" class="col col-left">
-      <h2>{left_label}</h2>
-      <p>{body_text}</p>
-    </div>
-    <div id="col-r" class="col col-right">
-      <h2>{right_label}</h2>
-      <p>{html.escape(scene.narration[:160])}</p>
-    </div>
+    {left_html}
+    {right_html}
   </div>
   <script>
     window.__SF_ON_TICK = (ms) => {{
       const p1 = Math.max(0, Math.min(1, ms / 320.0));
       const p2 = Math.max(0, Math.min(1, (ms - 220.0) / 320.0));
-      document.getElementById('col-l').style.opacity = String(p1);
-      document.getElementById('col-l').style.transform = `translateY(${{(1 - p1) * 16}}px)`;
-      document.getElementById('col-r').style.opacity = String(p2);
-      document.getElementById('col-r').style.transform = `translateY(${{(1 - p2) * 16}}px)`;
+      const colL = document.getElementById('col-l');
+      const colR = document.getElementById('col-r');
+      colL.style.opacity = String(p1);
+      colL.style.transform = p1 >= 1 ? 'none' : `translateY(${{((1 - p1) * 16).toFixed(2)}}px)`;
+      colR.style.opacity = String(p2);
+      colR.style.transform = p2 >= 1 ? 'none' : `translateY(${{((1 - p2) * 16).toFixed(2)}}px)`;
     }};
   </script>
 </body>
@@ -493,81 +1267,146 @@ def _build_thumbnail_html(
     colors: dict[str, str],
 ) -> str:
     th = cfg.visual_style.thumbnails
+    tp = cfg.visual_style.typography
     tw, th_h = th.width, th.height
     ts = th.text_style
-    font_family = html.escape(cfg.visual_style.typography.primary_font)
+    font_family = html.escape(tp.primary_font)
+    rough_js = _load_rough_stage_js(cfg)
+
+    trait_kind, trait_color = _resolve_character_trait(episode, None, colors)
+    root_vars = _css_root_vars(colors, trait_color)
 
     if variant.variant_type == "A_visual_conflict_split_contrast":
-        bg_left = colors["thumb_navy"]
-        bg_right = colors["thumb_yellow"]
-        accent = colors["thumb_red"]
+        bg_css = (
+            f"linear-gradient(95deg, {colors['thumb_navy']} 0%, {colors['thumb_navy']} 48%, "
+            f"{colors['thumb_yellow']} 48%, {colors['thumb_yellow']} 100%)"
+        )
+        figure_line = colors["thumb_white"]
+        pose = "bracing_pull"
+        expr = "worried"
+        prop_primary = "iron_anchor"
+        prop_secondary = "credit_statement"
+        spotlight = colors["thumb_white"]
+        spotlight_opacity = "0.24"
+        spotlight_border = "none"
     elif variant.variant_type == "B_extreme_emotion_mystery_object":
-        bg_left = colors["thumb_green"]
-        bg_right = colors["thumb_green"]
-        accent = colors["thumb_yellow"]
+        bg_css = (
+            f"radial-gradient(circle at 72% 42%, {colors['thumb_yellow']}38 0%, "
+            f"{colors['thumb_green']} 58%)"
+        )
+        figure_line = colors["thumb_white"]
+        pose = "pointing_callout"
+        expr = "shocked"
+        prop_primary = "iron_anchor"
+        prop_secondary = "warning_stamp"
+        spotlight = colors["thumb_white"]
+        spotlight_opacity = "0.24"
+        spotlight_border = "none"
     else:
-        bg_left = colors["thumb_white"]
-        bg_right = colors["thumb_black"]
-        accent = colors["thumb_red"]
+        bg_css = (
+            f"linear-gradient(90deg, {colors['thumb_white']} 0%, {colors['thumb_white']} 46%, "
+            f"{colors['thumb_black']} 46%, {colors['thumb_black']} 100%)"
+        )
+        figure_line = colors["thumb_black"]
+        pose = "straining_lift"
+        expr = "worried"
+        prop_primary = "iron_anchor"
+        prop_secondary = "coin_stack"
+        spotlight = colors["thumb_white"]
+        spotlight_opacity = "0.94"
+        spotlight_border = f"10px solid {colors['thumb_red']}"
 
-    text_upper = html.escape(
-        variant.thumbnail_text.upper() or episode.visual_lock.thumb_key_prop.upper()
-    )
-    prop_label = html.escape(episode.visual_lock.thumb_key_prop.upper())
+    char_svg = _build_character_svg(cfg, pose, expr, trait_kind, trait_color)
+    main_prop_svg = _load_prop_svg(cfg, prop_primary)
+    sub_prop_svg = _load_prop_svg(cfg, prop_secondary)
+
+    max_thumb_words = th.max_words
+    text_upper = html.escape(_clamp_callout_words(variant.thumbnail_text, max_thumb_words))
+
+    # Non-overlapping layout zones keeping bottom-right (x >= 78%, y >= 80%) 100% empty
+    txt_left = int(round(tw * 0.038))
+    txt_top = int(round(th_h * 0.05))
+    txt_w = int(round(tw * 0.50))
+    txt_h = int(round(th_h * 0.30))
+
+    char_left = int(round(tw * 0.034))
+    char_bottom = int(round(th_h * 0.033))
+    char_w = int(round(tw * 0.31))
+    char_h = int(round(th_h * 0.60))
+
+    prop_right = int(round(tw * 0.045))
+    prop_top = int(round(th_h * 0.12))
+    prop_w = int(round(tw * 0.42))
+    prop_h = int(round(th_h * 0.61))
 
     return f"""<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <style>
+  :root {{
+    {root_vars}
+    --figure-line: {figure_line};
+  }}
   * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0; padding: 0; width: {tw}px; height: {th_h}px; overflow: hidden;
     font-family: {font_family};
-    background: linear-gradient(
-      90deg, {bg_left} 0%, {bg_left} 50%, {bg_right} 50%, {bg_right} 100%
-    );
+    background: {bg_css};
   }}
   .text-zone {{
-    position: absolute; left: 56px; top: 44px; max-width: 680px;
-    font-size: 98px; font-weight: 900; line-height: 0.98;
+    position: absolute; left: {txt_left}px; top: {txt_top}px;
+    width: {txt_w}px; height: {txt_h}px;
+    display: flex; align-items: flex-start; justify-content: flex-start;
+    font-size: {tp.thumb_title_max_px}px; font-weight: 900; line-height: 1.02;
     color: {ts.fill};
     -webkit-text-stroke: 5px {ts.outline};
-    text-shadow: 0 8px 0 {ts.outline}, 0 14px 26px rgba(0, 0, 0, 0.55);
+    paint-order: stroke fill;
+    text-shadow: 0 7px 0 {ts.outline}, 0 12px 22px rgba(0, 0, 0, 0.45);
     letter-spacing: -0.02em;
+    overflow: hidden;
   }}
   .foreground-left {{
-    position: absolute; left: 68px; bottom: 52px; width: 420px; height: 420px;
+    position: absolute; left: {char_left}px; bottom: {char_bottom}px;
+    width: {char_w}px; height: {char_h}px;
+    display: flex; align-items: flex-end; justify-content: center;
   }}
   .conflict-right {{
-    position: absolute; right: 110px; top: 110px; width: 420px; height: 360px;
+    position: absolute; right: {prop_right}px; top: {prop_top}px;
+    width: {prop_w}px; height: {prop_h}px;
     display: flex; align-items: center; justify-content: center;
   }}
-  .prop-card {{
-    padding: 28px 36px; border-radius: 26px; background: {accent};
-    border: 8px solid {ts.outline}; color: {ts.fill};
-    font-size: 46px; font-weight: 900; text-align: center;
-    box-shadow: 0 14px 0 {ts.outline};
+  .thumb-spotlight {{
+    position: absolute; width: {int(prop_w * 0.78)}px; height: {int(prop_w * 0.78)}px;
+    border-radius: 50%; background: {spotlight}; opacity: {spotlight_opacity};
+    border: {spotlight_border};
+  }}
+  .thumb-prop-main {{
+    position: relative; z-index: 2;
+    width: {int(prop_w * 0.68)}px; height: {int(prop_w * 0.68)}px;
+  }}
+  .thumb-prop-sub {{
+    position: absolute; left: 0; bottom: 0; z-index: 1;
+    width: {int(prop_w * 0.42)}px; height: {int(prop_w * 0.42)}px;
+    transform: rotate(-7deg);
   }}
 </style>
 </head>
 <body>
-  <div class="text-zone">{text_upper}</div>
-  <svg class="foreground-left" viewBox="0 0 360 360">
-    <circle cx="170" cy="120" r="64" fill="{ts.fill}"
-            stroke="{ts.outline}" stroke-width="10" />
-    <line x1="170" y1="184" x2="170" y2="330" stroke="{ts.fill}"
-          stroke-width="14" stroke-linecap="round" />
-    <line x1="170" y1="226" x2="295" y2="185" stroke="{ts.fill}"
-          stroke-width="14" stroke-linecap="round" />
-    <circle cx="152" cy="112" r="7" fill="{ts.outline}" />
-    <circle cx="188" cy="112" r="7" fill="{ts.outline}" />
-    <path d="M 148 142 Q 170 128 192 142" fill="none"
-          stroke="{ts.outline}" stroke-width="7" stroke-linecap="round" />
-  </svg>
+  <div id="thumb-text" class="text-zone">{text_upper}</div>
+  <div class="foreground-left">{char_svg}</div>
   <div class="conflict-right">
-    <div class="prop-card">{prop_label}</div>
+    <div class="thumb-spotlight"></div>
+    <div class="thumb-prop-sub">{sub_prop_svg}</div>
+    <div class="thumb-prop-main">{main_prop_svg}</div>
   </div>
+  <script>
+    {rough_js}
+    const textEl = document.getElementById('thumb-text');
+    if (textEl) {{
+      window.StoryRough.shrinkToFit(textEl, {tp.thumb_title_max_px}, {tp.thumb_title_min_px});
+    }}
+  </script>
 </body>
 </html>
 """
@@ -576,6 +1415,8 @@ def _build_thumbnail_html(
 @contextmanager
 def launch_stage_browser(cfg: ChannelConfig) -> Iterator[Browser]:
     """Container-safe headless Chromium launcher matching channel='chromium' invariant."""
+    from playwright.sync_api import sync_playwright
+
     pw_cfg = cfg.visual_style.playwright
     with sync_playwright() as p:
         browser = p.chromium.launch(
@@ -641,45 +1482,67 @@ class PlaywrightStageRenderer:
         frames_dir: Path,
         *,
         duration_sec: float | None = None,
+        num_frames: int | None = None,
+        force_overlay: bool = False,
+        layer_offsets_sec: list[float] | None = None,
     ) -> tuple[Path, int]:
         """Render deterministic PNG frame sequence via virtual JS clock."""
         frames_dir.mkdir(parents=True, exist_ok=True)
         colors = resolve_palette_colors(episode, self.cfg)
         pw_cfg = self.cfg.visual_style.playwright
         dur = scene.duration_sec if duration_sec is None else duration_sec
-        num_frames = max(1, int(round(dur * self.cfg.fps)))
+        frame_total = (
+            num_frames if num_frames is not None else max(1, int(round(dur * self.cfg.fps)))
+        )
         step_ms = 1000.0 / float(self.cfg.fps)
 
-        if scene.motion_tier in {"type_A", "static_layered"}:
+        if force_overlay or scene.motion_tier in {"type_A", "static_layered"}:
             transparent = pw_cfg.omit_background
-            html_doc = _build_overlay_html(episode, scene, self.cfg, colors)
-            active_windows: list[tuple[float, float]] = [(0.0, 420.0)]
-            for ev in scene.incremental_layers:
-                t_ms = ev.offset_sec * 1000.0
-                active_windows.append((t_ms, t_ms + 420.0))
+            html_doc = _build_overlay_html(
+                episode,
+                scene,
+                self.cfg,
+                colors,
+                layer_offsets_sec=layer_offsets_sec,
+            )
+            active_windows: list[tuple[float, float]] = [(0.0, 440.0 + step_ms)]
+            for idx, ev in enumerate(scene.incremental_layers):
+                off = (
+                    layer_offsets_sec[idx]
+                    if layer_offsets_sec is not None and idx < len(layer_offsets_sec)
+                    else ev.offset_sec
+                )
+                t_ms = max(0.0, off * 1000.0)
+                active_windows.append((t_ms, t_ms + 460.0 + step_ms))
         elif scene.motion_tier == "type_C":
             transparent = False
-            html_doc = _build_type_c_html(scene, self.cfg, colors)
+            html_doc = _build_type_c_html(
+                scene,
+                self.cfg,
+                colors,
+                episode=episode,
+                duration_sec=dur,
+            )
             hold_ms = self.cfg.visual_style.motion_tiers.type_C_min_hold_sec * 1000.0
             draw_ms = max(400.0, dur * 1000.0 - hold_ms)
-            active_windows = [(0.0, draw_ms + step_ms)]
+            active_windows = [(0.0, draw_ms + 2.0 * step_ms)]
         else:
             transparent = False
             html_doc = _build_type_d_html(scene, self.cfg, colors)
-            active_windows = [(0.0, 620.0)]
+            active_windows = [(0.0, 620.0 + step_ms)]
 
         html_file = frames_dir / "_stage.html"
         ctx, page = self._new_page(browser, self.cfg.width, self.cfg.height)
         try:
             self._load_html(page, html_file, html_doc)
             last_captured: Path | None = None
-            for idx in range(num_frames):
+            for idx in range(frame_total):
                 t_ms = idx * step_ms
                 page.evaluate(f"window.__SF_STEP_TO({t_ms:.4f})")
                 frame_path = frames_dir / f"frame_{idx:06d}.png"
                 is_active = (
                     idx == 0
-                    or idx == (num_frames - 1)
+                    or idx == (frame_total - 1)
                     or any(a <= t_ms <= b for a, b in active_windows)
                 )
                 if is_active or last_captured is None:
@@ -698,7 +1561,7 @@ class PlaywrightStageRenderer:
             ctx.close()
             if html_file.exists():
                 html_file.unlink()
-        return frames_dir, num_frames
+        return frames_dir, frame_total
 
     def render_thumbnails(
         self,
@@ -706,6 +1569,8 @@ class PlaywrightStageRenderer:
         output_dir: Path,
     ) -> list[dict[str, Any]]:
         """Render and Pillow/OpenCV polish all 3 thumbnail variants (A/B/C)."""
+        from scripts.render.opencv_compositor import polish_thumbnail
+
         output_dir.mkdir(parents=True, exist_ok=True)
         th = self.cfg.visual_style.thumbnails
         colors = resolve_palette_colors(episode, self.cfg)

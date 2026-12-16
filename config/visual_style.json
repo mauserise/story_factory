@@ -47,7 +47,19 @@
   "typography": {
     "primary_font": "Inter, Arial, sans-serif",
     "callout_weight": 800,
-    "stroke_width_px": 3
+    "stroke_width_px": 3,
+    "callout_size_px": 44,
+    "stat_size_px": 56,
+    "chart_label_size_px": 26,
+    "thumb_title_max_px": 92,
+    "thumb_title_min_px": 54
+  },
+  "stage_layout": {
+    "safe_margin_pct": 6.0,
+    "ground_line_y_pct": 82.0,
+    "rough_bowing": 1.2,
+    "rough_roughness": 1.35,
+    "show_debug_metadata": false
   },
   "sticky_academy_layering": {
     "allow_static_backgrounds": true,

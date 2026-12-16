@@ -25,7 +25,8 @@
     "target_lufs": -14.0,
     "max_true_peak_dbtp": -1.5,
     "lra": 11.0,
-    "sample_rate_hz": 48000
+    "sample_rate_hz": 48000,
+    "scene_audio_tail_pad_sec": 0.35
   },
   "subtitles": {
     "burned_in_full_subtitles_longform": false,

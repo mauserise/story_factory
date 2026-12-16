@@ -50,10 +50,11 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Install system packages (apt-packages.txt)
+      - name: Install system packages (ffmpeg, fonts-inter via apt-packages.txt)
         run: |
           sudo apt-get update -qq
           xargs -a apt-packages.txt sudo apt-get install -y -qq
+          fc-cache -f && fc-list : family | grep -qi "^Inter"
 
       - name: Install render dependencies and Chromium
         run: |

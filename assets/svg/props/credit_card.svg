@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="credit_card">
+  <rect x="30" y="64" width="186" height="118" rx="16" fill="var(--ink)" opacity="0.16"/>
+  <rect x="24" y="56" width="186" height="118" rx="16" fill="var(--primary)" stroke="var(--ink)" stroke-width="5.5"/>
+  <!-- Magnetic stripe / Accent band -->
+  <rect x="24" y="80" width="186" height="26" fill="var(--night)"/>
+  <!-- EMV Chip -->
+  <rect x="44" y="118" width="38" height="28" rx="6" fill="var(--accent)" stroke="var(--ink)" stroke-width="3.5"/>
+  <line x1="63" y1="118" x2="63" y2="146" stroke="var(--ink)" stroke-width="2.5"/>
+  <line x1="44" y1="132" x2="82" y2="132" stroke="var(--ink)" stroke-width="2.5"/>
+  <!-- Card number bars -->
+  <line x1="98" y1="134" x2="142" y2="134" stroke="var(--white)" stroke-width="5" stroke-linecap="round"/>
+  <line x1="154" y1="134" x2="190" y2="134" stroke="var(--white)" stroke-width="5" stroke-linecap="round"/>
+  <line x1="46" y1="158" x2="112" y2="158" stroke="var(--white)" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+</svg>

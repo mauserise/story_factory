@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="brain_bulb">
+  <!-- Rays -->
+  <line x1="120" y1="16" x2="120" y2="34" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+  <line x1="56" y1="42" x2="70" y2="56" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+  <line x1="184" y1="42" x2="170" y2="56" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+  <line x1="32" y1="104" x2="50" y2="104" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+  <line x1="190" y1="104" x2="208" y2="104" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+  <!-- Bulb -->
+  <path d="M 74 110 C 74 74 102 52 120 52 C 138 52 166 74 166 110 C 166 134 148 148 144 166 L 96 166 C 92 148 74 134 74 110 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Brain squiggle inside -->
+  <path d="M 96 106 Q 108 90 120 106 Q 132 122 144 106" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="120" y1="112" x2="120" y2="162" stroke="var(--ink)" stroke-width="4"/>
+  <!-- Screw base -->
+  <rect x="96" y="168" width="48" height="14" rx="5" fill="var(--night)" stroke="var(--ink)" stroke-width="4.5"/>
+  <rect x="102" y="186" width="36" height="12" rx="5" fill="var(--night)" stroke="var(--ink)" stroke-width="4.5"/>
+  <path d="M 108 202 Q 120 214 132 202" fill="var(--ink)"/>
+</svg>

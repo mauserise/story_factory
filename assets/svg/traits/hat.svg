@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -92 128 64" data-trait="hat">
+  <g>
+    <!-- Crown -->
+    <path d="M -36 -48 L -28 -82 Q 0 -88 28 -82 L 36 -48 Z" fill="var(--trait-color, var(--primary))" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Hat Ribbon -->
+    <path d="M -34 -56 L 34 -56" fill="none" stroke="var(--accent)" stroke-width="7"/>
+    <!-- Brim -->
+    <path d="M -56 -46 Q 0 -38 56 -46" fill="none" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+</svg>

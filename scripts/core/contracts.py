@@ -189,6 +189,20 @@ class TypographyConfig:
     primary_font: str
     callout_weight: int
     stroke_width_px: float
+    callout_size_px: int
+    stat_size_px: int
+    chart_label_size_px: int
+    thumb_title_max_px: int
+    thumb_title_min_px: int
+
+
+@dataclass(frozen=True)
+class StageLayoutConfig:
+    safe_margin_pct: float
+    ground_line_y_pct: float
+    rough_bowing: float
+    rough_roughness: float
+    show_debug_metadata: bool
 
 
 @dataclass(frozen=True)
@@ -266,6 +280,7 @@ class VisualStyle:
     playwright: PlaywrightConfig
     palette_tokens: dict[str, str]
     typography: TypographyConfig
+    stage_layout: StageLayoutConfig
     sticky_academy_layering: StickyAcademyLayering
     characters: CharactersConfig
     motion_tiers: MotionTiersConfig
@@ -278,6 +293,7 @@ class VisualStyle:
         e = data["encoding"]
         pw = data["playwright"]
         t = data["typography"]
+        sl = data["stage_layout"]
         sa = data["sticky_academy_layering"]
         ch = data["characters"]
         mt = data["motion_tiers"]
@@ -319,6 +335,18 @@ class VisualStyle:
                 primary_font=t["primary_font"],
                 callout_weight=int(t["callout_weight"]),
                 stroke_width_px=float(t["stroke_width_px"]),
+                callout_size_px=int(t["callout_size_px"]),
+                stat_size_px=int(t["stat_size_px"]),
+                chart_label_size_px=int(t["chart_label_size_px"]),
+                thumb_title_max_px=int(t["thumb_title_max_px"]),
+                thumb_title_min_px=int(t["thumb_title_min_px"]),
+            ),
+            stage_layout=StageLayoutConfig(
+                safe_margin_pct=float(sl["safe_margin_pct"]),
+                ground_line_y_pct=float(sl["ground_line_y_pct"]),
+                rough_bowing=float(sl["rough_bowing"]),
+                rough_roughness=float(sl["rough_roughness"]),
+                show_debug_metadata=bool(sl["show_debug_metadata"]),
             ),
             sticky_academy_layering=StickyAcademyLayering(
                 allow_static_backgrounds=bool(sa["allow_static_backgrounds"]),
@@ -411,6 +439,7 @@ class MasteringConfig:
     max_true_peak_dbtp: float
     lra: float
     sample_rate_hz: int
+    scene_audio_tail_pad_sec: float
 
 
 @dataclass(frozen=True)
@@ -470,6 +499,7 @@ class VoiceProfile:
                 max_true_peak_dbtp=float(ms["max_true_peak_dbtp"]),
                 lra=float(ms["lra"]),
                 sample_rate_hz=int(ms["sample_rate_hz"]),
+                scene_audio_tail_pad_sec=float(ms["scene_audio_tail_pad_sec"]),
             ),
             subtitles=SubtitlesConfig(
                 burned_in_full_subtitles_longform=bool(sub["burned_in_full_subtitles_longform"]),
@@ -717,10 +747,47 @@ class ContinuityState:
 
 
 @dataclass(frozen=True)
+class ChartSeriesSpec:
+    label: str
+    tone: str
+    points: tuple[tuple[float, float], ...]
+
+
+@dataclass(frozen=True)
+class ChartSpec:
+    x_label: str
+    y_label: str
+    series: tuple[ChartSeriesSpec, ...]
+    x_ticks: tuple[str, ...] = ()
+    y_ticks: tuple[str, ...] = ()
+    highlight_gap_label: str | None = None
+    subtitle_tag: str | None = None
+
+
+@dataclass(frozen=True)
+class ColumnCardSide:
+    title: str
+    metric: str | None = None
+    prop_id: str | None = None
+    points: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ColumnCardsSpec:
+    left: ColumnCardSide
+    right: ColumnCardSide
+
+
+@dataclass(frozen=True)
 class IncrementalLayerEvent:
     offset_sec: float
     layer_type: str
     description: str
+    label: str | None = None
+    prop_id: str | None = None
+    target_pose: str | None = None
+    target_expression: str | None = None
+    anchor_word: str | None = None
 
 
 @dataclass(frozen=True)
@@ -735,6 +802,54 @@ class Scene:
     incremental_layers: tuple[IncrementalLayerEvent, ...]
     kinetic_callouts: tuple[str, ...]
     silent_pause_after_sec: float
+    layout_template: str | None = None
+    character_pose: str | None = None
+    character_expression: str | None = None
+    prop_ids: tuple[str, ...] = ()
+    chart_spec: ChartSpec | None = None
+    column_cards: ColumnCardsSpec | None = None
+
+
+def _parse_chart_spec(raw: dict[str, Any] | None) -> ChartSpec | None:
+    if raw is None:
+        return None
+    return ChartSpec(
+        x_label=raw["x_label"],
+        y_label=raw["y_label"],
+        series=tuple(
+            ChartSeriesSpec(
+                label=sr["label"],
+                tone=sr["tone"],
+                points=tuple((float(pt[0]), float(pt[1])) for pt in sr["points"]),
+            )
+            for sr in raw["series"]
+        ),
+        x_ticks=tuple(raw.get("x_ticks", ())),
+        y_ticks=tuple(raw.get("y_ticks", ())),
+        highlight_gap_label=raw.get("highlight_gap_label"),
+        subtitle_tag=raw.get("subtitle_tag"),
+    )
+
+
+def _parse_column_cards(raw: dict[str, Any] | None) -> ColumnCardsSpec | None:
+    if raw is None:
+        return None
+    left_raw = raw["left"]
+    right_raw = raw["right"]
+    return ColumnCardsSpec(
+        left=ColumnCardSide(
+            title=left_raw["title"],
+            metric=left_raw.get("metric"),
+            prop_id=left_raw.get("prop_id"),
+            points=tuple(left_raw.get("points", ())),
+        ),
+        right=ColumnCardSide(
+            title=right_raw["title"],
+            metric=right_raw.get("metric"),
+            prop_id=right_raw.get("prop_id"),
+            points=tuple(right_raw.get("points", ())),
+        ),
+    )
 
 
 @dataclass(frozen=True)
@@ -877,11 +992,22 @@ class EpisodeScript:
                             offset_sec=float(ev["offset_sec"]),
                             layer_type=ev["layer_type"],
                             description=ev["description"],
+                            label=ev.get("label"),
+                            prop_id=ev.get("prop_id"),
+                            target_pose=ev.get("target_pose"),
+                            target_expression=ev.get("target_expression"),
+                            anchor_word=ev.get("anchor_word"),
                         )
                         for ev in s["incremental_layers"]
                     ),
                     kinetic_callouts=tuple(s["kinetic_callouts"]),
                     silent_pause_after_sec=float(s["silent_pause_after_sec"]),
+                    layout_template=s.get("layout_template"),
+                    character_pose=s.get("character_pose"),
+                    character_expression=s.get("character_expression"),
+                    prop_ids=tuple(s.get("prop_ids", ())),
+                    chart_spec=_parse_chart_spec(s.get("chart_spec")),
+                    column_cards=_parse_column_cards(s.get("column_cards")),
                 )
                 for s in data["scenes"]
             ),
@@ -931,3 +1057,23 @@ class WordTimestamp:
     start_sec: float
     end_sec: float
     scene_number: int
+
+
+@dataclass(frozen=True)
+class SceneAudioTiming:
+    scene_number: int
+    start_sec: float
+    speech_duration_sec: float
+    tail_pad_sec: float
+    silent_pause_sec: float
+    total_duration_sec: float
+    frame_count: int
+
+
+@dataclass(frozen=True)
+class TTSResult:
+    wav_path: Path
+    word_timestamps: list[WordTimestamp]
+    scene_timings: list[SceneAudioTiming]
+    total_duration_sec: float
+
