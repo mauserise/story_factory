@@ -1,0 +1,6 @@
+# Lightweight CPU-safe render dependencies for Ubuntu CI & Antigravity Cloud VM.
+# Heavy GPU dependencies (torch, torchaudio, chatterbox-tts) belong strictly in requirements-kaggle.txt.
+playwright==1.58.0
+opencv-python-headless>=4.10.0
+Pillow>=10.4.0
+numpy>=1.26.0

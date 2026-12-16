@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""Unified CLI for story_factory v2 compiler (--dry-run, --smoke, tts, preview, full render)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT_DEFAULT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT_DEFAULT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT_DEFAULT))
+
+from scripts.core.config_loader import find_repo_root, load_channel_config, load_episode_script  # noqa: E402
+from scripts.core.contracts import ChannelConfig, EpisodeScript, Scene  # noqa: E402
+from scripts.render.ffmpeg_muxer import (  # noqa: E402
+    composite_alpha_overlay_to_mp4,
+    concat_scene_mp4s,
+    detect_video_encoder,
+    encode_png_sequence_to_mp4,
+    master_audio_ebu_r128,
+    mux_video_and_audio,
+    probe_media,
+)
+from scripts.tts.base import export_srt, export_vtt, write_timestamps_json  # noqa: E402
+from scripts.tts.chatterbox_adapter import create_tts_adapter  # noqa: E402
+from scripts.validate_build import validate_repository_and_episodes  # noqa: E402
+
+
+def _resolve_script_path(episode_arg: Path, cfg: ChannelConfig) -> Path:
+    candidate = episode_arg if episode_arg.is_absolute() else (cfg.repo_root / episode_arg)
+    if candidate.is_file():
+        return candidate.resolve()
+    return (candidate / "script.json").resolve()
+
+
+def _summarize_timeline(episode: EpisodeScript, cfg: ChannelConfig) -> dict[str, Any]:
+    tier_counts: dict[str, int] = {}
+    layer_count = 0
+    for scene in episode.scenes:
+        tier_counts[scene.motion_tier] = tier_counts.get(scene.motion_tier, 0) + 1
+        layer_count += len(scene.incremental_layers)
+    return {
+        "episode_id": episode.episode_id,
+        "is_smoke_fixture": episode.is_smoke_fixture,
+        "canvas": f"{cfg.width}x{cfg.height}@{cfg.fps}",
+        "pixel_format": cfg.pixel_format,
+        "scene_count": len(episode.scenes),
+        "incremental_layer_count": layer_count,
+        "total_duration_sec": round(episode.total_duration_sec, 3),
+        "motion_tier_counts": tier_counts,
+        "thumbnail_variants": [v.variant_type for v in episode.packaging.variants],
+    }
+
+
+def _select_scenes_for_duration(
+    episode: EpisodeScript,
+    max_duration_sec: float | None,
+) -> list[tuple[Scene, float]]:
+    if max_duration_sec is None:
+        return [(s, s.duration_sec + s.silent_pause_after_sec) for s in episode.scenes]
+    selected: list[tuple[Scene, float]] = []
+    elapsed = 0.0
+    for scene in episode.scenes:
+        if elapsed >= max_duration_sec:
+            break
+        full_dur = scene.duration_sec + scene.silent_pause_after_sec
+        clipped = min(full_dur, max_duration_sec - elapsed)
+        if clipped > 0.05:
+            selected.append((scene, clipped))
+            elapsed += clipped
+    return selected
+
+
+def run_tts_pipeline(
+    episode: EpisodeScript,
+    cfg: ChannelConfig,
+    output_dir: Path,
+    *,
+    tts_engine: str,
+    language: str = "en",
+    max_duration_sec: float | None = None,
+) -> dict[str, Any]:
+    """Synthesize voiceover, master via 2-pass EBU R128, and export external soft subtitles."""
+    audio_dir = output_dir / "audio"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    adapter = create_tts_adapter(tts_engine, cfg)
+    raw_wav, timestamps = adapter.synthesize(
+        episode,
+        audio_dir,
+        language=language,
+        max_duration_sec=max_duration_sec,
+    )
+    mastered_wav = audio_dir / f"{episode.episode_id}_{language}_master.wav"
+    loudness_stats = master_audio_ebu_r128(raw_wav, mastered_wav, cfg)
+
+    ts_json = write_timestamps_json(
+        timestamps, audio_dir / f"{episode.episode_id}_{language}_timestamps.json"
+    )
+    sub_files: list[str] = []
+    for fmt in cfg.voice_profile.subtitles.external_soft_subtitle_formats:
+        sub_path = output_dir / f"{episode.episode_id}_{language}.{fmt}"
+        if fmt == "srt":
+            export_srt(timestamps, sub_path)
+        elif fmt == "vtt":
+            export_vtt(timestamps, sub_path)
+        sub_files.append(str(sub_path))
+
+    return {
+        "raw_wav": str(raw_wav),
+        "mastered_wav": str(mastered_wav),
+        "timestamps_json": str(ts_json),
+        "subtitles": sub_files,
+        "loudness_stats": loudness_stats,
+        "word_count": len(timestamps),
+    }
+
+
+def run_compile_pipeline(
+    episode_path: Path,
+    output_dir: Path,
+    cfg: ChannelConfig,
+    *,
+    tts_engine: str,
+    preview_seconds: float | None = None,
+    skip_thumbnails: bool = False,
+) -> dict[str, Any]:
+    """Validate, synthesize audio, compile all 4 motion tiers, mux MP4, and polish thumbnails."""
+    script_path = _resolve_script_path(episode_path, cfg)
+    violations = validate_repository_and_episodes(script_path.parent, repo_root=cfg.repo_root)
+    if violations:
+        formatted = "\n".join(v.format() for v in violations)
+        raise RuntimeError(f"Pre-render validation failed:\n{formatted}")
+
+    episode = load_episode_script(script_path, repo_root=cfg.repo_root)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Audio-First Synthesis & 2-pass EBU R128 Mastering
+    audio_info = run_tts_pipeline(
+        episode,
+        cfg,
+        output_dir,
+        tts_engine=tts_engine,
+        max_duration_sec=preview_seconds,
+    )
+    mastered_wav = Path(audio_info["mastered_wav"])
+
+    # 2. Lazy-load Playwright & OpenCV render stack (allows pure-Python --dry-run / tts)
+    try:
+        from scripts.render.opencv_compositor import render_ken_burns_clip
+        from scripts.render.playwright_stage import (
+            PlaywrightStageRenderer,
+            launch_stage_browser,
+        )
+    except ImportError as exc:
+        raise RuntimeError(
+            "Rendering requires Playwright, OpenCV, Pillow, and NumPy "
+            "(install requirements-render.txt)."
+        ) from exc
+
+    # 3. Encoder NVENC Preflight (with clean CPU libx264 fallback)
+    encoder_args = detect_video_encoder(cfg)
+
+    # 4. Per-Scene 4-Tier Visual Rendering (recycling Chromium across scene batches)
+    scenes_work_dir = output_dir / "_scenes_tmp"
+    scenes_work_dir.mkdir(parents=True, exist_ok=True)
+    scene_items = _select_scenes_for_duration(episode, preview_seconds)
+    renderer = PlaywrightStageRenderer(cfg, recycle_every=5)
+    scene_mp4s: list[Path] = []
+    ken_burns_flip = False
+
+    try:
+        batch_size = renderer.recycle_every
+        for batch_start in range(0, len(scene_items), batch_size):
+            batch = scene_items[batch_start : batch_start + batch_size]
+            with launch_stage_browser(cfg) as browser:
+                for scene, clip_dur in batch:
+                    s_dir = scenes_work_dir / f"scene_{scene.scene_number:03d}"
+                    s_dir.mkdir(parents=True, exist_ok=True)
+                    scene_mp4 = scenes_work_dir / f"scene_{scene.scene_number:03d}.mp4"
+
+                    if scene.motion_tier in {"type_A", "static_layered"}:
+                        base_png = renderer.render_scene_base_plate(
+                            browser, episode, scene, s_dir / "base_plate.png"
+                        )
+                        ov_dir, _ = renderer.render_scene_frames(
+                            browser, episode, scene, s_dir / "overlay", duration_sec=clip_dur
+                        )
+                        composite_alpha_overlay_to_mp4(
+                            base_png, ov_dir, clip_dur, scene_mp4, cfg, encoder_args
+                        )
+                    elif scene.motion_tier == "type_B":
+                        base_png = renderer.render_scene_base_plate(
+                            browser, episode, scene, s_dir / "ken_burns_base.png"
+                        )
+                        direction = "pull_out" if ken_burns_flip else "push_in"
+                        ken_burns_flip = not ken_burns_flip
+                        render_ken_burns_clip(
+                            base_png, clip_dur, scene_mp4, cfg, encoder_args, direction=direction
+                        )
+                    else:
+                        frames_dir, _ = renderer.render_scene_frames(
+                            browser, episode, scene, s_dir / "frames", duration_sec=clip_dur
+                        )
+                        encode_png_sequence_to_mp4(frames_dir, scene_mp4, cfg, encoder_args)
+
+                    scene_mp4s.append(scene_mp4)
+                    # Immediately purge temporary RGBA PNGs to protect 20 GB Kaggle disk cap
+                    shutil.rmtree(s_dir, ignore_errors=True)
+
+        silent_video_mp4 = output_dir / f"{episode.episode_id}_video_only.mp4"
+        concat_scene_mp4s(scene_mp4s, silent_video_mp4)
+
+        final_mp4 = output_dir / f"{episode.episode_id}.mp4"
+        mux_video_and_audio(silent_video_mp4, mastered_wav, final_mp4, cfg)
+        if silent_video_mp4.exists():
+            silent_video_mp4.unlink()
+    finally:
+        shutil.rmtree(scenes_work_dir, ignore_errors=True)
+
+    thumb_results: list[dict[str, Any]] = []
+    if not skip_thumbnails:
+        thumb_results = renderer.render_thumbnails(episode, output_dir / "thumbnails")
+
+    probe = probe_media(final_mp4)
+    return {
+        "episode_id": episode.episode_id,
+        "output_mp4": str(final_mp4),
+        "encoder_args": encoder_args,
+        "audio": audio_info,
+        "thumbnails": thumb_results,
+        "ffprobe": probe,
+    }
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python3 -m scripts.cli",
+        description="story_factory v2 deterministic 2D media compiler CLI.",
+    )
+    subparsers = parser.add_subparsers(dest="subcommand")
+
+    tts_parser = subparsers.add_parser(
+        "tts",
+        help="Run Audio-First TTS synthesis, 2-pass EBU R128 mastering, and .srt/.vtt export.",
+    )
+    tts_parser.add_argument(
+        "--episode", type=Path, required=True, help="Episode dir or script.json."
+    )
+    tts_parser.add_argument(
+        "--out-dir", "--output-dir", dest="output_dir", type=Path, required=True
+    )
+    tts_parser.add_argument("--tts", choices=["smoke", "chatterbox"], default="chatterbox")
+    tts_parser.add_argument("--lang", default="en")
+    tts_parser.add_argument(
+        "--preview-seconds", "--preview-sec", dest="preview_seconds", type=float, default=None
+    )
+
+    parser.add_argument(
+        "--episode", type=Path, default=None, help="Episode directory or script.json."
+    )
+    parser.add_argument(
+        "--out-dir",
+        "--output-dir",
+        dest="output_dir",
+        type=Path,
+        default=Path("/tmp/story_factory_out"),
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Validate schema and print timeline math only."
+    )
+    parser.add_argument(
+        "--smoke", action="store_true", help="Run 10s CI smoke render using SmokeTTSAdapter."
+    )
+    parser.add_argument("--tts", choices=["smoke", "chatterbox"], default="chatterbox")
+    parser.add_argument(
+        "--preview-seconds", "--preview-sec", dest="preview_seconds", type=float, default=None
+    )
+    parser.add_argument(
+        "--skip-thumbnails", action="store_true", help="Skip 3-variant thumbnail export."
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    repo_root = find_repo_root()
+    cfg = load_channel_config(repo_root=repo_root)
+
+    if args.subcommand == "tts":
+        script_path = _resolve_script_path(args.episode, cfg)
+        episode = load_episode_script(script_path, repo_root=repo_root)
+        info = run_tts_pipeline(
+            episode,
+            cfg,
+            args.output_dir,
+            tts_engine=args.tts,
+            language=args.lang,
+            max_duration_sec=args.preview_seconds,
+        )
+        print(json.dumps(info, indent=2))
+        return 0
+
+    ep_arg = args.episode
+    if ep_arg is None and args.smoke:
+        ep_arg = Path(cfg.channel_profile.naming_convention.smoke_fixture_dir)
+    if ep_arg is None:
+        parser.error("--episode is required unless --smoke is set.")
+
+    script_path = _resolve_script_path(ep_arg, cfg)
+    if args.dry_run:
+        violations = validate_repository_and_episodes(script_path.parent, repo_root=cfg.repo_root)
+        if violations:
+            for v in violations:
+                print(f"FAIL {v.format()}", file=sys.stderr)
+            return 1
+        episode = load_episode_script(script_path, repo_root=repo_root)
+        summary = _summarize_timeline(episode, cfg)
+        print(json.dumps(summary, indent=2))
+        return 0
+
+    tts_engine = "smoke" if args.smoke else args.tts
+    result = run_compile_pipeline(
+        script_path,
+        args.output_dir,
+        cfg,
+        tts_engine=tts_engine,
+        preview_seconds=args.preview_seconds,
+        skip_thumbnails=args.skip_thumbnails,
+    )
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

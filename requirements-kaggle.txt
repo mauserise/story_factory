@@ -1,0 +1,7 @@
+# Kaggle T4 x2 GPU worker dependencies (never install inside Ubuntu CI or 4 GB local machines).
+# Mount heavy Chatterbox 500M / Multilingual weights and font packs via zipped private Kaggle Datasets
+# keeping each dataset strictly under the 50 top-level file limit.
+-r requirements-render.txt
+torch>=2.4.0
+torchaudio>=2.4.0
+chatterbox-tts>=0.1.2

@@ -1,7 +1,7 @@
 {
   "name": "story_factory_remote_agent",
   "description": "Auto-bootstrap for Google Antigravity Remote Agents (Ubuntu 24.04 cloud VM). Never hardcode tokens or secrets here; use Project Settings > Environment > Network secrets.",
-  "install": "python3 -m pip install -q --upgrade pip && if [ -f pyproject.toml ]; then python3 -m pip install -q -e '.[dev]'; fi && if [ -f requirements-render.txt ]; then python3 -m pip install -q -r requirements-render.txt; fi && if python3 -c 'import playwright' >/dev/null 2>&1; then python3 -m playwright install chromium; fi",
+  "install": "python3 -m pip install -q --upgrade pip && python3 -m pip install -q -e '.[dev]' -r requirements-render.txt && python3 -m playwright install chromium",
   "env": {
     "PYTHONDONTWRITEBYTECODE": "1",
     "PYTHONUNBUFFERED": "1",
@@ -9,5 +9,5 @@
     "OPENBLAS_NUM_THREADS": "1",
     "MKL_NUM_THREADS": "1"
   },
-  "verify": "python3 -m py_compile scripts/*.py && (command -v ruff >/dev/null && ruff check scripts/ tests/ || true) && python3 -m unittest discover -s tests"
+  "verify": "python3 -m py_compile $(find scripts tests -name '*.py') && ruff check scripts/ tests/ && python3 scripts/validate_build.py episodes/ --check"
 }

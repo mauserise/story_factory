@@ -1,0 +1,73 @@
+name: story_factory CI Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-validate-unit:
+    runs-on: ubuntu-slim
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install core & dev dependencies
+        run: python3 -m pip install -q -e '.[dev]'
+
+      - name: Syntax, Ruff lint, canonical validator, dry-run & unit tests
+        run: |
+          python3 -m py_compile $(find scripts tests -name '*.py')
+          ruff check scripts/ tests/
+          python3 scripts/validate_build.py episodes/ --check
+          python3 -m scripts.cli --dry-run --episode episodes/_fixtures/smoke_ep000
+          pytest tests/unit/ -v
+
+  smoke-render:
+    needs: lint-validate-unit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install system packages (apt-packages.txt)
+        run: |
+          sudo apt-get update -qq
+          xargs -a apt-packages.txt sudo apt-get install -y -qq
+
+      - name: Install render dependencies and Chromium
+        run: |
+          python3 -m pip install -q -e '.[dev]' -r requirements-render.txt
+          python3 -m playwright install --with-deps chromium
+
+      - name: Run 10s integration smoke render test
+        run: pytest tests/integration/test_smoke_pipeline.py -v
+
+      - name: Upload diagnostic smoke log on failure (1-day cap)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-render-diagnostics
+          path: /tmp/smoke_out
+          if-no-files-found: ignore
+          retention-days: 1

@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "smoke_ep000",
+  "slug": "minimum_payment_smoke",
+  "is_smoke_fixture": true,
+  "status": "ready_to_render",
+  "title": "Why the Minimum Payment Box Quietly Multiplies Your Bill",
+  "central_question": "Why does a tiny minimum payment box anchor people into paying far more interest?",
+  "primary_hook_archetype": "1_curiosity_cliffhanger",
+  "doac_levers": ["self_diagnosis_mirror"],
+  "cited_study_ids": ["SAV-01", "SAV-02"],
+  "characters": {
+    "core_recurring": [
+      {
+        "character_id": "sam",
+        "distinct_visual_trait": "cobalt blue tie"
+      }
+    ],
+    "supporting": []
+  },
+  "packaging": {
+    "expectation_contract": "Viewers learn within 5 seconds why the Minimum Due box anchors monthly repayments downward.",
+    "exceed_mechanism": "Cites UK FCA and US CARD Act field findings within the opening sequence.",
+    "engagement_prediction": "Variant A split contrast should lead cold CTR; Variant C scale shock provides secondary lift.",
+    "variants": [
+      {
+        "variant_type": "A_visual_conflict_split_contrast",
+        "title_candidate": "Why the Minimum Payment Box Costs You Extra Interest",
+        "thumbnail_text": "TINY BOX TRAP",
+        "style_lock_ref": "palette_pair1_navy_yellow",
+        "foreground_left": "Sam gripping a monthly statement sheet",
+        "conflict_right": "Tiny Minimum Due box dragging an iron anchor",
+        "text_zone": "top_left_high_contrast",
+        "bottom_right_empty": true,
+        "visual_element_count": 3,
+        "active_interaction": "Sam braces backward as the iron anchor pulls the card balance downward"
+      },
+      {
+        "variant_type": "B_extreme_emotion_mystery_object",
+        "title_candidate": "The Hidden Anchor Inside Every Credit Card Statement",
+        "thumbnail_text": "HIDDEN ANCHOR",
+        "style_lock_ref": "palette_pair2_white_forest_green",
+        "foreground_left": "Sam reacting with surprise leaning toward statement",
+        "conflict_right": "Glowing Minimum Due iron anchor stamped on bill",
+        "text_zone": "top_left_high_contrast",
+        "bottom_right_empty": true,
+        "visual_element_count": 2,
+        "active_interaction": "Sam points directly at the glowing iron anchor stamp"
+      },
+      {
+        "variant_type": "C_contrarian_scale_shock",
+        "title_candidate": "Why Smaller Monthly Payments Mean Longer Credit Card Debt",
+        "thumbnail_text": "PAY LESS LONGER",
+        "style_lock_ref": "palette_pair3_red_white_black",
+        "foreground_left": "Sam holding a tiny coin beside a tall debt bar",
+        "conflict_right": "Oversized iron anchor chained to a tiny minimum due label",
+        "text_zone": "top_left_high_contrast",
+        "bottom_right_empty": true,
+        "visual_element_count": 3,
+        "active_interaction": "Sam strains to lift the tiny label chained to the oversized iron anchor"
+      }
+    ]
+  },
+  "visual_lock": {
+    "thumb_primary_subject": "Sam watching a tiny Minimum Due box pull down an iron anchor",
+    "thumb_color_palette": ["deep navy", "bright yellow", "crisp white"],
+    "thumb_key_prop": "iron anchor"
+  },
+  "continuity_state": {
+    "pending_visual_callback": false,
+    "visual_callback_resolved_scene": null,
+    "has_mid_sentence_guillotine": false,
+    "guillotine_resolved_scene": null
+  },
+  "scenes": [
+    {
+      "scene_number": 1,
+      "block_role": "hook",
+      "duration_sec": 4.0,
+      "narration": "That tiny minimum payment box quietly multiplies your total credit card bill.",
+      "stage_spec": "Deep navy and crisp white split stage with bright yellow highlight where Sam watches an iron anchor drop from the Minimum Due box.",
+      "characters_in_scene": ["sam"],
+      "motion_tier": "type_A",
+      "incremental_layers": [
+        {
+          "offset_sec": 0.0,
+          "layer_type": "prop_add",
+          "description": "Iron anchor drops onto crisp white statement on deep navy background with bright yellow arrow"
+        },
+        {
+          "offset_sec": 2.0,
+          "layer_type": "kinetic_callout",
+          "description": "Flash 25% UK FCA minimum payer stat beside Sam"
+        }
+      ],
+      "kinetic_callouts": ["MINIMUM TRAP", "25% ANCHORED"],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 2,
+      "block_role": "opening_dilemma",
+      "duration_sec": 3.0,
+      "narration": "Data from UK and US card studies shows people anchor straight onto that number.",
+      "stage_spec": "Subpixel push-in on Sam comparing a full balance column with the tiny minimum due line.",
+      "characters_in_scene": ["sam"],
+      "motion_tier": "type_B",
+      "incremental_layers": [
+        {
+          "offset_sec": 1.5,
+          "layer_type": "icon",
+          "description": "Add study badge highlighting 48% lender-recommendation misconception"
+        }
+      ],
+      "kinetic_callouts": ["48% MISLED"],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 3,
+      "block_role": "value_beat_1",
+      "duration_sec": 3.0,
+      "narration": "Because you pay less now, compounding interest quietly stretches debt for years.",
+      "stage_spec": "Progressive stroke-draw curve comparing minimum repayment versus full payment over 36 months.",
+      "characters_in_scene": ["sam"],
+      "motion_tier": "type_C",
+      "incremental_layers": [
+        {
+          "offset_sec": 1.5,
+          "layer_type": "diagram_step",
+          "description": "Draw diverging interest curve holding final state cleanly"
+        }
+      ],
+      "kinetic_callouts": ["INTEREST GROWS"],
+      "silent_pause_after_sec": 0.0
+    }
+  ],
+  "act3_verification": {
+    "has_hidden_layer_twist": false,
+    "has_opening_character_callback": false,
+    "has_compressed_45s_practical_shift": false,
+    "has_selective_recap": false
+  },
+  "end_screen_bridge": {
+    "duration_sec": 0,
+    "link_line": "Smoke test complete.",
+    "curiosity_line": "Next mechanism preview.",
+    "promise_line": "Explore ep001.",
+    "target_next_episode_id": "ep001"
+  },
+  "compliance_attestation": {
+    "educational_non_advisory_only": true,
+    "zero_photorealistic_ai_and_voice_clones": true,
+    "studio_ai_use_setting": "No",
+    "not_made_for_kids": true
+  }
+}
