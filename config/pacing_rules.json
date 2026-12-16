@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "runtime": {
+    "hard_min_seconds": 485,
+    "ideal_min_seconds": 720,
+    "ideal_max_seconds": 960
+  },
+  "narration": {
+    "wpm_min": 130,
+    "wpm_max": 150,
+    "breathing_space_spoken_density": 0.80,
+    "max_ideas_per_sentence": 1,
+    "central_questions_per_video": 1
+  },
+  "intro": {
+    "target_min_seconds": 20,
+    "target_max_seconds": 30,
+    "auto_fail_over_seconds": 45,
+    "target_min_words": 50,
+    "target_max_words": 70,
+    "title_thumb_mirror_window_seconds": 5,
+    "input_bias_window_seconds": [5, 25],
+    "cold_viewer_context_max_sentences": 2,
+    "primary_hook_archetypes_per_episode": 1,
+    "max_doac_levers": 2,
+    "allow_logo_or_sting_in_first_30s": false,
+    "allow_subscribe_cta_in_first_60s": false
+  },
+  "visual_updates": {
+    "intro_0_20s_interval_seconds": [1.5, 3.0],
+    "body_interval_seconds": [3.0, 6.0],
+    "min_visual_activity_pct": 40,
+    "audio_first_visual_lead": true
+  },
+  "body_structure": {
+    "narrative_arc": "7_block_value_escalation_but_therefore",
+    "allow_selective_recap": false,
+    "attention_reset_interval_seconds": [60, 90],
+    "midpoint_refresh_pct": 50,
+    "silent_section_pause_seconds": 1.0,
+    "ad_pause_opening_safe_zone_seconds": [60, 90],
+    "ad_pause_outro_cutoff_pct": 80,
+    "optional_midroll_cta_seconds": [5, 7]
+  },
+  "act3_and_outro": {
+    "required_beats": [
+      "hidden_layer_twist",
+      "opening_character_callback",
+      "compressed_45s_practical_shift"
+    ],
+    "practical_shift_seconds": 45,
+    "allow_checklist_ending": false,
+    "end_screen_bridge_seconds": [10, 15],
+    "youtube_end_screen_window_seconds": [5, 20],
+    "banned_closing_cues": [
+      "in conclusion",
+      "to summarize",
+      "that's it for this video",
+      "in the end",
+      "to recap",
+      "finally"
+    ]
+  }
+}

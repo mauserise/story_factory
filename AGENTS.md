@@ -1,30 +1,122 @@
-# story_factory — Always-On Repository Map
+# story_factory — Repository Architecture & Agent Router
 
-Automated production pipeline for **~9–10 minute 16:9 2D stick-figure Money Psychology explainers** (Google Flow standalone `16:9` scenes + offline `1920x1080` SVG `motion/*.html` + deterministic QA gates).
+`story_factory` is a deterministic, code-rendered 2D media compiler producing educational **Money Psychology & Behavioral Economics** long-form YouTube explainers (CEFR B1 English, global Tier-1 audience `US, UK, CA, AU, CH, DE`, hard mid-roll floor `>= 8:05`, ideal runtime `12:00–16:00`).
 
-## Hard Invariants (Non-Negotiable)
-- **Strict `$0.00/month` Budget:** Zero paid APIs, paid SaaS, or paid CI beyond Google AI Pro. All `scripts/*.py` tools use Python 3.12 stdlib only (plus optional `$0` `yt-dlp` in `scripts/outlier_scanner.py`).
-- **Protected Completed Episodes:** `episodes/ep01_*` through `episodes/ep07_*` are **read-only / untouched** (`git diff episodes/` must remain empty unless the user explicitly unlocks a specific legacy episode).
-- **Hard-Locked Global Cast (`ep06+`):** Reference `@config/character_cast.json` as the single source of truth — reuse ONLY the **9 active locked characters** (`Sam`, `Claire`, `Victor`, `Ben`, `Hannah`, `Leo`, `Clara`, `Doctor Grant`, `Dealer`; `Marcus` is `legacy_only`; avoid pairing `Claire` + `Clara`).
-- **`@CHAR_REF_BG` & Pure White Skin (`ep06+`):** Attach `@CHAR_REF_BG` on every static scene depicting any unnamed/background human (omit on zero-human prop scenes). ALL human characters MUST have **pure white round head and pure white skin** (no tan/peach/beige/brown skin tones; female = small minimalist nose, male = zero nose; fully clothed PG-13 safety shield).
-- **Anti-Bloat Policy:** Never create a new doc, log, or rule file when an existing file covers that domain; update or append in place (keep every `.agents/rules/*.md` strictly `< 20,000` bytes).
+Treat this repository as a **compiler**, never a prompt-edited script folder. Engine changes must never require editing episode data, and launching a new channel/style must require editing only declarative JSON files under `config/`.
 
-## Session Start / End Protocol
-- **Session Start:** Read `docs/PROJECT_INDEX.md` and the `## Top Index` table at the top of `docs/SESSION_LOG.md` before scanning the repo or proposing changes.
-- **Session End (After Merged Milestones):** Prepend a 1-line row to `## Top Index` plus a concise dated milestone block in `docs/SESSION_LOG.md` using verified merged PR numbers and commit SHAs (never invent `PR #TBD`).
+---
 
-## Canonical Workspace Layout
-- `.agents/rules/` — Modular rules (`00_orchestrator.md` always-on; step rules on `model_decision`; file guardrails on `glob`; all `< 20 KB`).
-- `.agents/skills/` — On-demand skills: `new-episode` (`/new-episode`), `money-facts-bank`, `thumbnail-prompt-architect`, `shorts-repurposer`, `video-postmortem-audit`.
-- `.agents/environment.json` — Cloud VM bootstrap (installs `$0` `yt-dlp` quietly if absent; zero secrets).
-- `config/` — `@config/character_cast.json`, `facts_bank.json`, `hooks.json`, `motion_tokens.json`, `competitor_channels.txt`.
-- `docs/` — `PROJECT_INDEX.md` (master hub), `SESSION_LOG.md` (top-indexed milestones), packaging playbook, swipe file, analytics log, and video audit log.
-- `scripts/` — Treat as black-box CLIs (`python3 scripts/<tool>.py --help` to inspect flags; avoid reading script source into context).
-- `.github/workflows/validate.yml` — `$0` CI running syntax, JSON, rule-size, and strict episode validation.
+## 1. Execution Topology ($0–$10/Month Stack)
 
-## Verification Commands
-```bash
-python3 -m py_compile scripts/*.py
-python3 scripts/validate_build.py episodes/<ep> --check
-python3 scripts/validate_build.py episodes/ep05_tap_to_pay_trap --check --strict-thumbnails
+| Tier | Environment | Assigned Workload |
+| :--- | :--- | :--- |
+| **Local Control Plane** | 4 GB RAM Windows laptop ($0/mo) | `gh` CLI repo/PR management, lightweight JSON/Markdown edits, `kaggle kernels push`. **NEVER** run headless Chromium, neural TTS, or video encoding locally. |
+| **Cloud Dev & Agent VM** | Google Antigravity Cloud Conversations / Remote Agents (Ubuntu 24.04 `x86_64`, 2 vCPU, ~7.8 GiB RAM, ~85 GiB disk; auto-bootstrapped via `.agents/environment.json`) | Code edits, schema/build validation, unit tests, Git branching, PR creation, synthetic `/tmp` tests. |
+| **CI & Validation Gate** | GitHub Actions (`ubuntu-slim` for pure Python; `ubuntu-latest` for 10s smoke render) | Consolidated single-job PR gate (`ruff`, `scripts/validate_build.py`, `pytest`, 10s smoke render on `episodes/_fixtures/smoke_ep000`). |
+| **Heavy Render Worker** | Kaggle Notebooks T4 x2 (2× T4 GPU, 4 vCPU, 29 GB RAM, 20 GB `/kaggle/working`, 30+ weekly GPU hrs) | Headless Playwright canvas/SVG capture, Chatterbox 500M TTS + timestamps, OpenCV subpixel compositing, FFmpeg EBU R128 mastering & muxing. |
+
+---
+
+## 2. Canonical Directory Map & Separation of Concerns
+
+```text
+.
+├── AGENTS.md                                      # Top-level router (this file)
+├── pyproject.toml                                 # Core Python deps, ruff, pytest config
+├── requirements-render.txt                        # Pinned worker deps (playwright==1.58.0, opencv-python, Pillow, Chatterbox)
+├── apt-packages.txt                               # Linux system packages (ffmpeg)
+├── .agents/
+│   ├── environment.json                           # Antigravity Remote Agent VM auto-bootstrap
+│   ├── rules/                                     # Flat directory of snake_case YAML-triggered rules (<16 KB each)
+│   │   ├── 00_repo_engineering_guardrails.md      # always_on
+│   │   ├── 01_writer_hook.md                      # model_decision
+│   │   ├── 02_storyboard_visuals.md               # model_decision
+│   │   ├── 03_audio_tts_mastering.md              # glob (TTS/FFmpeg/voice_profile)
+│   │   ├── 06_youtube_packager.md                 # model_decision
+│   │   ├── 08_critic_audit.md                     # manual (@rules:) — Binary PASS/FAIL editorial audit
+│   │   ├── 09_compliance_monetization_gate.md     # manual (@rules:) — Binary PASS/FAIL YPP/EU AI Act/MLA gate
+│   │   └── 10_kaggle_ci_render_ops.md             # glob (render/workflows/manifests)
+│   └── skills/                                    # Progressive-disclosure runbooks (<=500 lines)
+│       ├── scene-compiler/SKILL.md
+│       ├── tts-adapter/SKILL.md
+│       └── ci-smoke-render/SKILL.md
+├── config/                                        # Single Source of Truth (NEVER duplicate constants in Markdown)
+│   ├── channel_profile.json
+│   ├── visual_style.json
+│   ├── voice_profile.json
+│   ├── pacing_rules.json
+│   ├── schemas/                                   # JSON Schema Draft 2020-12 contracts
+│   │   ├── channel_profile.schema.json
+│   │   ├── visual_style.schema.json
+│   │   ├── voice_profile.schema.json
+│   │   ├── pacing_rules.schema.json
+│   │   └── episode_script.schema.json
+│   ├── study_bank/                                # Sharded verified research bank (<16 KB/file)
+│   │   ├── index.json                             # Grounding policy + study_id -> shard_file lookup
+│   │   ├── studies_01.json                        # PRC-01..PRC-10 (Pricing & Retail Traps)
+│   │   ├── studies_02.json                        # PAY-01..PAY-09 (Digital Payments & Subscriptions)
+│   │   ├── studies_03.json                        # STS-01..STS-09 + Rucker & Galinsky (2008)
+│   │   ├── studies_04.json                        # INV-01..INV-08 + Barber & Odean (Boys Will Be Boys)
+│   │   ├── studies_05.json                        # SAV-01..SAV-07 (Saving, Debt & Mental Accounting I)
+│   │   └── studies_06.json                        # SAV-08..SAV-13 (Saving, Debt & Mental Accounting II)
+│   └── topic_roadmap/                             # Sharded evergreen episode roadmap (<16 KB/file)
+│       ├── defaults.json                          # 6 banned clichés, compliance_defaults, global guardrails
+│       ├── ep001_ep013.json                       # ep001..ep013
+│       └── ep014_ep025.json                       # ep014..ep025
+├── scripts/                                       # Pure Python parameterized engine (reads ChannelConfig only)
+│   ├── PIPELINE_SPEC.md                           # Canonical CLI, validator & module contracts
+│   ├── cli.py                                     # Unified CLI (--dry-run, --smoke, full render)
+│   ├── validate_build.py                          # Canonical deterministic validator (configs, episodes, packaging, storyboard)
+│   ├── render_vertical.py                         # Optional 9:16 Shorts recomposition module (zero blind crop)
+│   ├── bootstrap/init_project.py                  # Idempotent <30-min template initializer
+│   ├── core/{config_loader.py,contracts.py}       # Schema-validated ChannelConfig & typed models
+│   ├── tts/{base.py,chatterbox_adapter.py}        # TTSAdapter -> (wav_path, word_timestamps) + Chatterbox 500M/Multilingual
+│   └── render/{playwright_stage.py,opencv_compositor.py,ffmpeg_muxer.py}
+├── episodes/                                      # Append-only episode specs (lowercase epNNN_slug, ZERO binaries)
+│   ├── _fixtures/smoke_ep000/script.json          # Frozen deterministic 10s CI smoke fixture
+│   └── ep001_slug/{brief.md,script.json,render_manifest.json}
+├── tests/
+│   ├── TEST_CONTRACT.md                           # Unit, integration & template-verify test contract
+│   ├── unit/                                      # Fast pure-Python schema, chunking, contract tests
+│   └── integration/test_smoke_pipeline.py         # End-to-end 10s smoke render in Ubuntu CI
+├── docs/                                          # On-demand reference playbooks (loaded only when needed)
+│   ├── antigravity_cloud_playbook.md
+│   ├── ypp_policy_appeals_mla_guide.md
+│   ├── script_templates_and_act3_examples.md
+│   └── pipeline_architecture_and_bootstrap.md
+└── .github/workflows/{ci-gate.yml,template-verify.yml}
 ```
+
+---
+
+## 3. On-Demand Routing Index (`@path` Pointers)
+
+Do **not** read bulky references upfront. Load exact targets on demand:
+
+- **Standing Engineering Invariants:** Always active via @.agents/rules/00_repo_engineering_guardrails.md
+- **Episode Research & Grounding:** Start with @config/study_bank/index.json and @config/topic_roadmap/defaults.json, then load ONLY the matching shard (`@config/study_bank/studies_0X.json`, `@config/topic_roadmap/ep001_ep013.json` or `@config/topic_roadmap/ep014_ep025.json`).
+- **Declarative Runtime Configs:** Read programmatically via `ChannelConfig` from @config/channel_profile.json, @config/visual_style.json, @config/voice_profile.json, @config/pacing_rules.json.
+- **Role Playbooks (Auto-triggered / On-Demand):**
+  - Writing & Hooks: @.agents/rules/01_writer_hook.md + templates in @docs/script_templates_and_act3_examples.md
+  - Storyboard & 2D Motion: @.agents/rules/02_storyboard_visuals.md
+  - Audio & Chatterbox TTS: @.agents/rules/03_audio_tts_mastering.md
+  - Titles & 3-Variant Thumbnails: @.agents/rules/06_youtube_packager.md
+  - Kaggle & CI Ops: @.agents/rules/10_kaggle_ci_render_ops.md
+- **Binary PASS/FAIL Pre-Publish Audits (Invoke via `@rules:`):**
+  - Editorial / Hook / Pacing Audit: @.agents/rules/08_critic_audit.md
+  - YPP 2026–2027 / EU AI Act / MLA Compliance Gate: @.agents/rules/09_compliance_monetization_gate.md
+- **Operator Manuals & Contracts:**
+  - Antigravity Cloud VM / Slash Commands / Quotas / MCP: @docs/antigravity_cloud_playbook.md
+  - YPP Policy, 2027 Thresholds, Appeal Video Playbook & MLA Rollout: @docs/ypp_policy_appeals_mla_guide.md
+  - Thin-Client Bootstrap & Anti-Patterns: @docs/pipeline_architecture_and_bootstrap.md
+  - CLI / Validator / Test Contracts: @scripts/PIPELINE_SPEC.md and @tests/TEST_CONTRACT.md
+
+---
+
+## 4. Non-Negotiable Core Invariants
+
+1. **Zero Hardcoded Constants:** Every resolution (`1920x1080`), frame rate (`30 fps`), color, margin, voice parameter, and pacing threshold lives in `config/*.json` and is accessed strictly via `ChannelConfig`.
+2. **Zero Binaries in Git:** Never commit `.mp4`, `.wav`, `.png` frame dumps, TTS weights, or font packs. Track heavy assets exclusively as private Kaggle Dataset slugs + SHA-256 hashes inside `episodes/epNNN_slug/render_manifest.json`.
+3. **Strict Naming Convention:** Lowercase underscore everywhere — `episodes/ep001_slug/`, `episodes/_fixtures/smoke_ep000/`, glob `episodes/ep*`, and lowercase `ep001` IDs inside JSON.
+4. **Unified JSON & Validator:** All episode scripts, storyboard timelines, incremental visual layer beats, visual locks, and 3-variant packaging manifests live in unified JSON validated by `python3 scripts/validate_build.py episodes/ --check`.
+5. **Educational Non-Advisory Firewall:** Frame all episodes strictly as educational behavioral psychology; never portray an AI financial advisor persona, give personalized investment directives, or recommend individual stocks/ETFs/brokerages.

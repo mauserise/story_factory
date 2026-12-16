@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "production_engine": "chatterbox_500m",
+  "license": "MIT",
+  "voice_type": "original_generic_non_cloned",
+  "allow_real_person_voice_cloning": false,
+  "custom_mla_engine": "chatterbox_multilingual",
+  "ci_smoke_engine": "deterministic_tts_stub",
+  "worker_num_threads": 1,
+  "modulate_emotional_prosody": true,
+  "watermark_policy": {
+    "provider": "resemble_perth",
+    "preserve_perth_watermark": true,
+    "allow_watermark_stripping": false
+  },
+  "audio_layering": {
+    "allow_transition_sfx": false,
+    "allow_pop_thud_sfx": false,
+    "bgm_mode": "optional_very_low_sidechain_ducked",
+    "bgm_default_enabled": false,
+    "bgm_require_zero_content_id_risk": true
+  },
+  "mastering": {
+    "method": "ffmpeg_2pass_ebu_r128",
+    "target_lufs": -14.0,
+    "max_true_peak_dbtp": -1.5,
+    "lra": 11.0,
+    "sample_rate_hz": 48000
+  },
+  "subtitles": {
+    "burned_in_full_subtitles_longform": false,
+    "kinetic_callout_max_words": 3,
+    "external_soft_subtitle_formats": ["srt", "vtt"]
+  }
+}

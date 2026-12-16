@@ -416,7 +416,7 @@ class TestPillar1LegacyV1Compatibility(unittest.TestCase):
     def test_ep01_through_ep07_csv_parse_as_v1(self) -> None:
         for ep_name in LEGACY_EPISODES_V1:
             with self.subTest(episode=ep_name):
-                csv_path = REPO_ROOT / "episodes" / ep_name / "04_scenes.csv"
+                csv_path = REPO_ROOT / "episodes" / "_archive" / ep_name / "04_scenes.csv"
                 self.assertTrue(csv_path.is_file(), f"Missing {csv_path}")
                 parsed = scene_schema.load_normalized_scenes_csv(csv_path, strict=True)
                 self.assertEqual(parsed["schema_version"], "v1")
@@ -430,7 +430,7 @@ class TestPillar1LegacyV1Compatibility(unittest.TestCase):
             "render_episode.py",
             [
                 "--episode",
-                "episodes/ep07_decoy_menu_trap",
+                "episodes/_archive/ep07_decoy_menu_trap",
                 "--encoder",
                 "cpu",
                 "--dry-run",
@@ -454,7 +454,7 @@ class TestPillar1LegacyV1Compatibility(unittest.TestCase):
             with self.subTest(episode=ep_name):
                 proc = _run_script(
                     "validate_build.py",
-                    [f"episodes/{ep_name}", "--check", "--strict-thumbnails"],
+                    [f"episodes/_archive/{ep_name}", "--check", "--strict-thumbnails"],
                 )
                 self.assertEqual(
                     proc.returncode,
@@ -804,9 +804,9 @@ class TestPillar3HardwareShmAndStreamCopy(unittest.TestCase):
                 self.assertTrue(res_es_lock["video_stream_copied"])
                 self.assertFalse(res_es_lock["endscreen_safe_applied"])
                 self.assertEqual(res_es_lock["endscreen_scale"], 1.0)
-                self.assertEqual(res_es_lock["bgm_source"], "default_ambient")
+                self.assertEqual(res_es_lock["bgm_source"], "procedural_fallback")
                 self.assertEqual(res_es_lock["bgm_db"], -22.0)
-                self.assertTrue(str(res_es_lock["bgm_path"]).endswith("assets/bgm/default_ambient.mp3"))
+                self.assertTrue(str(res_es_lock["bgm_path"]).endswith("bgm_bed.wav"))
                 fg_lock = cmd_es_lock[cmd_es_lock.index("-filter_complex") + 1]
                 self.assertNotIn("[es_mat]", fg_lock)
                 self.assertIn("volume=-22.0dB", fg_lock)
@@ -849,27 +849,35 @@ class TestPillar3HardwareShmAndStreamCopy(unittest.TestCase):
         self.assertTrue(render_episode._is_in_final_overlay_guard(12.0, 15.0, total_dur=20.0))
         self.assertTrue(render_episode._is_in_final_overlay_guard(3.0, 5.0, total_dur=20.0))
 
-        # 4. config/audio_specs.json & default_ambient.mp3 resolution priority
+        # 4. config/audio_specs.json & BGM resolution priority (repo binary removed in PR #1)
         specs = render_episode.load_audio_specs()
         self.assertEqual(specs["hard_constraints"]["transition_sfx_count"], 0)
         self.assertIs(specs["hard_constraints"]["sfx_enabled"], False)
         self.assertEqual(specs["ffmpeg_mastering"]["default_bgm_path"], "assets/bgm/default_ambient.mp3")
         self.assertEqual(specs["ffmpeg_mastering"]["default_bgm_db"], -22.0)
 
-        default_mp3 = REPO_ROOT / "assets" / "bgm" / "default_ambient.mp3"
-        self.assertTrue(default_mp3.is_file(), f"Missing default BGM asset: {default_mp3}")
-
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="compat_bgm_") as tmp:
             tmp_dir = Path(tmp)
             ep_dir = tmp_dir / "ep_test"
             ep_dir.mkdir()
 
-            # Default fallback -> assets/bgm/default_ambient.mp3
-            bgm_p, bgm_src = render_episode.resolve_bgm_source(
+            # Without repo binary or sfx_dir fallback -> ("none")
+            bgm_none, src_none = render_episode.resolve_bgm_source(
                 explicit_bgm=None, episode_dir=ep_dir, audio_specs=specs, ensure_fallback=False
             )
+            self.assertIsNone(bgm_none)
+            self.assertEqual(src_none, "none")
+
+            # Configured default_bgm_path resolves when present
+            synth_default = tmp_dir / "default_ambient.mp3"
+            synth_default.write_bytes(b"fake-default-bgm")
+            specs_custom = json.loads(json.dumps(specs))
+            specs_custom["ffmpeg_mastering"]["default_bgm_path"] = str(synth_default)
+            bgm_p, bgm_src = render_episode.resolve_bgm_source(
+                explicit_bgm=None, episode_dir=ep_dir, audio_specs=specs_custom, ensure_fallback=False
+            )
             self.assertEqual(bgm_src, "default_ambient")
-            self.assertEqual(bgm_p.resolve(), default_mp3.resolve())
+            self.assertEqual(bgm_p.resolve(), synth_default.resolve())
 
             # Episode-local bgm.mp3 overrides default
             ep_bgm = ep_dir / "bgm.mp3"
@@ -1268,9 +1276,8 @@ class TestPillar4RedLinesRegressionLock(unittest.TestCase):
             self.assertIn("EP08+ Narration QG Gate: STRICT (ep08+)", val_proc.stdout)
 
     def test_existing_ep08_fake_discount_trap_remains_grandfathered_and_passing(self) -> None:
-        ep08_dir = REPO_ROOT / "episodes" / "ep08_fake_discount_trap"
-        if not ep08_dir.is_dir():
-            self.skipTest("ep08_fake_discount_trap not present")
+        ep08_dir = REPO_ROOT / "episodes" / "_archive" / "ep08_fake_discount_trap"
+        self.assertTrue(ep08_dir.is_dir(), f"Missing archived ep08 directory: {ep08_dir}")
         val_proc = _run_script(
             "validate_build.py",
             [str(ep08_dir), "--check", "--strict-thumbnails"],
@@ -1292,7 +1299,7 @@ class TestPillar5RepoAndHygiene(unittest.TestCase):
             (REPO_ROOT / ".agent").exists(),
             "Legacy .agent/ directory must not exist",
         )
-        json_targets = sorted((REPO_ROOT / "config").glob("*.json")) + [
+        json_targets = sorted((REPO_ROOT / "config").rglob("*.json")) + [
             REPO_ROOT / ".agents" / "environment.json"
         ]
         self.assertGreater(len(json_targets), 0)
@@ -1356,32 +1363,27 @@ class TestPillar5RepoAndHygiene(unittest.TestCase):
                         f"{rule_path.name}: globs value must be quoted (got: {gval!r})",
                     )
 
-    def test_project_index_line_cap_and_relative_links_resolve(self) -> None:
-        index_path = REPO_ROOT / "docs" / "PROJECT_INDEX.md"
-        self.assertTrue(index_path.is_file())
-        content = index_path.read_text(encoding="utf-8")
-        lines = content.splitlines()
-        self.assertLessEqual(
-            len(lines),
-            120,
-            f"docs/PROJECT_INDEX.md has {len(lines)} lines (max 120)",
-        )
+    def test_agents_md_and_v2_rule_shard_size_caps(self) -> None:
+        agents_path = REPO_ROOT / "AGENTS.md"
+        self.assertTrue(agents_path.is_file(), "Missing root AGENTS.md")
+        self.assertGreater(agents_path.stat().st_size, 0, "Root AGENTS.md is empty")
 
-        links = MD_LINK_RE.findall(content)
-        self.assertGreater(len(links), 0, "Expected relative links in docs/PROJECT_INDEX.md")
-        for raw_target in links:
-            target = raw_target.strip()
-            if target.startswith(("http://", "https://", "mailto:", "#")):
-                continue
-            rel_path_str = target.split("#", 1)[0]
-            if not rel_path_str:
-                continue
-            resolved = (index_path.parent / rel_path_str).resolve()
-            with self.subTest(link=raw_target):
-                self.assertTrue(
-                    resolved.exists(),
-                    f"Broken relative link in docs/PROJECT_INDEX.md: '{raw_target}' -> {resolved}",
-                )
+        capped_groups = [
+            sorted((REPO_ROOT / ".agents" / "rules").glob("*.md")),
+            sorted((REPO_ROOT / "config" / "study_bank").glob("*.json")),
+            sorted((REPO_ROOT / "config" / "topic_roadmap").glob("*.json")),
+        ]
+        for group in capped_groups:
+            self.assertGreater(len(group), 0)
+            for path in group:
+                with self.subTest(path=str(path.relative_to(REPO_ROOT))):
+                    size = path.stat().st_size
+                    self.assertGreater(size, 0, f"Empty file: {path}")
+                    self.assertLess(
+                        size,
+                        16384,
+                        f"{path.relative_to(REPO_ROOT)} exceeds 16,384 byte cap ({size} bytes)",
+                    )
 
 
 class TestPR3VisualMotionAndOverlays(unittest.TestCase):
@@ -1424,9 +1426,8 @@ class TestPR3VisualMotionAndOverlays(unittest.TestCase):
             ("ep05_tap_to_pay_trap", "v1"),
             ("ep10_why_luxury_brands_make_you_wait", "v3"),
         ):
-            csv_path = REPO_ROOT / "episodes" / ep_name / "04_scenes.csv"
-            if not csv_path.is_file():
-                continue
+            csv_path = REPO_ROOT / "episodes" / "_archive" / ep_name / "04_scenes.csv"
+            self.assertTrue(csv_path.is_file(), f"Missing archived CSV: {csv_path}")
             parsed = scene_schema.load_normalized_scenes_csv(csv_path, strict=True)
             self.assertEqual(parsed["schema_version"], expected_ver)
             self.assertEqual(parsed["speech_bubble_count"], 0)

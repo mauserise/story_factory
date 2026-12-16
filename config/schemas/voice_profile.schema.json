@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-factory.local/schemas/voice_profile.schema.json",
+  "title": "Voice, Chatterbox TTS & Audio Mastering Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "production_engine",
+    "license",
+    "voice_type",
+    "allow_real_person_voice_cloning",
+    "custom_mla_engine",
+    "ci_smoke_engine",
+    "worker_num_threads",
+    "modulate_emotional_prosody",
+    "watermark_policy",
+    "audio_layering",
+    "mastering",
+    "subtitles"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "production_engine": { "type": "string", "const": "chatterbox_500m" },
+    "license": { "type": "string", "const": "MIT" },
+    "voice_type": { "type": "string", "const": "original_generic_non_cloned" },
+    "allow_real_person_voice_cloning": { "type": "boolean", "const": false },
+    "custom_mla_engine": { "type": "string", "const": "chatterbox_multilingual" },
+    "ci_smoke_engine": { "type": "string", "const": "deterministic_tts_stub" },
+    "worker_num_threads": { "type": "integer", "const": 1 },
+    "modulate_emotional_prosody": { "type": "boolean", "const": true },
+    "watermark_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "preserve_perth_watermark", "allow_watermark_stripping"],
+      "properties": {
+        "provider": { "type": "string", "const": "resemble_perth" },
+        "preserve_perth_watermark": { "type": "boolean", "const": true },
+        "allow_watermark_stripping": { "type": "boolean", "const": false }
+      }
+    },
+    "audio_layering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allow_transition_sfx",
+        "allow_pop_thud_sfx",
+        "bgm_mode",
+        "bgm_default_enabled",
+        "bgm_require_zero_content_id_risk"
+      ],
+      "properties": {
+        "allow_transition_sfx": { "type": "boolean", "const": false },
+        "allow_pop_thud_sfx": { "type": "boolean", "const": false },
+        "bgm_mode": { "type": "string", "const": "optional_very_low_sidechain_ducked" },
+        "bgm_default_enabled": { "type": "boolean" },
+        "bgm_require_zero_content_id_risk": { "type": "boolean", "const": true }
+      }
+    },
+    "mastering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "target_lufs", "max_true_peak_dbtp", "lra", "sample_rate_hz"],
+      "properties": {
+        "method": { "type": "string", "const": "ffmpeg_2pass_ebu_r128" },
+        "target_lufs": { "type": "number", "const": -14.0 },
+        "max_true_peak_dbtp": { "type": "number", "maximum": -1.5 },
+        "lra": { "type": "number", "minimum": 5.0, "maximum": 15.0 },
+        "sample_rate_hz": { "type": "integer", "const": 48000 }
+      }
+    },
+    "subtitles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "burned_in_full_subtitles_longform",
+        "kinetic_callout_max_words",
+        "external_soft_subtitle_formats"
+      ],
+      "properties": {
+        "burned_in_full_subtitles_longform": { "type": "boolean", "const": false },
+        "kinetic_callout_max_words": { "type": "integer", "maximum": 3 },
+        "external_soft_subtitle_formats": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["srt", "vtt"] },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

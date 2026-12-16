@@ -1,0 +1,197 @@
+{
+  "shard_id": "ep001_ep013",
+  "episodes": [
+    {
+      "episode_id": "ep001",
+      "dir_slug": "ep001_minimum_payment_anchor",
+      "status": "planned",
+      "title_concept": "Why the 'Minimum Payment' Box Quietly Multiplies Your Credit Card Bill",
+      "sub_niche": "banking_credit_debt",
+      "required_study_ids": ["SAV-01", "SAV-02", "SAV-13"],
+      "primary_bias_tags": ["minimum_payment_anchoring", "debt_illiteracy", "compounding_neglect"],
+      "seasonal_priority": "Q4_or_Q1_peak",
+      "visual_hook": "Character sees a tiny 'Minimum Due' box drop like a heavy iron anchor, dragging down their monthly repayment bar.",
+      "script_guardrails": [
+        "Do not assume viewer income or invent fake personal debt balances.",
+        "Cite exact UK FCA (25% minimum payers; 48% thought lender-recommended) and US 25%-market panel (29% near-minimum; >=22% anchored; <1% adopted 3-year 2009 CARD Act disclosure, decaying by one-third within a year).",
+        "Include plain educational non-advisory disclaimer."
+      ]
+    },
+    {
+      "episode_id": "ep002",
+      "dir_slug": "ep002_smallest_debt_cost",
+      "status": "planned",
+      "title_concept": "Why Paying Off Your Smallest Debt First Can Cost You More",
+      "sub_niche": "banking_credit_debt",
+      "required_study_ids": ["SAV-07", "SAV-12"],
+      "primary_bias_tags": ["balance_matching", "debt_account_aversion", "apr_neglect"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character celebrates smashing a tiny piggy-bank debt while a giant high-APR monster grows behind them.",
+      "script_guardrails": [
+        "Cite Gathergood et al. (2019) UK revolving data (1 in 10 optimal; ~20% put on lowest-APR card; GBP 65/yr on 2 cards, ~GBP 250/yr on 5 cards; directionally replicated in US).",
+        "For Amar et al. (2011) SAV-12, state directional finding only—do not invent an unprinted percentage penalty."
+      ]
+    },
+    {
+      "episode_id": "ep003",
+      "dir_slug": "ep003_expired_card_subscriptions",
+      "status": "planned",
+      "title_concept": "Why One Expired Bank Card Kills 4x More Subscriptions Than Willpower",
+      "sub_niche": "subscriptions_billing_fintech",
+      "required_study_ids": ["PAY-06", "PAY-05"],
+      "primary_bias_tags": ["auto_renewal_inertia", "overconfidence", "cancellation_friction"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Conveyor belt of recurring app bills stops dead the moment an expired-card barrier drops across the track.",
+      "script_guardrails": [
+        "Use exact 8% vs 2% retention drop (4x multiplier, conservative lower bound across 2-month window) from Einav, Klopack, and Mahoney (2025) and 70% gym overpayment ($17.27/visit unsubsidized, >9 weeks to cancel) from DellaVigna and Malmendier (2006).",
+        "Do not mention tap-to-pay or invent average annual subscription waste totals."
+      ]
+    },
+    {
+      "episode_id": "ep004",
+      "dir_slug": "ep004_pay_in_4_collision",
+      "status": "planned",
+      "title_concept": "Why 'Pay in 4' Feels Painless—Until Four Bills Collide at Once",
+      "sub_niche": "banking_and_bnpl",
+      "required_study_ids": ["PAY-09", "SAV-11"],
+      "primary_bias_tags": ["bnpl_spending_spillover", "limited_attention", "overdraft_salience"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Four tiny shopping clouds float effortlessly into a calendar, then stack into one storm cloud triggering an overdraft alarm.",
+      "script_guardrails": [
+        "Cite Di Maggio, Katz, and Williams (2022) (~16% adoption by 2021, ~30% persistent, ~+1.5% following-week spend, corroborated 18%-21% e-commerce revenue lift) and Stango & Zinman (2014) (>50% avoidable overdrafts, 60% thought enough money, UK FCA 25% cut via text alerts)."
+      ]
+    },
+    {
+      "episode_id": "ep005",
+      "dir_slug": "ep005_checking_investments_daily",
+      "status": "planned",
+      "title_concept": "Why Checking Your Investments Every Day Makes You Earn Less",
+      "sub_niche": "investing_biases",
+      "required_study_ids": ["INV-07", "INV-04"],
+      "primary_bias_tags": ["myopic_loss_aversion", "overtrading", "overconfidence"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Split-screen characters: one panics at daily jagged red zigzags while the yearly-checker calmly watches a smooth climb.",
+      "script_guardrails": [
+        "Explain Barber and Odean (2000) 11.4% vs 17.9% gap with the modern caveat that 1990s commissions were ~3% per round trip plus ~1% spread.",
+        "Never recommend specific stocks, ETFs, or brokerages as financial advice."
+      ]
+    },
+    {
+      "episode_id": "ep006",
+      "dir_slug": "ep006_top_movers_herding",
+      "status": "planned",
+      "title_concept": "Why 'Top Movers' Lists on Trading Apps Pull Beginners Into Losses",
+      "sub_niche": "investing_biases",
+      "required_study_ids": ["INV-05", "INV-04"],
+      "primary_bias_tags": ["attention_induced_herding", "overtrading", "app_design"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character sprints onto a rocket ship after the launch alert—just as the fuel gauge hits empty and drops.",
+      "script_guardrails": [
+        "Cite Barber et al. (2022) exact figures (-4.7% 20-day abnormal returns; -1.8% to -19.6% 1-month post-herding returns) with the scope caveat that effects concentrated in stocks under $1B market cap.",
+        "Never name or critique live ticker symbols as investment advice."
+      ]
+    },
+    {
+      "episode_id": "ep007",
+      "dir_slug": "ep007_sell_winners_hold_losers",
+      "status": "planned",
+      "title_concept": "Why Investors Sell Winners Early and Babysit Losing Stocks",
+      "sub_niche": "investing_biases",
+      "required_study_ids": ["INV-03", "INV-01", "INV-06"],
+      "primary_bias_tags": ["disposition_effect", "loss_aversion", "sunk_cost_fallacy"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Gardener character cuts down healthy green flowers early while tirelessly watering a dead weed.",
+      "script_guardrails": [
+        "Cite Odean (1998) 14.8% PGR vs 9.8% PLR, Tversky & Kahneman (1992) lambda ~= 2.25 with the meta-analysis caveat (1.3-1.96), and Arkes & Blumer (1985) theater ticket experiment."
+      ]
+    },
+    {
+      "episode_id": "ep008",
+      "dir_slug": "ep008_house_money_trap",
+      "status": "planned",
+      "title_concept": "Why Winning Money Makes People Gamble Worse (The House Money Trap)",
+      "sub_niche": "investing_biases",
+      "required_study_ids": ["INV-08", "SAV-05"],
+      "primary_bias_tags": ["house_money_effect", "break_even_effect", "mental_accounting"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character locks earned cash in an iron safe but tosses 'bonus chips' onto a shaky roulette wheel.",
+      "script_guardrails": [
+        "Cite Thaler & Johnson (1990) exact gamble rates (70%-82% after $30 win vs 43%-44% integrated; 54%-60% break-even after $30 loss vs 34%-39% after $9 loss) and Tversky & Kahneman (1981) 88% vs 46% lost bill/ticket framing."
+      ]
+    },
+    {
+      "episode_id": "ep009",
+      "dir_slug": "ep009_hidden_checkout_fees",
+      "status": "planned",
+      "title_concept": "Why Hidden Checkout Fees Make You Buy Pricier Seats",
+      "sub_niche": "pricing_traps",
+      "required_study_ids": ["PRC-02", "PRC-03"],
+      "primary_bias_tags": ["drip_pricing", "fee_salience", "tax_salience"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character crosses a bridge showing a low base ticket price, only for '+15% fee' bricks to drop from the ceiling right at checkout.",
+      "script_guardrails": [
+        "Include the PRC-02 scope caveat: StubHub experiment (2015) ran prior to the May 12, 2025 US FTC Junk Fees Rule (16 CFR Part 464).",
+        "Cite exact +21% revenue, +14.1% purchase likelihood, +5.42% spend (PRC-02) and -8% shelf-tag demand drop (PRC-03)."
+      ]
+    },
+    {
+      "episode_id": "ep010",
+      "dir_slug": "ep010_50_percent_more_free",
+      "status": "planned",
+      "title_concept": "Why '50% More Free' Tricks Your Brain Better Than '35% Off'",
+      "sub_niche": "pricing_traps",
+      "required_study_ids": ["PRC-05"],
+      "primary_bias_tags": ["base_value_neglect", "bonus_pack_illusion", "unit_pricing"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Two cereal boxes on a seesaw: the '50% More' label looks huge while simple unit-price math tips the scale to '35% Off.'",
+      "script_guardrails": [
+        "Cite Chen et al. (2012) exact 73% store unit-sales lift for '50% more free' (= 33.33% off) over '35% off', and include the high-price caveat (discounts won in lab tests: 4.0 vs 3.13 rating).",
+        "Do not drift into the banned '50% off retail sales' cliché."
+      ]
+    },
+    {
+      "episode_id": "ep011",
+      "dir_slug": "ep011_exact_odd_number_price",
+      "status": "planned",
+      "title_concept": "Why an Exact Odd-Number Price Beats a Round Price in Negotiations",
+      "sub_niche": "pricing_and_real_estate",
+      "required_study_ids": ["PRC-04", "PRC-01"],
+      "primary_bias_tags": ["price_precision_effect", "left_digit_effect", "negotiation_anchoring"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Buyer character chips away at a round '$364,000' block with a hammer, but backs off from an exact '$364,578' blueprint.",
+      "script_guardrails": [
+        "Use exact study example ($364,578 vs $364,000) and Long Island 0.17% per trailing zero metric (PRC-04), including the seller's-market counteroffer caveat.",
+        "Include PRC-01 ~35% demand lift caveat (stronger for new items, weaker alongside 'Sale' cues)."
+      ]
+    },
+    {
+      "episode_id": "ep012",
+      "dir_slug": "ep012_limit_12_quantity_anchor",
+      "status": "planned",
+      "title_concept": "Why 'Limit 12 Per Customer' Signs Double How Much You Buy",
+      "sub_niche": "pricing_traps",
+      "required_study_ids": ["PRC-08", "PRC-10"],
+      "primary_bias_tags": ["purchase_quantity_anchoring", "incidental_price_anchoring"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character walks in for 3 soup cans, sees a 'Limit 12' sign, and leaves hugging a wobbly tower of 7 cans.",
+      "script_guardrails": [
+        "Cite Wansink et al. (1998) exact 3.3 vs 7.0 cans average.",
+        "For Nunes & Boatwright (2004) PRC-10, state $7.29 bid at $10 sweatshirt and directional significant rise at $80—do not invent the unprinted $80-condition mean."
+      ]
+    },
+    {
+      "episode_id": "ep013",
+      "dir_slug": "ep013_zero_price_penny_flip",
+      "status": "planned",
+      "title_concept": "Why One Single Penny Flips Logical Buyers Into Emotional Grabbers",
+      "sub_niche": "pricing_and_freemium",
+      "required_study_ids": ["PRC-07"],
+      "primary_bias_tags": ["zero_price_effect", "free_shipping_trap", "freemium"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Scale balancing a luxury truffle vs. a basic candy flips upside down the instant the 1c tag turns into a glowing 'FREE!' sign.",
+      "script_guardrails": [
+        "Cite Shampanier, Mazar, and Ariely (2007) exact MIT results: 73% Lindt / 27% Hershey's at 15c vs 1c flipping to 69% Hershey's / 31% Lindt at 14c vs free."
+      ]
+    }
+  ]
+}

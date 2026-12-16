@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-factory.local/schemas/pacing_rules.schema.json",
+  "title": "Script & Visual Pacing Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "runtime",
+    "narration",
+    "intro",
+    "visual_updates",
+    "body_structure",
+    "act3_and_outro"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hard_min_seconds", "ideal_min_seconds", "ideal_max_seconds"],
+      "properties": {
+        "hard_min_seconds": { "type": "integer", "minimum": 485 },
+        "ideal_min_seconds": { "type": "integer", "minimum": 720 },
+        "ideal_max_seconds": { "type": "integer", "minimum": 720, "maximum": 1200 }
+      }
+    },
+    "narration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wpm_min",
+        "wpm_max",
+        "breathing_space_spoken_density",
+        "max_ideas_per_sentence",
+        "central_questions_per_video"
+      ],
+      "properties": {
+        "wpm_min": { "type": "integer", "const": 130 },
+        "wpm_max": { "type": "integer", "const": 150 },
+        "breathing_space_spoken_density": { "type": "number", "const": 0.8 },
+        "max_ideas_per_sentence": { "type": "integer", "const": 1 },
+        "central_questions_per_video": { "type": "integer", "const": 1 }
+      }
+    },
+    "intro": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_min_seconds",
+        "target_max_seconds",
+        "auto_fail_over_seconds",
+        "target_min_words",
+        "target_max_words",
+        "title_thumb_mirror_window_seconds",
+        "input_bias_window_seconds",
+        "cold_viewer_context_max_sentences",
+        "primary_hook_archetypes_per_episode",
+        "max_doac_levers",
+        "allow_logo_or_sting_in_first_30s",
+        "allow_subscribe_cta_in_first_60s"
+      ],
+      "properties": {
+        "target_min_seconds": { "type": "integer", "const": 20 },
+        "target_max_seconds": { "type": "integer", "const": 30 },
+        "auto_fail_over_seconds": { "type": "integer", "const": 45 },
+        "target_min_words": { "type": "integer", "const": 50 },
+        "target_max_words": { "type": "integer", "const": 70 },
+        "title_thumb_mirror_window_seconds": { "type": "integer", "const": 5 },
+        "input_bias_window_seconds": {
+          "type": "array",
+          "prefixItems": [{ "type": "integer", "const": 5 }, { "type": "integer", "const": 25 }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "cold_viewer_context_max_sentences": { "type": "integer", "maximum": 2 },
+        "primary_hook_archetypes_per_episode": { "type": "integer", "const": 1 },
+        "max_doac_levers": { "type": "integer", "maximum": 2, "minimum": 1 },
+        "allow_logo_or_sting_in_first_30s": { "type": "boolean", "const": false },
+        "allow_subscribe_cta_in_first_60s": { "type": "boolean", "const": false }
+      }
+    },
+    "visual_updates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intro_0_20s_interval_seconds",
+        "body_interval_seconds",
+        "min_visual_activity_pct",
+        "audio_first_visual_lead"
+      ],
+      "properties": {
+        "intro_0_20s_interval_seconds": {
+          "type": "array",
+          "prefixItems": [{ "type": "number", "const": 1.5 }, { "type": "number", "const": 3.0 }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "body_interval_seconds": {
+          "type": "array",
+          "prefixItems": [{ "type": "number", "const": 3.0 }, { "type": "number", "const": 6.0 }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "min_visual_activity_pct": { "type": "number", "minimum": 40 },
+        "audio_first_visual_lead": { "type": "boolean", "const": true }
+      }
+    },
+    "body_structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "narrative_arc",
+        "allow_selective_recap",
+        "attention_reset_interval_seconds",
+        "midpoint_refresh_pct",
+        "silent_section_pause_seconds",
+        "ad_pause_opening_safe_zone_seconds",
+        "ad_pause_outro_cutoff_pct",
+        "optional_midroll_cta_seconds"
+      ],
+      "properties": {
+        "narrative_arc": { "type": "string", "const": "7_block_value_escalation_but_therefore" },
+        "allow_selective_recap": { "type": "boolean", "const": false },
+        "attention_reset_interval_seconds": {
+          "type": "array",
+          "prefixItems": [{ "type": "integer", "const": 60 }, { "type": "integer", "const": 90 }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "midpoint_refresh_pct": { "type": "integer", "const": 50 },
+        "silent_section_pause_seconds": { "type": "number", "const": 1.0 },
+        "ad_pause_opening_safe_zone_seconds": {
+          "type": "array",
+          "prefixItems": [{ "type": "integer", "const": 60 }, { "type": "integer", "const": 90 }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "ad_pause_outro_cutoff_pct": { "type": "integer", "const": 80 },
+        "optional_midroll_cta_seconds": {
+          "type": "array",
+          "prefixItems": [{ "type": "integer", "const": 5 }, { "type": "integer", "const": 7 }],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "act3_and_outro": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_beats",
+        "practical_shift_seconds",
+        "allow_checklist_ending",
+        "end_screen_bridge_seconds",
+        "youtube_end_screen_window_seconds",
+        "banned_closing_cues"
+      ],
+      "properties": {
+        "required_beats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "hidden_layer_twist",
+              "opening_character_callback",
+              "compressed_45s_practical_shift"
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "practical_shift_seconds": { "type": "integer", "const": 45 },
+        "allow_checklist_ending": { "type": "boolean", "const": false },
+        "end_screen_bridge_seconds": {
+          "type": "array",
+          "prefixItems": [{ "type": "integer", "const": 10 }, { "type": "integer", "const": 15 }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "youtube_end_screen_window_seconds": {
+          "type": "array",
+          "prefixItems": [{ "type": "integer", "const": 5 }, { "type": "integer", "const": 20 }],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "banned_closing_cues": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 6
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "shard_id": "ep014_ep025",
+  "episodes": [
+    {
+      "episode_id": "ep014",
+      "dir_slug": "ep014_discount_placebo_effect",
+      "status": "planned",
+      "title_concept": "Why Big Discounts Can Make Identical Products Feel Worse",
+      "sub_niche": "consumer_psychology",
+      "required_study_ids": ["PRC-06"],
+      "primary_bias_tags": ["marketing_placebo_effect", "price_expectation", "perceived_efficacy"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Two characters drink from identical bottles—one paid full price and zips through puzzles, while the discount drinker yawns and slows down.",
+      "script_guardrails": [
+        "Cite Shiv, Carmon, and Ariely (2005) SoBe Adrenaline Rush ($1.89 vs $0.89) exact stats: Exp. 1 F(1,120) = 34.7, p < 0.0001; workout fatigue 4.5 vs 3.7 (p < 0.10); 0% believed price affected them."
+      ]
+    },
+    {
+      "episode_id": "ep015",
+      "dir_slug": "ep015_choice_overload_24_vs_6",
+      "status": "planned",
+      "title_concept": "Why 24 Choices Freeze Shoppers While 6 Choices Close the Sale",
+      "sub_niche": "retail_and_retirement",
+      "required_study_ids": ["PRC-09", "SAV-03"],
+      "primary_bias_tags": ["choice_overload", "default_bias", "decision_paralysis"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character happily picks from a 6-jar stand, then collapses in brain-fog facing a towering 24-jar (and retirement fund) wall.",
+      "script_guardrails": [
+        "Include the PRC-09 replication caveat: 2010 and 2015 meta-analyses show the effect is near zero on average and appears mainly when options are complex or buyers are unsure.",
+        "Cite Iyengar & Lepper (2000) 60% vs 40% stop rate, 3% vs ~30% buy rate, and Madrian & Shea (2001) 49% (37% new hires) -> 86% automatic 401(k) jump."
+      ]
+    },
+    {
+      "episode_id": "ep016",
+      "dir_slug": "ep016_unlimited_flat_rate_bias",
+      "status": "planned",
+      "title_concept": "Why 'Unlimited' Plans Keep Customers Happily Overpaying",
+      "sub_niche": "subscriptions_billing_fintech",
+      "required_study_ids": ["PAY-07", "PAY-05"],
+      "primary_bias_tags": ["flat_rate_bias", "taxi_meter_effect", "overconfidence"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character pays extra to smash an imaginary ticking taxi meter above their phone, even though they barely use half the plan.",
+      "script_guardrails": [
+        "Cite Lambrecht & Skiera (2006) exact stats: 48.1% flat-rate bias vs 8.5% pay-per-use bias over 3 months (29.3% vs <1% 5-month persistence), 141%-182% short-term profit lift with no extra churn vs 340%-1,040% churn lift under pay-per-use bias."
+      ]
+    },
+    {
+      "episode_id": "ep017",
+      "dir_slug": "ep017_bill_shock_overconfidence",
+      "status": "planned",
+      "title_concept": "Why 'Bill Shock' Hits Even When You Read the Contract",
+      "sub_niche": "billing_and_telecom",
+      "required_study_ids": ["PAY-08", "SAV-11"],
+      "primary_bias_tags": ["usage_overconfidence", "overprecision", "limited_attention"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Confident character draws a flat line for next month's usage—then one surprise spike triggers a trapdoor of overage charges.",
+      "script_guardrails": [
+        "Cite Grubb & Osborne (2015) student cellular tariff analysis (overprecision + balance inattention; Grubb 2015 JEP $45 overvaluation illustration) paired with Stango & Zinman (2014) balance-alert salience."
+      ]
+    },
+    {
+      "episode_id": "ep018",
+      "dir_slug": "ep018_gift_cards_play_money",
+      "status": "planned",
+      "title_concept": "Why Gift Cards and Store Credits Feel Like Play Money",
+      "sub_niche": "digital_payments",
+      "required_study_ids": ["PAY-03", "PAY-04", "PAY-01"],
+      "primary_bias_tags": ["monopoly_money_effect", "pain_of_paying", "payment_coupling"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character guards real banknotes tightly, then throws Monopoly-style store vouchers at impulse snacks without blinking.",
+      "script_guardrails": [
+        "Avoid the banned 'tap-to-pay contactless spending' cliché—focus on gift cards, store credits, scrip, and payment coupling.",
+        "Include PAY-01 caveat (PAY-02 2024 meta-analysis Hedges' g = 0.135 shows real-world cashless gap is much smaller and shrinking) and state PAY-04 directionally without inventing an unprinted vice-share %."
+      ]
+    },
+    {
+      "episode_id": "ep019",
+      "dir_slug": "ep019_neighbor_windfall_bankruptcy",
+      "status": "planned",
+      "title_concept": "Why Your Neighbor's Windfall Can Push Your Street Toward Bankruptcy",
+      "sub_niche": "status_and_debt",
+      "required_study_ids": ["STS-03", "STS-04"],
+      "primary_bias_tags": ["contagious_bankruptcy", "keeping_up_with_the_joneses", "visible_durables"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "One house gets a shiny new car; dominoes of 'Debt' flags tip down the block on visible driveways only.",
+      "script_guardrails": [
+        "Cite Agarwal, Mikhed, and Scholnick (2020) Canadian data (C$100,000 win -> ~11% neighbor bankruptcy rise, up to 14% working-paper margin, visible houses/cars only, zero effect on furniture or ~200 houses away) and Kuhn et al. (2011) Dutch Postcode Lottery (~7 pp car purchase jump, half-year newer car)."
+      ]
+    },
+    {
+      "episode_id": "ep020",
+      "dir_slug": "ep020_platinum_card_signaling",
+      "status": "planned",
+      "title_concept": "Why People Pay Extra Just for the Word 'Platinum' on Identical Cards",
+      "sub_niche": "banking_and_status",
+      "required_study_ids": ["STS-01", "STS-06"],
+      "primary_bias_tags": ["conspicuous_status_signaling", "positional_income_bias"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Two characters hold cards with identical perks inside, yet a queue forms for the shiny metallic label at checkout.",
+      "script_guardrails": [
+        "Cite Bursztyn et al. (2018) 13.7% identical benefits upgrade vs 21.0% Platinum (22.0% pooled, p = 0.004; ~25% price discount equivalent; self-esteem boost reduced demand) and Solnick & Hemenway (1998) ~50% positional income vs 14%-18% vacation time.",
+        "Do not drift into the banned 'luxury brand waitlists' cliché."
+      ]
+    },
+    {
+      "episode_id": "ep021",
+      "dir_slug": "ep021_coworker_pay_asymmetry",
+      "status": "planned",
+      "title_concept": "Why Finding Out Your Coworker's Pay Only Hurts—and Never Helps",
+      "sub_niche": "career_and_status",
+      "required_study_ids": ["STS-07", "STS-08", "STS-02"],
+      "primary_bias_tags": ["asymmetric_salary_comparison", "relative_earnings", "hedonic_adaptation"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Seeing a higher paycheck next door drops the character's mood bar immediately; seeing a lower one barely moves the needle.",
+      "script_guardrails": [
+        "Cite Card et al. (2012) UC experiment (~25% -> >50% website usage, 80% checked own department, below-median drop with zero above-median gain), Luttmer (2005) observational caveat, and Di Tella et al. (2010) 65% 4-year income happiness fade vs intact status gain.",
+        "Avoid the banned 'raises disappearing / lifestyle creep' cliché framing."
+      ]
+    },
+    {
+      "episode_id": "ep022",
+      "dir_slug": "ep022_money_stress_bandwidth_tax",
+      "status": "planned",
+      "title_concept": "Why Money Stress Quietly Steals Your Focus (and Causes Costly Mistakes)",
+      "sub_niche": "scarcity_and_banking",
+      "required_study_ids": ["STS-05", "SAV-11"],
+      "primary_bias_tags": ["cognitive_bandwidth_tax", "financial_scarcity", "overdraft_salience"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character's brain RAM fills up with floating 'Car Repair' pop-ups, causing them to miss an obvious overdraft alert right ahead.",
+      "script_guardrails": [
+        "MUST include the STS-05 replication caveat: larger 2018-2021 replication projects did not consistently replicate the New Jersey mall priming effect.",
+        "Pair with Tamil Nadu pre/post-harvest farmer study (464 farmers, 54 villages) and Stango & Zinman (2014) / UK FCA text-alert evidence."
+      ]
+    },
+    {
+      "episode_id": "ep023",
+      "dir_slug": "ep023_separate_bank_buckets",
+      "status": "planned",
+      "title_concept": "Why Separate Bank Buckets Protect Savings Better Than One Big Account",
+      "sub_niche": "saving_and_accounting",
+      "required_study_ids": ["SAV-08", "SAV-06", "SAV-05"],
+      "primary_bias_tags": ["mental_earmarking", "partitioning", "category_budgeting", "mental_accounting"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character easily scoops cash out of one big glass jar, but stops dead when looking at a sealed envelope labeled with a family photo.",
+      "script_guardrails": [
+        "Cite Soman & Cheema (2011) 1 vs 2 sealed envelopes + child photos (follow-up replication: 8.46% vs 6.90%, p < 0.005), Hastings & Shapiro (2013) gasoline ~1.4 pp shift vs 0.02 pp rational prediction, and Tversky & Kahneman (1981) 88% vs 46%."
+      ]
+    },
+    {
+      "episode_id": "ep024",
+      "dir_slug": "ep024_future_self_stranger",
+      "status": "planned",
+      "title_concept": "Why Your Brain Treats Your Retired Self Like a Complete Stranger",
+      "sub_niche": "saving_and_retirement",
+      "required_study_ids": ["SAV-09", "SAV-03"],
+      "primary_bias_tags": ["future_self_continuity", "default_bias", "retirement_saving"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Young character ignores a blurry silhouette labeled 'Future You,' until a VR mirror turns it into their own aged face.",
+      "script_guardrails": [
+        "Cite Hershfield et al. (2011) Study 4 working adults (6.17% vs 4.41% retirement allocation; emotional rendering +1.56 pp, d = 0.771, p = 0.023) and Madrian & Shea (2001) automatic enrollment (49%/37% -> 86%)."
+      ]
+    },
+    {
+      "episode_id": "ep025",
+      "dir_slug": "ep025_commitment_savings_lock",
+      "status": "planned",
+      "title_concept": "Why Locking Your Own Money Beats Relying on Willpower",
+      "sub_niche": "saving_and_habits",
+      "required_study_ids": ["SAV-10", "SAV-04"],
+      "primary_bias_tags": ["commitment_savings", "pre_commitment", "self_control_devices"],
+      "seasonal_priority": "evergreen",
+      "visual_hook": "Character ties themselves to a ship mast (Odysseus style) while siren icons of flash deals float harmlessly past a locked savings box.",
+      "script_guardrails": [
+        "Include both caveats: Ashraf, Karlan, and Yin (2006) Philippines SEED RCT (+81% offered, +300% openers at 12 months, but 10% active use and statistically insignificant +33% at 2.5 years) and Thaler & Benartzi (2004) SMarT (3.5% -> 13.6% over 40 months, voluntary enrollment rather than RCT)."
+      ]
+    }
+  ]
+}

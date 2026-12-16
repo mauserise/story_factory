@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "channel_profile": {
+    "format": "faceless_2d_explainer",
+    "min_midroll_seconds": 485,
+    "ideal_duration_minutes": [12, 16],
+    "language_level": "plain_B1_english",
+    "target_geos": ["US", "UK", "CA", "AU", "CH", "DE"]
+  },
+  "banned_topics_blocklist": [
+    "raises_disappearing_lifestyle_creep",
+    "tap_to_pay_contactless_spending",
+    "decoy_menus_and_popcorn_pricing",
+    "fifty_percent_off_retail_sales",
+    "supermarket_bread_and_milk_placement",
+    "luxury_brand_waitlists"
+  ],
+  "compliance_defaults": {
+    "require_non_advisory_disclaimer": true,
+    "allow_individual_stock_picks": false,
+    "allow_ai_human_advisor_persona": false,
+    "require_country_and_year_stamp_on_rules": true,
+    "paid_promo_checkbox_required_if_sponsored": true
+  },
+  "global_script_guardrails": [
+    "Ground every cited statistic strictly in config/study_bank/index.json and its matching studies_0X.json shard.",
+    "Do not extrapolate metrics, assume viewer salary, or invent arbitrary dollar examples.",
+    "State replication or scope caveats whenever present in the cited study.",
+    "Use plain CEFR B1 English with calm Anti-Hype behavioral psychology framing.",
+    "Stamp country and year on every institutional or regulatory rule (e.g., US 2009 CARD Act, UK FCA data, May 12, 2025 US FTC Junk Fees Rule).",
+    "Never give personalized investment directives, stock/ETF picks, or brokerage recommendations."
+  ],
+  "shards": [
+    "config/topic_roadmap/ep001_ep013.json",
+    "config/topic_roadmap/ep014_ep025.json"
+  ]
+}
