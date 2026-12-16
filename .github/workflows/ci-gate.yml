@@ -39,7 +39,7 @@ jobs:
 
   smoke-render:
     needs: lint-validate-unit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -58,7 +58,7 @@ jobs:
       - name: Install render dependencies and Chromium
         run: |
           python3 -m pip install -q -e '.[dev]' -r requirements-render.txt
-          python3 -m playwright install chromium
+          python3 -m playwright install --with-deps chromium
 
       - name: Run 10s integration smoke render test
         run: pytest tests/integration/test_smoke_pipeline.py -v
