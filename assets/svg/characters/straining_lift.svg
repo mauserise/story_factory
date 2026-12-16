@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character" data-pose="straining_lift">
+  <ellipse cx="156" cy="436" rx="86" ry="12" fill="var(--ink)" opacity="0.14"/>
+  <!-- Deep Squat Legs -->
+  <path d="M 134 316 L 96 368 L 106 426" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 106 426 L 82 430" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 142 316 L 196 362 L 206 426" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 206 426 L 232 430" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <!-- Forward Squat Torso -->
+  <path d="M 164 202 C 154 240 144 278 138 318" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <!-- Both Arms Reaching Forward/Up Lifting -->
+  <path d="M 158 222 L 210 250 L 258 214" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 164 218 L 216 232 L 268 198" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="260" cy="212" r="9.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="4.5"/>
+  <circle cx="270" cy="196" r="9.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="4.5"/>
+  <!-- Sweat Drops -->
+  <path d="M 106 112 Q 96 122 104 128 Q 112 122 106 112 Z" fill="var(--primary)"/>
+  <!-- Trait Chest Anchor -->
+  <g data-slot="trait-chest" transform="translate(162, 208) rotate(14)"></g>
+  <!-- Head -->
+  <circle cx="176" cy="146" r="52" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7.5"/>
+  <g data-slot="expression" transform="translate(176, 146) rotate(8)"></g>
+  <g data-slot="trait-head" transform="translate(176, 146) rotate(8)"></g>
+</svg>

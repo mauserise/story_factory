@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character" data-pose="head_scratch">
+  <ellipse cx="155" cy="436" rx="74" ry="12" fill="var(--ink)" opacity="0.14"/>
+  <!-- Legs -->
+  <path d="M 152 292 L 132 362 L 128 426" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 128 426 L 104 430" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 160 292 L 182 362 L 192 426" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 192 426 L 218 430" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <!-- Torso -->
+  <path d="M 156 174 C 154 214 155 254 156 294" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <!-- Left Arm Scratching Head -->
+  <path d="M 154 196 L 94 176 L 114 114" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="116" cy="110" r="9.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="4.5"/>
+  <!-- Right Arm Open Uncertainty -->
+  <path d="M 158 196 L 204 236 L 246 220" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="250" cy="218" r="9.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="4.5"/>
+  <!-- Question Spark -->
+  <text x="218" y="88" font-size="44" font-weight="900" fill="var(--accent)" stroke="var(--figure-line, var(--ink))" stroke-width="2">?</text>
+  <!-- Trait Chest Anchor -->
+  <g data-slot="trait-chest" transform="translate(156, 180) rotate(0)"></g>
+  <!-- Head -->
+  <circle cx="158" cy="116" r="53" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7.5"/>
+  <g data-slot="expression" transform="translate(158, 116) rotate(-5)"></g>
+  <g data-slot="trait-head" transform="translate(158, 116) rotate(-5)"></g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -56 112 112" data-expression="worried">
+  <g>
+    <!-- Furrowed angled brows -->
+    <path d="M -28 -16 L -8 -24" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 8 -24 L 28 -16" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Eyes -->
+    <circle cx="-16" cy="-6" r="5" fill="var(--ink)"/>
+    <circle cx="16" cy="-6" r="5" fill="var(--ink)"/>
+    <!-- Wavy worried mouth -->
+    <path d="M -18 22 Q -8 12 0 18 Q 8 24 18 16" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+</svg>

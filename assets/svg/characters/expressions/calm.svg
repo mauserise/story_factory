@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -56 112 112" data-expression="calm">
+  <g>
+    <!-- Relaxed brows -->
+    <path d="M -24 -18 Q -16 -22 -8 -18" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 8 -18 Q 16 -22 24 -18" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Calm eyes -->
+    <circle cx="-16" cy="-6" r="4.8" fill="var(--ink)"/>
+    <circle cx="16" cy="-6" r="4.8" fill="var(--ink)"/>
+    <!-- Gentle smile -->
+    <path d="M -14 16 Q 0 25 14 16" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -56 112 112" data-expression="confident">
+  <g>
+    <!-- Assertive brows -->
+    <path d="M -26 -19 L -6 -16" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 6 -16 L 26 -19" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Eyes -->
+    <circle cx="-16" cy="-5" r="5" fill="var(--ink)"/>
+    <circle cx="16" cy="-5" r="5" fill="var(--ink)"/>
+    <!-- Confident smile -->
+    <path d="M -16 14 Q 0 28 18 12" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+</svg>

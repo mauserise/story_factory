@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="magnifying_glass">
+  <!-- Handle -->
+  <line x1="142" y1="142" x2="206" y2="206" stroke="var(--ink)" stroke-width="20" stroke-linecap="round"/>
+  <line x1="142" y1="142" x2="206" y2="206" stroke="var(--primary)" stroke-width="10" stroke-linecap="round"/>
+  <!-- Lens rim -->
+  <circle cx="98" cy="98" r="62" fill="var(--white)" fill-opacity="0.88" stroke="var(--ink)" stroke-width="9"/>
+  <circle cx="98" cy="98" r="50" fill="var(--primary)" fill-opacity="0.12"/>
+  <!-- Glint -->
+  <path d="M 62 72 A 42 42 0 0 1 102 52" fill="none" stroke="var(--white)" stroke-width="6" stroke-linecap="round"/>
+</svg>

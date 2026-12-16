@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="credit_statement">
+  <!-- Drop shadow -->
+  <rect x="46" y="24" width="154" height="196" rx="12" fill="var(--ink)" opacity="0.16"/>
+  <!-- Paper sheet -->
+  <rect x="38" y="16" width="154" height="196" rx="12" fill="var(--white)" stroke="var(--ink)" stroke-width="5.5"/>
+  <!-- Header bar -->
+  <rect x="54" y="34" width="122" height="22" rx="6" fill="var(--primary)" opacity="0.16"/>
+  <line x1="62" y1="45" x2="132" y2="45" stroke="var(--primary)" stroke-width="5" stroke-linecap="round"/>
+  <!-- Full balance rows -->
+  <line x1="56" y1="78" x2="140" y2="78" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" opacity="0.45"/>
+  <line x1="56" y1="100" x2="168" y2="100" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" opacity="0.3"/>
+  <line x1="56" y1="122" x2="152" y2="122" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" opacity="0.3"/>
+  <!-- Highlighted Minimum Due Box -->
+  <rect x="52" y="146" width="126" height="48" rx="9" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <text x="115" y="166" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">MIN DUE</text>
+  <rect x="76" y="174" width="78" height="10" rx="5" fill="var(--ink)" opacity="0.82"/>
+</svg>

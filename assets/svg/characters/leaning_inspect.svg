@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character" data-pose="leaning_inspect">
+  <ellipse cx="152" cy="436" rx="78" ry="12" fill="var(--ink)" opacity="0.14"/>
+  <!-- Staggered Inspecting Legs -->
+  <path d="M 134 294 L 116 364 L 106 426" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 106 426 L 82 430" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 142 294 L 182 358 L 194 426" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 194 426 L 220 430" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <!-- Forward Curved Torso -->
+  <path d="M 164 176 C 156 218 146 258 138 296" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <!-- Arm Behind / Balance -->
+  <path d="M 158 198 L 112 246 L 102 290" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="101" cy="294" r="9" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="4.5"/>
+  <!-- Hand to Chin Inspecting -->
+  <path d="M 160 198 L 214 218 L 192 174" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="190" cy="170" r="9.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="4.5"/>
+  <!-- Trait Chest Anchor -->
+  <g data-slot="trait-chest" transform="translate(162, 182) rotate(13)"></g>
+  <!-- Head Leaning Forward -->
+  <circle cx="178" cy="122" r="53" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7.5"/>
+  <g data-slot="expression" transform="translate(178, 122) rotate(6)"></g>
+  <g data-slot="trait-head" transform="translate(178, 122) rotate(6)"></g>
+</svg>

@@ -21,6 +21,7 @@ def render_ken_burns_clip(
     encoder_args: list[str],
     *,
     direction: str = "push_in",
+    num_frames: int | None = None,
 ) -> Path:
     """Render zero-wobble Type B subpixel Ken Burns via float32 cv2.warpAffine piped to FFmpeg."""
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -36,7 +37,7 @@ def render_ken_burns_clip(
     if img.shape[1] != w or img.shape[0] != h:
         img = cv2.resize(img, (w, h), interpolation=interp_flag)
 
-    num_frames = max(1, int(round(duration_sec * fps)))
+    frame_total = num_frames if num_frames is not None else max(1, int(round(duration_sec * fps)))
     cmd = [
         "ffmpeg",
         "-y",
@@ -65,8 +66,8 @@ def render_ken_burns_clip(
     cx = w * 0.5
     cy = h * 0.5
     try:
-        for frame_idx in range(num_frames):
-            progress = frame_idx / float(max(1, num_frames - 1))
+        for frame_idx in range(frame_total):
+            progress = frame_idx / float(max(1, frame_total - 1))
             # Cubic ease-in-out for smooth subpixel trajectory
             ease = 3.0 * progress * progress - 2.0 * progress * progress * progress
             if direction == "pull_out":

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-56 -56 112 112" data-expression="shocked">
+  <g>
+    <!-- High arched brows -->
+    <path d="M -28 -22 Q -16 -34 -6 -22" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 6 -22 Q 16 -34 28 -22" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Wide open eyes -->
+    <circle cx="-16" cy="-7" r="7.5" fill="var(--white)" stroke="var(--ink)" stroke-width="3.5"/>
+    <circle cx="-16" cy="-7" r="3" fill="var(--ink)"/>
+    <circle cx="16" cy="-7" r="7.5" fill="var(--white)" stroke="var(--ink)" stroke-width="3.5"/>
+    <circle cx="16" cy="-7" r="3" fill="var(--ink)"/>
+    <!-- Open O mouth -->
+    <ellipse cx="0" cy="21" rx="10" ry="12" fill="var(--ink)"/>
+  </g>
+</svg>

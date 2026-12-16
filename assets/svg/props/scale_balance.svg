@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="scale_balance">
+  <!-- Base & Pillar -->
+  <path d="M 68 206 L 172 206 L 154 184 L 86 184 Z" fill="var(--night)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+  <line x1="120" y1="184" x2="120" y2="48" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="120" cy="50" r="10" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <!-- Tilted Balance Beam -->
+  <path d="M 38 78 L 202 44" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
+  <!-- Left Low Heavy Pan -->
+  <line x1="46" y1="78" x2="32" y2="148" stroke="var(--ink)" stroke-width="3.5"/>
+  <line x1="46" y1="78" x2="72" y2="148" stroke="var(--ink)" stroke-width="3.5"/>
+  <path d="M 22 148 Q 52 174 82 148 Z" fill="var(--warning)" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Right High Light Pan -->
+  <line x1="194" y1="46" x2="174" y2="112" stroke="var(--ink)" stroke-width="3.5"/>
+  <line x1="194" y1="46" x2="214" y2="112" stroke="var(--ink)" stroke-width="3.5"/>
+  <path d="M 164 112 Q 194 138 224 112 Z" fill="var(--positive)" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"/>
+</svg>

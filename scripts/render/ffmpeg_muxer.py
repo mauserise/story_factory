@@ -114,11 +114,14 @@ def composite_alpha_overlay_to_mp4(
     encoder_args: list[str],
     *,
     frame_pattern: str = "frame_%06d.png",
+    num_frames: int | None = None,
 ) -> Path:
     """Composite numbered RGBA PNG overlay onto base plate via explicit yuva420p alpha format."""
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
     alpha_fmt = cfg.visual_style.encoding.alpha_overlay_format
-    num_frames = max(1, int(round(duration_sec * cfg.fps)))
+    frame_total = (
+        num_frames if num_frames is not None else max(1, int(round(duration_sec * cfg.fps)))
+    )
     cmd = [
         "ffmpeg",
         "-y",
@@ -138,6 +141,47 @@ def composite_alpha_overlay_to_mp4(
         str(overlay_dir / frame_pattern),
         "-filter_complex",
         f"[1:v]format={alpha_fmt}[ov];[0:v][ov]overlay=format=auto:eof_action=pass:shortest=1",
+        "-frames:v",
+        str(frame_total),
+        "-s",
+        f"{cfg.width}x{cfg.height}",
+        "-r",
+        str(cfg.fps),
+        "-video_track_timescale",
+        "90000",
+        *encoder_args,
+        str(output_mp4),
+    ]
+    run_subprocess(cmd)
+    return output_mp4
+
+
+def composite_alpha_overlay_on_video(
+    base_video: Path,
+    overlay_dir: Path,
+    num_frames: int,
+    output_mp4: Path,
+    cfg: ChannelConfig,
+    encoder_args: list[str],
+    *,
+    frame_pattern: str = "frame_%06d.png",
+) -> Path:
+    """Composite numbered RGBA PNG overlay onto an existing MP4 (used for Type B scenes)."""
+    output_mp4.parent.mkdir(parents=True, exist_ok=True)
+    alpha_fmt = cfg.visual_style.encoding.alpha_overlay_format
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-i",
+        str(base_video),
+        "-framerate",
+        str(cfg.fps),
+        "-start_number",
+        "0",
+        "-i",
+        str(overlay_dir / frame_pattern),
+        "-filter_complex",
+        f"[1:v]format={alpha_fmt}[ov];[0:v][ov]overlay=format=auto:eof_action=pass",
         "-frames:v",
         str(num_frames),
         "-s",
@@ -311,11 +355,48 @@ def mux_video_and_audio(
     mastered_wav: Path,
     output_mp4: Path,
     cfg: ChannelConfig,
+    *,
+    encoder_args: list[str] | None = None,
 ) -> Path:
-    """Mux stream-copied H.264 video with mastered AAC audio and +faststart moov atom."""
+    """Mux H.264 video with mastered AAC audio without ever cutting audio mid-word."""
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
-    run_subprocess(
-        [
+    v_probe = probe_media(video_mp4)
+    a_probe = probe_media(mastered_wav)
+    v_dur = float(v_probe.get("format", {}).get("duration") or 0.0)
+    a_dur = float(a_probe.get("format", {}).get("duration") or 0.0)
+    sr = str(cfg.voice_profile.mastering.sample_rate_hz)
+
+    if a_dur > v_dur + 0.02:
+        pad_sec = (a_dur - v_dur) + 0.05
+        enc = encoder_args or detect_video_encoder(cfg)
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(video_mp4),
+            "-i",
+            str(mastered_wav),
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-vf",
+            f"tpad=stop_mode=clone:stop_duration={pad_sec:.4f}",
+            "-r",
+            str(cfg.fps),
+            "-video_track_timescale",
+            "90000",
+            *enc,
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-ar",
+            sr,
+            str(output_mp4),
+        ]
+    else:
+        cmd = [
             "ffmpeg",
             "-y",
             "-i",
@@ -333,13 +414,12 @@ def mux_video_and_audio(
             "-b:a",
             "192k",
             "-ar",
-            str(cfg.voice_profile.mastering.sample_rate_hz),
-            "-shortest",
+            sr,
             "-movflags",
             cfg.visual_style.encoding.movflags,
             str(output_mp4),
         ]
-    )
+    run_subprocess(cmd)
     return output_mp4
 
 

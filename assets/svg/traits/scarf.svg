@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-44 -14 88 76" data-trait="scarf">
+  <g>
+    <!-- Tail -->
+    <path d="M 6 12 L 24 52 L 4 58 L -8 14 Z" fill="var(--trait-color, var(--warning))" stroke="var(--ink)" stroke-width="3.8" stroke-linejoin="round"/>
+    <!-- Neck Wrap -->
+    <rect x="-26" y="-8" width="52" height="22" rx="10" fill="var(--trait-color, var(--warning))" stroke="var(--ink)" stroke-width="4"/>
+  </g>
+</svg>

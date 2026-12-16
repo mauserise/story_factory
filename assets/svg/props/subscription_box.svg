@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="subscription_box">
+  <!-- Shadow -->
+  <rect x="44" y="54" width="160" height="148" rx="16" fill="var(--ink)" opacity="0.16"/>
+  <!-- Box body -->
+  <rect x="36" y="46" width="160" height="148" rx="16" fill="var(--white)" stroke="var(--ink)" stroke-width="5.5"/>
+  <!-- Top lid band -->
+  <rect x="36" y="46" width="160" height="36" rx="12" fill="var(--primary)" stroke="var(--ink)" stroke-width="5.5"/>
+  <!-- Auto-renew circular loop icon -->
+  <path d="M 86 130 A 30 30 0 1 1 142 142" fill="none" stroke="var(--warning)" stroke-width="8" stroke-linecap="round"/>
+  <polygon points="134,154 156,144 138,128" fill="var(--warning)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="116" cy="134" r="8" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/>
+</svg>

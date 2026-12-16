@@ -1,7 +1,7 @@
 {
   "name": "story_factory_remote_agent",
   "description": "Auto-bootstrap for Google Antigravity Remote Agents (Ubuntu 24.04 cloud VM). Never hardcode tokens or secrets here; use Project Settings > Environment > Network secrets.",
-  "install": "python3 -m pip install -q --upgrade pip && python3 -m pip install -q -e '.[dev]' -r requirements-render.txt && python3 -m playwright install chromium",
+  "install": "sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter && python3 -m pip install -q --upgrade pip && python3 -m pip install -q -e '.[dev]' -r requirements-render.txt && python3 -m playwright install chromium",
   "env": {
     "PYTHONDONTWRITEBYTECODE": "1",
     "PYTHONUNBUFFERED": "1",

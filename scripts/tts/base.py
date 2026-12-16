@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
+import array
 import json
+import math
+import wave
 from abc import ABC, abstractmethod
+from dataclasses import asdict
 from pathlib import Path
 
-from scripts.core.contracts import ChannelConfig, EpisodeScript, WordTimestamp
+from scripts.core.contracts import (
+    ChannelConfig,
+    EpisodeScript,
+    SceneAudioTiming,
+    TTSResult,
+    WordTimestamp,
+)
 
 
 def _format_srt_timestamp(seconds: float) -> str:
@@ -109,8 +119,39 @@ def write_timestamps_json(word_timestamps: list[WordTimestamp], output_path: Pat
     return output_path
 
 
+def write_audio_timings_json(scene_timings: list[SceneAudioTiming], output_path: Path) -> Path:
+    """Persist per-scene audio timings JSON driving dynamic video scene durations."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = [asdict(st) for st in scene_timings]
+    output_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return output_path
+
+
+def _pad_wav_to_duration(wav_path: Path, target_duration_sec: float) -> None:
+    """Append trailing digital silence to wav_path if shorter than target_duration_sec."""
+    with wave.open(str(wav_path), "rb") as wf:
+        nchannels = wf.getnchannels()
+        sampwidth = wf.getsampwidth()
+        framerate = wf.getframerate()
+        nframes = wf.getnframes()
+        raw_frames = wf.readframes(nframes)
+    target_frames = max(1, int(round(target_duration_sec * framerate)))
+    if target_frames <= nframes:
+        return
+    extra_frames = target_frames - nframes
+    if sampwidth == 2:
+        silence = array.array("h", [0] * (extra_frames * nchannels)).tobytes()
+    else:
+        silence = b"\x00" * (extra_frames * nchannels * sampwidth)
+    with wave.open(str(wav_path), "wb") as wf:
+        wf.setnchannels(nchannels)
+        wf.setsampwidth(sampwidth)
+        wf.setframerate(framerate)
+        wf.writeframes(raw_frames + silence)
+
+
 class TTSAdapter(ABC):
-    """Abstract contract returning (wav_path, word_timestamps) from EpisodeScript."""
+    """Abstract contract returning (wav_path, word_timestamps) and TTSResult from EpisodeScript."""
 
     def __init__(self, config: ChannelConfig) -> None:
         self.config = config
@@ -125,3 +166,77 @@ class TTSAdapter(ABC):
         max_duration_sec: float | None = None,
     ) -> tuple[Path, list[WordTimestamp]]:
         """Synthesize full episode narration WAV and aligned word timestamps."""
+
+    def synthesize_with_timings(
+        self,
+        episode: EpisodeScript,
+        output_dir: Path,
+        *,
+        language: str = "en",
+        max_duration_sec: float | None = None,
+    ) -> TTSResult:
+        """Synthesize narration and derive frame-aligned SceneAudioTiming boundaries."""
+        wav_path, timestamps = self.synthesize(
+            episode,
+            output_dir,
+            language=language,
+            max_duration_sec=max_duration_sec,
+        )
+        with wave.open(str(wav_path), "rb") as wf:
+            wav_dur = wf.getnframes() / float(wf.getframerate())
+
+        tail_pad = self.config.voice_profile.mastering.scene_audio_tail_pad_sec
+        fps = self.config.fps
+        by_scene: dict[int, list[WordTimestamp]] = {}
+        for wt in timestamps:
+            by_scene.setdefault(wt.scene_number, []).append(wt)
+
+        selected_scenes = (
+            [s for s in episode.scenes if s.scene_number in by_scene]
+            if by_scene
+            else list(episode.scenes)
+        )
+        if not selected_scenes:
+            selected_scenes = list(episode.scenes[:1])
+
+        scene_timings: list[SceneAudioTiming] = []
+        cursor = 0.0
+        for idx, scene in enumerate(selected_scenes):
+            words = by_scene.get(scene.scene_number, [])
+            if words:
+                scene_start = words[0].start_sec
+                speech_end = words[-1].end_sec
+                if len(selected_scenes) == 1:
+                    speech_dur = max(speech_end - min(cursor, scene_start), wav_dur)
+                else:
+                    speech_dur = max(0.1, speech_end - cursor)
+            else:
+                speech_dur = wav_dur if len(selected_scenes) == 1 else scene.duration_sec
+
+            if idx == len(selected_scenes) - 1 and wav_dur > cursor + speech_dur:
+                speech_dur = wav_dur - cursor
+
+            raw_total = speech_dur + tail_pad + scene.silent_pause_after_sec
+            frame_count = max(1, math.ceil(raw_total * fps))
+            exact_dur = frame_count / float(fps)
+            scene_timings.append(
+                SceneAudioTiming(
+                    scene_number=scene.scene_number,
+                    start_sec=round(cursor, 6),
+                    speech_duration_sec=round(speech_dur, 6),
+                    tail_pad_sec=tail_pad,
+                    silent_pause_sec=scene.silent_pause_after_sec,
+                    total_duration_sec=round(exact_dur, 6),
+                    frame_count=frame_count,
+                )
+            )
+            cursor += exact_dur
+
+        _pad_wav_to_duration(wav_path, cursor)
+        return TTSResult(
+            wav_path=wav_path,
+            word_timestamps=timestamps,
+            scene_timings=scene_timings,
+            total_duration_sec=round(cursor, 6),
+        )
+

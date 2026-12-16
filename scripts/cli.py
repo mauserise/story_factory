@@ -15,8 +15,15 @@ if str(REPO_ROOT_DEFAULT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT_DEFAULT))
 
 from scripts.core.config_loader import find_repo_root, load_channel_config, load_episode_script  # noqa: E402
-from scripts.core.contracts import ChannelConfig, EpisodeScript, Scene  # noqa: E402
+from scripts.core.contracts import (  # noqa: E402
+    ChannelConfig,
+    EpisodeScript,
+    Scene,
+    SceneAudioTiming,
+    WordTimestamp,
+)
 from scripts.render.ffmpeg_muxer import (  # noqa: E402
+    composite_alpha_overlay_on_video,
     composite_alpha_overlay_to_mp4,
     concat_scene_mp4s,
     detect_video_encoder,
@@ -25,7 +32,12 @@ from scripts.render.ffmpeg_muxer import (  # noqa: E402
     mux_video_and_audio,
     probe_media,
 )
-from scripts.tts.base import export_srt, export_vtt, write_timestamps_json  # noqa: E402
+from scripts.tts.base import (  # noqa: E402
+    export_srt,
+    export_vtt,
+    write_audio_timings_json,
+    write_timestamps_json,
+)
 from scripts.tts.chatterbox_adapter import create_tts_adapter  # noqa: E402
 from scripts.validate_build import validate_repository_and_episodes  # noqa: E402
 
@@ -56,23 +68,31 @@ def _summarize_timeline(episode: EpisodeScript, cfg: ChannelConfig) -> dict[str,
     }
 
 
-def _select_scenes_for_duration(
-    episode: EpisodeScript,
-    max_duration_sec: float | None,
-) -> list[tuple[Scene, float]]:
-    if max_duration_sec is None:
-        return [(s, s.duration_sec + s.silent_pause_after_sec) for s in episode.scenes]
-    selected: list[tuple[Scene, float]] = []
-    elapsed = 0.0
-    for scene in episode.scenes:
-        if elapsed >= max_duration_sec:
-            break
-        full_dur = scene.duration_sec + scene.silent_pause_after_sec
-        clipped = min(full_dur, max_duration_sec - elapsed)
-        if clipped > 0.05:
-            selected.append((scene, clipped))
-            elapsed += clipped
-    return selected
+def _remap_layer_offsets(
+    scene: Scene,
+    timing: SceneAudioTiming,
+    scene_words: list[WordTimestamp],
+) -> list[float]:
+    """Remap incremental layer offsets to real TTS timing ('See It, Then Hear Why')."""
+    speech_plus_pad = timing.speech_duration_sec + timing.tail_pad_sec
+    base_dur = max(0.05, scene.duration_sec)
+    max_offset = max(0.0, timing.total_duration_sec - 0.4)
+    offsets: list[float] = []
+
+    for ev in scene.incremental_layers:
+        resolved: float | None = None
+        if ev.anchor_word and scene_words:
+            needle = ev.anchor_word.strip().lower()
+            for wt in scene_words:
+                cleaned = wt.word.strip(".,!?;:\"'()-").lower()
+                if needle and (cleaned == needle or needle in cleaned):
+                    resolved = max(0.0, (wt.start_sec - timing.start_sec) - 0.15)
+                    break
+        if resolved is None:
+            scale = speech_plus_pad / base_dur if speech_plus_pad > 0 else 1.0
+            resolved = ev.offset_sec * scale
+        offsets.append(round(min(max_offset, max(0.0, resolved)), 4))
+    return offsets
 
 
 def run_tts_pipeline(
@@ -88,17 +108,24 @@ def run_tts_pipeline(
     audio_dir = output_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
     adapter = create_tts_adapter(tts_engine, cfg)
-    raw_wav, timestamps = adapter.synthesize(
+    tts_result = adapter.synthesize_with_timings(
         episode,
         audio_dir,
         language=language,
         max_duration_sec=max_duration_sec,
     )
+    raw_wav = tts_result.wav_path
+    timestamps = tts_result.word_timestamps
+    scene_timings = tts_result.scene_timings
+
     mastered_wav = audio_dir / f"{episode.episode_id}_{language}_master.wav"
     loudness_stats = master_audio_ebu_r128(raw_wav, mastered_wav, cfg)
 
     ts_json = write_timestamps_json(
         timestamps, audio_dir / f"{episode.episode_id}_{language}_timestamps.json"
+    )
+    timings_json = write_audio_timings_json(
+        scene_timings, audio_dir / f"{episode.episode_id}_{language}_scene_timings.json"
     )
     sub_files: list[str] = []
     for fmt in cfg.voice_profile.subtitles.external_soft_subtitle_formats:
@@ -113,9 +140,13 @@ def run_tts_pipeline(
         "raw_wav": str(raw_wav),
         "mastered_wav": str(mastered_wav),
         "timestamps_json": str(ts_json),
+        "scene_timings_json": str(timings_json),
         "subtitles": sub_files,
         "loudness_stats": loudness_stats,
         "word_count": len(timestamps),
+        "word_timestamps": timestamps,
+        "scene_timings": scene_timings,
+        "total_audio_duration_sec": tts_result.total_duration_sec,
     }
 
 
@@ -147,6 +178,11 @@ def run_compile_pipeline(
         max_duration_sec=preview_seconds,
     )
     mastered_wav = Path(audio_info["mastered_wav"])
+    scene_timings: list[SceneAudioTiming] = audio_info["scene_timings"]
+    all_words: list[WordTimestamp] = audio_info["word_timestamps"]
+    words_by_scene: dict[int, list[WordTimestamp]] = {}
+    for wt in all_words:
+        words_by_scene.setdefault(wt.scene_number, []).append(wt)
 
     # 2. Lazy-load Playwright & OpenCV render stack (allows pure-Python --dry-run / tts)
     try:
@@ -164,20 +200,29 @@ def run_compile_pipeline(
     # 3. Encoder NVENC Preflight (with clean CPU libx264 fallback)
     encoder_args = detect_video_encoder(cfg)
 
-    # 4. Per-Scene 4-Tier Visual Rendering (recycling Chromium across scene batches)
+    # 4. Per-Scene 4-Tier Visual Rendering driven by exact TTS scene_timings
     scenes_work_dir = output_dir / "_scenes_tmp"
     scenes_work_dir.mkdir(parents=True, exist_ok=True)
-    scene_items = _select_scenes_for_duration(episode, preview_seconds)
+    scene_by_num = {s.scene_number: s for s in episode.scenes}
     renderer = PlaywrightStageRenderer(cfg, recycle_every=5)
     scene_mp4s: list[Path] = []
     ken_burns_flip = False
 
     try:
         batch_size = renderer.recycle_every
-        for batch_start in range(0, len(scene_items), batch_size):
-            batch = scene_items[batch_start : batch_start + batch_size]
+        for batch_start in range(0, len(scene_timings), batch_size):
+            batch = scene_timings[batch_start : batch_start + batch_size]
             with launch_stage_browser(cfg) as browser:
-                for scene, clip_dur in batch:
+                for timing in batch:
+                    scene = scene_by_num[timing.scene_number]
+                    clip_dur = timing.total_duration_sec
+                    frame_count = timing.frame_count
+                    remapped_offsets = _remap_layer_offsets(
+                        scene,
+                        timing,
+                        words_by_scene.get(scene.scene_number, []),
+                    )
+
                     s_dir = scenes_work_dir / f"scene_{scene.scene_number:03d}"
                     s_dir.mkdir(parents=True, exist_ok=True)
                     scene_mp4 = scenes_work_dir / f"scene_{scene.scene_number:03d}.mp4"
@@ -187,10 +232,22 @@ def run_compile_pipeline(
                             browser, episode, scene, s_dir / "base_plate.png"
                         )
                         ov_dir, _ = renderer.render_scene_frames(
-                            browser, episode, scene, s_dir / "overlay", duration_sec=clip_dur
+                            browser,
+                            episode,
+                            scene,
+                            s_dir / "overlay",
+                            duration_sec=clip_dur,
+                            num_frames=frame_count,
+                            layer_offsets_sec=remapped_offsets,
                         )
                         composite_alpha_overlay_to_mp4(
-                            base_png, ov_dir, clip_dur, scene_mp4, cfg, encoder_args
+                            base_png,
+                            ov_dir,
+                            clip_dur,
+                            scene_mp4,
+                            cfg,
+                            encoder_args,
+                            num_frames=frame_count,
                         )
                     elif scene.motion_tier == "type_B":
                         base_png = renderer.render_scene_base_plate(
@@ -198,12 +255,54 @@ def run_compile_pipeline(
                         )
                         direction = "pull_out" if ken_burns_flip else "push_in"
                         ken_burns_flip = not ken_burns_flip
-                        render_ken_burns_clip(
-                            base_png, clip_dur, scene_mp4, cfg, encoder_args, direction=direction
-                        )
+                        if scene.incremental_layers or scene.kinetic_callouts:
+                            kb_raw_mp4 = s_dir / "kb_raw.mp4"
+                            render_ken_burns_clip(
+                                base_png,
+                                clip_dur,
+                                kb_raw_mp4,
+                                cfg,
+                                encoder_args,
+                                direction=direction,
+                                num_frames=frame_count,
+                            )
+                            ov_dir, _ = renderer.render_scene_frames(
+                                browser,
+                                episode,
+                                scene,
+                                s_dir / "overlay",
+                                duration_sec=clip_dur,
+                                num_frames=frame_count,
+                                force_overlay=True,
+                                layer_offsets_sec=remapped_offsets,
+                            )
+                            composite_alpha_overlay_on_video(
+                                kb_raw_mp4,
+                                ov_dir,
+                                frame_count,
+                                scene_mp4,
+                                cfg,
+                                encoder_args,
+                            )
+                        else:
+                            render_ken_burns_clip(
+                                base_png,
+                                clip_dur,
+                                scene_mp4,
+                                cfg,
+                                encoder_args,
+                                direction=direction,
+                                num_frames=frame_count,
+                            )
                     else:
                         frames_dir, _ = renderer.render_scene_frames(
-                            browser, episode, scene, s_dir / "frames", duration_sec=clip_dur
+                            browser,
+                            episode,
+                            scene,
+                            s_dir / "frames",
+                            duration_sec=clip_dur,
+                            num_frames=frame_count,
+                            layer_offsets_sec=remapped_offsets,
                         )
                         encode_png_sequence_to_mp4(frames_dir, scene_mp4, cfg, encoder_args)
 
@@ -215,7 +314,13 @@ def run_compile_pipeline(
         concat_scene_mp4s(scene_mp4s, silent_video_mp4)
 
         final_mp4 = output_dir / f"{episode.episode_id}.mp4"
-        mux_video_and_audio(silent_video_mp4, mastered_wav, final_mp4, cfg)
+        mux_video_and_audio(
+            silent_video_mp4,
+            mastered_wav,
+            final_mp4,
+            cfg,
+            encoder_args=encoder_args,
+        )
         if silent_video_mp4.exists():
             silent_video_mp4.unlink()
     finally:
@@ -226,11 +331,15 @@ def run_compile_pipeline(
         thumb_results = renderer.render_thumbnails(episode, output_dir / "thumbnails")
 
     probe = probe_media(final_mp4)
+    # Strip large in-memory dataclass objects from JSON-serializable CLI return payload
+    audio_summary = {
+        k: v for k, v in audio_info.items() if k not in {"word_timestamps", "scene_timings"}
+    }
     return {
         "episode_id": episode.episode_id,
         "output_mp4": str(final_mp4),
         "encoder_args": encoder_args,
-        "audio": audio_info,
+        "audio": audio_summary,
         "thumbnails": thumb_results,
         "ffprobe": probe,
     }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-48 -24 96 48" data-trait="glasses">
+  <g>
+    <rect x="-36" y="-17" width="28" height="20" rx="6" fill="none" stroke="var(--trait-color, var(--ink))" stroke-width="4.2"/>
+    <rect x="8" y="-17" width="28" height="20" rx="6" fill="none" stroke="var(--trait-color, var(--ink))" stroke-width="4.2"/>
+    <path d="M -8 -8 L 8 -8" fill="none" stroke="var(--trait-color, var(--ink))" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M -46 -10 L -36 -10 M 36 -10 L 46 -10" fill="none" stroke="var(--trait-color, var(--ink))" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

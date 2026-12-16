@@ -9,7 +9,13 @@ import wave
 from pathlib import Path
 from typing import Any
 
-from scripts.core.contracts import ChannelConfig, EpisodeScript, WordTimestamp
+from scripts.core.contracts import (
+    ChannelConfig,
+    EpisodeScript,
+    SceneAudioTiming,
+    TTSResult,
+    WordTimestamp,
+)
 from scripts.tts.base import TTSAdapter
 
 
@@ -24,35 +30,64 @@ class SmokeTTSAdapter(TTSAdapter):
         language: str = "en",
         max_duration_sec: float | None = None,
     ) -> tuple[Path, list[WordTimestamp]]:
+        res = self.synthesize_with_timings(
+            episode,
+            output_dir,
+            language=language,
+            max_duration_sec=max_duration_sec,
+        )
+        return res.wav_path, res.word_timestamps
+
+    def synthesize_with_timings(
+        self,
+        episode: EpisodeScript,
+        output_dir: Path,
+        *,
+        language: str = "en",
+        max_duration_sec: float | None = None,
+    ) -> TTSResult:
         output_dir.mkdir(parents=True, exist_ok=True)
         sample_rate = self.config.voice_profile.mastering.sample_rate_hz
+        tail_pad = self.config.voice_profile.mastering.scene_audio_tail_pad_sec
         spoken_density = self.config.pacing_rules.narration.breathing_space_spoken_density
+        fps = self.config.fps
 
         wav_path = output_dir / f"{episode.episode_id}_{language}_raw.wav"
         word_timestamps: list[WordTimestamp] = []
+        scene_timings: list[SceneAudioTiming] = []
         samples = array.array("h")
 
         t_cursor = 0.0
         for scene in episode.scenes:
+            # Never truncate an active sentence mid-word; stop cleanly at scene boundaries.
             if max_duration_sec is not None and t_cursor >= max_duration_sec:
                 break
 
-            remaining = None if max_duration_sec is None else max(0.0, max_duration_sec - t_cursor)
-            scene_dur = (
-                scene.duration_sec if remaining is None else min(scene.duration_sec, remaining)
+            words = [w for w in scene.narration.strip().split() if w]
+            speech_dur = (
+                max(0.25, scene.duration_sec * spoken_density)
+                if words
+                else 0.0
             )
-            total_scene_samples = int(round(scene_dur * sample_rate))
+            if words and speech_dur + tail_pad < scene.duration_sec:
+                active_base = scene.duration_sec
+            else:
+                active_base = max(scene.duration_sec, speech_dur + tail_pad)
+
+            raw_total = active_base + scene.silent_pause_after_sec
+            frame_count = max(1, math.ceil(raw_total * fps))
+            exact_dur = frame_count / float(fps)
+            total_scene_samples = int(round(exact_dur * sample_rate))
             scene_buf = [0.0] * total_scene_samples
 
-            words = [w for w in scene.narration.strip().split() if w]
             if words and total_scene_samples > 0:
-                lead_sec = min(0.12, scene_dur * 0.08)
-                spoken_span = max(0.2, scene_dur * spoken_density - lead_sec)
+                lead_sec = min(0.10, active_base * 0.06)
+                spoken_span = max(0.2, min(speech_dur, active_base - tail_pad) - lead_sec)
                 slot = spoken_span / len(words)
                 word_dur = max(0.08, slot * 0.78)
                 for idx, word in enumerate(words):
                     w_start = t_cursor + lead_sec + idx * slot
-                    w_end = min(t_cursor + scene_dur, w_start + word_dur)
+                    w_end = min(t_cursor + lead_sec + spoken_span, w_start + word_dur)
                     if w_end <= w_start:
                         continue
                     word_timestamps.append(
@@ -80,16 +115,18 @@ class SmokeTTSAdapter(TTSAdapter):
                 clamped = max(-0.99, min(0.99, val))
                 samples.append(int(clamped * 32767.0))
 
-            t_cursor += scene_dur
-
-            if scene.silent_pause_after_sec > 0:
-                pause_sec = scene.silent_pause_after_sec
-                if max_duration_sec is not None:
-                    pause_sec = min(pause_sec, max(0.0, max_duration_sec - t_cursor))
-                pause_samples = int(round(pause_sec * sample_rate))
-                if pause_samples > 0:
-                    samples.extend([0] * pause_samples)
-                    t_cursor += pause_sec
+            scene_timings.append(
+                SceneAudioTiming(
+                    scene_number=scene.scene_number,
+                    start_sec=round(t_cursor, 6),
+                    speech_duration_sec=round(speech_dur, 6),
+                    tail_pad_sec=round(max(tail_pad, active_base - speech_dur), 6),
+                    silent_pause_sec=scene.silent_pause_after_sec,
+                    total_duration_sec=round(exact_dur, 6),
+                    frame_count=frame_count,
+                )
+            )
+            t_cursor += exact_dur
 
         with wave.open(str(wav_path), "wb") as wf:
             wf.setnchannels(1)
@@ -97,7 +134,12 @@ class SmokeTTSAdapter(TTSAdapter):
             wf.setframerate(sample_rate)
             wf.writeframes(samples.tobytes())
 
-        return wav_path, word_timestamps
+        return TTSResult(
+            wav_path=wav_path,
+            word_timestamps=word_timestamps,
+            scene_timings=scene_timings,
+            total_duration_sec=round(t_cursor, 6),
+        )
 
 
 class ChatterboxTTSAdapter(TTSAdapter):
@@ -135,6 +177,22 @@ class ChatterboxTTSAdapter(TTSAdapter):
         language: str = "en",
         max_duration_sec: float | None = None,
     ) -> tuple[Path, list[WordTimestamp]]:
+        res = self.synthesize_with_timings(
+            episode,
+            output_dir,
+            language=language,
+            max_duration_sec=max_duration_sec,
+        )
+        return res.wav_path, res.word_timestamps
+
+    def synthesize_with_timings(
+        self,
+        episode: EpisodeScript,
+        output_dir: Path,
+        *,
+        language: str = "en",
+        max_duration_sec: float | None = None,
+    ) -> TTSResult:
         vp = self.config.voice_profile
         os.environ.setdefault("OMP_NUM_THREADS", str(vp.worker_num_threads))
         os.environ.setdefault("OPENBLAS_NUM_THREADS", str(vp.worker_num_threads))
@@ -166,14 +224,18 @@ class ChatterboxTTSAdapter(TTSAdapter):
         device = "cuda"
         model: Any = ModelCls.from_pretrained(device=device)
         target_sr = vp.mastering.sample_rate_hz
+        tail_pad = vp.mastering.scene_audio_tail_pad_sec
+        fps = self.config.fps
         output_dir.mkdir(parents=True, exist_ok=True)
         wav_path = output_dir / f"{episode.episode_id}_{language}_raw.wav"
 
         chunks: list[Any] = []
         word_timestamps: list[WordTimestamp] = []
+        scene_timings: list[SceneAudioTiming] = []
         t_cursor = 0.0
 
         for scene in episode.scenes:
+            # Never slice a sentence mid-word; stop only between whole scenes.
             if max_duration_sec is not None and t_cursor >= max_duration_sec:
                 break
 
@@ -200,18 +262,17 @@ class ChatterboxTTSAdapter(TTSAdapter):
             else:
                 wav_cpu = torch.zeros((1, int(round(scene.duration_sec * target_sr))))
 
-            clip_dur = wav_cpu.shape[1] / float(target_sr)
-            if max_duration_sec is not None and t_cursor + clip_dur > max_duration_sec:
-                keep_samples = max(1, int(round((max_duration_sec - t_cursor) * target_sr)))
-                wav_cpu = wav_cpu[:, :keep_samples]
-                clip_dur = wav_cpu.shape[1] / float(target_sr)
+            speech_dur = wav_cpu.shape[1] / float(target_sr)
+            raw_total = speech_dur + tail_pad + scene.silent_pause_after_sec
+            frame_count = max(1, math.ceil(raw_total * fps))
+            exact_dur = frame_count / float(fps)
 
             words = [w for w in text.split() if w]
-            if words and clip_dur > 0:
-                slot = clip_dur / len(words)
+            if words and speech_dur > 0:
+                slot = speech_dur / len(words)
                 for idx, word in enumerate(words):
                     ws = t_cursor + idx * slot
-                    we = min(t_cursor + clip_dur, ws + slot * 0.85)
+                    we = min(t_cursor + speech_dur, ws + slot * 0.85)
                     word_timestamps.append(
                         WordTimestamp(
                             word=word,
@@ -222,20 +283,33 @@ class ChatterboxTTSAdapter(TTSAdapter):
                     )
 
             chunks.append(wav_cpu)
-            t_cursor += clip_dur
+            target_samples = int(round(exact_dur * target_sr))
+            pad_samples = max(0, target_samples - wav_cpu.shape[1])
+            if pad_samples > 0:
+                chunks.append(torch.zeros((1, pad_samples)))
 
-            if scene.silent_pause_after_sec > 0:
-                pause_sec = scene.silent_pause_after_sec
-                if max_duration_sec is not None:
-                    pause_sec = min(pause_sec, max(0.0, max_duration_sec - t_cursor))
-                pause_samples = int(round(pause_sec * target_sr))
-                if pause_samples > 0:
-                    chunks.append(torch.zeros((1, pause_samples)))
-                    t_cursor += pause_sec
+            scene_timings.append(
+                SceneAudioTiming(
+                    scene_number=scene.scene_number,
+                    start_sec=round(t_cursor, 6),
+                    speech_duration_sec=round(speech_dur, 6),
+                    tail_pad_sec=tail_pad,
+                    silent_pause_sec=scene.silent_pause_after_sec,
+                    total_duration_sec=round(exact_dur, 6),
+                    frame_count=frame_count,
+                )
+            )
+            t_cursor += exact_dur
 
         full_audio = torch.cat(chunks, dim=1) if chunks else torch.zeros((1, target_sr))
         torchaudio.save(str(wav_path), full_audio, target_sr)
-        return wav_path, word_timestamps
+        return TTSResult(
+            wav_path=wav_path,
+            word_timestamps=word_timestamps,
+            scene_timings=scene_timings,
+            total_duration_sec=round(t_cursor, 6),
+        )
+
 
 
 def create_tts_adapter(engine: str, config: ChannelConfig) -> TTSAdapter:

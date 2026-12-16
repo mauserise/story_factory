@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character" data-pose="standing_explain">
+  <ellipse cx="155" cy="436" rx="74" ry="12" fill="var(--ink)" opacity="0.14"/>
+  <!-- Legs & Shoes -->
+  <path d="M 152 292 L 134 362 L 124 426" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 124 426 L 100 430" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 158 292 L 180 362 L 194 426" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 194 426 L 220 430" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <!-- Torso -->
+  <path d="M 156 172 C 154 214 155 256 155 294" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
+  <!-- Left Arm (relaxed gesture) -->
+  <path d="M 155 196 L 114 234 L 94 276" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="92" cy="280" r="9" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="4.5"/>
+  <!-- Right Arm (explaining upward gesture) -->
+  <path d="M 157 196 L 208 214 L 254 166" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="258" cy="162" r="10" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="4.5"/>
+  <!-- Trait Chest Anchor -->
+  <g data-slot="trait-chest" transform="translate(156, 178) rotate(0)"></g>
+  <!-- Head -->
+  <circle cx="156" cy="116" r="54" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7.5"/>
+  <g data-slot="expression" transform="translate(156, 116)"></g>
+  <g data-slot="trait-head" transform="translate(156, 116)"></g>
+</svg>
