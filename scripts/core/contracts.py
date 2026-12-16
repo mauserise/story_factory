@@ -1,0 +1,933 @@
+"""Typed data contracts for story_factory configs, episode scripts, TTS, and manifests."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+
+class ConfigValidationError(ValueError):
+    """Raised when a JSON configuration or episode script fails schema validation."""
+
+    def __init__(self, path: Path, errors: list[str]) -> None:
+        self.path = path
+        self.errors = errors
+        summary = "; ".join(errors[:5])
+        if len(errors) > 5:
+            summary += f" (+{len(errors) - 5} more)"
+        super().__init__(f"Schema validation failed for {path}: {summary}")
+
+
+@dataclass(frozen=True)
+class NamingConvention:
+    episode_id_pattern: str
+    episode_dir_pattern: str
+    smoke_fixture_dir: str
+    purge_glob: str
+
+
+@dataclass(frozen=True)
+class TargetRuntime:
+    min_midroll_seconds: int
+    ideal_min_seconds: int
+    ideal_max_seconds: int
+
+
+@dataclass(frozen=True)
+class ComplianceFirewall:
+    framing: str
+    allow_ai_financial_advisor_persona: bool
+    allow_personalized_financial_advice: bool
+    allow_individual_stock_picks: bool
+    allow_wealth_management_directives: bool
+    require_non_advisory_disclaimer: bool
+    require_country_and_year_stamp_on_rules: bool
+    paid_promo_checkbox_required_if_sponsored: bool
+    not_made_for_kids: bool
+    studio_ai_use_default: str
+    about_section_methodology_required: bool
+    ypp_2027_maintenance_min_longform_per_90d: int
+    dedicated_isolated_adsense_2fa: bool
+
+
+@dataclass(frozen=True)
+class DataBanks:
+    study_bank_index: str
+    topic_roadmap_defaults: str
+
+
+@dataclass(frozen=True)
+class MLARollout:
+    manual_review_before_publish: bool
+    english_baseline_min_uploads: int
+    wave_1_expressive: tuple[str, ...]
+    wave_2_expressive: tuple[str, ...]
+    wave_3_custom_mla: tuple[str, ...]
+    hold_conditional: tuple[str, ...]
+    retention_30d_drop_threshold_pct: float
+
+
+@dataclass(frozen=True)
+class ChannelProfile:
+    schema_version: str
+    channel_name: str
+    niche_slug: str
+    format: str
+    aspect_ratio: str
+    optional_vertical_shorts_module: str
+    language_level: str
+    original_language: str
+    target_geos: tuple[str, ...]
+    naming_convention: NamingConvention
+    target_runtime: TargetRuntime
+    compliance_firewall: ComplianceFirewall
+    data_banks: DataBanks
+    mla_rollout: MLARollout
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> ChannelProfile:
+        nc = data["naming_convention"]
+        tr = data["target_runtime"]
+        cf = data["compliance_firewall"]
+        db = data["data_banks"]
+        mla = data["mla_rollout"]
+        return cls(
+            schema_version=data["schema_version"],
+            channel_name=data["channel_name"],
+            niche_slug=data["niche_slug"],
+            format=data["format"],
+            aspect_ratio=data["aspect_ratio"],
+            optional_vertical_shorts_module=data["optional_vertical_shorts_module"],
+            language_level=data["language_level"],
+            original_language=data["original_language"],
+            target_geos=tuple(data["target_geos"]),
+            naming_convention=NamingConvention(
+                episode_id_pattern=nc["episode_id_pattern"],
+                episode_dir_pattern=nc["episode_dir_pattern"],
+                smoke_fixture_dir=nc["smoke_fixture_dir"],
+                purge_glob=nc["purge_glob"],
+            ),
+            target_runtime=TargetRuntime(
+                min_midroll_seconds=int(tr["min_midroll_seconds"]),
+                ideal_min_seconds=int(tr["ideal_min_seconds"]),
+                ideal_max_seconds=int(tr["ideal_max_seconds"]),
+            ),
+            compliance_firewall=ComplianceFirewall(
+                framing=cf["framing"],
+                allow_ai_financial_advisor_persona=bool(cf["allow_ai_financial_advisor_persona"]),
+                allow_personalized_financial_advice=bool(cf["allow_personalized_financial_advice"]),
+                allow_individual_stock_picks=bool(cf["allow_individual_stock_picks"]),
+                allow_wealth_management_directives=bool(cf["allow_wealth_management_directives"]),
+                require_non_advisory_disclaimer=bool(cf["require_non_advisory_disclaimer"]),
+                require_country_and_year_stamp_on_rules=bool(
+                    cf["require_country_and_year_stamp_on_rules"]
+                ),
+                paid_promo_checkbox_required_if_sponsored=bool(
+                    cf["paid_promo_checkbox_required_if_sponsored"]
+                ),
+                not_made_for_kids=bool(cf["not_made_for_kids"]),
+                studio_ai_use_default=cf["studio_ai_use_default"],
+                about_section_methodology_required=bool(cf["about_section_methodology_required"]),
+                ypp_2027_maintenance_min_longform_per_90d=int(
+                    cf["ypp_2027_maintenance_min_longform_per_90d"]
+                ),
+                dedicated_isolated_adsense_2fa=bool(cf["dedicated_isolated_adsense_2fa"]),
+            ),
+            data_banks=DataBanks(
+                study_bank_index=db["study_bank_index"],
+                topic_roadmap_defaults=db["topic_roadmap_defaults"],
+            ),
+            mla_rollout=MLARollout(
+                manual_review_before_publish=bool(mla["manual_review_before_publish"]),
+                english_baseline_min_uploads=int(mla["english_baseline_min_uploads"]),
+                wave_1_expressive=tuple(mla["wave_1_expressive"]),
+                wave_2_expressive=tuple(mla["wave_2_expressive"]),
+                wave_3_custom_mla=tuple(mla["wave_3_custom_mla"]),
+                hold_conditional=tuple(mla["hold_conditional"]),
+                retention_30d_drop_threshold_pct=float(mla["retention_30d_drop_threshold_pct"]),
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class CanvasConfig:
+    width: int
+    height: int
+    aspect_ratio: str
+    fps: int
+    min_fps_exclusive: int
+    pixel_format: str
+
+
+@dataclass(frozen=True)
+class EncodingConfig:
+    nvenc_codec: str
+    nvenc_preset: str
+    nvenc_rc: str
+    nvenc_cq: int
+    cpu_fallback_codec: str
+    cpu_fallback_crf: int
+    cpu_fallback_preset: str
+    movflags: str
+    alpha_overlay_format: str
+
+
+@dataclass(frozen=True)
+class PlaywrightConfig:
+    channel: str
+    launch_args: tuple[str, ...]
+    omit_background: bool
+    virtual_clock_step_ms: float
+    rough_js_seed: int
+    allow_line_boil_wobble: bool
+    allowed_js_libs: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class TypographyConfig:
+    primary_font: str
+    callout_weight: int
+    stroke_width_px: float
+
+
+@dataclass(frozen=True)
+class StickyAcademyLayering:
+    allow_static_backgrounds: bool
+    intro_micro_update_interval_sec: tuple[float, float]
+    body_micro_update_interval_sec: tuple[float, float]
+    min_visual_activity_pct: float
+
+
+@dataclass(frozen=True)
+class CharactersConfig:
+    core_recurring_min: int
+    core_recurring_max: int
+    max_per_scene: int
+    distinct_visual_traits_per_character: int
+    posture_over_facial_detail: bool
+
+
+@dataclass(frozen=True)
+class MotionTiersConfig:
+    type_A_share_pct: float
+    type_A_max_frame_highlight_pct: float
+    type_B_share_pct: float
+    type_B_interpolation: str
+    type_B_min_scene_gap: int
+    type_C_share_pct: float
+    type_C_min_scene_gap: int
+    type_C_min_hold_sec: float
+    type_D_share_pct: float
+    type_D_max_per_episode: int
+    type_D_target_per_episode: int
+    type_D_min_scene_gap: int
+    consecutive_same_heavy_type: int
+
+
+@dataclass(frozen=True)
+class ThumbnailTextStyle:
+    font_family: str
+    weight: str
+    fill: str
+    outline: str
+    outline_thick: bool
+    drop_shadow: bool
+
+
+@dataclass(frozen=True)
+class ThumbnailsConfig:
+    width: int
+    height: int
+    min_legibility_check_px: tuple[int, int]
+    required_variants: tuple[str, ...]
+    max_words: int
+    allow_title_duplication: bool
+    max_visual_elements: int
+    target_negative_space_pct: float
+    bottom_right_empty: bool
+    required_spatial_zones: tuple[str, ...]
+    max_background_contextual_symbols: int
+    text_style: ThumbnailTextStyle
+    post_polish_engine: str
+
+
+@dataclass(frozen=True)
+class EndScreenConfig:
+    max_clickable_elements: int
+    uncluttered_safe_zone: bool
+
+
+@dataclass(frozen=True)
+class VisualStyle:
+    schema_version: str
+    canvas: CanvasConfig
+    encoding: EncodingConfig
+    playwright: PlaywrightConfig
+    palette_tokens: dict[str, str]
+    typography: TypographyConfig
+    sticky_academy_layering: StickyAcademyLayering
+    characters: CharactersConfig
+    motion_tiers: MotionTiersConfig
+    thumbnails: ThumbnailsConfig
+    end_screen: EndScreenConfig
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> VisualStyle:
+        c = data["canvas"]
+        e = data["encoding"]
+        pw = data["playwright"]
+        t = data["typography"]
+        sa = data["sticky_academy_layering"]
+        ch = data["characters"]
+        mt = data["motion_tiers"]
+        th = data["thumbnails"]
+        ts = th["text_style"]
+        es = data["end_screen"]
+        return cls(
+            schema_version=data["schema_version"],
+            canvas=CanvasConfig(
+                width=int(c["width"]),
+                height=int(c["height"]),
+                aspect_ratio=c["aspect_ratio"],
+                fps=int(c["fps"]),
+                min_fps_exclusive=int(c["min_fps_exclusive"]),
+                pixel_format=c["pixel_format"],
+            ),
+            encoding=EncodingConfig(
+                nvenc_codec=e["nvenc_codec"],
+                nvenc_preset=e["nvenc_preset"],
+                nvenc_rc=e["nvenc_rc"],
+                nvenc_cq=int(e["nvenc_cq"]),
+                cpu_fallback_codec=e["cpu_fallback_codec"],
+                cpu_fallback_crf=int(e["cpu_fallback_crf"]),
+                cpu_fallback_preset=e["cpu_fallback_preset"],
+                movflags=e["movflags"],
+                alpha_overlay_format=e["alpha_overlay_format"],
+            ),
+            playwright=PlaywrightConfig(
+                channel=pw["channel"],
+                launch_args=tuple(pw["launch_args"]),
+                omit_background=bool(pw["omit_background"]),
+                virtual_clock_step_ms=float(pw["virtual_clock_step_ms"]),
+                rough_js_seed=int(pw["rough_js_seed"]),
+                allow_line_boil_wobble=bool(pw["allow_line_boil_wobble"]),
+                allowed_js_libs=tuple(pw["allowed_js_libs"]),
+            ),
+            palette_tokens=dict(data["palette_tokens"]),
+            typography=TypographyConfig(
+                primary_font=t["primary_font"],
+                callout_weight=int(t["callout_weight"]),
+                stroke_width_px=float(t["stroke_width_px"]),
+            ),
+            sticky_academy_layering=StickyAcademyLayering(
+                allow_static_backgrounds=bool(sa["allow_static_backgrounds"]),
+                intro_micro_update_interval_sec=(
+                    float(sa["intro_micro_update_interval_sec"][0]),
+                    float(sa["intro_micro_update_interval_sec"][1]),
+                ),
+                body_micro_update_interval_sec=(
+                    float(sa["body_micro_update_interval_sec"][0]),
+                    float(sa["body_micro_update_interval_sec"][1]),
+                ),
+                min_visual_activity_pct=float(sa["min_visual_activity_pct"]),
+            ),
+            characters=CharactersConfig(
+                core_recurring_min=int(ch["core_recurring_min"]),
+                core_recurring_max=int(ch["core_recurring_max"]),
+                max_per_scene=int(ch["max_per_scene"]),
+                distinct_visual_traits_per_character=int(
+                    ch["distinct_visual_traits_per_character"]
+                ),
+                posture_over_facial_detail=bool(ch["posture_over_facial_detail"]),
+            ),
+            motion_tiers=MotionTiersConfig(
+                type_A_share_pct=float(mt["type_A_share_pct"]),
+                type_A_max_frame_highlight_pct=float(mt["type_A_max_frame_highlight_pct"]),
+                type_B_share_pct=float(mt["type_B_share_pct"]),
+                type_B_interpolation=mt["type_B_interpolation"],
+                type_B_min_scene_gap=int(mt["type_B_min_scene_gap"]),
+                type_C_share_pct=float(mt["type_C_share_pct"]),
+                type_C_min_scene_gap=int(mt["type_C_min_scene_gap"]),
+                type_C_min_hold_sec=float(mt["type_C_min_hold_sec"]),
+                type_D_share_pct=float(mt["type_D_share_pct"]),
+                type_D_max_per_episode=int(mt["type_D_max_per_episode"]),
+                type_D_target_per_episode=int(mt["type_D_target_per_episode"]),
+                type_D_min_scene_gap=int(mt["type_D_min_scene_gap"]),
+                consecutive_same_heavy_type=int(mt["consecutive_same_heavy_type"]),
+            ),
+            thumbnails=ThumbnailsConfig(
+                width=int(th["width"]),
+                height=int(th["height"]),
+                min_legibility_check_px=(
+                    int(th["min_legibility_check_px"][0]),
+                    int(th["min_legibility_check_px"][1]),
+                ),
+                required_variants=tuple(th["required_variants"]),
+                max_words=int(th["max_words"]),
+                allow_title_duplication=bool(th["allow_title_duplication"]),
+                max_visual_elements=int(th["max_visual_elements"]),
+                target_negative_space_pct=float(th["target_negative_space_pct"]),
+                bottom_right_empty=bool(th["bottom_right_empty"]),
+                required_spatial_zones=tuple(th["required_spatial_zones"]),
+                max_background_contextual_symbols=int(th["max_background_contextual_symbols"]),
+                text_style=ThumbnailTextStyle(
+                    font_family=ts["font_family"],
+                    weight=ts["weight"],
+                    fill=ts["fill"],
+                    outline=ts["outline"],
+                    outline_thick=bool(ts["outline_thick"]),
+                    drop_shadow=bool(ts["drop_shadow"]),
+                ),
+                post_polish_engine=th["post_polish_engine"],
+            ),
+            end_screen=EndScreenConfig(
+                max_clickable_elements=int(es["max_clickable_elements"]),
+                uncluttered_safe_zone=bool(es["uncluttered_safe_zone"]),
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class WatermarkPolicy:
+    provider: str
+    preserve_perth_watermark: bool
+    allow_watermark_stripping: bool
+
+
+@dataclass(frozen=True)
+class AudioLayering:
+    allow_transition_sfx: bool
+    allow_pop_thud_sfx: bool
+    bgm_mode: str
+    bgm_default_enabled: bool
+    bgm_require_zero_content_id_risk: bool
+
+
+@dataclass(frozen=True)
+class MasteringConfig:
+    method: str
+    target_lufs: float
+    max_true_peak_dbtp: float
+    lra: float
+    sample_rate_hz: int
+
+
+@dataclass(frozen=True)
+class SubtitlesConfig:
+    burned_in_full_subtitles_longform: bool
+    kinetic_callout_max_words: int
+    external_soft_subtitle_formats: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class VoiceProfile:
+    schema_version: str
+    production_engine: str
+    license: str
+    voice_type: str
+    allow_real_person_voice_cloning: bool
+    custom_mla_engine: str
+    ci_smoke_engine: str
+    worker_num_threads: int
+    modulate_emotional_prosody: bool
+    watermark_policy: WatermarkPolicy
+    audio_layering: AudioLayering
+    mastering: MasteringConfig
+    subtitles: SubtitlesConfig
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> VoiceProfile:
+        wp = data["watermark_policy"]
+        al = data["audio_layering"]
+        ms = data["mastering"]
+        sub = data["subtitles"]
+        return cls(
+            schema_version=data["schema_version"],
+            production_engine=data["production_engine"],
+            license=data["license"],
+            voice_type=data["voice_type"],
+            allow_real_person_voice_cloning=bool(data["allow_real_person_voice_cloning"]),
+            custom_mla_engine=data["custom_mla_engine"],
+            ci_smoke_engine=data["ci_smoke_engine"],
+            worker_num_threads=int(data["worker_num_threads"]),
+            modulate_emotional_prosody=bool(data["modulate_emotional_prosody"]),
+            watermark_policy=WatermarkPolicy(
+                provider=wp["provider"],
+                preserve_perth_watermark=bool(wp["preserve_perth_watermark"]),
+                allow_watermark_stripping=bool(wp["allow_watermark_stripping"]),
+            ),
+            audio_layering=AudioLayering(
+                allow_transition_sfx=bool(al["allow_transition_sfx"]),
+                allow_pop_thud_sfx=bool(al["allow_pop_thud_sfx"]),
+                bgm_mode=al["bgm_mode"],
+                bgm_default_enabled=bool(al["bgm_default_enabled"]),
+                bgm_require_zero_content_id_risk=bool(al["bgm_require_zero_content_id_risk"]),
+            ),
+            mastering=MasteringConfig(
+                method=ms["method"],
+                target_lufs=float(ms["target_lufs"]),
+                max_true_peak_dbtp=float(ms["max_true_peak_dbtp"]),
+                lra=float(ms["lra"]),
+                sample_rate_hz=int(ms["sample_rate_hz"]),
+            ),
+            subtitles=SubtitlesConfig(
+                burned_in_full_subtitles_longform=bool(sub["burned_in_full_subtitles_longform"]),
+                kinetic_callout_max_words=int(sub["kinetic_callout_max_words"]),
+                external_soft_subtitle_formats=tuple(sub["external_soft_subtitle_formats"]),
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class RuntimeConfig:
+    hard_min_seconds: int
+    ideal_min_seconds: int
+    ideal_max_seconds: int
+
+
+@dataclass(frozen=True)
+class NarrationConfig:
+    wpm_min: int
+    wpm_max: int
+    breathing_space_spoken_density: float
+    max_ideas_per_sentence: int
+    central_questions_per_video: int
+
+
+@dataclass(frozen=True)
+class IntroConfig:
+    target_min_seconds: int
+    target_max_seconds: int
+    auto_fail_over_seconds: int
+    target_min_words: int
+    target_max_words: int
+    title_thumb_mirror_window_seconds: int
+    input_bias_window_seconds: tuple[int, int]
+    cold_viewer_context_max_sentences: int
+    primary_hook_archetypes_per_episode: int
+    max_doac_levers: int
+    allow_logo_or_sting_in_first_30s: bool
+    allow_subscribe_cta_in_first_60s: bool
+
+
+@dataclass(frozen=True)
+class VisualUpdatesConfig:
+    intro_0_20s_interval_seconds: tuple[float, float]
+    body_interval_seconds: tuple[float, float]
+    min_visual_activity_pct: float
+    audio_first_visual_lead: bool
+
+
+@dataclass(frozen=True)
+class BodyStructureConfig:
+    narrative_arc: str
+    allow_selective_recap: bool
+    attention_reset_interval_seconds: tuple[int, int]
+    midpoint_refresh_pct: int
+    silent_section_pause_seconds: float
+    ad_pause_opening_safe_zone_seconds: tuple[int, int]
+    ad_pause_outro_cutoff_pct: int
+    optional_midroll_cta_seconds: tuple[int, int]
+
+
+@dataclass(frozen=True)
+class Act3AndOutroConfig:
+    required_beats: tuple[str, ...]
+    practical_shift_seconds: int
+    allow_checklist_ending: bool
+    end_screen_bridge_seconds: tuple[int, int]
+    youtube_end_screen_window_seconds: tuple[int, int]
+    banned_closing_cues: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class PacingRules:
+    schema_version: str
+    runtime: RuntimeConfig
+    narration: NarrationConfig
+    intro: IntroConfig
+    visual_updates: VisualUpdatesConfig
+    body_structure: BodyStructureConfig
+    act3_and_outro: Act3AndOutroConfig
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> PacingRules:
+        rt = data["runtime"]
+        nr = data["narration"]
+        it = data["intro"]
+        vu = data["visual_updates"]
+        bs = data["body_structure"]
+        a3 = data["act3_and_outro"]
+        return cls(
+            schema_version=data["schema_version"],
+            runtime=RuntimeConfig(
+                hard_min_seconds=int(rt["hard_min_seconds"]),
+                ideal_min_seconds=int(rt["ideal_min_seconds"]),
+                ideal_max_seconds=int(rt["ideal_max_seconds"]),
+            ),
+            narration=NarrationConfig(
+                wpm_min=int(nr["wpm_min"]),
+                wpm_max=int(nr["wpm_max"]),
+                breathing_space_spoken_density=float(nr["breathing_space_spoken_density"]),
+                max_ideas_per_sentence=int(nr["max_ideas_per_sentence"]),
+                central_questions_per_video=int(nr["central_questions_per_video"]),
+            ),
+            intro=IntroConfig(
+                target_min_seconds=int(it["target_min_seconds"]),
+                target_max_seconds=int(it["target_max_seconds"]),
+                auto_fail_over_seconds=int(it["auto_fail_over_seconds"]),
+                target_min_words=int(it["target_min_words"]),
+                target_max_words=int(it["target_max_words"]),
+                title_thumb_mirror_window_seconds=int(it["title_thumb_mirror_window_seconds"]),
+                input_bias_window_seconds=(
+                    int(it["input_bias_window_seconds"][0]),
+                    int(it["input_bias_window_seconds"][1]),
+                ),
+                cold_viewer_context_max_sentences=int(it["cold_viewer_context_max_sentences"]),
+                primary_hook_archetypes_per_episode=int(it["primary_hook_archetypes_per_episode"]),
+                max_doac_levers=int(it["max_doac_levers"]),
+                allow_logo_or_sting_in_first_30s=bool(it["allow_logo_or_sting_in_first_30s"]),
+                allow_subscribe_cta_in_first_60s=bool(it["allow_subscribe_cta_in_first_60s"]),
+            ),
+            visual_updates=VisualUpdatesConfig(
+                intro_0_20s_interval_seconds=(
+                    float(vu["intro_0_20s_interval_seconds"][0]),
+                    float(vu["intro_0_20s_interval_seconds"][1]),
+                ),
+                body_interval_seconds=(
+                    float(vu["body_interval_seconds"][0]),
+                    float(vu["body_interval_seconds"][1]),
+                ),
+                min_visual_activity_pct=float(vu["min_visual_activity_pct"]),
+                audio_first_visual_lead=bool(vu["audio_first_visual_lead"]),
+            ),
+            body_structure=BodyStructureConfig(
+                narrative_arc=bs["narrative_arc"],
+                allow_selective_recap=bool(bs["allow_selective_recap"]),
+                attention_reset_interval_seconds=(
+                    int(bs["attention_reset_interval_seconds"][0]),
+                    int(bs["attention_reset_interval_seconds"][1]),
+                ),
+                midpoint_refresh_pct=int(bs["midpoint_refresh_pct"]),
+                silent_section_pause_seconds=float(bs["silent_section_pause_seconds"]),
+                ad_pause_opening_safe_zone_seconds=(
+                    int(bs["ad_pause_opening_safe_zone_seconds"][0]),
+                    int(bs["ad_pause_opening_safe_zone_seconds"][1]),
+                ),
+                ad_pause_outro_cutoff_pct=int(bs["ad_pause_outro_cutoff_pct"]),
+                optional_midroll_cta_seconds=(
+                    int(bs["optional_midroll_cta_seconds"][0]),
+                    int(bs["optional_midroll_cta_seconds"][1]),
+                ),
+            ),
+            act3_and_outro=Act3AndOutroConfig(
+                required_beats=tuple(a3["required_beats"]),
+                practical_shift_seconds=int(a3["practical_shift_seconds"]),
+                allow_checklist_ending=bool(a3["allow_checklist_ending"]),
+                end_screen_bridge_seconds=(
+                    int(a3["end_screen_bridge_seconds"][0]),
+                    int(a3["end_screen_bridge_seconds"][1]),
+                ),
+                youtube_end_screen_window_seconds=(
+                    int(a3["youtube_end_screen_window_seconds"][0]),
+                    int(a3["youtube_end_screen_window_seconds"][1]),
+                ),
+                banned_closing_cues=tuple(a3["banned_closing_cues"]),
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class ChannelConfig:
+    repo_root: Path
+    channel_profile: ChannelProfile
+    visual_style: VisualStyle
+    voice_profile: VoiceProfile
+    pacing_rules: PacingRules
+
+    @property
+    def width(self) -> int:
+        return self.visual_style.canvas.width
+
+    @property
+    def height(self) -> int:
+        return self.visual_style.canvas.height
+
+    @property
+    def fps(self) -> int:
+        return self.visual_style.canvas.fps
+
+    @property
+    def pixel_format(self) -> str:
+        return self.visual_style.canvas.pixel_format
+
+    @property
+    def virtual_clock_step_ms(self) -> float:
+        return 1000.0 / float(self.visual_style.canvas.fps)
+
+
+@dataclass(frozen=True)
+class CharacterDef:
+    character_id: str
+    distinct_visual_trait: str
+
+
+@dataclass(frozen=True)
+class CharacterRoster:
+    core_recurring: tuple[CharacterDef, ...]
+    supporting: tuple[CharacterDef, ...]
+
+
+@dataclass(frozen=True)
+class ThumbnailVariant:
+    variant_type: str
+    title_candidate: str
+    thumbnail_text: str
+    style_lock_ref: str
+    foreground_left: str
+    conflict_right: str
+    text_zone: str
+    bottom_right_empty: bool
+    visual_element_count: int
+    active_interaction: str
+
+
+@dataclass(frozen=True)
+class ThumbnailPackage:
+    expectation_contract: str
+    exceed_mechanism: str
+    engagement_prediction: str
+    variants: tuple[ThumbnailVariant, ...]
+
+
+@dataclass(frozen=True)
+class VisualLock:
+    thumb_primary_subject: str
+    thumb_color_palette: tuple[str, ...]
+    thumb_key_prop: str
+
+
+@dataclass(frozen=True)
+class ContinuityState:
+    pending_visual_callback: bool
+    visual_callback_resolved_scene: int | None
+    has_mid_sentence_guillotine: bool
+    guillotine_resolved_scene: int | None
+
+
+@dataclass(frozen=True)
+class IncrementalLayerEvent:
+    offset_sec: float
+    layer_type: str
+    description: str
+
+
+@dataclass(frozen=True)
+class Scene:
+    scene_number: int
+    block_role: str
+    duration_sec: float
+    narration: str
+    stage_spec: str
+    characters_in_scene: tuple[str, ...]
+    motion_tier: str
+    incremental_layers: tuple[IncrementalLayerEvent, ...]
+    kinetic_callouts: tuple[str, ...]
+    silent_pause_after_sec: float
+
+
+@dataclass(frozen=True)
+class Act3Verification:
+    has_hidden_layer_twist: bool
+    has_opening_character_callback: bool
+    has_compressed_45s_practical_shift: bool
+    has_selective_recap: bool
+
+
+@dataclass(frozen=True)
+class EndScreenBridge:
+    duration_sec: float
+    link_line: str
+    curiosity_line: str
+    promise_line: str
+    target_next_episode_id: str
+
+
+@dataclass(frozen=True)
+class ComplianceAttestation:
+    educational_non_advisory_only: bool
+    zero_photorealistic_ai_and_voice_clones: bool
+    studio_ai_use_setting: str
+    not_made_for_kids: bool
+
+
+@dataclass(frozen=True)
+class EditorialAuditTrail:
+    human_editor_name: str
+    approval_timestamp_utc: str
+    code_commit_hash: str
+
+
+@dataclass(frozen=True)
+class EpisodeScript:
+    schema_version: str
+    episode_id: str
+    slug: str
+    is_smoke_fixture: bool
+    status: str
+    title: str
+    central_question: str
+    primary_hook_archetype: str
+    doac_levers: tuple[str, ...]
+    cited_study_ids: tuple[str, ...]
+    characters: CharacterRoster
+    packaging: ThumbnailPackage
+    visual_lock: VisualLock
+    continuity_state: ContinuityState
+    scenes: tuple[Scene, ...]
+    act3_verification: Act3Verification
+    end_screen_bridge: EndScreenBridge
+    compliance_attestation: ComplianceAttestation
+    editorial_audit_trail: EditorialAuditTrail | None = None
+
+    @property
+    def total_duration_sec(self) -> float:
+        return sum(s.duration_sec + s.silent_pause_after_sec for s in self.scenes)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> EpisodeScript:
+        chars = data["characters"]
+        pkg = data["packaging"]
+        vl = data["visual_lock"]
+        cs = data["continuity_state"]
+        a3 = data["act3_verification"]
+        es = data["end_screen_bridge"]
+        ca = data["compliance_attestation"]
+        eat = data.get("editorial_audit_trail")
+        return cls(
+            schema_version=data["schema_version"],
+            episode_id=data["episode_id"],
+            slug=data["slug"],
+            is_smoke_fixture=bool(data["is_smoke_fixture"]),
+            status=data["status"],
+            title=data["title"],
+            central_question=data["central_question"],
+            primary_hook_archetype=data["primary_hook_archetype"],
+            doac_levers=tuple(data["doac_levers"]),
+            cited_study_ids=tuple(data["cited_study_ids"]),
+            characters=CharacterRoster(
+                core_recurring=tuple(
+                    CharacterDef(
+                        character_id=c["character_id"],
+                        distinct_visual_trait=c["distinct_visual_trait"],
+                    )
+                    for c in chars["core_recurring"]
+                ),
+                supporting=tuple(
+                    CharacterDef(
+                        character_id=c["character_id"],
+                        distinct_visual_trait=c["distinct_visual_trait"],
+                    )
+                    for c in chars["supporting"]
+                ),
+            ),
+            packaging=ThumbnailPackage(
+                expectation_contract=pkg["expectation_contract"],
+                exceed_mechanism=pkg["exceed_mechanism"],
+                engagement_prediction=pkg["engagement_prediction"],
+                variants=tuple(
+                    ThumbnailVariant(
+                        variant_type=v["variant_type"],
+                        title_candidate=v["title_candidate"],
+                        thumbnail_text=v["thumbnail_text"],
+                        style_lock_ref=v["style_lock_ref"],
+                        foreground_left=v["foreground_left"],
+                        conflict_right=v["conflict_right"],
+                        text_zone=v["text_zone"],
+                        bottom_right_empty=bool(v["bottom_right_empty"]),
+                        visual_element_count=int(v["visual_element_count"]),
+                        active_interaction=v["active_interaction"],
+                    )
+                    for v in pkg["variants"]
+                ),
+            ),
+            visual_lock=VisualLock(
+                thumb_primary_subject=vl["thumb_primary_subject"],
+                thumb_color_palette=tuple(vl["thumb_color_palette"]),
+                thumb_key_prop=vl["thumb_key_prop"],
+            ),
+            continuity_state=ContinuityState(
+                pending_visual_callback=bool(cs["pending_visual_callback"]),
+                visual_callback_resolved_scene=cs.get("visual_callback_resolved_scene"),
+                has_mid_sentence_guillotine=bool(cs["has_mid_sentence_guillotine"]),
+                guillotine_resolved_scene=cs.get("guillotine_resolved_scene"),
+            ),
+            scenes=tuple(
+                Scene(
+                    scene_number=int(s["scene_number"]),
+                    block_role=s["block_role"],
+                    duration_sec=float(s["duration_sec"]),
+                    narration=s["narration"],
+                    stage_spec=s["stage_spec"],
+                    characters_in_scene=tuple(s["characters_in_scene"]),
+                    motion_tier=s["motion_tier"],
+                    incremental_layers=tuple(
+                        IncrementalLayerEvent(
+                            offset_sec=float(ev["offset_sec"]),
+                            layer_type=ev["layer_type"],
+                            description=ev["description"],
+                        )
+                        for ev in s["incremental_layers"]
+                    ),
+                    kinetic_callouts=tuple(s["kinetic_callouts"]),
+                    silent_pause_after_sec=float(s["silent_pause_after_sec"]),
+                )
+                for s in data["scenes"]
+            ),
+            act3_verification=Act3Verification(
+                has_hidden_layer_twist=bool(a3["has_hidden_layer_twist"]),
+                has_opening_character_callback=bool(a3["has_opening_character_callback"]),
+                has_compressed_45s_practical_shift=bool(a3["has_compressed_45s_practical_shift"]),
+                has_selective_recap=bool(a3["has_selective_recap"]),
+            ),
+            end_screen_bridge=EndScreenBridge(
+                duration_sec=float(es["duration_sec"]),
+                link_line=es["link_line"],
+                curiosity_line=es["curiosity_line"],
+                promise_line=es["promise_line"],
+                target_next_episode_id=es["target_next_episode_id"],
+            ),
+            compliance_attestation=ComplianceAttestation(
+                educational_non_advisory_only=bool(ca["educational_non_advisory_only"]),
+                zero_photorealistic_ai_and_voice_clones=bool(
+                    ca["zero_photorealistic_ai_and_voice_clones"]
+                ),
+                studio_ai_use_setting=ca["studio_ai_use_setting"],
+                not_made_for_kids=bool(ca["not_made_for_kids"]),
+            ),
+            editorial_audit_trail=(
+                EditorialAuditTrail(
+                    human_editor_name=eat["human_editor_name"],
+                    approval_timestamp_utc=eat["approval_timestamp_utc"],
+                    code_commit_hash=eat["code_commit_hash"],
+                )
+                if eat is not None
+                else None
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class AssetManifest:
+    episode_id: str
+    kaggle_datasets: dict[str, str] = field(default_factory=dict)
+    artifact_sha256: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class WordTimestamp:
+    word: str
+    start_sec: float
+    end_sec: float
+    scene_number: int
