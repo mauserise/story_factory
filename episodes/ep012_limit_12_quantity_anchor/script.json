@@ -1,0 +1,3228 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "ep012",
+  "slug": "limit_12_quantity_anchor",
+  "is_smoke_fixture": false,
+  "status": "ready_to_render",
+  "title": "Why 'Limit 12' Signs Double How Much You Buy",
+  "central_question": "Why does a 'Limit 12 Per Customer' sign make shoppers buy more than double what they planned?",
+  "primary_hook_archetype": "6_spiky_pov_contrarian",
+  "doac_levers": [
+    "self_diagnosis_mirror",
+    "dread_to_agency_pendulum"
+  ],
+  "cited_study_ids": [
+    "PRC-08",
+    "STS-09",
+    "PRC-10"
+  ],
+  "characters": {
+    "core_recurring": [
+      {
+        "character_id": "maya",
+        "distinct_visual_trait": "crimson scarf"
+      },
+      {
+        "character_id": "leo",
+        "distinct_visual_trait": "cobalt blue glasses"
+      }
+    ],
+    "supporting": []
+  },
+  "packaging": {
+    "expectation_contract": "Viewers confirm within 5 seconds why a 'Limit 12' cap sign paradoxically doubles how much shoppers buy.",
+    "exceed_mechanism": "Delivers peer-reviewed supermarket field data (Wansink 1998: 3.3 vs 7.0 cans), cookie-jar scarcity lab proof (Worchel 1975), and boardwalk incidental anchoring (Nunes & Boatwright 2004).",
+    "engagement_prediction": "Variant A split contrast should lead cold browse CTR by pairing the familiar Limit 12 cap with the heavy iron anchor metaphor; Variant C ('3 BECOMES 7') should drive strong secondary curiosity clicks.",
+    "variants": [
+      {
+        "variant_type": "A_visual_conflict_split_contrast",
+        "title_candidate": "Why 'Limit 12' Signs Double How Much You Buy",
+        "thumbnail_text": "LIMIT 12 TRAP",
+        "style_lock_ref": "palette_pair1_navy_yellow",
+        "foreground_left": "Maya bracing backward on deep navy left panel",
+        "conflict_right": "Heavy iron anchor dragging a bright yellow Limit 12 price tag",
+        "text_zone": "top_left_high_contrast",
+        "bottom_right_empty": true,
+        "visual_element_count": 3,
+        "active_interaction": "Maya pulls back as the heavy iron anchor drags her Limit 12 price tag downward"
+      },
+      {
+        "variant_type": "B_extreme_emotion_mystery_object",
+        "title_candidate": "The Hidden Anchor Inside Every 'Limit 12' Store Sign",
+        "thumbnail_text": "SECRET NUMBER",
+        "style_lock_ref": "palette_pair2_white_forest_green",
+        "foreground_left": "Maya reacting with shock pointing toward the shelf tag",
+        "conflict_right": "Glowing iron anchor stamped over a Limit 12 warning badge",
+        "text_zone": "top_left_high_contrast",
+        "bottom_right_empty": true,
+        "visual_element_count": 2,
+        "active_interaction": "Maya points urgently at the glowing iron anchor stamped on the Limit 12 sign"
+      },
+      {
+        "variant_type": "C_contrarian_scale_shock",
+        "title_candidate": "Why Store Buying Limits Make You Buy More, Not Less",
+        "thumbnail_text": "3 BECOMES 7",
+        "style_lock_ref": "palette_pair3_red_white_black",
+        "foreground_left": "Maya straining to lift an oversized iron anchor beside small coins",
+        "conflict_right": "Giant iron anchor towering beside a tiny shopping stack",
+        "text_zone": "top_left_high_contrast",
+        "bottom_right_empty": true,
+        "visual_element_count": 3,
+        "active_interaction": "Maya strains to lift the oversized iron anchor chained to her growing stack"
+      }
+    ]
+  },
+  "visual_lock": {
+    "thumb_primary_subject": "Maya bracing backward as a heavy iron anchor pulls down a Limit 12 price tag",
+    "thumb_color_palette": [
+      "deep navy",
+      "bright yellow",
+      "crisp white"
+    ],
+    "thumb_key_prop": "iron anchor"
+  },
+  "continuity_state": {
+    "pending_visual_callback": false,
+    "visual_callback_resolved_scene": null,
+    "has_mid_sentence_guillotine": false,
+    "guillotine_resolved_scene": null
+  },
+  "scenes": [
+    {
+      "scene_number": 1,
+      "block_role": "hook",
+      "duration_sec": 9.0,
+      "narration": "A Limit 12 sign looks like a cap, yet it quietly doubles how much you buy.",
+      "stage_spec": "Deep navy and crisp white split stage with bright yellow accent where Maya braces backward as a heavy iron anchor pulls down a Limit 12 price tag.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "thumbnail_mirror",
+      "character_pose": "bracing_pull",
+      "character_expression": "worried",
+      "prop_ids": [
+        "price_tag",
+        "iron_anchor"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 0.0,
+          "layer_type": "prop_add",
+          "description": "Iron anchor drops beside bright yellow Limit 12 price tag on deep navy split stage",
+          "prop_id": "iron_anchor",
+          "anchor_word": "Limit"
+        },
+        {
+          "offset_sec": 2.2,
+          "layer_type": "arrow_rough",
+          "description": "Rough.js arrow curves from Limit 12 price tag down to the iron anchor",
+          "anchor_word": "cap"
+        },
+        {
+          "offset_sec": 4.5,
+          "layer_type": "kinetic_callout",
+          "description": "Reveal doubles purchase callout beside Maya",
+          "label": "DOUBLES YOUR CART",
+          "anchor_word": "doubles"
+        },
+        {
+          "offset_sec": 6.8,
+          "layer_type": "icon",
+          "description": "Show warning stamp beside price tag",
+          "label": "LIMIT 12",
+          "prop_id": "warning_stamp",
+          "anchor_word": "buy"
+        }
+      ],
+      "kinetic_callouts": [
+        "LIMIT 12",
+        "DOUBLES YOUR CART"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 2,
+      "block_role": "hook",
+      "duration_sec": 9.0,
+      "narration": "You walk in needing three cans for dinner, then somehow leave hugging seven. Real supermarket data shows why your brain does this.",
+      "stage_spec": "Subpixel push-in on Maya leaning forward to inspect a scale balancing a small coin stack against an oversized Limit 12 price tag.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_B",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "shocked",
+      "prop_ids": [
+        "scale_balance",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 2.0,
+          "layer_type": "kinetic_callout",
+          "description": "Flash 3 vs 7 cans contrast label",
+          "label": "3 BECOMES 7",
+          "anchor_word": "seven"
+        },
+        {
+          "offset_sec": 4.5,
+          "layer_type": "icon",
+          "description": "Add magnifying glass icon signaling peer-reviewed supermarket field data",
+          "label": "FIELD DATA",
+          "prop_id": "magnifying_glass",
+          "anchor_word": "data"
+        },
+        {
+          "offset_sec": 6.8,
+          "layer_type": "prop_add",
+          "description": "Add brain bulb prop above Maya",
+          "prop_id": "brain_bulb",
+          "anchor_word": "brain"
+        }
+      ],
+      "kinetic_callouts": [
+        "3 BECOMES 7",
+        "FIELD DATA"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 3,
+      "block_role": "hook",
+      "duration_sec": 9.0,
+      "narration": "It is not weak willpower. A printed number quietly shifts your target, and one ten-second filter breaks that pull.",
+      "stage_spec": "Calm paper stage where Maya points clearly toward a glowing brain bulb beside a clock timer, turning confusion into calm agency.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "realization",
+      "prop_ids": [
+        "brain_bulb",
+        "clock_timer"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 2.0,
+          "layer_type": "kinetic_callout",
+          "description": "Display not willpower callout",
+          "label": "NOT WILLPOWER",
+          "anchor_word": "willpower"
+        },
+        {
+          "offset_sec": 4.5,
+          "layer_type": "arrow_rough",
+          "description": "Rough.js arrow points from printed number to brain bulb",
+          "anchor_word": "target"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "icon",
+          "description": "Clock timer icon highlights ten-second mental filter",
+          "label": "10s FILTER",
+          "prop_id": "clock_timer",
+          "anchor_word": "filter"
+        }
+      ],
+      "kinetic_callouts": [
+        "NOT WILLPOWER",
+        "10s FILTER"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 4,
+      "block_role": "opening_dilemma",
+      "duration_sec": 12.0,
+      "narration": "Meet Maya walking into a neighborhood grocery store after work. Her plan is completely ordinary. She only wants three cans of soup for quick dinners.",
+      "stage_spec": "Clean paper canvas showing Maya standing calmly beside a wallet and a small coin stack.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "calm",
+      "prop_ids": [
+        "wallet",
+        "coin_stack"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Introduce Maya's simple shopping plan",
+          "label": "SIMPLE PLAN",
+          "anchor_word": "plan"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Add price tag representing everyday soup cans",
+          "prop_id": "price_tag",
+          "anchor_word": "three"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Point from Maya toward her planned small count",
+          "anchor_word": "dinners"
+        }
+      ],
+      "kinetic_callouts": [
+        "SIMPLE PLAN",
+        "3 CANS PLANNED"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 5,
+      "block_role": "opening_dilemma",
+      "duration_sec": 12.0,
+      "narration": "She turns into the soup aisle and spots a bright display sign. In bold letters across the shelf, it reads Limit 12 per customer.",
+      "stage_spec": "Maya leans in to inspect an oversized price tag stamped with a warning marker.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "curious",
+      "prop_ids": [
+        "price_tag",
+        "warning_stamp"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "prop_add",
+          "description": "Highlight bold display sign on stage",
+          "prop_id": "price_tag",
+          "anchor_word": "display"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "kinetic_callout",
+          "description": "Flash Limit 12 sign callout",
+          "label": "LIMIT 12 SIGN",
+          "anchor_word": "Limit"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Draw Rough.js arrow straight to the number 12",
+          "anchor_word": "customer"
+        }
+      ],
+      "kinetic_callouts": [
+        "LIMIT 12 SIGN"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 6,
+      "block_role": "opening_dilemma",
+      "duration_sec": 12.0,
+      "narration": "Nobody blocks the aisle, and the shelf is still stocked full. Nothing forces Maya to buy extra cans. Yet her hand keeps reaching back for more.",
+      "stage_spec": "Maya scratches her head while a heavy iron anchor slowly lowers beside the price tag.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "head_scratch",
+      "character_expression": "curious",
+      "prop_ids": [
+        "price_tag",
+        "iron_anchor"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight full shelf contrast",
+          "label": "FULL SHELF",
+          "anchor_word": "full"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Drop iron anchor quietly beside the tag",
+          "prop_id": "iron_anchor",
+          "anchor_word": "extra"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Curved arrow shows unseen pull on Maya's hand",
+          "anchor_word": "more"
+        }
+      ],
+      "kinetic_callouts": [
+        "FULL SHELF",
+        "HIDDEN PULL"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 7,
+      "block_role": "opening_dilemma",
+      "duration_sec": 12.0,
+      "narration": "By the time Maya reaches checkout, her arms are full. She planned to carry three cans home. Now she is paying for seven.",
+      "stage_spec": "Maya strains to lift a stacked coin column alongside a heavy iron anchor.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "straining_lift",
+      "character_expression": "worried",
+      "prop_ids": [
+        "coin_stack",
+        "iron_anchor"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Display checkout weight callout",
+          "label": "HEAVIER BASKET",
+          "anchor_word": "checkout"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow rises from three planned to seven bought",
+          "anchor_word": "three"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Warning stamp highlights unplanned jump to seven",
+          "label": "NOW 7 CANS",
+          "prop_id": "warning_stamp",
+          "anchor_word": "seven"
+        }
+      ],
+      "kinetic_callouts": [
+        "HEAVIER BASKET",
+        "NOW 7 CANS"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 8,
+      "block_role": "opening_dilemma",
+      "duration_sec": 12.0,
+      "narration": "Her friend Leo sees the bag and gives the usual answer. He says shoppers simply lose self-control whenever they spot a sale sign.",
+      "stage_spec": "Leo stands with arms crossed skeptically beside a price tag and warning stamp.",
+      "characters_in_scene": [
+        "leo",
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "arms_crossed_skeptic",
+      "character_expression": "curious",
+      "prop_ids": [
+        "price_tag",
+        "warning_stamp"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Show Leo's common intuition",
+          "label": "USUAL ANSWER",
+          "anchor_word": "answer"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "icon",
+          "description": "Show brain bulb questioned by Leo",
+          "label": "WEAK CONTROL?",
+          "prop_id": "brain_bulb",
+          "anchor_word": "self-control"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow points from Leo toward the sale price tag",
+          "anchor_word": "sale"
+        }
+      ],
+      "kinetic_callouts": [
+        "USUAL ANSWER",
+        "WEAK CONTROL?"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 9,
+      "block_role": "opening_dilemma",
+      "duration_sec": 12.0,
+      "narration": "That explanation feels obvious at first glance. Most of us quietly blame our own discipline whenever we walk out with more than we planned.",
+      "stage_spec": "Subpixel pull-out on night backdrop as Maya inspects a wallet and scale balance.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_B",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "worried",
+      "prop_ids": [
+        "wallet",
+        "scale_balance"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight the self-blame myth",
+          "label": "EASY BLAME",
+          "anchor_word": "obvious"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Add scale balance tilting toward extra items",
+          "prop_id": "scale_balance",
+          "anchor_word": "discipline"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Highlight planned vs actual gap",
+          "label": "OVER PLAN",
+          "prop_id": "warning_stamp",
+          "anchor_word": "planned"
+        }
+      ],
+      "kinetic_callouts": [
+        "EASY BLAME",
+        "OVER PLAN"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 10,
+      "block_role": "opening_dilemma",
+      "duration_sec": 11.0,
+      "narration": "But test Leo's logic for one second. If a limit sign is a barrier, it should shrink baskets. Instead, shoppers buy far more.",
+      "stage_spec": "Maya points directly at a scale balance tipping upward beneath a Limit 12 price tag.",
+      "characters_in_scene": [
+        "maya",
+        "leo"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "realization",
+      "prop_ids": [
+        "scale_balance",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 2.5,
+          "layer_type": "kinetic_callout",
+          "description": "Break the false intuition with But pivot",
+          "label": "OPPOSITE RESULT",
+          "anchor_word": "logic"
+        },
+        {
+          "offset_sec": 5.5,
+          "layer_type": "arrow_rough",
+          "description": "Draw curved arrow reversing expected direction",
+          "anchor_word": "barrier"
+        },
+        {
+          "offset_sec": 8.5,
+          "layer_type": "icon",
+          "description": "Mark the central paradox with warning stamp",
+          "label": "BUYS MORE",
+          "prop_id": "warning_stamp",
+          "anchor_word": "more"
+        }
+      ],
+      "kinetic_callouts": [
+        "OPPOSITE RESULT",
+        "BUYS MORE"
+      ],
+      "silent_pause_after_sec": 1.0
+    },
+    {
+      "scene_number": 11,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "To see why, look at a classic 1998 U.S. supermarket study. Researchers Brian Wansink, Robert Kent, and Stephen Hoch tested real shoppers in real aisles.",
+      "stage_spec": "Clean paper stage where Maya holds a magnifying glass beside a price tag marked 1998.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "curious",
+      "prop_ids": [
+        "magnifying_glass",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Introduce 1998 U.S. study citation",
+          "label": "1998 US STUDY",
+          "anchor_word": "1998"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "icon",
+          "description": "Add magnifying glass icon for peer-reviewed field test",
+          "label": "WANSINK 1998",
+          "prop_id": "magnifying_glass",
+          "anchor_word": "Wansink"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Point toward real supermarket aisle setup",
+          "anchor_word": "aisles"
+        }
+      ],
+      "kinetic_callouts": [
+        "1998 US STUDY",
+        "WANSINK 1998"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 12,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "They set up a display of Campbell's soup at 79 cents per can. That was roughly ten percent off the regular shelf price.",
+      "stage_spec": "Maya explains beside a crisp price tag and a small coin stack.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "calm",
+      "prop_ids": [
+        "price_tag",
+        "coin_stack"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Show exact study price 79 cents per can",
+          "label": "$0.79 PER CAN",
+          "anchor_word": "cents"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Add coin stack representing small ~10% discount",
+          "prop_id": "coin_stack",
+          "anchor_word": "ten"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow connects price tag to coin stack",
+          "anchor_word": "price"
+        }
+      ],
+      "kinetic_callouts": [
+        "$0.79 PER CAN",
+        "10% OFF"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 13,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "Some days, shoppers saw a simple sale sign with no quantity limit at all. The cans, the store lighting, and the price stayed completely identical.",
+      "stage_spec": "Maya points cleanly toward a plain price tag and balanced scale.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "calm",
+      "prop_ids": [
+        "price_tag",
+        "scale_balance"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Label Group A with no quantity limit",
+          "label": "NO LIMIT",
+          "anchor_word": "limit"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Show balanced scale confirming identical setup",
+          "prop_id": "scale_balance",
+          "anchor_word": "store"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Highlight identical price control condition",
+          "label": "SAME PRICE",
+          "prop_id": "price_tag",
+          "anchor_word": "identical"
+        }
+      ],
+      "kinetic_callouts": [
+        "NO LIMIT",
+        "SAME PRICE"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 14,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "On other days, the researchers added just five words to the exact same display. The sign now read Limit of 12 per person.",
+      "stage_spec": "Maya watches an iron anchor appear beside the exact same price tag.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "curious",
+      "prop_ids": [
+        "price_tag",
+        "iron_anchor"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight the single experimental change",
+          "label": "ONE SMALL SIGN",
+          "anchor_word": "words"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Drop iron anchor representing Limit of 12",
+          "prop_id": "iron_anchor",
+          "anchor_word": "Limit"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Rough.js arrow highlights the number 12",
+          "anchor_word": "person"
+        }
+      ],
+      "kinetic_callouts": [
+        "ONE SMALL SIGN",
+        "LIMIT OF 12"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 15,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "Look at the checkout numbers. Shoppers with no limit bought an average of 3.3 cans. Shoppers who saw Limit of 12 bought 7.0 cans.",
+      "stage_spec": "Progressive stroke-draw chart comparing 3.3 cans average with No Limit against 7.0 cans average with Limit 12.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_C",
+      "layout_template": "chart_focus",
+      "character_pose": "pointing_callout",
+      "character_expression": "shocked",
+      "prop_ids": [
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "diagram_step",
+          "description": "Draw No Limit 3.3 cans baseline curve",
+          "label": "3.3 CANS",
+          "anchor_word": "3.3"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "diagram_step",
+          "description": "Draw Limit 12 7.0 cans curve surging upward",
+          "label": "7.0 CANS",
+          "anchor_word": "7.0"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "kinetic_callout",
+          "description": "Hold completed chart showing more than double gap",
+          "label": "MORE THAN 2X",
+          "anchor_word": "cans"
+        }
+      ],
+      "kinetic_callouts": [
+        "3.3 VS 7.0",
+        "MORE THAN 2X"
+      ],
+      "silent_pause_after_sec": 0.0,
+      "chart_spec": {
+        "x_label": "Aisle to Checkout",
+        "y_label": "Avg Cans Bought",
+        "x_ticks": [
+          "Entry",
+          "Aisle",
+          "Sign",
+          "Checkout"
+        ],
+        "y_ticks": [
+          "0",
+          "3.3",
+          "7.0"
+        ],
+        "highlight_gap_label": "3.3 VS 7.0 CANS",
+        "subtitle_tag": "Wansink et al. (1998)",
+        "series": [
+          {
+            "label": "Limit 12 Sign",
+            "tone": "warning",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                33,
+                2.5
+              ],
+              [
+                66,
+                5.2
+              ],
+              [
+                100,
+                7.0
+              ]
+            ]
+          },
+          {
+            "label": "No Limit",
+            "tone": "positive",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                33,
+                1.5
+              ],
+              [
+                66,
+                2.6
+              ],
+              [
+                100,
+                3.3
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene_number": 16,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "One short line of ink more than doubled average soup sales. The soup did not taste better, and the discount never got larger.",
+      "stage_spec": "Maya looks shocked beside a glowing coin stack and warning stamp.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "head_scratch",
+      "character_expression": "shocked",
+      "prop_ids": [
+        "coin_stack",
+        "warning_stamp"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Emphasize doubled sales without extra discount",
+          "label": "DOUBLED SALES",
+          "anchor_word": "doubled"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Show unchanged price tag beside coin stack",
+          "prop_id": "price_tag",
+          "anchor_word": "discount"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Rough.js arrow points back to the ink on the sign",
+          "anchor_word": "larger"
+        }
+      ],
+      "kinetic_callouts": [
+        "DOUBLED SALES",
+        "SAME DISCOUNT"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 17,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "Therefore, that sign never worked like a ceiling holding shoppers back. It worked like an iron anchor pulling their mental target upward.",
+      "stage_spec": "Maya braces against a heavy iron anchor chained visually to a brain bulb.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "bracing_pull",
+      "character_expression": "realization",
+      "prop_ids": [
+        "iron_anchor",
+        "brain_bulb"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Reframe sign from ceiling to anchor",
+          "label": "NOT A CEILING",
+          "anchor_word": "ceiling"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Emphasize iron anchor prop",
+          "prop_id": "iron_anchor",
+          "anchor_word": "anchor"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Upward arrow pulls target toward twelve",
+          "anchor_word": "upward"
+        }
+      ],
+      "kinetic_callouts": [
+        "NOT A CEILING",
+        "MENTAL ANCHOR"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 18,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "Researchers call this purchase quantity anchoring. When you do not have an exact number locked in, your brain grabs the first number it sees.",
+      "stage_spec": "Subpixel push-in on night stage as Maya illuminates a brain bulb beside a price tag.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_B",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "realization",
+      "prop_ids": [
+        "brain_bulb",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Name the core mechanism cleanly",
+          "label": "QUANTITY ANCHOR",
+          "anchor_word": "anchoring"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "icon",
+          "description": "Show brain bulb locking onto first visible number",
+          "label": "FIRST NUMBER",
+          "prop_id": "brain_bulb",
+          "anchor_word": "first"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow locks price tag number into brain bulb",
+          "anchor_word": "sees"
+        }
+      ],
+      "kinetic_callouts": [
+        "QUANTITY ANCHOR",
+        "FIRST NUMBER"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 19,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "Without a limit sign, your mental math starts at zero. You count upward slowly\u2014one can, two cans, maybe three for the week.",
+      "stage_spec": "Maya explains calmly beside a balanced scale starting from zero.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "calm",
+      "prop_ids": [
+        "scale_balance",
+        "coin_stack"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Show zero starting baseline",
+          "label": "START AT 0",
+          "anchor_word": "zero"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Gentle upward arrow from zero toward three",
+          "anchor_word": "upward"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Small coin stack matches three planned cans",
+          "label": "COUNT UP",
+          "prop_id": "coin_stack",
+          "anchor_word": "three"
+        }
+      ],
+      "kinetic_callouts": [
+        "START AT 0",
+        "COUNT UP"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 20,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "But the instant you read Limit 12, your starting point jumps straight to twelve. Now your brain adjusts downward instead of counting upward.",
+      "stage_spec": "Maya points urgently as an iron anchor yanks the reference point up to twelve.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "shocked",
+      "prop_ids": [
+        "iron_anchor",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Show reference point jumping to twelve",
+          "label": "START AT 12",
+          "anchor_word": "twelve"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow steps downward from 12 toward 7",
+          "anchor_word": "downward"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Highlight adjustment trap",
+          "label": "ADJUST DOWN",
+          "prop_id": "warning_stamp",
+          "anchor_word": "upward"
+        }
+      ],
+      "kinetic_callouts": [
+        "START AT 12",
+        "ADJUST DOWN"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 21,
+      "block_role": "value_beat_1",
+      "duration_sec": 12.0,
+      "narration": "Look at that silent comparison side by side. Stopping at seven cans feels modest next to twelve, even though you started out wanting three.",
+      "stage_spec": "Full-screen two-column comparison card contrasting No Limit 3.3 cans against Limit 12 7.0 cans.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_D",
+      "layout_template": "split_comparison",
+      "character_pose": "standing_explain",
+      "character_expression": "realization",
+      "prop_ids": [
+        "scale_balance",
+        "iron_anchor"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Reveal left card: No Limit baseline",
+          "label": "3.3 CANS AVG",
+          "anchor_word": "comparison"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "kinetic_callout",
+          "description": "Reveal right card: Limit 12 anchor",
+          "label": "7.0 CANS AVG",
+          "anchor_word": "seven"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight false feeling of restraint",
+          "label": "FALSE RESTRAINT",
+          "anchor_word": "three"
+        }
+      ],
+      "kinetic_callouts": [
+        "NO LIMIT",
+        "LIMIT 12"
+      ],
+      "silent_pause_after_sec": 0.0,
+      "column_cards": {
+        "left": {
+          "title": "NO LIMIT SIGN",
+          "metric": "3.3 CANS AVG",
+          "prop_id": "scale_balance",
+          "points": [
+            "Start counting from 0",
+            "Guided by dinner need",
+            "Wansink et al. (1998)"
+          ]
+        },
+        "right": {
+          "title": "LIMIT 12 SIGN",
+          "metric": "7.0 CANS AVG",
+          "prop_id": "iron_anchor",
+          "points": [
+            "Start counting from 12",
+            "7 feels like holding back",
+            "More than double bought"
+          ]
+        }
+      }
+    },
+    {
+      "scene_number": 22,
+      "block_role": "value_beat_1",
+      "duration_sec": 11.0,
+      "narration": "Walking away with seven cans feels like careful self-control. Yet your wallet still paid for more than twice the soup you needed.",
+      "stage_spec": "Maya inspects her wallet beside an oversized coin stack.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "worried",
+      "prop_ids": [
+        "wallet",
+        "coin_stack"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 2.5,
+          "layer_type": "kinetic_callout",
+          "description": "Call out illusion of self-control",
+          "label": "FEELS CAREFUL",
+          "anchor_word": "self-control"
+        },
+        {
+          "offset_sec": 5.5,
+          "layer_type": "prop_add",
+          "description": "Highlight wallet cost impact",
+          "prop_id": "wallet",
+          "anchor_word": "wallet"
+        },
+        {
+          "offset_sec": 8.5,
+          "layer_type": "icon",
+          "description": "Stamp double cost reminder",
+          "label": "2X BASKET",
+          "prop_id": "warning_stamp",
+          "anchor_word": "needed"
+        }
+      ],
+      "kinetic_callouts": [
+        "FEELS CAREFUL",
+        "2X BASKET"
+      ],
+      "silent_pause_after_sec": 1.0
+    },
+    {
+      "scene_number": 23,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "Wait a second\u2014there is a second piece to this puzzle. If twelve is just a number, why does the word Limit make it feel so urgent?",
+      "stage_spec": "Maya scratches her head while a warning stamp and price tag sit side by side.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "head_scratch",
+      "character_expression": "curious",
+      "prop_ids": [
+        "warning_stamp",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Introduce second layer of the mechanism",
+          "label": "SECOND PIECE",
+          "anchor_word": "puzzle"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Circle the word Limit on the tag",
+          "anchor_word": "Limit"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Highlight urgency trigger",
+          "label": "WHY URGENT?",
+          "prop_id": "clock_timer",
+          "anchor_word": "urgent"
+        }
+      ],
+      "kinetic_callouts": [
+        "SECOND PIECE",
+        "WHY URGENT?"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 24,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "Leo raises a fair question here. Ordinary soup sits in every grocery store all year long. Why would a cap suddenly make it feel special?",
+      "stage_spec": "Leo crosses his arms skeptically beside a plain price tag and clock timer.",
+      "characters_in_scene": [
+        "leo",
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "arms_crossed_skeptic",
+      "character_expression": "curious",
+      "prop_ids": [
+        "price_tag",
+        "clock_timer"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Frame Leo's fair skepticism",
+          "label": "FAIR QUESTION",
+          "anchor_word": "question"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Clock timer signals year-round availability",
+          "prop_id": "clock_timer",
+          "anchor_word": "year"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow points to why a cap changes perceived value",
+          "anchor_word": "special"
+        }
+      ],
+      "kinetic_callouts": [
+        "FAIR QUESTION",
+        "WHY SPECIAL?"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 25,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "Because the word Limit whispers a silent social clue. Your brain assumes stores only set limits when a deal is so good that stock might run out.",
+      "stage_spec": "Maya points to a glowing brain bulb linked to a warning stamp.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "realization",
+      "prop_ids": [
+        "brain_bulb",
+        "warning_stamp"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight the hidden social clue",
+          "label": "SOCIAL CLUE",
+          "anchor_word": "clue"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Rough.js arrow links Limit word to scarcity belief",
+          "anchor_word": "limits"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Warning stamp signals perceived shortage",
+          "label": "SCARCITY CUE",
+          "prop_id": "warning_stamp",
+          "anchor_word": "out"
+        }
+      ],
+      "kinetic_callouts": [
+        "SOCIAL CLUE",
+        "SCARCITY CUE"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 26,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "Psychologists Stephen Worchel, Jerry Lee, and Akanbi Adewole demonstrated this scarcity signal in 1975 across two controlled lab experiments.",
+      "stage_spec": "Subpixel pull-out on night stage as Maya inspects study notes with a magnifying glass.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_B",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "curious",
+      "prop_ids": [
+        "magnifying_glass",
+        "brain_bulb"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Cite Worchel et al. 1975",
+          "label": "WORCHEL 1975",
+          "anchor_word": "1975"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "icon",
+          "description": "Magnifying glass marks controlled lab tests",
+          "label": "2 LAB TESTS",
+          "prop_id": "magnifying_glass",
+          "anchor_word": "lab"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "prop_add",
+          "description": "Brain bulb highlights commodity theory",
+          "prop_id": "brain_bulb",
+          "anchor_word": "experiments"
+        }
+      ],
+      "kinetic_callouts": [
+        "WORCHEL 1975",
+        "2 LAB TESTS"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 27,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "They invited participants to taste and rate ordinary chocolate-chip cookies. Every single cookie was identical, baked from the exact same batch.",
+      "stage_spec": "Clean paper canvas where Maya stands calmly beside a balanced scale.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "calm",
+      "prop_ids": [
+        "scale_balance",
+        "magnifying_glass"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Introduce the cookie jar test",
+          "label": "COOKIE TEST",
+          "anchor_word": "cookies"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Balanced scale emphasizes identical quality",
+          "prop_id": "scale_balance",
+          "anchor_word": "identical"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Highlight same batch control",
+          "label": "SAME BATCH",
+          "prop_id": "magnifying_glass",
+          "anchor_word": "batch"
+        }
+      ],
+      "kinetic_callouts": [
+        "COOKIE TEST",
+        "SAME BATCH"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 28,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "One group tasted a cookie from an abundant jar holding ten cookies. Another group tasted an identical cookie from a scarce jar holding only two.",
+      "stage_spec": "Maya points toward a scale comparing an abundant ten-cookie supply against a scarce two-cookie supply.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "curious",
+      "prop_ids": [
+        "scale_balance",
+        "subscription_box"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Show abundant jar holding ten cookies",
+          "label": "10 COOKIES",
+          "anchor_word": "ten"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow compares ten-cookie jar against two-cookie jar",
+          "anchor_word": "scarce"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Highlight scarce jar holding only two cookies",
+          "label": "ONLY 2 LEFT",
+          "prop_id": "warning_stamp",
+          "anchor_word": "two"
+        }
+      ],
+      "kinetic_callouts": [
+        "10 COOKIES",
+        "ONLY 2 LEFT"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 29,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "Nothing about the flavor changed. Yet people rated cookies from the two-cookie jar as significantly more desirable and more valuable than the ten-cookie jar.",
+      "stage_spec": "Maya reacts with surprise as the scale tips sharply toward the scarce cookie jar.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "shocked",
+      "prop_ids": [
+        "scale_balance",
+        "coin_stack"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Emphasize identical taste",
+          "label": "SAME FLAVOR",
+          "anchor_word": "flavor"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow shows perceived value climbing on scarce jar",
+          "anchor_word": "desirable"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Coin stack signals higher perceived value",
+          "label": "HIGHER VALUE",
+          "prop_id": "coin_stack",
+          "anchor_word": "valuable"
+        }
+      ],
+      "kinetic_callouts": [
+        "SAME FLAVOR",
+        "HIGHER VALUE"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 30,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "Even more telling, the desirability jump was strongest when a jar dropped from ten cookies down to two because other people wanted them.",
+      "stage_spec": "Maya points to a clock timer and warning stamp illustrating high-demand drop.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "realization",
+      "prop_ids": [
+        "clock_timer",
+        "warning_stamp"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight drop from abundant to scarce",
+          "label": "10 TO 2",
+          "anchor_word": "dropped"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Rough.js arrow links demand cue to urgency",
+          "anchor_word": "because"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Warning stamp marks social demand trigger",
+          "label": "HIGH DEMAND",
+          "prop_id": "warning_stamp",
+          "anchor_word": "wanted"
+        }
+      ],
+      "kinetic_callouts": [
+        "10 TO 2",
+        "HIGH DEMAND"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 31,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "To keep our numbers honest, our verified study record reports that clear directional gap without printing raw rating scores. The behavioral lesson still stands.",
+      "stage_spec": "Maya stands calmly beside a magnifying glass and balanced scale showing research discipline.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "calm",
+      "prop_ids": [
+        "magnifying_glass",
+        "scale_balance"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "State transparent directional scope note",
+          "label": "HONEST DATA",
+          "anchor_word": "honest"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Magnifying glass confirms directional evidence only",
+          "prop_id": "magnifying_glass",
+          "anchor_word": "directional"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Brain bulb reinforces verified mechanism",
+          "label": "CLEAR PATTERN",
+          "prop_id": "brain_bulb",
+          "anchor_word": "lesson"
+        }
+      ],
+      "kinetic_callouts": [
+        "HONEST DATA",
+        "CLEAR PATTERN"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 32,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "Therefore, a Limit 12 sign combines two forces in one tiny card. Twelve pulls your quantity anchor upward, while Limit adds a rush of scarcity.",
+      "stage_spec": "Maya explains as an iron anchor and warning stamp pair together beside the price tag.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "realization",
+      "prop_ids": [
+        "iron_anchor",
+        "warning_stamp"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Combine both behavioral forces",
+          "label": "TWO FORCES",
+          "anchor_word": "forces"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Iron anchor shows upward target pull",
+          "prop_id": "iron_anchor",
+          "anchor_word": "anchor"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Warning stamp adds scarcity rush",
+          "label": "SCARCITY RUSH",
+          "prop_id": "warning_stamp",
+          "anchor_word": "scarcity"
+        }
+      ],
+      "kinetic_callouts": [
+        "TWO FORCES",
+        "SCARCITY RUSH"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 33,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "But here is why store limit signs are only half the story. What happens when there is no limit sign and no scarcity warning anywhere?",
+      "stage_spec": "Subpixel push-in on night stage as Maya turns toward a glowing brain bulb for the midpoint shift.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_B",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "curious",
+      "prop_ids": [
+        "brain_bulb",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Signal midpoint shift to deeper insight",
+          "label": "HALF THE STORY",
+          "anchor_word": "half"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow sweeps past the limit sign toward unseen triggers",
+          "anchor_word": "limit"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Brain bulb opens second-half question",
+          "label": "NO LIMIT SIGN",
+          "prop_id": "brain_bulb",
+          "anchor_word": "anywhere"
+        }
+      ],
+      "kinetic_callouts": [
+        "HALF THE STORY",
+        "NO LIMIT SIGN"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 34,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "Most shoppers think a calm page or normal street booth leaves their judgment untouched. Leo certainly thinks he only notices prices of things he wants.",
+      "stage_spec": "Leo stands with arms crossed confidently beside a wallet and price tag.",
+      "characters_in_scene": [
+        "leo",
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "arms_crossed_skeptic",
+      "character_expression": "confident",
+      "prop_ids": [
+        "wallet",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Voice viewer's calm assumption",
+          "label": "CALM ASSUMPTION",
+          "anchor_word": "judgment"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Wallet symbolizes rational self-image",
+          "prop_id": "wallet",
+          "anchor_word": "notices"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow prepares to challenge Leo's belief",
+          "anchor_word": "wants"
+        }
+      ],
+      "kinetic_callouts": [
+        "CALM ASSUMPTION"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 35,
+      "block_role": "value_beat_2",
+      "duration_sec": 12.0,
+      "narration": "Yet the second half of this research uncovers something even stranger. A completely unrelated price tag standing next door can still steer what you pay.",
+      "stage_spec": "Maya points urgently as a heavy iron anchor links two unrelated price tags.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "shocked",
+      "prop_ids": [
+        "price_tag",
+        "iron_anchor"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Tease incidental anchoring reveal",
+          "label": "UNRELATED TAG",
+          "anchor_word": "unrelated"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Iron anchor drops beside unrelated item",
+          "prop_id": "iron_anchor",
+          "anchor_word": "door"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow jumps across from neighboring tag to your wallet",
+          "anchor_word": "pay"
+        }
+      ],
+      "kinetic_callouts": [
+        "UNRELATED TAG",
+        "HIDDEN DRIFT"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 36,
+      "block_role": "value_beat_2",
+      "duration_sec": 11.0,
+      "narration": "Because your brain never isolates numbers cleanly, nearby tags quietly rewrite what feels fair. A famous beach boardwalk study proves it clearly.",
+      "stage_spec": "Maya leans in with a magnifying glass toward a coin stack and price tag.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "curious",
+      "prop_ids": [
+        "magnifying_glass",
+        "coin_stack"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 2.5,
+          "layer_type": "kinetic_callout",
+          "description": "Bridge cleanly into boardwalk experiment",
+          "label": "NEARBY NUMBERS",
+          "anchor_word": "numbers"
+        },
+        {
+          "offset_sec": 5.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow shifts the perceived fair price bar",
+          "anchor_word": "fair"
+        },
+        {
+          "offset_sec": 8.5,
+          "layer_type": "icon",
+          "description": "Preview 2004 boardwalk field study",
+          "label": "BOARDWALK TEST",
+          "prop_id": "magnifying_glass",
+          "anchor_word": "boardwalk"
+        }
+      ],
+      "kinetic_callouts": [
+        "NEARBY NUMBERS",
+        "BOARDWALK TEST"
+      ],
+      "silent_pause_after_sec": 1.0
+    },
+    {
+      "scene_number": 37,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "In 2004, researchers Joseph Nunes and Peter Boatwright ran a field experiment on a U.S. West Coast beach boardwalk with sixty passing visitors.",
+      "stage_spec": "Clean paper canvas where Maya introduces the 2004 boardwalk field study with a magnifying glass.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "curious",
+      "prop_ids": [
+        "magnifying_glass",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Cite 2004 Nunes and Boatwright study",
+          "label": "NUNES 2004",
+          "anchor_word": "2004"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "icon",
+          "description": "Magnifying glass marks U.S. boardwalk field setting",
+          "label": "US BOARDWALK",
+          "prop_id": "magnifying_glass",
+          "anchor_word": "boardwalk"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "kinetic_callout",
+          "description": "Show exact sample size 60 visitors",
+          "label": "60 VISITORS",
+          "anchor_word": "sixty"
+        }
+      ],
+      "kinetic_callouts": [
+        "NUNES 2004",
+        "60 VISITORS"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 38,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "At one booth, visitors could place a bid to buy a music CD. Right next door stood a separate booth displaying a plain sweatshirt.",
+      "stage_spec": "Maya points between two distinct props: a price tag and a coin stack.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "calm",
+      "prop_ids": [
+        "price_tag",
+        "coin_stack"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Label booth one music CD",
+          "label": "BOOTH 1: CD",
+          "anchor_word": "CD"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow points next door to unrelated sweatshirt booth",
+          "anchor_word": "door"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "prop_add",
+          "description": "Add separate price tag for plain sweatshirt",
+          "prop_id": "price_tag",
+          "anchor_word": "sweatshirt"
+        }
+      ],
+      "kinetic_callouts": [
+        "BOOTH 1: CD",
+        "BOOTH 2: SHIRT"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 39,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "Every thirty minutes, the researchers quietly swapped the sweatshirt price tag between ten dollars and eighty dollars. The music CD never changed at all.",
+      "stage_spec": "Progressive stroke-draw diagram illustrating directional rise in CD willingness to pay beside $80 vs $10 sweatshirt.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_C",
+      "layout_template": "chart_focus",
+      "character_pose": "leaning_inspect",
+      "character_expression": "realization",
+      "prop_ids": [
+        "clock_timer",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "diagram_step",
+          "description": "Draw baseline CD bid curve beside $10 sweatshirt ($7.29 mean)",
+          "label": "$10 SHIRT",
+          "anchor_word": "ten"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "diagram_step",
+          "description": "Draw higher directional bid curve beside $80 sweatshirt",
+          "label": "$80 SHIRT",
+          "anchor_word": "eighty"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "kinetic_callout",
+          "description": "Hold chart highlighting directional incidental lift",
+          "label": "SAME CD",
+          "anchor_word": "changed"
+        }
+      ],
+      "kinetic_callouts": [
+        "$10 VS $80",
+        "SAME CD"
+      ],
+      "silent_pause_after_sec": 0.0,
+      "chart_spec": {
+        "x_label": "30-Minute Swap Window",
+        "y_label": "CD Bid Level",
+        "x_ticks": [
+          "0m",
+          "15m",
+          "30m"
+        ],
+        "y_ticks": [
+          "Low",
+          "$7.29",
+          "Higher"
+        ],
+        "highlight_gap_label": "DIRECTIONAL LIFT",
+        "subtitle_tag": "Nunes & Boatwright (2004)",
+        "series": [
+          {
+            "label": "Beside $80 Shirt",
+            "tone": "warning",
+            "points": [
+              [
+                0,
+                62
+              ],
+              [
+                50,
+                74
+              ],
+              [
+                100,
+                82
+              ]
+            ]
+          },
+          {
+            "label": "Beside $10 Shirt",
+            "tone": "positive",
+            "points": [
+              [
+                0,
+                44
+              ],
+              [
+                50,
+                46
+              ],
+              [
+                100,
+                48
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene_number": 40,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "When the neighboring sweatshirt carried a ten-dollar tag, visitors bid an average of seven dollars and twenty-nine cents for the music CD.",
+      "stage_spec": "Maya inspects a crisp price tag and coin stack displaying the exact $7.29 baseline.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "calm",
+      "prop_ids": [
+        "price_tag",
+        "coin_stack"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Show $10 sweatshirt condition",
+          "label": "$10 SWEATSHIRT",
+          "anchor_word": "ten-dollar"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "icon",
+          "description": "Coin stack displays exact $7.29 mean CD bid",
+          "label": "$7.29 BID",
+          "prop_id": "coin_stack",
+          "anchor_word": "twenty-nine"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow links neighboring $10 tag to $7.29 bid",
+          "anchor_word": "CD"
+        }
+      ],
+      "kinetic_callouts": [
+        "$10 SWEATSHIRT",
+        "$7.29 BID"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 41,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "But when that unrelated sweatshirt showed an eighty-dollar tag, average CD bids rose significantly. Our verified record notes that rise without printing the exact dollar mean.",
+      "stage_spec": "Maya points to an upward arrow rising from a price tag while an iron anchor resets the reference line.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "shocked",
+      "prop_ids": [
+        "price_tag",
+        "iron_anchor"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Show $80 sweatshirt condition",
+          "label": "$80 SWEATSHIRT",
+          "anchor_word": "eighty-dollar"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Upward arrow shows significant directional bid rise",
+          "anchor_word": "significantly"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Magnifying glass emphasizes strict no-invented-mean note",
+          "label": "BIDS ROSE",
+          "prop_id": "magnifying_glass",
+          "anchor_word": "mean"
+        }
+      ],
+      "kinetic_callouts": [
+        "$80 SWEATSHIRT",
+        "BIDS ROSE"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 42,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "Stop and notice how strange that result really is. Nobody asked visitors to buy the sweatshirt. A shirt has nothing to do with music.",
+      "stage_spec": "Maya scratches her head while a balanced scale holds two completely unrelated items.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "head_scratch",
+      "character_expression": "curious",
+      "prop_ids": [
+        "scale_balance",
+        "brain_bulb"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight zero logical link",
+          "label": "NO LINK",
+          "anchor_word": "strange"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Brain bulb illustrates incidental anchor spillover",
+          "prop_id": "brain_bulb",
+          "anchor_word": "sweatshirt"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow crosses between unrelated categories",
+          "anchor_word": "music"
+        }
+      ],
+      "kinetic_callouts": [
+        "NO LINK",
+        "SPILLOVER"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 43,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "Therefore, your brain does not keep numbers sealed inside separate folders. Any large number sitting in view silently lifts what feels normal right next to it.",
+      "stage_spec": "Maya explains beside a glowing brain bulb and an iron anchor lifting a reference marker.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "realization",
+      "prop_ids": [
+        "brain_bulb",
+        "iron_anchor"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "State incidental anchoring principle",
+          "label": "INCIDENTAL ANCHOR",
+          "anchor_word": "folders"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Iron anchor drags reference standard upward",
+          "prop_id": "iron_anchor",
+          "anchor_word": "large"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow shows silent shift in normal price",
+          "anchor_word": "normal"
+        }
+      ],
+      "kinetic_callouts": [
+        "INCIDENTAL ANCHOR",
+        "NEW NORMAL"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 44,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "Now watch how all three studies collide in modern shopping. Retailers do not even need a printed Limit 12 card taped onto a soup aisle.",
+      "stage_spec": "Maya leans forward looking at a subscription box and credit card side by side.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "curious",
+      "prop_ids": [
+        "subscription_box",
+        "credit_card"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Connect three studies to modern stores",
+          "label": "MODERN DESIGN",
+          "anchor_word": "modern"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Add subscription box representing digital bundles",
+          "prop_id": "subscription_box",
+          "anchor_word": "Retailers"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow moves from physical shelf to digital cart",
+          "anchor_word": "aisle"
+        }
+      ],
+      "kinetic_callouts": [
+        "MODERN DESIGN",
+        "DIGITAL CARTS"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 45,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "On a shopping app, a product page often highlights a multi-pack bundle first. Right beside it, a banner shows a much pricier premium item.",
+      "stage_spec": "Subpixel pull-out on night stage showing Maya beside a subscription box and glowing price tag.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_B",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "worried",
+      "prop_ids": [
+        "subscription_box",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight multi-pack default anchor",
+          "label": "BUNDLE PRESET",
+          "anchor_word": "bundle"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "High-price banner tag sits beside item",
+          "prop_id": "price_tag",
+          "anchor_word": "banner"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Warning stamp marks dual anchor effect",
+          "label": "HIGH BANNER",
+          "prop_id": "warning_stamp",
+          "anchor_word": "premium"
+        }
+      ],
+      "kinetic_callouts": [
+        "BUNDLE PRESET",
+        "HIGH BANNER"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 46,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "In grocery aisles, a big multi-buy sign suggests buying a whole stack at once, even when buying one single item gets the exact same unit price.",
+      "stage_spec": "Maya inspects a price tag balanced next to a scale showing equal unit prices.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "realization",
+      "prop_ids": [
+        "price_tag",
+        "scale_balance"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight multi-buy shelf sign anchor",
+          "label": "MULTI-BUY SIGN",
+          "anchor_word": "multi-buy"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Balanced scale shows identical unit cost for one item",
+          "prop_id": "scale_balance",
+          "anchor_word": "single"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow points to hidden unit-price truth",
+          "anchor_word": "unit"
+        }
+      ],
+      "kinetic_callouts": [
+        "MULTI-BUY SIGN",
+        "SAME UNIT RATE"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 47,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "Then online checkout pages stack Worchel's scarcity cues right on top. Tags like Only two left in stock turn a calm choice into a tiny race.",
+      "stage_spec": "Maya looks worried as a clock timer and warning stamp crowd a credit card.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "bracing_pull",
+      "character_expression": "worried",
+      "prop_ids": [
+        "clock_timer",
+        "credit_card"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Show online scarcity tag compounding",
+          "label": "ONLY 2 LEFT",
+          "anchor_word": "scarcity"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "icon",
+          "description": "Clock timer signals artificial rush",
+          "label": "TINY RACE",
+          "prop_id": "clock_timer",
+          "anchor_word": "stock"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow pushes directly toward credit card checkout",
+          "anchor_word": "race"
+        }
+      ],
+      "kinetic_callouts": [
+        "ONLY 2 LEFT",
+        "TINY RACE"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 48,
+      "block_role": "value_beat_3",
+      "duration_sec": 11.0,
+      "narration": "Leo hears all three experiments and smiles with confidence. He says, Great\u2014now I know the trick, so next time I will just ignore the sign.",
+      "stage_spec": "Leo stands with arms crossed confidently beside a brain bulb and price tag.",
+      "characters_in_scene": [
+        "leo",
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "arms_crossed_skeptic",
+      "character_expression": "confident",
+      "prop_ids": [
+        "brain_bulb",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 2.5,
+          "layer_type": "kinetic_callout",
+          "description": "Voice the awareness myth via Leo",
+          "label": "I KNOW NOW",
+          "anchor_word": "confidence"
+        },
+        {
+          "offset_sec": 5.5,
+          "layer_type": "prop_add",
+          "description": "Brain bulb shows overconfident awareness",
+          "prop_id": "brain_bulb",
+          "anchor_word": "trick"
+        },
+        {
+          "offset_sec": 8.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow sets up Act-3 assumption break",
+          "anchor_word": "ignore"
+        }
+      ],
+      "kinetic_callouts": [
+        "I KNOW NOW",
+        "IGNORE SIGN?"
+      ],
+      "silent_pause_after_sec": 1.0
+    },
+    {
+      "scene_number": 49,
+      "block_role": "value_beat_3",
+      "duration_sec": 12.0,
+      "narration": "Most people react just like Leo. We think hearing the name of a money trap protects us automatically. But being careful almost never works on its own.",
+      "stage_spec": "Maya shakes her head gently beside a warning stamp and an iron anchor.",
+      "characters_in_scene": [
+        "maya",
+        "leo"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "realization",
+      "prop_ids": [
+        "warning_stamp",
+        "iron_anchor"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Break the 'just be careful' assumption",
+          "label": "AWARENESS FAILS",
+          "anchor_word": "protects"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Iron anchor remains heavy despite awareness",
+          "prop_id": "iron_anchor",
+          "anchor_word": "careful"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow leads into the hidden layer twist",
+          "anchor_word": "own"
+        }
+      ],
+      "kinetic_callouts": [
+        "AWARENESS FAILS"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 50,
+      "block_role": "act3_hidden_layer_twist",
+      "duration_sec": 12.0,
+      "narration": "Here is the hidden layer most people miss. Knowing the name of anchoring does not turn off the part of your brain that reads numbers first.",
+      "stage_spec": "Clean paper canvas where Maya explains beside a glowing brain bulb and clock timer.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "realization",
+      "prop_ids": [
+        "brain_bulb",
+        "clock_timer"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Reveal Act-3 hidden layer twist",
+          "label": "HIDDEN LAYER",
+          "anchor_word": "hidden"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Brain bulb lights up fast on number entry",
+          "prop_id": "brain_bulb",
+          "anchor_word": "brain"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow shows automatic reading happens before doubt",
+          "anchor_word": "first"
+        }
+      ],
+      "kinetic_callouts": [
+        "HIDDEN LAYER",
+        "FIRES FIRST"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 51,
+      "block_role": "act3_hidden_layer_twist",
+      "duration_sec": 12.0,
+      "narration": "The moment your eyes land on Limit 12 or an eighty-dollar tag, that number enters working memory immediately. It plants a reference point before conscious logic wakes up.",
+      "stage_spec": "Maya points sharply as an iron anchor drops onto a brain bulb ahead of a clock timer.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "shocked",
+      "prop_ids": [
+        "iron_anchor",
+        "brain_bulb"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Show instant memory anchoring",
+          "label": "INSTANT BASELINE",
+          "anchor_word": "memory"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Iron anchor lands before logic engages",
+          "prop_id": "iron_anchor",
+          "anchor_word": "reference"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Clock timer shows logic waking up late",
+          "label": "LOGIC IS LATE",
+          "prop_id": "clock_timer",
+          "anchor_word": "logic"
+        }
+      ],
+      "kinetic_callouts": [
+        "INSTANT BASELINE",
+        "LOGIC IS LATE"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 52,
+      "block_role": "act3_hidden_layer_twist",
+      "duration_sec": 12.0,
+      "narration": "Modern stores and one-click checkouts remove the small pause that used to protect you. You start adjusting down from the sign instead of questioning it.",
+      "stage_spec": "Subpixel push-in on night stage as Maya braces beside a credit card and price tag.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_B",
+      "layout_template": "character_prop_stage",
+      "character_pose": "bracing_pull",
+      "character_expression": "worried",
+      "prop_ids": [
+        "credit_card",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight removed friction pause",
+          "label": "NO PAUSE",
+          "anchor_word": "pause"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow traces downward adjustment from sign",
+          "anchor_word": "adjusting"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Credit card marks effortless checkout speed",
+          "label": "FAST CHECKOUT",
+          "prop_id": "credit_card",
+          "anchor_word": "questioning"
+        }
+      ],
+      "kinetic_callouts": [
+        "NO PAUSE",
+        "FAST CHECKOUT"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 53,
+      "block_role": "act3_hidden_layer_twist",
+      "duration_sec": 12.0,
+      "narration": "Therefore, fighting a Limit 12 sign with raw willpower inside the aisle rarely works. Even people who know the bias still adjust too little once the anchor lands.",
+      "stage_spec": "Maya strains against a heavy iron anchor beside a scale balance.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "straining_lift",
+      "character_expression": "worried",
+      "prop_ids": [
+        "iron_anchor",
+        "scale_balance"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Explain why aisle willpower fails",
+          "label": "WILLPOWER LOSES",
+          "anchor_word": "willpower"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Scale tilts from insufficient downward adjustment",
+          "prop_id": "scale_balance",
+          "anchor_word": "little"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow points back before the anchor lands",
+          "anchor_word": "lands"
+        }
+      ],
+      "kinetic_callouts": [
+        "WILLPOWER LOSES",
+        "TOO LITTLE"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 54,
+      "block_role": "act3_hidden_layer_twist",
+      "duration_sec": 12.0,
+      "narration": "You do not beat an anchor by arguing with it after it hits. You beat it by placing your own number in your head before you look.",
+      "stage_spec": "Maya stands upright with calm confidence beside a glowing brain bulb and wallet.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "confident",
+      "prop_ids": [
+        "brain_bulb",
+        "wallet"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "State the core strategic inversion",
+          "label": "BEAT IT EARLY",
+          "anchor_word": "arguing"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Brain bulb holds self-chosen target first",
+          "prop_id": "brain_bulb",
+          "anchor_word": "number"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Wallet stays protected before sign appears",
+          "label": "SET FIRST",
+          "prop_id": "wallet",
+          "anchor_word": "look"
+        }
+      ],
+      "kinetic_callouts": [
+        "BEAT IT EARLY",
+        "SET FIRST"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 55,
+      "block_role": "act3_opening_character_callback",
+      "duration_sec": 12.0,
+      "narration": "Return to Maya in that same soup aisle. The shelf is full, and the bright yellow Limit 12 sign still sits in front of her.",
+      "stage_spec": "Clean paper stage returning to Maya beside the exact same Limit 12 price tag from the opening.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "calm",
+      "prop_ids": [
+        "price_tag",
+        "wallet"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Callback to opening aisle dilemma",
+          "label": "SAME AISLE",
+          "anchor_word": "aisle"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Same Limit 12 price tag sits in front of Maya",
+          "prop_id": "price_tag",
+          "anchor_word": "Limit"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow shifts focus from the sign to Maya's own frame",
+          "anchor_word": "her"
+        }
+      ],
+      "kinetic_callouts": [
+        "SAME AISLE",
+        "SAME SIGN"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 56,
+      "block_role": "act3_opening_character_callback",
+      "duration_sec": 12.0,
+      "narration": "Earlier, she entered without a fixed count and let twelve set the frame. Look what changes when she does not fight the feeling, but changes the frame first.",
+      "stage_spec": "Full-screen two-column comparison card #2 contrasting Old Frame (Sign Sets Target) vs New Frame (Plan Sets Target).",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_D",
+      "layout_template": "split_comparison",
+      "character_pose": "standing_explain",
+      "character_expression": "confident",
+      "prop_ids": [
+        "iron_anchor",
+        "brain_bulb"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Show Old Frame card driven by sign anchor",
+          "label": "OLD FRAME",
+          "anchor_word": "Earlier"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "kinetic_callout",
+          "description": "Show New Frame card driven by pre-set need",
+          "label": "NEW FRAME",
+          "anchor_word": "changes"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "kinetic_callout",
+          "description": "Lock in reframed choice",
+          "label": "OWN TARGET",
+          "anchor_word": "first"
+        }
+      ],
+      "kinetic_callouts": [
+        "OLD FRAME",
+        "NEW FRAME"
+      ],
+      "silent_pause_after_sec": 0.0,
+      "column_cards": {
+        "left": {
+          "title": "OLD FRAME",
+          "metric": "SIGN LEADS",
+          "prop_id": "iron_anchor",
+          "points": [
+            "Read Limit 12 first",
+            "Adjust down from 12",
+            "Leave with unplanned extras"
+          ]
+        },
+        "right": {
+          "title": "NEW FRAME",
+          "metric": "PLAN LEADS",
+          "prop_id": "brain_bulb",
+          "points": [
+            "Lock count before sign",
+            "Ignore printed cap",
+            "Carry home real need"
+          ]
+        }
+      }
+    },
+    {
+      "scene_number": 57,
+      "block_role": "act3_opening_character_callback",
+      "duration_sec": 12.0,
+      "narration": "This time, Maya already wrote three cans on her quick list before turning the corner. Her brain already holds a clear starting anchor of its own.",
+      "stage_spec": "Maya points calmly to a balanced scale and brain bulb holding her own target.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "pointing_callout",
+      "character_expression": "confident",
+      "prop_ids": [
+        "brain_bulb",
+        "scale_balance"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight pre-aisle written count",
+          "label": "LOCKED 3 CANS",
+          "anchor_word": "three"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Brain bulb holds internal anchor firmly",
+          "prop_id": "brain_bulb",
+          "anchor_word": "brain"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Scale stays evenly balanced",
+          "label": "OWN ANCHOR",
+          "prop_id": "scale_balance",
+          "anchor_word": "own"
+        }
+      ],
+      "kinetic_callouts": [
+        "LOCKED 3 CANS",
+        "OWN ANCHOR"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 58,
+      "block_role": "act3_opening_character_callback",
+      "duration_sec": 12.0,
+      "narration": "Suddenly, Limit 12 is no longer a target to negotiate down from. It is just harmless ink on cardboard, and Maya walks out calm with three cans.",
+      "stage_spec": "Maya smiles calmly beside her wallet while the iron anchor fades harmlessly off to the side.",
+      "characters_in_scene": [
+        "maya",
+        "leo"
+      ],
+      "motion_tier": "type_A",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "calm",
+      "prop_ids": [
+        "wallet",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Close the Macro Open Loop cleanly",
+          "label": "HARMLESS INK",
+          "anchor_word": "ink"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "prop_add",
+          "description": "Wallet stays light and intact",
+          "prop_id": "wallet",
+          "anchor_word": "calm"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Confirm three-can resolution",
+          "label": "3 CANS KEPT",
+          "prop_id": "scale_balance",
+          "anchor_word": "three"
+        }
+      ],
+      "kinetic_callouts": [
+        "HARMLESS INK",
+        "3 CANS KEPT"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 59,
+      "block_role": "act3_practical_shift",
+      "duration_sec": 11.0,
+      "narration": "You do not need ten shopping rules to stop quantity anchoring. You only need one simple friction pause before your hand reaches for the shelf.",
+      "stage_spec": "Maya stands calmly beside a clock timer and glowing brain bulb.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "calm",
+      "prop_ids": [
+        "clock_timer",
+        "brain_bulb"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 2.5,
+          "layer_type": "kinetic_callout",
+          "description": "Reject ten-rule checklist framing",
+          "label": "ONE PAUSE",
+          "anchor_word": "pause"
+        },
+        {
+          "offset_sec": 5.5,
+          "layer_type": "prop_add",
+          "description": "Clock timer anchors the single habit shift",
+          "prop_id": "clock_timer",
+          "anchor_word": "simple"
+        },
+        {
+          "offset_sec": 8.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow pauses motion before hand reaches out",
+          "anchor_word": "shelf"
+        }
+      ],
+      "kinetic_callouts": [
+        "ONE PAUSE",
+        "ZERO CHECKLISTS"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 60,
+      "block_role": "act3_practical_shift",
+      "duration_sec": 12.0,
+      "narration": "Next time you spot a Limit sign, a bundle preset, or a pricey item sitting nearby, stop for ten seconds before choosing your quantity.",
+      "stage_spec": "Progressive stroke-draw diagram contrasting Sign-Anchored Basket against Pre-Set Target after a 10-second pause.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_C",
+      "layout_template": "chart_focus",
+      "character_pose": "pointing_callout",
+      "character_expression": "confident",
+      "prop_ids": [
+        "clock_timer"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "diagram_step",
+          "description": "Draw sign-anchored cart climbing upward",
+          "label": "ANCHORED CART",
+          "anchor_word": "Limit"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "diagram_step",
+          "description": "Draw flat pre-set target line staying steady after 10s pause",
+          "label": "10s PAUSE",
+          "anchor_word": "ten"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "kinetic_callout",
+          "description": "Hold clean filter gap state",
+          "label": "CLEAR GAP",
+          "anchor_word": "quantity"
+        }
+      ],
+      "kinetic_callouts": [
+        "10s PAUSE",
+        "CLEAR GAP"
+      ],
+      "silent_pause_after_sec": 0.0,
+      "chart_spec": {
+        "x_label": "Decision Step",
+        "y_label": "Cart Size",
+        "x_ticks": [
+          "See Sign",
+          "10s Pause",
+          "Checkout"
+        ],
+        "y_ticks": [
+          "Planned",
+          "Mid",
+          "Anchored"
+        ],
+        "highlight_gap_label": "FILTER GAP",
+        "subtitle_tag": "Sign-Led vs. Pre-Set Target",
+        "series": [
+          {
+            "label": "Sign-Anchored",
+            "tone": "warning",
+            "points": [
+              [
+                0,
+                28
+              ],
+              [
+                50,
+                62
+              ],
+              [
+                100,
+                86
+              ]
+            ]
+          },
+          {
+            "label": "Pre-Set Target",
+            "tone": "positive",
+            "points": [
+              [
+                0,
+                28
+              ],
+              [
+                50,
+                30
+              ],
+              [
+                100,
+                32
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene_number": 61,
+      "block_role": "act3_practical_shift",
+      "duration_sec": 11.0,
+      "narration": "Ask yourself one quiet question. If this sign had no number printed on it at all, how many would I genuinely carry home today?",
+      "stage_spec": "Maya leans gently toward a glowing brain bulb beside a blank price tag.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "character_prop_stage",
+      "character_pose": "leaning_inspect",
+      "character_expression": "calm",
+      "prop_ids": [
+        "brain_bulb",
+        "price_tag"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 2.5,
+          "layer_type": "kinetic_callout",
+          "description": "Display the single quiet reflection question",
+          "label": "ONE QUESTION",
+          "anchor_word": "question"
+        },
+        {
+          "offset_sec": 5.5,
+          "layer_type": "prop_add",
+          "description": "Price tag stripped of anchor number",
+          "prop_id": "price_tag",
+          "anchor_word": "number"
+        },
+        {
+          "offset_sec": 8.5,
+          "layer_type": "icon",
+          "description": "Brain bulb brings real need into plain sight",
+          "label": "NO NUMBER?",
+          "prop_id": "brain_bulb",
+          "anchor_word": "home"
+        }
+      ],
+      "kinetic_callouts": [
+        "ONE QUESTION",
+        "NO NUMBER?"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 62,
+      "block_role": "act3_practical_shift",
+      "duration_sec": 11.0,
+      "narration": "That single question replaces the store's anchor with your real need. This is behavioral psychology education, not personal advice. It restores calm control.",
+      "stage_spec": "Subpixel pull-out on night stage as Maya stands calmly beside a balanced scale and wallet.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "type_B",
+      "layout_template": "character_prop_stage",
+      "character_pose": "standing_explain",
+      "character_expression": "confident",
+      "prop_ids": [
+        "scale_balance",
+        "wallet"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 2.5,
+          "layer_type": "kinetic_callout",
+          "description": "Highlight shift back to real need",
+          "label": "YOUR OWN NEED",
+          "anchor_word": "need"
+        },
+        {
+          "offset_sec": 5.5,
+          "layer_type": "prop_add",
+          "description": "Scale returns to calm equilibrium",
+          "prop_id": "scale_balance",
+          "anchor_word": "psychology"
+        },
+        {
+          "offset_sec": 8.5,
+          "layer_type": "icon",
+          "description": "Wallet rests calmly in control",
+          "label": "CALM CONTROL",
+          "prop_id": "wallet",
+          "anchor_word": "control"
+        }
+      ],
+      "kinetic_callouts": [
+        "YOUR OWN NEED",
+        "CALM CONTROL"
+      ],
+      "silent_pause_after_sec": 0.0
+    },
+    {
+      "scene_number": 63,
+      "block_role": "end_screen_bridge",
+      "duration_sec": 13.0,
+      "narration": "Spotting quantity anchors protects your cart right in the aisle. Yet one single penny can flip logical buyers even faster. Click next to see why free tags become costly traps.",
+      "stage_spec": "Uncluttered end-screen safe canvas keeping right side open for max two YouTube clickable elements while Maya gestures calmly toward the next episode card.",
+      "characters_in_scene": [
+        "maya"
+      ],
+      "motion_tier": "static_layered",
+      "layout_template": "end_screen_safe",
+      "character_pose": "pointing_callout",
+      "character_expression": "confident",
+      "prop_ids": [
+        "price_tag",
+        "coin_stack"
+      ],
+      "incremental_layers": [
+        {
+          "offset_sec": 3.0,
+          "layer_type": "kinetic_callout",
+          "description": "Link line anchoring cart takeaway",
+          "label": "CART PROTECTED",
+          "anchor_word": "cart"
+        },
+        {
+          "offset_sec": 6.5,
+          "layer_type": "arrow_rough",
+          "description": "Arrow guides gently toward uncluttered next-video card zone",
+          "anchor_word": "penny"
+        },
+        {
+          "offset_sec": 9.5,
+          "layer_type": "icon",
+          "description": "Preview ep013 Zero-Price Effect",
+          "label": "NEXT: ZERO PRICE",
+          "prop_id": "price_tag",
+          "anchor_word": "free"
+        }
+      ],
+      "kinetic_callouts": [
+        "CART PROTECTED",
+        "NEXT: ZERO PRICE"
+      ],
+      "silent_pause_after_sec": 0.0
+    }
+  ],
+  "act3_verification": {
+    "has_hidden_layer_twist": true,
+    "has_opening_character_callback": true,
+    "has_compressed_45s_practical_shift": true,
+    "has_selective_recap": false
+  },
+  "end_screen_bridge": {
+    "duration_sec": 13.0,
+    "link_line": "Spotting quantity anchors protects your cart right in the aisle.",
+    "curiosity_line": "Yet one single penny can flip logical buyers even faster.",
+    "promise_line": "Click next to see why free tags become costly traps.",
+    "target_next_episode_id": "ep013"
+  },
+  "compliance_attestation": {
+    "educational_non_advisory_only": true,
+    "zero_photorealistic_ai_and_voice_clones": true,
+    "studio_ai_use_setting": "No",
+    "not_made_for_kids": true
+  }
+}
