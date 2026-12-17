@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "ep012",
+  "slug": "limit_12_quantity_anchor",
+  "render_status": "pending_kaggle_render",
+  "kaggle_datasets": {},
+  "artifact_sha256": {},
+  "notes": "Zero media binaries committed to Git. Populate kaggle_datasets and artifact_sha256 after Kaggle T4 x2 audio/video mastering."
+}
