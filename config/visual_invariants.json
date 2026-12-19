@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "forbid_duplicate_prop_add": true,
+  "max_arrow_scene_ratio": 0.25,
+  "max_single_prop_ratio": 0.30,
+  "require_zero_slot_overlap": true,
+  "bracing_pull_requires_left_char": true
+}

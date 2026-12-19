@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="product_can">
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="204" rx="64" ry="14" fill="var(--ink)" opacity="0.14"/>
+  <!-- Can cylinder body -->
+  <path d="M 64 58 L 64 186 A 56 16 0 0 0 176 186 L 176 58 Z" fill="var(--white)" stroke="var(--ink)" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Label band -->
+  <path d="M 64 96 A 56 14 0 0 0 176 96 L 176 156 A 56 14 0 0 1 64 156 Z" fill="var(--primary)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Accent stripe & emblem -->
+  <path d="M 64 128 A 56 13 0 0 0 176 128 L 176 142 A 56 13 0 0 1 64 142 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"/>
+  <circle cx="120" cy="116" r="14" fill="var(--warning)" stroke="var(--ink)" stroke-width="4.5"/>
+  <!-- Top lid rim & pull tab -->
+  <ellipse cx="120" cy="58" rx="56" ry="16" fill="var(--paper)" stroke="var(--ink)" stroke-width="5.5"/>
+  <ellipse cx="120" cy="58" rx="40" ry="10" fill="none" stroke="var(--ink)" stroke-width="4"/>
+  <rect x="112" y="50" width="22" height="9" rx="4.5" fill="var(--white)" stroke="var(--ink)" stroke-width="4"/>
+  <!-- Highlight sheen -->
+  <path d="M 80 80 L 80 174" fill="none" stroke="var(--white)" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+</svg>

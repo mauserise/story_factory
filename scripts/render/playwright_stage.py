@@ -103,13 +103,205 @@ VALID_PROPS = frozenset(
         "brain_bulb",
         "wallet",
         "subscription_box",
+        "product_can",
+        "store_shelf",
+        "shopping_cart",
+        "sign_board",
     }
 )
+STAGE_LAYOUT_VARIANTS = (
+    "thumbnail_mirror",
+    "standard",
+    "spotlight_card",
+    "mirrored",
+    "end_screen_safe",
+)
+_CHARACTER_RHYTHM_VARIANTS = ("standard", "spotlight_card", "mirrored")
+_LABELED_PROPS = frozenset({"sign_board", "price_tag"})
 HEAD_TRAITS = frozenset({"glasses", "hat"})
 CHEST_TRAITS = frozenset({"tie", "scarf"})
 
 _INNER_G_RE = re.compile(r"<svg\b[^>]*>(.*)</svg>", re.DOTALL | re.IGNORECASE)
+_PROP_LABEL_SLOT_RE = re.compile(
+    r'(<g\s+data-slot="prop-label"[^>]*>)(.*?)(</g>)',
+    re.DOTALL,
+)
 _STAT_TOKEN_RE = re.compile(r"\b\d+(?:\.\d+)?%\b|\b\d+(?:\.\d+)?x\b", re.IGNORECASE)
+
+
+def compute_stage_slots(w: int, h: int, layout_variant: str = "standard") -> dict[str, Any]:
+    """Return single-source pixel rects and anchor coordinates for a stage layout variant."""
+    variant = layout_variant if layout_variant in STAGE_LAYOUT_VARIANTS else "standard"
+    ground_y = int(round(h * 0.82))
+    char_flip_x = False
+    end_screen_zone: dict[str, int] | None = None
+
+    if variant == "mirrored":
+        char_w = int(round(w * 0.25))
+        char_h = int(round(h * 0.56))
+        char_x = int(round(w * 0.65))
+        char_y = ground_y - char_h + int(round(h * 0.02))
+        prim_side = min(int(round(w * 0.21)), int(round(h * 0.42)))
+        sec_side = min(int(round(w * 0.18)), int(round(h * 0.36)))
+        prop_primary = {
+            "x": int(round(w * 0.08)),
+            "y": int(round(h * 0.30)),
+            "w": prim_side,
+            "h": prim_side,
+        }
+        prop_secondary = {
+            "x": int(round(w * 0.32)),
+            "y": int(round(h * 0.35)),
+            "w": sec_side,
+            "h": sec_side,
+        }
+        prop_stage_card = {
+            "x": int(round(w * 0.06)),
+            "y": int(round(h * 0.24)),
+            "w": int(round(w * 0.48)),
+            "h": int(round(h * 0.56)),
+        }
+        char_flip_x = True
+    elif variant == "end_screen_safe":
+        char_w = int(round(w * 0.21))
+        char_h = int(round(h * 0.52))
+        char_x = int(round(w * 0.07))
+        char_y = ground_y - char_h + int(round(h * 0.02))
+        prim_side = min(int(round(w * 0.13)), int(round(h * 0.26)))
+        sec_side = min(int(round(w * 0.12)), int(round(h * 0.24)))
+        prop_primary = {
+            "x": int(round(w * 0.30)),
+            "y": int(round(h * 0.32)),
+            "w": prim_side,
+            "h": prim_side,
+        }
+        prop_secondary = {
+            "x": int(round(w * 0.44)),
+            "y": int(round(h * 0.36)),
+            "w": sec_side,
+            "h": sec_side,
+        }
+        prop_stage_card = {
+            "x": int(round(w * 0.29)),
+            "y": int(round(h * 0.26)),
+            "w": int(round(w * 0.28)),
+            "h": int(round(h * 0.46)),
+        }
+        end_screen_x = int(round(w * 0.58))
+        end_screen_zone = {
+            "x": end_screen_x,
+            "y": int(round(h * 0.20)),
+            "w": w - end_screen_x,
+            "h": int(round(h * 0.65)),
+        }
+    else:
+        # thumbnail_mirror, standard, spotlight_card (left-char / right-props)
+        char_w = int(round(w * 0.25))
+        char_h = int(round(h * 0.56))
+        char_x = int(round(w * 0.10))
+        char_y = ground_y - char_h + int(round(h * 0.02))
+        prim_side = min(int(round(w * 0.21)), int(round(h * 0.42)))
+        sec_side = min(int(round(w * 0.18)), int(round(h * 0.36)))
+        prop_primary = {
+            "x": int(round(w * 0.48)),
+            "y": int(round(h * 0.30)),
+            "w": prim_side,
+            "h": prim_side,
+        }
+        prop_secondary = {
+            "x": int(round(w * 0.72)),
+            "y": int(round(h * 0.35)),
+            "w": sec_side,
+            "h": sec_side,
+        }
+        prop_stage_card = {
+            "x": int(round(w * 0.46)),
+            "y": int(round(h * 0.24)),
+            "w": int(round(w * 0.48)),
+            "h": int(round(h * 0.56)),
+        }
+
+    character = {"x": char_x, "y": char_y, "w": char_w, "h": char_h}
+
+    # Map bracing_pull SVG hand coordinates (viewBox 320x460, front grip (246, 238))
+    vb_w, vb_h = 320.0, 460.0
+    svg_scale = min(char_w / vb_w, char_h / vb_h)
+    draw_w = vb_w * svg_scale
+    draw_h = vb_h * svg_scale
+    off_x = char_x + (char_w - draw_w) * 0.5
+    off_y = char_y + (char_h - draw_h) * 0.5
+    hand_local_x = (vb_w - 246.0) if char_flip_x else 246.0
+    rope_x1 = int(round(off_x + hand_local_x * svg_scale))
+    rope_y1 = int(round(off_y + 238.0 * svg_scale))
+    if char_flip_x:
+        rope_x2 = prop_primary["x"] + int(round(prop_primary["w"] * 0.84))
+    else:
+        rope_x2 = prop_primary["x"] + int(round(prop_primary["w"] * 0.16))
+    rope_y2 = prop_primary["y"] + int(round(prop_primary["h"] * 0.48))
+    rope_cx = int(round((rope_x1 + rope_x2) * 0.5))
+    rope_cy = int(round(max(rope_y1, rope_y2) + h * 0.025))
+    rope_anchor = {
+        "x1": rope_x1,
+        "y1": rope_y1,
+        "cx": rope_cx,
+        "cy": rope_cy,
+        "x2": rope_x2,
+        "y2": rope_y2,
+    }
+
+    p1_cx = prop_primary["x"] + prop_primary["w"] // 2
+    p1_cy = prop_primary["y"] + prop_primary["h"] // 2
+    p2_cx = prop_secondary["x"] + prop_secondary["w"] // 2
+    p2_cy = prop_secondary["y"] + prop_secondary["h"] // 2
+    badge_y = int(round(h * 0.21))
+
+    arrow_anchors = {
+        "top_badge_to_prop_primary": {
+            "x1": int(round(p1_cx - w * 0.04)) if not char_flip_x else int(round(p1_cx + w * 0.04)),
+            "y1": badge_y,
+            "cx": p1_cx,
+            "cy": int(round((badge_y + prop_primary["y"]) * 0.5)),
+            "x2": p1_cx,
+            "y2": max(badge_y + 24, prop_primary["y"] - int(round(h * 0.015))),
+        },
+        "prop_primary_to_prop_secondary": {
+            "x1": prop_primary["x"] + prop_primary["w"] - int(round(w * 0.01)),
+            "y1": p1_cy - int(round(h * 0.03)),
+            "cx": (prop_primary["x"] + prop_primary["w"] + prop_secondary["x"]) // 2,
+            "cy": min(p1_cy, p2_cy) - int(round(h * 0.08)),
+            "x2": prop_secondary["x"] + int(round(w * 0.005)),
+            "y2": p2_cy - int(round(h * 0.02)),
+        },
+        "callout_to_prop_secondary": {
+            "x1": int(round(p2_cx + w * 0.04)) if not char_flip_x else int(round(p2_cx - w * 0.04)),
+            "y1": badge_y,
+            "cx": int(round(p2_cx + w * 0.03)) if not char_flip_x else int(round(p2_cx - w * 0.03)),
+            "cy": int(round((badge_y + prop_secondary["y"]) * 0.5)),
+            "x2": p2_cx,
+            "y2": max(badge_y + 24, prop_secondary["y"] - int(round(h * 0.015))),
+        },
+        "char_to_prop_primary": {
+            "x1": rope_x1,
+            "y1": rope_y1 - int(round(h * 0.08)),
+            "cx": (rope_x1 + rope_x2) // 2,
+            "cy": min(rope_y1, prop_primary["y"]) - int(round(h * 0.05)),
+            "x2": rope_x2,
+            "y2": max(badge_y + 24, prop_primary["y"] + int(round(prop_primary["h"] * 0.25))),
+        },
+    }
+
+    return {
+        "layout_variant": variant,
+        "ground_y": ground_y,
+        "character": character,
+        "prop_primary": prop_primary,
+        "prop_secondary": prop_secondary,
+        "prop_stage_card": prop_stage_card,
+        "char_flip_x": char_flip_x,
+        "rope_anchor": rope_anchor,
+        "arrow_anchors": arrow_anchors,
+        "end_screen_zone": end_screen_zone,
+    }
 
 
 def _assets_root(cfg: ChannelConfig) -> Path:
@@ -136,12 +328,48 @@ def _load_rough_stage_js(cfg: ChannelConfig) -> str:
     return ""
 
 
-def _load_prop_svg(cfg: ChannelConfig, prop_id: str) -> str:
+def _build_prop_label_svg(prop_id: str, label_text: str) -> str:
+    clean = label_text.strip().upper()
+    escaped = html.escape(clean)
+    n = len(clean)
+    if prop_id == "sign_board":
+        font_px = 34 if n <= 6 else (28 if n <= 9 else 22)
+        return (
+            f'<text x="120" y="92" text-anchor="middle" dominant-baseline="central" '
+            f'font-size="{font_px}" font-weight="900" fill="var(--ink)" '
+            f'letter-spacing="0.02em">{escaped}</text>'
+        )
+    # price_tag body is tilted 45 deg around (120, 120)
+    font_px = 28 if n <= 5 else (23 if n <= 8 else 19)
+    return (
+        f'<text x="124" y="118" text-anchor="middle" dominant-baseline="central" '
+        f'transform="rotate(45 124 118)" font-size="{font_px}" font-weight="900" '
+        f'fill="var(--ink)">{escaped}</text>'
+    )
+
+
+def _load_prop_svg(
+    cfg: ChannelConfig,
+    prop_id: str,
+    label_text: str | None = None,
+) -> str:
     safe_id = prop_id if prop_id in VALID_PROPS else "credit_statement"
     svg_path = _assets_root(cfg) / "svg" / "props" / f"{safe_id}.svg"
     if not svg_path.is_file():
         svg_path = _assets_root(cfg) / "svg" / "props" / "credit_statement.svg"
     raw = _read_text_cached(str(svg_path.resolve()))
+    if (
+        safe_id in _LABELED_PROPS
+        and label_text
+        and 0 < len(label_text.strip()) <= 12
+        and _PROP_LABEL_SLOT_RE.search(raw)
+    ):
+        text_markup = _build_prop_label_svg(safe_id, label_text)
+        raw = _PROP_LABEL_SLOT_RE.sub(
+            lambda m: f"{m.group(1)}{text_markup}{m.group(3)}",
+            raw,
+            count=1,
+        )
     return raw.replace("<svg ", '<svg width="100%" height="100%" ', 1)
 
 
@@ -341,12 +569,51 @@ def _match_props_in_text(text: str) -> list[str]:
         ("brain_bulb", ("brain", "bias", "rule", "filter", "idea")),
         ("wallet", ("wallet", "cash", "spend")),
         ("subscription_box", ("subscript", "renew", "auto")),
+        ("product_can", ("can", "soup", "tin", "item")),
+        ("store_shelf", ("shelf", "aisle", "display", "rack", "store")),
+        ("shopping_cart", ("cart", "basket", "trolley", "grocery", "checkout")),
+        ("sign_board", ("sign", "limit", "banner", "placard", "board")),
     )
     matched: list[str] = []
     for prop_id, keywords in rules:
         if any(kw in low for kw in keywords):
             matched.append(prop_id)
     return matched
+
+
+def resolve_layout_variant(scene: Scene, pose: str | None = None) -> str:
+    """Resolve deterministic layout variant respecting thumbnail_mirror, end_screen, and bracing."""
+    if scene.scene_number == 1 or scene.layout_template == "thumbnail_mirror":
+        return "thumbnail_mirror"
+    if scene.layout_template == "end_screen_safe" or scene.block_role == "end_screen_bridge":
+        return "end_screen_safe"
+    variant = _CHARACTER_RHYTHM_VARIANTS[(scene.scene_number - 1) % len(_CHARACTER_RHYTHM_VARIANTS)]
+    eff_pose = pose if pose is not None else _resolve_pose(scene)
+    if eff_pose == "bracing_pull" and variant == "mirrored":
+        return "standard"
+    return variant
+
+
+def _resolve_prop_label(
+    scene: Scene,
+    prop_id: str,
+    ev: IncrementalLayerEvent | None = None,
+) -> str | None:
+    """Pick a concise <=12-char beat label for sign_board or price_tag SVG text."""
+    if prop_id not in _LABELED_PROPS:
+        return None
+    if ev is not None and ev.label and 0 < len(ev.label.strip()) <= 12:
+        return ev.label.strip().upper()
+    for callout in scene.kinetic_callouts:
+        clean = callout.strip()
+        if 0 < len(clean) <= 12:
+            return clean.upper()
+    for layer_ev in scene.incremental_layers:
+        if layer_ev.label:
+            clean = layer_ev.label.strip()
+            if 0 < len(clean) <= 12:
+                return clean.upper()
+    return None
 
 
 def _resolve_scene_props(episode: EpisodeScript, scene: Scene) -> list[str]:
@@ -408,24 +675,45 @@ def _build_base_plate_html(
     seed = cfg.visual_style.playwright.rough_js_seed
     rough_js = _load_rough_stage_js(cfg)
 
-    is_thumb_mirror = scene.scene_number == 1 or scene.layout_template == "thumbnail_mirror"
-    is_night = scene.motion_tier == "type_B"
-
     trait_kind, trait_color = _resolve_character_trait(episode, scene, colors)
     pose = _resolve_pose(scene)
     expr = _resolve_expression(scene)
+    layout_variant = resolve_layout_variant(scene, pose)
+    slots = compute_stage_slots(w, h, layout_variant)
+
+    is_thumb_mirror = layout_variant == "thumbnail_mirror"
+    is_spotlight = layout_variant == "spotlight_card"
+    is_night = scene.motion_tier == "type_B"
+
     char_svg = _build_character_svg(cfg, pose, expr, trait_kind, trait_color)
-    props = _resolve_scene_props(episode, scene)
-    primary_prop_svg = _load_prop_svg(cfg, props[0])
-    secondary_prop_svg = _load_prop_svg(cfg, props[1]) if len(props) > 1 else ""
+    scene_props = _resolve_scene_props(episode, scene)
+    prop_add_events = [ev for ev in scene.incremental_layers if ev.layer_type == "prop_add"]
+    prop_add_ids = {_resolve_layer_prop(ev, scene_props) for ev in prop_add_events}
+    # Zero-collision prop_add: never bake a prop_id onto base_plate if it also animates in.
+    base_props = [p for p in scene_props if p not in prop_add_ids]
+
+    primary_prop_id: str | None = base_props[0] if base_props else None
+    secondary_prop_id: str | None = (
+        base_props[1] if (not prop_add_events and len(base_props) > 1) else None
+    )
+
+    primary_prop_svg = (
+        _load_prop_svg(cfg, primary_prop_id, _resolve_prop_label(scene, primary_prop_id))
+        if primary_prop_id
+        else ""
+    )
+    secondary_prop_svg = (
+        _load_prop_svg(cfg, secondary_prop_id, _resolve_prop_label(scene, secondary_prop_id))
+        if secondary_prop_id
+        else ""
+    )
 
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
-    ground_y = int(round(h * sl.ground_line_y_pct / 100.0))
-    char_w = int(round(w * 0.25))
-    char_h = int(round(h * 0.56))
-    char_bottom = max(24, h - ground_y - int(round(h * 0.02)))
-    prop_main_w = int(round(w * 0.22))
-    prop_sub_w = int(round(w * 0.17))
+    ground_y = slots["ground_y"]
+    char_rect = slots["character"]
+    card_rect = slots["prop_stage_card"]
+    p1_rect = slots["prop_primary"]
+    p2_rect = slots["prop_secondary"]
 
     if is_thumb_mirror:
         split_pct = 44
@@ -448,13 +736,50 @@ def _build_base_plate_html(
     root_vars = _css_root_vars(colors, trait_color)
     halo_color = colors["thumb_yellow"] if is_thumb_mirror else colors["accent"]
     halo_opacity = "0.28" if is_thumb_mirror else "0.18"
-    spotlight_bg = colors["bg"] if is_night else "transparent"
-    spotlight_border = (
-        f"border: {stroke_w + 1}px solid {colors['accent']};" if is_night else ""
-    )
+    if is_night:
+        card_bg = colors["bg"]
+        card_border = f"border: {stroke_w + 1}px solid {colors['accent']};"
+        card_shadow = "box-shadow: none;"
+    elif is_spotlight:
+        card_bg = colors["thumb_white"]
+        card_border = f"border: {stroke_w + 2}px solid {colors['ink']};"
+        card_shadow = f"box-shadow: 0 12px 0 {colors['ink']};"
+    else:
+        card_bg = "transparent"
+        card_border = "border: none;"
+        card_shadow = "box-shadow: none;"
 
+    char_flip_css = "transform: scaleX(-1);" if slots["char_flip_x"] else ""
+    halo_size = int(round(min(card_rect["w"], card_rect["h"]) * 0.88))
+    halo_left = card_rect["x"] + (card_rect["w"] - halo_size) // 2
+    halo_top = card_rect["y"] + (card_rect["h"] - halo_size) // 2
+
+    primary_html = (
+        f'<div class="prop-primary">{primary_prop_svg}</div>' if primary_prop_svg else ""
+    )
     secondary_html = (
         f'<div class="prop-secondary">{secondary_prop_svg}</div>' if secondary_prop_svg else ""
+    )
+
+    rope_svg_html = ""
+    if pose == "bracing_pull":
+        ra = slots["rope_anchor"]
+        rope_d = f"M {ra['x1']} {ra['y1']} Q {ra['cx']} {ra['cy']} {ra['x2']} {ra['y2']}"
+        rope_svg_html = (
+            f'<svg class="stage-rope" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
+            f'<path id="pull-rope-outline" d="{rope_d}" fill="none" stroke="{colors["ink"]}" '
+            f'stroke-width="{stroke_w + 9}" stroke-linecap="round" opacity="0.88" />'
+            f'<path id="pull-rope-core" d="{rope_d}" fill="none" stroke="{colors["accent"]}" '
+            f'stroke-width="{stroke_w + 4}" stroke-dasharray="14 8" stroke-linecap="round" />'
+            f'<circle cx="{ra["x2"]}" cy="{ra["y2"]}" r="9" fill="{colors["accent"]}" '
+            f'stroke="{colors["ink"]}" stroke-width="4" />'
+            f"</svg>"
+        )
+
+    end_screen_note = (
+        f'data-end-screen-safe="true" data-end-screen-x="{slots["end_screen_zone"]["x"]}"'
+        if slots["end_screen_zone"]
+        else ""
     )
 
     return f"""<!doctype html>
@@ -476,35 +801,50 @@ def _build_base_plate_html(
     background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px);
     background-size: 28px 28px;
   }}
-  svg.stage-ground {{
+  svg.stage-ground, svg.stage-rope {{
     position: absolute; inset: 0; pointer-events: none;
   }}
-  .char-stage {{
-    position: absolute; left: {safe_x + int(w * 0.04)}px; bottom: {char_bottom}px;
-    width: {char_w}px; height: {char_h}px;
-    display: flex; align-items: flex-end; justify-content: center;
-  }}
-  .prop-stage {{
-    position: absolute; left: {int(w * 0.46)}px; right: {safe_x}px;
-    top: {int(h * 0.23)}px; bottom: {char_bottom + int(h * 0.02)}px;
-    display: flex; align-items: center; justify-content: center; gap: {int(w * 0.03)}px;
+  svg.stage-rope {{ z-index: 3; }}
+  .prop-stage-card {{
+    position: absolute;
+    left: {card_rect["x"]}px; top: {card_rect["y"]}px;
+    width: {card_rect["w"]}px; height: {card_rect["h"]}px;
     border-radius: 36px;
-    background: {spotlight_bg};
-    {spotlight_border}
-  }}
-  .focal-halo {{
-    position: absolute; width: {int(w * 0.30)}px; height: {int(w * 0.30)}px;
-    border-radius: 50%; background: {halo_color}; opacity: {halo_opacity};
+    background: {card_bg};
+    {card_border}
+    {card_shadow}
     z-index: 0;
   }}
-  .prop-primary, .prop-secondary {{
-    position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
+  .focal-halo {{
+    position: absolute;
+    left: {halo_left}px; top: {halo_top}px;
+    width: {halo_size}px; height: {halo_size}px;
+    border-radius: 50%; background: {halo_color}; opacity: {halo_opacity};
+    z-index: 1;
   }}
-  .prop-primary {{ width: {prop_main_w}px; height: {prop_main_w}px; }}
-  .prop-secondary {{ width: {prop_sub_w}px; height: {prop_sub_w}px; }}
+  .char-stage {{
+    position: absolute;
+    left: {char_rect["x"]}px; top: {char_rect["y"]}px;
+    width: {char_rect["w"]}px; height: {char_rect["h"]}px;
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 2;
+  }}
+  .char-stage svg {{ {char_flip_css} }}
+  .prop-primary, .prop-secondary {{
+    position: absolute; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+  }}
+  .prop-primary {{
+    left: {p1_rect["x"]}px; top: {p1_rect["y"]}px;
+    width: {p1_rect["w"]}px; height: {p1_rect["h"]}px;
+  }}
+  .prop-secondary {{
+    left: {p2_rect["x"]}px; top: {p2_rect["y"]}px;
+    width: {p2_rect["w"]}px; height: {p2_rect["h"]}px;
+  }}
 </style>
 </head>
-<body>
+<body data-layout-variant="{layout_variant}" {end_screen_note}>
   <div class="paper-grain"></div>
   <svg class="stage-ground" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
     <path id="ground-path" fill="none" stroke="{ground_stroke}"
@@ -512,12 +852,12 @@ def _build_base_plate_html(
     <path id="ground-path-2" fill="none" stroke="{ground_stroke}"
           stroke-width="{stroke_w}" stroke-linecap="round" opacity="0.32" />
   </svg>
+  <div class="prop-stage-card"></div>
+  <div class="focal-halo"></div>
   <div class="char-stage">{char_svg}</div>
-  <div class="prop-stage">
-    <div class="focal-halo"></div>
-    <div class="prop-primary">{primary_prop_svg}</div>
-    {secondary_html}
-  </div>
+  {primary_html}
+  {secondary_html}
+  {rope_svg_html}
   <script>
     {rough_js}
     const pts = [[{safe_x}, {ground_y}], [{int(w * 0.35)}, {ground_y - 3}],
@@ -554,6 +894,12 @@ def _build_overlay_html(
     trait_kind, trait_color = _resolve_character_trait(episode, scene, colors)
     root_vars = _css_root_vars(colors, trait_color)
     scene_props = _resolve_scene_props(episode, scene)
+    pose = _resolve_pose(scene)
+    layout_variant = resolve_layout_variant(scene, pose)
+    slots = compute_stage_slots(w, h, layout_variant)
+    p2_rect = slots["prop_secondary"]
+    arrow_anchor_map = slots["arrow_anchors"]
+    arrow_anchor_keys = tuple(arrow_anchor_map.keys())
 
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
     safe_y = int(round(h * sl.safe_margin_pct / 100.0))
@@ -575,8 +921,10 @@ def _build_overlay_html(
         if ev.layer_type == "prop_add":
             pid = _resolve_layer_prop(ev, scene_props)
             dom_id = f"ov-prop-{idx}"
+            prop_label = _resolve_prop_label(scene, pid, ev)
             prop_svgs_html.append(
-                f'<div id="{dom_id}" class="ov-prop">{_load_prop_svg(cfg, pid)}</div>'
+                f'<div id="{dom_id}" class="ov-prop">'
+                f"{_load_prop_svg(cfg, pid, prop_label)}</div>"
             )
             events_spec.append(
                 {
@@ -606,15 +954,20 @@ def _build_overlay_html(
             )
         elif ev.layer_type == "arrow_rough":
             dom_id = f"ov-arrow-{idx}"
+            route_key = arrow_anchor_keys[(scene.scene_number + idx) % len(arrow_anchor_keys)]
+            route = arrow_anchor_map[route_key]
+            arrow_seed = seed + scene.scene_number * 17 + idx
             arrow_specs.append(
                 {
                     "id": dom_id,
-                    "x1": int(round(w * 0.50)),
-                    "y1": int(round(h * 0.21)),
-                    "cx": int(round(w * 0.62)),
-                    "cy": int(round(h * 0.26)),
-                    "x2": int(round(w * 0.67)),
-                    "y2": int(round(h * 0.39)),
+                    "route": route_key,
+                    "seed": arrow_seed,
+                    "x1": route["x1"],
+                    "y1": route["y1"],
+                    "cx": route["cx"],
+                    "cy": route["cy"],
+                    "x2": route["x2"],
+                    "y2": route["y2"],
                 }
             )
             events_spec.append(
@@ -660,7 +1013,8 @@ def _build_overlay_html(
 
     arrow_paths_markup = "".join(
         f'<path id="{a["id"]}-shaft" fill="none" stroke="var(--warning)" '
-        f'stroke-width="{stroke_w + 4}" stroke-linecap="round" />'
+        f'stroke-width="{stroke_w + 4}" stroke-linecap="round" '
+        f'data-arrow-seed="{a["seed"]}" data-arrow-route="{a["route"]}" />'
         f'<path id="{a["id"]}-head" fill="none" stroke="var(--warning)" '
         f'stroke-width="{stroke_w + 4}" stroke-linecap="round" stroke-linejoin="round" />'
         for a in arrow_specs
@@ -711,16 +1065,18 @@ def _build_overlay_html(
     text-transform: uppercase; white-space: nowrap; overflow: hidden;
   }}
   .ov-prop-stage {{
-    position: absolute; right: {safe_x + int(w * 0.02)}px; bottom: {int(h * 0.21)}px;
-    width: {int(w * 0.16)}px; height: {int(w * 0.16)}px;
+    position: absolute;
+    left: {p2_rect["x"]}px; top: {p2_rect["y"]}px;
+    width: {p2_rect["w"]}px; height: {p2_rect["h"]}px;
     pointer-events: none;
   }}
   .ov-prop {{
     position: absolute; inset: 0; opacity: 0; transform: translateY(-28px) scale(0.92);
+    display: flex; align-items: center; justify-content: center;
   }}
 </style>
 </head>
-<body>
+<body data-layout-variant="{layout_variant}">
   <svg class="rough-overlay" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
     {arrow_paths_markup}
   </svg>
@@ -735,6 +1091,10 @@ def _build_overlay_html(
     {rough_js}
     const EVENTS = {json.dumps(events_spec)};
     const ARROWS = {json.dumps(arrow_specs)};
+    const PROP_ADD_EVENTS = EVENTS
+      .filter((e) => e.kind === 'prop_add')
+      .slice()
+      .sort((a, b) => a.offset_ms - b.offset_ms);
     const calloutEl = document.getElementById('callout-banner');
 
     if (calloutEl && calloutEl.textContent.trim()) {{
@@ -744,7 +1104,7 @@ def _build_overlay_html(
     const arrowLengths = {{}};
     for (const ar of ARROWS) {{
       const geom = window.StoryRough.roughArrowGeometry(
-        ar.x1, ar.y1, ar.cx, ar.cy, ar.x2, ar.y2, 24, {seed}
+        ar.x1, ar.y1, ar.cx, ar.cy, ar.x2, ar.y2, 24, ar.seed
       );
       const shaftEl = document.getElementById(`${{ar.id}}-shaft`);
       const headEl = document.getElementById(`${{ar.id}}-head`);
@@ -768,22 +1128,35 @@ def _build_overlay_html(
         calloutEl.style.transform = introP >= 1 ? 'none' : `translateY(${{yOff}}px)`;
       }}
 
+      for (let pi = 0; pi < PROP_ADD_EVENTS.length; pi++) {{
+        const ev = PROP_ADD_EVENTS[pi];
+        const el = document.getElementById(ev.id);
+        if (!el) continue;
+        const dt = ms - ev.offset_ms;
+        const pIn = ev.offset_ms <= 1.0 ? 1.0 : Math.max(0, Math.min(1, dt / 380.0));
+        let pOut = 1.0;
+        if (pi + 1 < PROP_ADD_EVENTS.length) {{
+          const nextMs = PROP_ADD_EVENTS[pi + 1].offset_ms;
+          if (ms >= nextMs) {{
+            pOut = Math.max(0, 1.0 - (ms - nextMs) / 220.0);
+          }}
+        }}
+        const alpha = pIn * pOut;
+        el.style.opacity = alpha.toFixed(3);
+        if (ev.offset_ms <= 1.0) {{
+          const p = Math.max(0, Math.min(1, ms / 380.0));
+          el.style.transform = p >= 1 ? 'none' : `translateY(${{(-18 * (1 - p)).toFixed(2)}}px)`;
+        }} else {{
+          const dy = (-28 * (1 - pIn)).toFixed(2);
+          const sc = (0.92 + 0.08 * pIn).toFixed(3);
+          el.style.transform = pIn >= 1 ? 'none' : `translateY(${{dy}}px) scale(${{sc}})`;
+        }}
+      }}
+
       for (const ev of EVENTS) {{
         const dt = ms - ev.offset_ms;
         if (ev.kind === 'prop_add') {{
-          const el = document.getElementById(ev.id);
-          if (!el) continue;
-          if (ev.offset_ms <= 1.0) {{
-            const p = Math.max(0, Math.min(1, ms / 380.0));
-            el.style.opacity = '1';
-            el.style.transform = p >= 1 ? 'none' : `translateY(${{(-18 * (1 - p)).toFixed(2)}}px)`;
-          }} else {{
-            const p = Math.max(0, Math.min(1, dt / 380.0));
-            el.style.opacity = String(p);
-            const dy = (-28 * (1 - p)).toFixed(2);
-            const sc = (0.92 + 0.08 * p).toFixed(3);
-            el.style.transform = p >= 1 ? 'none' : `translateY(${{dy}}px) scale(${{sc}})`;
-          }}
+          continue;
         }} else if (ev.kind === 'icon') {{
           const el = document.getElementById(ev.id);
           if (!el) continue;

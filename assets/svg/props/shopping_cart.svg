@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="shopping_cart">
+  <!-- Ground shadow -->
+  <ellipse cx="122" cy="204" rx="74" ry="12" fill="var(--ink)" opacity="0.14"/>
+  <!-- Handlebar -->
+  <path d="M 28 56 L 54 56 L 68 78" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="22" y="48" width="26" height="14" rx="7" fill="var(--warning)" stroke="var(--ink)" stroke-width="4.5"/>
+  <!-- Wire basket -->
+  <polygon points="62,78 206,78 188,150 76,150" fill="var(--white)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Basket horizontal bars -->
+  <line x1="67" y1="102" x2="200" y2="102" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="72" y1="126" x2="194" y2="126" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Basket vertical ribs -->
+  <line x1="98" y1="78" x2="104" y2="150" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="134" y1="78" x2="134" y2="150" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="170" y1="78" x2="162" y2="150" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Accent grocery item peek inside cart -->
+  <rect x="114" y="60" width="32" height="22" rx="4" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <!-- Lower frame -->
+  <path d="M 76 150 L 70 176 L 188 176" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Caster wheels -->
+  <circle cx="88" cy="192" r="15" fill="var(--night)" stroke="var(--ink)" stroke-width="5"/>
+  <circle cx="88" cy="192" r="5" fill="var(--paper)"/>
+  <circle cx="174" cy="192" r="15" fill="var(--night)" stroke="var(--ink)" stroke-width="5"/>
+  <circle cx="174" cy="192" r="5" fill="var(--paper)"/>
+</svg>

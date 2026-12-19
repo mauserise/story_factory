@@ -7,8 +7,6 @@
   <path d="M 210 426 L 236 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
   <!-- Back-leaning Torso -->
   <path d="M 92 184 C 102 224 114 260 125 298" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="10" stroke-linecap="round"/>
-  <!-- Pull Rope Segment -->
-  <path d="M 224 234 L 314 250" fill="none" stroke="var(--accent)" stroke-width="6" stroke-dasharray="10 6" stroke-linecap="round"/>
   <!-- Back Arm Gripping Forward -->
   <path d="M 98 202 L 154 228 L 222 234" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Front Arm Gripping Forward -->

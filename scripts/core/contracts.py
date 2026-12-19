@@ -1077,3 +1077,45 @@ class TTSResult:
     scene_timings: list[SceneAudioTiming]
     total_duration_sec: float
 
+
+@dataclass(frozen=True)
+class VisualInvariants:
+    schema_version: str
+    forbid_duplicate_prop_add: bool
+    max_arrow_scene_ratio: float
+    max_single_prop_ratio: float
+    require_zero_slot_overlap: bool
+    bracing_pull_requires_left_char: bool
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> VisualInvariants:
+        required_bools = (
+            "forbid_duplicate_prop_add",
+            "require_zero_slot_overlap",
+            "bracing_pull_requires_left_char",
+        )
+        required_ratios = ("max_arrow_scene_ratio", "max_single_prop_ratio")
+        errors: list[str] = []
+        if not isinstance(data.get("schema_version"), str) or not data["schema_version"].strip():
+            errors.append("schema_version must be a non-empty string")
+        for key in required_bools:
+            if not isinstance(data.get(key), bool):
+                errors.append(f"{key} must be a boolean")
+        for key in required_ratios:
+            val = data.get(key)
+            if isinstance(val, bool) or not isinstance(val, (int, float)):
+                errors.append(f"{key} must be a number in [0.0, 1.0]")
+            elif not (0.0 <= float(val) <= 1.0):
+                errors.append(f"{key} ({val}) must be between 0.0 and 1.0")
+        if errors:
+            raise ValueError("; ".join(errors))
+        return cls(
+            schema_version=data["schema_version"],
+            forbid_duplicate_prop_add=data["forbid_duplicate_prop_add"],
+            max_arrow_scene_ratio=float(data["max_arrow_scene_ratio"]),
+            max_single_prop_ratio=float(data["max_single_prop_ratio"]),
+            require_zero_slot_overlap=data["require_zero_slot_overlap"],
+            bracing_pull_requires_left_char=data["bracing_pull_requires_left_char"],
+        )
+
+

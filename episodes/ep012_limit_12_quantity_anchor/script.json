@@ -102,16 +102,16 @@
       "character_pose": "bracing_pull",
       "character_expression": "worried",
       "prop_ids": [
-        "price_tag",
         "iron_anchor"
       ],
       "incremental_layers": [
         {
           "offset_sec": 0.0,
           "layer_type": "prop_add",
-          "description": "Iron anchor drops beside bright yellow Limit 12 price tag on deep navy split stage",
-          "prop_id": "iron_anchor",
-          "anchor_word": "Limit"
+          "description": "Limit 12 retail sign board enters secondary slot beside the heavy iron anchor",
+          "prop_id": "sign_board",
+          "anchor_word": "Limit",
+          "label": "LIMIT 12"
         },
         {
           "offset_sec": 2.2,
@@ -156,7 +156,7 @@
       "character_expression": "shocked",
       "prop_ids": [
         "scale_balance",
-        "price_tag"
+        "sign_board"
       ],
       "incremental_layers": [
         {
@@ -262,15 +262,17 @@
         {
           "offset_sec": 6.5,
           "layer_type": "prop_add",
-          "description": "Add price tag representing everyday soup cans",
-          "prop_id": "price_tag",
+          "description": "Add product can representing everyday soup cans",
+          "prop_id": "product_can",
           "anchor_word": "three"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Point from Maya toward her planned small count",
-          "anchor_word": "dinners"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "dinners",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         }
       ],
       "kinetic_callouts": [
@@ -293,7 +295,6 @@
       "character_pose": "leaning_inspect",
       "character_expression": "curious",
       "prop_ids": [
-        "price_tag",
         "warning_stamp"
       ],
       "incremental_layers": [
@@ -301,7 +302,7 @@
           "offset_sec": 3.0,
           "layer_type": "prop_add",
           "description": "Highlight bold display sign on stage",
-          "prop_id": "price_tag",
+          "prop_id": "sign_board",
           "anchor_word": "display"
         },
         {
@@ -313,9 +314,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Draw Rough.js arrow straight to the number 12",
-          "anchor_word": "customer"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "customer",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         }
       ],
       "kinetic_callouts": [
@@ -337,8 +340,7 @@
       "character_pose": "head_scratch",
       "character_expression": "curious",
       "prop_ids": [
-        "price_tag",
-        "iron_anchor"
+        "store_shelf"
       ],
       "incremental_layers": [
         {
@@ -357,9 +359,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Curved arrow shows unseen pull on Maya's hand",
-          "anchor_word": "more"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "more",
+          "target_pose": "leaning_inspect",
+          "target_expression": "curious"
         }
       ],
       "kinetic_callouts": [
@@ -450,9 +454,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow points from Leo toward the sale price tag",
-          "anchor_word": "sale"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "sale",
+          "target_pose": "standing_explain",
+          "target_expression": "calm"
         }
       ],
       "kinetic_callouts": [
@@ -475,8 +481,7 @@
       "character_pose": "leaning_inspect",
       "character_expression": "worried",
       "prop_ids": [
-        "wallet",
-        "scale_balance"
+        "wallet"
       ],
       "incremental_layers": [
         {
@@ -524,7 +529,7 @@
       "character_expression": "realization",
       "prop_ids": [
         "scale_balance",
-        "price_tag"
+        "sign_board"
       ],
       "incremental_layers": [
         {
@@ -570,7 +575,7 @@
       "character_expression": "curious",
       "prop_ids": [
         "magnifying_glass",
-        "price_tag"
+        "store_shelf"
       ],
       "incremental_layers": [
         {
@@ -590,9 +595,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Point toward real supermarket aisle setup",
-          "anchor_word": "aisles"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "aisles",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         }
       ],
       "kinetic_callouts": [
@@ -615,8 +622,7 @@
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
-        "price_tag",
-        "coin_stack"
+        "price_tag"
       ],
       "incremental_layers": [
         {
@@ -635,9 +641,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow connects price tag to coin stack",
-          "anchor_word": "price"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "price",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         }
       ],
       "kinetic_callouts": [
@@ -660,8 +668,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "calm",
       "prop_ids": [
-        "price_tag",
-        "scale_balance"
+        "price_tag"
       ],
       "incremental_layers": [
         {
@@ -707,8 +714,7 @@
       "character_pose": "leaning_inspect",
       "character_expression": "curious",
       "prop_ids": [
-        "price_tag",
-        "iron_anchor"
+        "sign_board"
       ],
       "incremental_layers": [
         {
@@ -752,7 +758,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "shocked",
       "prop_ids": [
-        "price_tag"
+        "product_can"
       ],
       "incremental_layers": [
         {
@@ -874,15 +880,17 @@
         {
           "offset_sec": 6.5,
           "layer_type": "prop_add",
-          "description": "Show unchanged price tag beside coin stack",
-          "prop_id": "price_tag",
+          "description": "Show unchanged product can beside coin stack",
+          "prop_id": "product_can",
           "anchor_word": "discount"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Rough.js arrow points back to the ink on the sign",
-          "anchor_word": "larger"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "larger",
+          "target_pose": "leaning_inspect",
+          "target_expression": "curious"
         }
       ],
       "kinetic_callouts": [
@@ -905,7 +913,6 @@
       "character_pose": "bracing_pull",
       "character_expression": "realization",
       "prop_ids": [
-        "iron_anchor",
         "brain_bulb"
       ],
       "incremental_layers": [
@@ -925,9 +932,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Upward arrow pulls target toward twelve",
-          "anchor_word": "upward"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "upward",
+          "target_pose": "straining_lift",
+          "target_expression": "worried"
         }
       ],
       "kinetic_callouts": [
@@ -971,9 +980,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow locks price tag number into brain bulb",
-          "anchor_word": "sees"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "sees",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         }
       ],
       "kinetic_callouts": [
@@ -1043,7 +1054,7 @@
       "character_expression": "shocked",
       "prop_ids": [
         "iron_anchor",
-        "price_tag"
+        "sign_board"
       ],
       "incremental_layers": [
         {
@@ -1156,7 +1167,6 @@
       "character_pose": "leaning_inspect",
       "character_expression": "worried",
       "prop_ids": [
-        "wallet",
         "coin_stack"
       ],
       "incremental_layers": [
@@ -1204,7 +1214,7 @@
       "character_expression": "curious",
       "prop_ids": [
         "warning_stamp",
-        "price_tag"
+        "store_shelf"
       ],
       "incremental_layers": [
         {
@@ -1216,9 +1226,11 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "arrow_rough",
-          "description": "Circle the word Limit on the tag",
-          "anchor_word": "Limit"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "Limit",
+          "target_pose": "leaning_inspect",
+          "target_expression": "curious"
         },
         {
           "offset_sec": 9.5,
@@ -1250,8 +1262,7 @@
       "character_pose": "arms_crossed_skeptic",
       "character_expression": "curious",
       "prop_ids": [
-        "price_tag",
-        "clock_timer"
+        "store_shelf"
       ],
       "incremental_layers": [
         {
@@ -1270,9 +1281,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow points to why a cap changes perceived value",
-          "anchor_word": "special"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "special",
+          "target_pose": "standing_explain",
+          "target_expression": "calm"
         }
       ],
       "kinetic_callouts": [
@@ -1308,9 +1321,11 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "arrow_rough",
-          "description": "Rough.js arrow links Limit word to scarcity belief",
-          "anchor_word": "limits"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "limits",
+          "target_pose": "leaning_inspect",
+          "target_expression": "curious"
         },
         {
           "offset_sec": 9.5,
@@ -1341,8 +1356,7 @@
       "character_pose": "leaning_inspect",
       "character_expression": "curious",
       "prop_ids": [
-        "magnifying_glass",
-        "brain_bulb"
+        "magnifying_glass"
       ],
       "incremental_layers": [
         {
@@ -1388,7 +1402,6 @@
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
-        "scale_balance",
         "magnifying_glass"
       ],
       "incremental_layers": [
@@ -1494,9 +1507,11 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow shows perceived value climbing on scarce jar",
-          "anchor_word": "desirable"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "desirable",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         },
         {
           "offset_sec": 9.5,
@@ -1573,7 +1588,6 @@
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
-        "magnifying_glass",
         "scale_balance"
       ],
       "incremental_layers": [
@@ -1620,7 +1634,6 @@
       "character_pose": "standing_explain",
       "character_expression": "realization",
       "prop_ids": [
-        "iron_anchor",
         "warning_stamp"
       ],
       "incremental_layers": [
@@ -1668,7 +1681,7 @@
       "character_expression": "curious",
       "prop_ids": [
         "brain_bulb",
-        "price_tag"
+        "sign_board"
       ],
       "incremental_layers": [
         {
@@ -1680,9 +1693,11 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow sweeps past the limit sign toward unseen triggers",
-          "anchor_word": "limit"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "limit",
+          "target_pose": "leaning_inspect",
+          "target_expression": "curious"
         },
         {
           "offset_sec": 9.5,
@@ -1714,7 +1729,6 @@
       "character_pose": "arms_crossed_skeptic",
       "character_expression": "confident",
       "prop_ids": [
-        "wallet",
         "price_tag"
       ],
       "incremental_layers": [
@@ -1734,9 +1748,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow prepares to challenge Leo's belief",
-          "anchor_word": "wants"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "wants",
+          "target_pose": "standing_explain",
+          "target_expression": "calm"
         }
       ],
       "kinetic_callouts": [
@@ -1758,8 +1774,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "shocked",
       "prop_ids": [
-        "price_tag",
-        "iron_anchor"
+        "price_tag"
       ],
       "incremental_layers": [
         {
@@ -1816,9 +1831,11 @@
         },
         {
           "offset_sec": 5.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow shifts the perceived fair price bar",
-          "anchor_word": "fair"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "fair",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         },
         {
           "offset_sec": 8.5,
@@ -1896,7 +1913,6 @@
       "character_pose": "pointing_callout",
       "character_expression": "calm",
       "prop_ids": [
-        "price_tag",
         "coin_stack"
       ],
       "incremental_layers": [
@@ -1909,9 +1925,11 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow points next door to unrelated sweatshirt booth",
-          "anchor_word": "door"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "door",
+          "target_pose": "leaning_inspect",
+          "target_expression": "curious"
         },
         {
           "offset_sec": 9.5,
@@ -2062,9 +2080,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow links neighboring $10 tag to $7.29 bid",
-          "anchor_word": "CD"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "CD",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         }
       ],
       "kinetic_callouts": [
@@ -2133,8 +2153,7 @@
       "character_pose": "head_scratch",
       "character_expression": "curious",
       "prop_ids": [
-        "scale_balance",
-        "brain_bulb"
+        "scale_balance"
       ],
       "incremental_layers": [
         {
@@ -2153,9 +2172,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow crosses between unrelated categories",
-          "anchor_word": "music"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "music",
+          "target_pose": "leaning_inspect",
+          "target_expression": "curious"
         }
       ],
       "kinetic_callouts": [
@@ -2178,8 +2199,7 @@
       "character_pose": "standing_explain",
       "character_expression": "realization",
       "prop_ids": [
-        "brain_bulb",
-        "iron_anchor"
+        "brain_bulb"
       ],
       "incremental_layers": [
         {
@@ -2198,9 +2218,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow shows silent shift in normal price",
-          "anchor_word": "normal"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "normal",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         }
       ],
       "kinetic_callouts": [
@@ -2223,7 +2245,6 @@
       "character_pose": "leaning_inspect",
       "character_expression": "curious",
       "prop_ids": [
-        "subscription_box",
         "credit_card"
       ],
       "incremental_layers": [
@@ -2243,9 +2264,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow moves from physical shelf to digital cart",
-          "anchor_word": "aisle"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "aisle",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         }
       ],
       "kinetic_callouts": [
@@ -2268,8 +2291,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "worried",
       "prop_ids": [
-        "subscription_box",
-        "price_tag"
+        "subscription_box"
       ],
       "incremental_layers": [
         {
@@ -2283,7 +2305,7 @@
           "offset_sec": 6.5,
           "layer_type": "prop_add",
           "description": "High-price banner tag sits beside item",
-          "prop_id": "price_tag",
+          "prop_id": "sign_board",
           "anchor_word": "banner"
         },
         {
@@ -2315,8 +2337,7 @@
       "character_pose": "leaning_inspect",
       "character_expression": "realization",
       "prop_ids": [
-        "price_tag",
-        "scale_balance"
+        "sign_board"
       ],
       "incremental_layers": [
         {
@@ -2381,9 +2402,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow pushes directly toward credit card checkout",
-          "anchor_word": "race"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "race",
+          "target_pose": "straining_lift",
+          "target_expression": "worried"
         }
       ],
       "kinetic_callouts": [
@@ -2407,7 +2430,6 @@
       "character_pose": "arms_crossed_skeptic",
       "character_expression": "confident",
       "prop_ids": [
-        "brain_bulb",
         "price_tag"
       ],
       "incremental_layers": [
@@ -2427,9 +2449,11 @@
         },
         {
           "offset_sec": 8.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow sets up Act-3 assumption break",
-          "anchor_word": "ignore"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "ignore",
+          "target_pose": "standing_explain",
+          "target_expression": "calm"
         }
       ],
       "kinetic_callouts": [
@@ -2453,8 +2477,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "realization",
       "prop_ids": [
-        "warning_stamp",
-        "iron_anchor"
+        "warning_stamp"
       ],
       "incremental_layers": [
         {
@@ -2473,9 +2496,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow leads into the hidden layer twist",
-          "anchor_word": "own"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "own",
+          "target_pose": "leaning_inspect",
+          "target_expression": "curious"
         }
       ],
       "kinetic_callouts": [
@@ -2497,7 +2522,6 @@
       "character_pose": "standing_explain",
       "character_expression": "realization",
       "prop_ids": [
-        "brain_bulb",
         "clock_timer"
       ],
       "incremental_layers": [
@@ -2542,7 +2566,6 @@
       "character_pose": "pointing_callout",
       "character_expression": "shocked",
       "prop_ids": [
-        "iron_anchor",
         "brain_bulb"
       ],
       "incremental_layers": [
@@ -2590,7 +2613,7 @@
       "character_expression": "worried",
       "prop_ids": [
         "credit_card",
-        "price_tag"
+        "shopping_cart"
       ],
       "incremental_layers": [
         {
@@ -2602,9 +2625,11 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow traces downward adjustment from sign",
-          "anchor_word": "adjusting"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "adjusting",
+          "target_pose": "straining_lift",
+          "target_expression": "worried"
         },
         {
           "offset_sec": 9.5,
@@ -2635,8 +2660,7 @@
       "character_pose": "straining_lift",
       "character_expression": "worried",
       "prop_ids": [
-        "iron_anchor",
-        "scale_balance"
+        "iron_anchor"
       ],
       "incremental_layers": [
         {
@@ -2655,9 +2679,11 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow points back before the anchor lands",
-          "anchor_word": "lands"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "lands",
+          "target_pose": "bracing_pull",
+          "target_expression": "worried"
         }
       ],
       "kinetic_callouts": [
@@ -2680,7 +2706,6 @@
       "character_pose": "standing_explain",
       "character_expression": "confident",
       "prop_ids": [
-        "brain_bulb",
         "wallet"
       ],
       "incremental_layers": [
@@ -2727,7 +2752,6 @@
       "character_pose": "leaning_inspect",
       "character_expression": "calm",
       "prop_ids": [
-        "price_tag",
         "wallet"
       ],
       "incremental_layers": [
@@ -2741,15 +2765,17 @@
         {
           "offset_sec": 6.5,
           "layer_type": "prop_add",
-          "description": "Same Limit 12 price tag sits in front of Maya",
-          "prop_id": "price_tag",
+          "description": "Same Limit 12 sign board sits in front of Maya",
+          "prop_id": "sign_board",
           "anchor_word": "Limit"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow shifts focus from the sign to Maya's own frame",
-          "anchor_word": "her"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "her",
+          "target_pose": "pointing_callout",
+          "target_expression": "realization"
         }
       ],
       "kinetic_callouts": [
@@ -2840,7 +2866,6 @@
       "character_pose": "pointing_callout",
       "character_expression": "confident",
       "prop_ids": [
-        "brain_bulb",
         "scale_balance"
       ],
       "incremental_layers": [
@@ -2888,8 +2913,7 @@
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
-        "wallet",
-        "price_tag"
+        "product_can"
       ],
       "incremental_layers": [
         {
@@ -2935,7 +2959,6 @@
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
-        "clock_timer",
         "brain_bulb"
       ],
       "incremental_layers": [
@@ -3079,8 +3102,7 @@
       "character_pose": "leaning_inspect",
       "character_expression": "calm",
       "prop_ids": [
-        "brain_bulb",
-        "price_tag"
+        "brain_bulb"
       ],
       "incremental_layers": [
         {
@@ -3094,7 +3116,7 @@
           "offset_sec": 5.5,
           "layer_type": "prop_add",
           "description": "Price tag stripped of anchor number",
-          "prop_id": "price_tag",
+          "prop_id": "sign_board",
           "anchor_word": "number"
         },
         {
@@ -3126,7 +3148,6 @@
       "character_pose": "standing_explain",
       "character_expression": "confident",
       "prop_ids": [
-        "scale_balance",
         "wallet"
       ],
       "incremental_layers": [
@@ -3173,7 +3194,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "confident",
       "prop_ids": [
-        "price_tag",
+        "shopping_cart",
         "coin_stack"
       ],
       "incremental_layers": [
@@ -3186,16 +3207,18 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow guides gently toward uncluttered next-video card zone",
-          "anchor_word": "penny"
+          "layer_type": "pose_expression_change",
+          "description": "Character shifts posture to emphasize key visual contrast",
+          "anchor_word": "penny",
+          "target_pose": "leaning_inspect",
+          "target_expression": "curious"
         },
         {
           "offset_sec": 9.5,
           "layer_type": "icon",
           "description": "Preview ep013 Zero-Price Effect",
           "label": "NEXT: ZERO PRICE",
-          "prop_id": "price_tag",
+          "prop_id": "shopping_cart",
           "anchor_word": "free"
         }
       ],
