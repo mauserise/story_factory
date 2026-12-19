@@ -155,8 +155,7 @@
       "character_pose": "leaning_inspect",
       "character_expression": "shocked",
       "prop_ids": [
-        "scale_balance",
-        "sign_board"
+        "product_can"
       ],
       "incremental_layers": [
         {
@@ -248,8 +247,7 @@
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
-        "wallet",
-        "coin_stack"
+        "wallet"
       ],
       "incremental_layers": [
         {
@@ -295,7 +293,7 @@
       "character_pose": "leaning_inspect",
       "character_expression": "curious",
       "prop_ids": [
-        "warning_stamp"
+        "store_shelf"
       ],
       "incremental_layers": [
         {
@@ -303,7 +301,8 @@
           "layer_type": "prop_add",
           "description": "Highlight bold display sign on stage",
           "prop_id": "sign_board",
-          "anchor_word": "display"
+          "anchor_word": "display",
+          "label": "LIMIT 12"
         },
         {
           "offset_sec": 6.5,
@@ -866,8 +865,7 @@
       "character_pose": "head_scratch",
       "character_expression": "shocked",
       "prop_ids": [
-        "coin_stack",
-        "warning_stamp"
+        "coin_stack"
       ],
       "incremental_layers": [
         {
