@@ -30,6 +30,7 @@ from scripts.render.playwright_stage import (  # noqa: E402
     STAGE_LAYOUT_VARIANTS,
     _assets_root,
     _resolve_expression,
+    _resolve_layer_prop,
     _resolve_pose,
     compute_stage_slots,
     resolve_layout_variant,
@@ -154,9 +155,11 @@ def audit_episode_visuals(
                 )
             )
 
-        base_props = set(scene.prop_ids)
+        explicit_props = list(scene.prop_ids)
+        base_props = set(explicit_props)
         scene_stage_props = set(base_props)
         referenced_props = set(base_props)
+        prop_add_events: list[tuple[int, str]] = []
 
         has_arrow = False
         for ev_idx, ev in enumerate(scene.incremental_layers):
@@ -164,19 +167,38 @@ def audit_episode_visuals(
                 has_arrow = True
             if ev.prop_id:
                 referenced_props.add(ev.prop_id)
-            if ev.layer_type == "prop_add" and ev.prop_id:
-                scene_stage_props.add(ev.prop_id)
-                if inv.forbid_duplicate_prop_add and ev.prop_id in base_props:
+            if ev.layer_type == "prop_add":
+                resolved_pid = ev.prop_id if ev.prop_id else _resolve_layer_prop(ev, explicit_props)
+                prop_add_events.append((ev_idx, resolved_pid))
+                if ev.prop_id or explicit_props:
+                    scene_stage_props.add(resolved_pid)
+                    referenced_props.add(resolved_pid)
+                if inv.forbid_duplicate_prop_add and resolved_pid in base_props:
                     violations.append(
                         VisualAuditViolation(
                             "VIS-DUP-PROP-ADD",
                             f"{loc}:layer_{ev_idx}",
                             (
-                                f"prop_add duplicates base prop_id {ev.prop_id!r} "
+                                f"prop_add duplicates base prop_id {resolved_pid!r} "
                                 f"already in scene.prop_ids"
                             ),
                         )
                     )
+
+        if prop_add_events:
+            added_ids = {pid for _, pid in prop_add_events}
+            remaining_base_props = [p for p in explicit_props if p not in added_ids]
+            if len(remaining_base_props) > 1:
+                violations.append(
+                    VisualAuditViolation(
+                        "VIS-DROPPED-BASE-PROP",
+                        loc,
+                        (
+                            f"prop_add occupies prop_secondary, silently dropping base prop(s) "
+                            f"{remaining_base_props[1:]!r} from scene.prop_ids"
+                        ),
+                    )
+                )
 
         if scene.column_cards is not None:
             for side in (scene.column_cards.left, scene.column_cards.right):

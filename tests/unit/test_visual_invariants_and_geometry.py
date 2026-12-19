@@ -17,12 +17,19 @@ from scripts.core.config_loader import (
 )
 from scripts.core.contracts import EpisodeScript, IncrementalLayerEvent, Scene
 from scripts.render.playwright_stage import (
+    PRICE_TAG_SAFE_TEXT_W,
+    PRICE_TAG_TEXT_CENTER,
+    ROPE_PROP_ATTACH,
+    SIGN_BOARD_SAFE_TEXT_W,
     STAGE_LAYOUT_VARIANTS,
     VALID_PROPS,
     _build_base_plate_html,
     _build_overlay_html,
+    _build_prop_label_svg,
     _load_prop_svg,
+    _resolve_prop_label,
     compute_stage_slots,
+    quad_bezier_rect_hits,
     resolve_layout_variant,
     resolve_palette_colors,
 )
@@ -224,3 +231,213 @@ def test_audit_visuals_passes_ep12_and_catches_synthetic_failures(tmp_path: Path
     assert "VIS-DUP-PROP-ADD" in codes
     assert "VIS-ARROW-OVERUSE" in codes
     assert "VIS-PROP-OVERUSE" in codes
+
+
+def test_audit_catches_dropped_base_prop_and_implicit_prop_add() -> None:
+    repo_root = find_repo_root()
+    cfg = load_channel_config(repo_root=repo_root)
+    inv = load_visual_invariants(repo_root=repo_root)
+    raw = json.loads(
+        (repo_root / "episodes" / "ep012_limit_12_quantity_anchor" / "script.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    mutated = copy.deepcopy(raw)
+    # Scene 2 with 2 base props + prop_add -> VIS-DROPPED-BASE-PROP
+    mutated["scenes"][1]["prop_ids"] = ["scale_balance", "sign_board"]
+    # Scene 3 with implicit prop_add (no prop_id) whose description matches base prop 'brain_bulb'
+    mutated["scenes"][2]["incremental_layers"].append(
+        {
+            "offset_sec": 7.5,
+            "layer_type": "prop_add",
+            "description": "Drop brain bulb right now",
+        }
+    )
+    bad_ep = EpisodeScript.from_dict(mutated)
+    violations = audit_episode_visuals(bad_ep, cfg, inv)
+    by_code_loc = {(v.code, v.location.split(":")[0]) for v in violations}
+    assert ("VIS-DROPPED-BASE-PROP", "scene_2") in by_code_loc
+    assert ("VIS-DUP-PROP-ADD", "scene_3") in by_code_loc
+
+
+def test_prop_label_shift_clamp_and_prose_filtering() -> None:
+    cx, cy = PRICE_TAG_TEXT_CENTER
+    assert (cx, cy) == (132.0, 126.0)
+    tag_markup = _build_prop_label_svg("price_tag", "$0.79")
+    assert f'x="{cx:g}" y="{cy:g}"' in tag_markup
+    assert f'transform="rotate(45 {cx:g} {cy:g})"' in tag_markup
+
+    wide_tag = _build_prop_label_svg("price_tag", "WWWWWWWWWWWW")
+    assert f'textLength="{PRICE_TAG_SAFE_TEXT_W:g}"' in wide_tag
+    assert 'lengthAdjust="spacingAndGlyphs"' in wide_tag
+
+    wide_sign = _build_prop_label_svg("sign_board", "WWWWWWWWWWWW")
+    assert f'textLength="{SIGN_BOARD_SAFE_TEXT_W:g}"' in wide_sign
+    assert 'lengthAdjust="spacingAndGlyphs"' in wide_sign
+
+    def _scene_with(callouts: tuple[str, ...]) -> Scene:
+        return Scene(
+            scene_number=8,
+            block_role="value_beat_1",
+            duration_sec=8.0,
+            narration="Test scene.",
+            stage_spec="Price tag.",
+            characters_in_scene=("maya",),
+            motion_tier="static_layered",
+            prop_ids=("price_tag",),
+            incremental_layers=(),
+            kinetic_callouts=callouts,
+            silent_pause_after_sec=0.0,
+        )
+
+    assert _resolve_prop_label(_scene_with(("USUAL ANSWER",)), "price_tag") is None
+    assert _resolve_prop_label(_scene_with(("I KNOW NOW",)), "price_tag") is None
+    assert _resolve_prop_label(_scene_with(("ONE QUESTION",)), "sign_board") is None
+    assert _resolve_prop_label(_scene_with(("$7.29 BID",)), "price_tag") == "$7.29 BID"
+    assert _resolve_prop_label(_scene_with(("10% OFF",)), "price_tag") == "10% OFF"
+    explicit_ev = IncrementalLayerEvent(
+        offset_sec=0.0,
+        layer_type="prop_add",
+        description="Add sign",
+        prop_id="sign_board",
+        label="limit 12",
+    )
+    assert _resolve_prop_label(_scene_with(("USUAL ANSWER",)), "sign_board", explicit_ev) == (
+        "LIMIT 12"
+    )
+
+
+def test_bracing_pull_back_hand_and_per_prop_rope_anchors() -> None:
+    repo_root = find_repo_root()
+    cfg = load_channel_config(repo_root=repo_root)
+    ep = load_episode_script(
+        repo_root / "episodes" / "ep012_limit_12_quantity_anchor" / "script.json",
+        repo_root=repo_root,
+    )
+    colors = resolve_palette_colors(ep, cfg)
+
+    anchor_slots = compute_stage_slots(cfg.width, cfg.height, "thumbnail_mirror", "iron_anchor")
+    bulb_slots = compute_stage_slots(cfg.width, cfg.height, "spotlight_card", "brain_bulb")
+    default_slots = compute_stage_slots(cfg.width, cfg.height, "standard", "unknown_prop")
+
+    for slots, expected_id in (
+        (anchor_slots, "iron_anchor"),
+        (bulb_slots, "brain_bulb"),
+        (default_slots, "default"),
+    ):
+        ra = slots["rope_anchor"]
+        assert ra["prop_id"] == expected_id
+        assert ra["x0"] < ra["x1"] < ra["x2"]
+        p1 = slots["prop_primary"]
+        lx, ly = ROPE_PROP_ATTACH[expected_id]
+        scale = min(p1["w"] / 240.0, p1["h"] / 240.0)
+        exp_x = int(round(p1["x"] + (p1["w"] - 240.0 * scale) * 0.5 + lx * scale))
+        exp_y = int(round(p1["y"] + (p1["h"] - 240.0 * scale) * 0.5 + ly * scale))
+        assert ra["x2"] == exp_x and ra["y2"] == exp_y
+
+    # Base plate emits back-hand->front-hand path and re-stamped gripping fists
+    s1_html = _build_base_plate_html(ep, ep.scenes[0], cfg, colors)
+    ra1 = anchor_slots["rope_anchor"]
+    assert f"M {ra1['x0']} {ra1['y0']} L {ra1['x1']} {ra1['y1']} Q " in s1_html
+    assert s1_html.count('class="rope-grip"') == 2
+    assert 'data-rope-prop="iron_anchor"' in s1_html
+
+    s17_html = _build_base_plate_html(ep, ep.scenes[16], cfg, colors)
+    assert 'data-rope-prop="brain_bulb"' in s17_html
+
+
+def test_mirrored_counter_flip_badge_alignment_and_zero_crossing_arrows() -> None:
+    repo_root = find_repo_root()
+    cfg = load_channel_config(repo_root=repo_root)
+    ep = load_episode_script(
+        repo_root / "episodes" / "ep012_limit_12_quantity_anchor" / "script.json",
+        repo_root=repo_root,
+    )
+    colors = resolve_palette_colors(ep, cfg)
+
+    # Scene 6 (mirrored head_scratch): counter-flip CSS + left-aligned callout band
+    s6_base = _build_base_plate_html(ep, ep.scenes[5], cfg, colors)
+    assert 'class="char-stage flipped"' in s6_base
+    assert ".char-stage.flipped svg text" in s6_base
+    assert "transform: scaleX(-1);" in s6_base
+
+    s6_ov = _build_overlay_html(ep, ep.scenes[5], cfg, colors)
+    assert "justify-content: flex-start;" in s6_ov
+
+    # Scene 63 (end_screen_safe): left-aligned band with right edge clamped before end-screen zone
+    s63_ov = _build_overlay_html(ep, ep.scenes[62], cfg, colors)
+    assert "justify-content: flex-start;" in s63_ov
+    es_x = compute_stage_slots(cfg.width, cfg.height, "end_screen_safe")["end_screen_zone"]["x"]
+    assert f"right: {cfg.width - es_x + 16}px;" in s63_ov
+
+    # Mirrored char_to_prop_primary arrow has zero intersection with prop_secondary (margin=20)
+    m_slots = compute_stage_slots(cfg.width, cfg.height, "mirrored")
+    assert m_slots["callout_band_side"] == "left"
+    assert (
+        quad_bezier_rect_hits(
+            m_slots["arrow_anchors"]["char_to_prop_primary"],
+            m_slots["prop_secondary"],
+            margin=20,
+        )
+        is False
+    )
+
+    # Arrow route selection skips prop_secondary routes when scene has no secondary/overlay prop
+    solo_scene = Scene(
+        scene_number=2,
+        block_role="value_beat_1",
+        duration_sec=8.0,
+        narration="Single prop arrow test.",
+        stage_spec="Single prop.",
+        characters_in_scene=("maya",),
+        motion_tier="static_layered",
+        prop_ids=("iron_anchor",),
+        incremental_layers=(
+            IncrementalLayerEvent(
+                offset_sec=2.0,
+                layer_type="arrow_rough",
+                description="Arrow to solo prop",
+            ),
+        ),
+        kinetic_callouts=("SOLO PROP",),
+        silent_pause_after_sec=0.0,
+    )
+    solo_ov = _build_overlay_html(ep, solo_scene, cfg, colors)
+    route_match = re.search(r'data-arrow-route="([^"]+)"', solo_ov)
+    assert route_match is not None
+    assert "prop_secondary" not in route_match.group(1)
+
+
+def test_zero_pose_expression_change_noops_in_ep12() -> None:
+    repo_root = find_repo_root()
+    cfg = load_channel_config(repo_root=repo_root)
+    ep = load_episode_script(
+        repo_root / "episodes" / "ep012_limit_12_quantity_anchor" / "script.json",
+        repo_root=repo_root,
+    )
+    colors = resolve_palette_colors(ep, cfg)
+
+    checked = 0
+    swap_scenes = 0
+    beat_scenes = 0
+    for sc in ep.scenes:
+        if not any(ev.layer_type == "pose_expression_change" for ev in sc.incremental_layers):
+            continue
+        checked += 1
+        ov_html = _build_overlay_html(ep, sc, cfg, colors)
+        ev_match = re.search(r"const EVENTS = (\[.*?\]);", ov_html)
+        assert ev_match is not None
+        events = json.loads(ev_match.group(1))
+        pose_events = [e for e in events if e["kind"] in {"pose_swap", "pose_beat"}]
+        assert pose_events, f"Scene {sc.scene_number} pose_expression_change became a no-op"
+        for pe in pose_events:
+            if pe["kind"] == "pose_swap":
+                swap_scenes += 1
+                assert f'id="{pe["id"]}"' in ov_html
+            else:
+                beat_scenes += 1
+                assert "callout-pill.beat-emphasis" in ov_html
+    assert checked == 28
+    assert swap_scenes == 22
+    assert beat_scenes == 6
