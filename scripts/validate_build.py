@@ -17,14 +17,21 @@ REPO_ROOT_DEFAULT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT_DEFAULT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT_DEFAULT))
 
+from scripts.audit_visuals import audit_episode_visuals  # noqa: E402
 from scripts.core.config_loader import (  # noqa: E402
     StudyBankIndex,
     TopicRoadmapIndex,
     find_repo_root,
     load_channel_config,
     load_episode_script,
+    load_visual_invariants,
 )
-from scripts.core.contracts import ChannelConfig, ConfigValidationError, EpisodeScript  # noqa: E402
+from scripts.core.contracts import (  # noqa: E402
+    ChannelConfig,
+    ConfigValidationError,
+    EpisodeScript,
+    VisualInvariants,
+)
 
 MAX_SHARD_OR_RULE_BYTES = 16 * 1024
 BINARY_SUFFIXES = frozenset(
@@ -370,6 +377,7 @@ def validate_episode_dir(
     cfg: ChannelConfig,
     study_bank: StudyBankIndex,
     roadmap: TopicRoadmapIndex,
+    invariants: VisualInvariants | None = None,
 ) -> tuple[list[ValidationViolation], EpisodeScript | None]:
     """Validate a single episode directory (naming, brief, schema, editorial, visual, packaging)."""
     violations: list[ValidationViolation] = []
@@ -993,6 +1001,16 @@ def validate_episode_dir(
                 )
             )
 
+    # 6. Pre-render visual invariants (single-source config/visual_invariants.json)
+    for vis_err in audit_episode_visuals(ep, cfg, invariants):
+        violations.append(
+            ValidationViolation(
+                vis_err.code,
+                f"{target_label}:{vis_err.location}",
+                vis_err.message,
+            )
+        )
+
     return violations, ep
 
 
@@ -1006,6 +1024,7 @@ def validate_repository_and_episodes(
 
     try:
         cfg = load_channel_config(repo_root=root)
+        invariants = load_visual_invariants(repo_root=root)
     except ConfigValidationError as exc:
         for err in exc.errors:
             violations.append(ValidationViolation("CFG-SCHEMA-INVALID", str(exc.path), err))
@@ -1062,7 +1081,7 @@ def validate_repository_and_episodes(
 
     non_smoke_episodes: list[tuple[Path, EpisodeScript]] = []
     for ep_dir in ep_dirs:
-        ep_violations, ep_obj = validate_episode_dir(ep_dir, cfg, study_bank, roadmap)
+        ep_violations, ep_obj = validate_episode_dir(ep_dir, cfg, study_bank, roadmap, invariants)
         violations.extend(ep_violations)
         if ep_obj is not None and not ep_obj.is_smoke_fixture:
             non_smoke_episodes.append((ep_dir, ep_obj))

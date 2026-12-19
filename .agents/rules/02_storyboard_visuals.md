@@ -67,3 +67,10 @@ Diversify purposeful motion across four programmatic tiers using ONLY the approv
 
 - Primary strategic focus is strictly long-form 16:9 (`>= 8:05`, ideal `12:00–16:00`) for YPP watch hours.
 - When optional Shorts extraction is explicitly invoked via `scripts/render_vertical.py`: extract a self-contained `30–45 second` paradox or sourced study metric from the parent long-form episode and **recompose characters and props natively for 9:16 vertical framing — NEVER blind-crop 16:9 to 9:16**.
+
+---
+
+## 7. Automated Pre-Render Visual QA Gate
+
+- Enforce single-source stage geometry, zero-overlap slots, `prop_add` deduplication, `arrow_rough` and prop-reuse caps via `@config/visual_invariants.json` (never duplicate numeric thresholds in prose).
+- Before dispatching Kaggle renders, run `python3 scripts/audit_visuals.py --episode <path>` (invoked automatically by `scripts/validate_build.py`) or run the self-healing workflow in `.agents/skills/visual-qa/SKILL.md`.

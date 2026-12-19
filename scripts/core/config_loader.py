@@ -14,6 +14,7 @@ from scripts.core.contracts import (
     ConfigValidationError,
     EpisodeScript,
     PacingRules,
+    VisualInvariants,
     VisualStyle,
     VoiceProfile,
 )
@@ -122,6 +123,25 @@ def load_episode_script(script_path: Path, repo_root: Path | None = None) -> Epi
     schema_path = root / "config" / "schemas" / "episode_script.schema.json"
     data = load_json_validated(script_path, schema_path)
     return EpisodeScript.from_dict(data)
+
+
+def load_visual_invariants(
+    repo_root: Path | None = None,
+    config_path: Path | None = None,
+) -> VisualInvariants:
+    """Load and validate config/visual_invariants.json without altering CONFIG_SCHEMA_MAP."""
+    root = (repo_root or find_repo_root(config_path)).resolve()
+    inv_path = (config_path or (root / "config" / "visual_invariants.json")).resolve()
+    try:
+        data = _load_json(inv_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ConfigValidationError(inv_path, [f"Failed to read/parse JSON: {exc}"]) from exc
+    if not isinstance(data, dict):
+        raise ConfigValidationError(inv_path, ["Top-level JSON value must be an object"])
+    try:
+        return VisualInvariants.from_dict(data)
+    except ValueError as exc:
+        raise ConfigValidationError(inv_path, [str(exc)]) from exc
 
 
 class StudyBankIndex:

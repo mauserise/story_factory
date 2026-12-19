@@ -5,7 +5,9 @@
   <polygon points="48,46 124,42 206,124 134,196 52,114" fill="var(--accent)" stroke="var(--ink)" stroke-width="5.5" stroke-linejoin="round"/>
   <!-- Eyelet hole -->
   <circle cx="80" cy="76" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="4.5"/>
-  <!-- Tag lines -->
-  <line x1="96" y1="106" x2="150" y2="106" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" transform="rotate(45 120 120)"/>
-  <line x1="92" y1="132" x2="136" y2="132" stroke="var(--warning)" stroke-width="6" stroke-linecap="round" transform="rotate(45 120 120)"/>
+  <!-- Tag lines / label slot -->
+  <g data-slot="prop-label">
+    <line x1="96" y1="106" x2="150" y2="106" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" transform="rotate(45 120 120)"/>
+    <line x1="92" y1="132" x2="136" y2="132" stroke="var(--warning)" stroke-width="6" stroke-linecap="round" transform="rotate(45 120 120)"/>
+  </g>
 </svg>

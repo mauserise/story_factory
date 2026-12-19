@@ -132,11 +132,19 @@ def _build_valid_longform_script() -> dict:
                 "motion_tier": tier,
                 "incremental_layers": [
                     {"offset_sec": 2.0, "layer_type": "prop_add", "description": "Update bar"},
-                    {
-                        "offset_sec": 5.5,
-                        "layer_type": "arrow_rough",
-                        "description": "Highlight gap",
-                    },
+                    (
+                        {
+                            "offset_sec": 5.5,
+                            "layer_type": "arrow_rough",
+                            "description": "Highlight gap",
+                        }
+                        if i % 6 == 0
+                        else {
+                            "offset_sec": 5.5,
+                            "layer_type": "icon",
+                            "description": "Highlight metric",
+                        }
+                    ),
                     {
                         "offset_sec": 8.5,
                         "layer_type": "kinetic_callout",
