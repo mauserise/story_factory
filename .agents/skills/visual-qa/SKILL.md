@@ -38,6 +38,7 @@ Map each reported violation code to its minimal non-editorial repair:
 | Code | Fix |
 | :--- | :--- |
 | `VIS-DUP-PROP-ADD` | Remove the duplicated `prop_id` from `scene.prop_ids` so the base plate holds 1 static prop and `prop_add` animates the second prop into `prop_secondary`, or swap `prop_add.prop_id` to a distinct complementary prop. |
+| `VIS-DROPPED-BASE-PROP` | Keep at most 1 non-`prop_add` base prop in `scene.prop_ids` whenever the scene also contains a `prop_add` event (since `prop_add` occupies `prop_secondary`), or remove the redundant `prop_add` if both base props should stay static. |
 | `VIS-ARROW-OVERUSE` | Convert redundant `arrow_rough` events in-place (preserving `offset_sec` and `anchor_word`) to `pose_expression_change` (with valid `target_pose`, `target_expression`) or `kinetic_callout` (with `<= 3` word label) until ratio `<= max_arrow_scene_ratio`. |
 | `VIS-PROP-OVERUSE` | Swap repetitive prop IDs (e.g., `price_tag`) for context-matched SVGs in `assets/svg/props/` (such as `product_can`, `store_shelf`, `shopping_cart`, `sign_board`) until every prop is `<= max_single_prop_ratio`. |
 | `VIS-MISSING-SVG` | Fix typos in `prop_id` / `character_pose` / `character_expression` to match existing files under `assets/svg/`, or add a valid SVG + schema enum entry if a new prop is genuinely required. |

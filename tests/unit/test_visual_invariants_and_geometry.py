@@ -441,3 +441,38 @@ def test_zero_pose_expression_change_noops_in_ep12() -> None:
     assert checked == 28
     assert swap_scenes == 22
     assert beat_scenes == 6
+
+
+def test_left_callout_band_order_dynamic_badge_arrow_js_and_crisp_pose_cut() -> None:
+    repo_root = find_repo_root()
+    cfg = load_channel_config(repo_root=repo_root)
+    ep = load_episode_script(
+        repo_root / "episodes" / "ep012_limit_12_quantity_anchor" / "script.json",
+        repo_root=repo_root,
+    )
+    colors = resolve_palette_colors(ep, cfg)
+
+    # Left-aligned bands emit #callout-banner before .ov-stat so it stays flush left at t = 0
+    for scene_num in (3, 30, 63):
+        ov_html = _build_overlay_html(ep, ep.scenes[scene_num - 1], cfg, colors)
+        assert ov_html.index('id="callout-banner"') < ov_html.index('class="ov-stat"')
+
+    # Right-aligned band keeps .ov-stat before #callout-banner so pill stays flush right
+    s7_ov = _build_overlay_html(ep, ep.scenes[6], cfg, colors)
+    assert s7_ov.index('class="ov-stat"') < s7_ov.index('id="callout-banner"')
+
+    # Dynamic badge-anchored arrow JS covers primary and secondary badge routes with fallback
+    for scene_num in (7, 1):
+        ov_html = _build_overlay_html(ep, ep.scenes[scene_num - 1], cfg, colors)
+        assert "BADGE_ARROW_ROUTES" in ov_html
+        assert "measureSettledCalloutRect" in ov_html
+        assert "getBoundingClientRect()" in ov_html
+        assert "pillRect.bottom + 12" in ov_html
+        assert "pillRect.left + padX" in ov_html
+        assert "pillRect.right - padX" in ov_html
+        assert "let x1 = ar.x1;" in ov_html
+
+    # Pose swaps cut cleanly without a 180ms cross-dissolve ghost frame
+    s4_ov = _build_overlay_html(ep, ep.scenes[3], cfg, colors)
+    assert "el.style.opacity = dt >= 0 ? '1' : '0';" in s4_ov
+    assert "dt / 180.0" not in s4_ov

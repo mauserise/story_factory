@@ -1297,6 +1297,13 @@ def _build_overlay_html(
         or has_pose_beat
     )
     callout_display = "flex" if has_callout else "none"
+    callout_pill_html = f'<div id="callout-banner" class="callout-pill">{initial_callout}</div>'
+    stat_badges_markup = "".join(stat_badges_html)
+    callout_band_inner = (
+        f"{callout_pill_html}{stat_badges_markup}"
+        if slots["callout_band_side"] == "left"
+        else f"{stat_badges_markup}{callout_pill_html}"
+    )
 
     arrow_paths_markup = "".join(
         f'<path id="{a["id"]}-shaft" fill="none" stroke="var(--warning)" '
@@ -1400,8 +1407,7 @@ def _build_overlay_html(
     {arrow_paths_markup}
   </svg>
   <div class="top-callout-band">
-    {"".join(stat_badges_html)}
-    <div id="callout-banner" class="callout-pill">{initial_callout}</div>
+    {callout_band_inner}
   </div>
   <div class="ov-prop-stage">
     {"".join(prop_svgs_html)}
@@ -1432,10 +1438,48 @@ def _build_overlay_html(
       gp2.setAttribute('d', swapGroundD2);
     }}
 
+    const BADGE_ARROW_ROUTES = new Set([
+      'top_badge_to_prop_primary',
+      'callout_to_prop_secondary',
+    ]);
+    function measureSettledCalloutRect(el) {{
+      if (!el || getComputedStyle(el).display === 'none' || !el.textContent.trim()) {{
+        return null;
+      }}
+      const prevTransform = el.style.transform;
+      el.style.transform = 'none';
+      const rect = el.getBoundingClientRect();
+      el.style.transform = prevTransform;
+      return rect && rect.width > 0 && rect.height > 0 ? rect : null;
+    }}
+    const pillRect = measureSettledCalloutRect(calloutEl);
+
     const arrowLengths = {{}};
     for (const ar of ARROWS) {{
+      let x1 = ar.x1;
+      let y1 = ar.y1;
+      let cx = ar.cx;
+      let cy = ar.cy;
+      if (pillRect && BADGE_ARROW_ROUTES.has(ar.route)) {{
+        const padX = Math.min(24, pillRect.width * 0.25);
+        const minX = pillRect.left + padX;
+        const maxX = pillRect.right - padX;
+        x1 = Math.max(minX, Math.min(maxX, ar.x2));
+        y1 = pillRect.bottom + 12;
+        const dx = ar.x2 - x1;
+        const dy = ar.y2 - y1;
+        if (Math.abs(dx) > 40) {{
+          cx = x1 + dx * 0.55;
+          cy = y1 + dy * 0.28;
+        }} else {{
+          const pillCx = (pillRect.left + pillRect.right) * 0.5;
+          const bowSign = x1 >= pillCx ? 1 : -1;
+          cx = (x1 + ar.x2) * 0.5 + bowSign * 18;
+          cy = y1 + dy * 0.5;
+        }}
+      }}
       const geom = window.StoryRough.roughArrowGeometry(
-        ar.x1, ar.y1, ar.cx, ar.cy, ar.x2, ar.y2, 24, ar.seed
+        x1, y1, cx, cy, ar.x2, ar.y2, 24, ar.seed
       );
       const shaftEl = document.getElementById(`${{ar.id}}-shaft`);
       const headEl = document.getElementById(`${{ar.id}}-head`);
@@ -1508,8 +1552,7 @@ def _build_overlay_html(
         }} else if (ev.kind === 'pose_swap') {{
           const el = document.getElementById(ev.id);
           if (el) {{
-            const p = dt < 0 ? 0 : Math.min(1, dt / 180.0);
-            el.style.opacity = p.toFixed(3);
+            el.style.opacity = dt >= 0 ? '1' : '0';
           }}
           if (dt >= 0 && ev.label) {{
             activeLabel = ev.label;
