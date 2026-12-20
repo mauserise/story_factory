@@ -194,6 +194,7 @@ class TypographyConfig:
     chart_label_size_px: int
     thumb_title_max_px: int
     thumb_title_min_px: int
+    rounded_font: str = "'Fredoka', 'Nunito', 'Quicksand', 'Inter', Arial, sans-serif"
 
 
 @dataclass(frozen=True)
@@ -203,6 +204,8 @@ class StageLayoutConfig:
     rough_bowing: float
     rough_roughness: float
     show_debug_metadata: bool
+    canvas_surface: str = "paper"
+    use_rounded_font: bool = False
 
 
 @dataclass(frozen=True)
@@ -220,6 +223,7 @@ class CharactersConfig:
     max_per_scene: int
     distinct_visual_traits_per_character: int
     posture_over_facial_detail: bool
+    style: str = "stick"
 
 
 @dataclass(frozen=True)
@@ -340,6 +344,12 @@ class VisualStyle:
                 chart_label_size_px=int(t["chart_label_size_px"]),
                 thumb_title_max_px=int(t["thumb_title_max_px"]),
                 thumb_title_min_px=int(t["thumb_title_min_px"]),
+                rounded_font=str(
+                    t.get(
+                        "rounded_font",
+                        "'Fredoka', 'Nunito', 'Quicksand', 'Inter', Arial, sans-serif",
+                    )
+                ),
             ),
             stage_layout=StageLayoutConfig(
                 safe_margin_pct=float(sl["safe_margin_pct"]),
@@ -347,6 +357,8 @@ class VisualStyle:
                 rough_bowing=float(sl["rough_bowing"]),
                 rough_roughness=float(sl["rough_roughness"]),
                 show_debug_metadata=bool(sl["show_debug_metadata"]),
+                canvas_surface=str(sl.get("canvas_surface", "paper")),
+                use_rounded_font=bool(sl.get("use_rounded_font", False)),
             ),
             sticky_academy_layering=StickyAcademyLayering(
                 allow_static_backgrounds=bool(sa["allow_static_backgrounds"]),
@@ -368,6 +380,7 @@ class VisualStyle:
                     ch["distinct_visual_traits_per_character"]
                 ),
                 posture_over_facial_detail=bool(ch["posture_over_facial_detail"]),
+                style=str(ch.get("style", "stick")),
             ),
             motion_tiers=MotionTiersConfig(
                 type_A_share_pct=float(mt["type_A_share_pct"]),
@@ -780,6 +793,25 @@ class ColumnCardsSpec:
 
 
 @dataclass(frozen=True)
+class CharacterCastMember:
+    character_id: str | None = None
+    style: str | None = None
+    pose: str | None = None
+    expression: str | None = None
+    shirt_color: str | None = None
+    micro_emotions: tuple[str, ...] = ()
+    flip_x: bool | None = None
+
+
+@dataclass(frozen=True)
+class SpeechNoteSpec:
+    text: str
+    target_slot: str = "character"
+    offset_sec: float = 0.0
+    tone: str = "ink"
+
+
+@dataclass(frozen=True)
 class IncrementalLayerEvent:
     offset_sec: float
     layer_type: str
@@ -789,6 +821,9 @@ class IncrementalLayerEvent:
     target_pose: str | None = None
     target_expression: str | None = None
     anchor_word: str | None = None
+    stamp_id: str | None = None
+    face_overlay: str | None = None
+    target_slot: str | None = None
 
 
 @dataclass(frozen=True)
@@ -809,6 +844,14 @@ class Scene:
     prop_ids: tuple[str, ...] = ()
     chart_spec: ChartSpec | None = None
     column_cards: ColumnCardsSpec | None = None
+    canvas_style: str | None = None
+    font_style: str | None = None
+    character_style: str | None = None
+    character_micro_emotions: tuple[str, ...] = ()
+    character_cast: tuple[CharacterCastMember, ...] = ()
+    prop_face_overlays: dict[str, str] = field(default_factory=dict)
+    speech_notes: tuple[SpeechNoteSpec, ...] = ()
+    flash_words: tuple[str, ...] = ()
 
 
 def _parse_chart_spec(raw: dict[str, Any] | None) -> ChartSpec | None:
@@ -998,6 +1041,9 @@ class EpisodeScript:
                             target_pose=ev.get("target_pose"),
                             target_expression=ev.get("target_expression"),
                             anchor_word=ev.get("anchor_word"),
+                            stamp_id=ev.get("stamp_id"),
+                            face_overlay=ev.get("face_overlay"),
+                            target_slot=ev.get("target_slot"),
                         )
                         for ev in s["incremental_layers"]
                     ),
@@ -1009,6 +1055,33 @@ class EpisodeScript:
                     prop_ids=tuple(s.get("prop_ids", ())),
                     chart_spec=_parse_chart_spec(s.get("chart_spec")),
                     column_cards=_parse_column_cards(s.get("column_cards")),
+                    canvas_style=s.get("canvas_style"),
+                    font_style=s.get("font_style"),
+                    character_style=s.get("character_style"),
+                    character_micro_emotions=tuple(s.get("character_micro_emotions", ())),
+                    character_cast=tuple(
+                        CharacterCastMember(
+                            character_id=m.get("character_id"),
+                            style=m.get("style"),
+                            pose=m.get("pose"),
+                            expression=m.get("expression"),
+                            shirt_color=m.get("shirt_color"),
+                            micro_emotions=tuple(m.get("micro_emotions", ())),
+                            flip_x=m.get("flip_x"),
+                        )
+                        for m in s.get("character_cast", ())
+                    ),
+                    prop_face_overlays=dict(s.get("prop_face_overlays", {})),
+                    speech_notes=tuple(
+                        SpeechNoteSpec(
+                            text=n["text"],
+                            target_slot=str(n.get("target_slot", "character")),
+                            offset_sec=float(n.get("offset_sec", 0.0)),
+                            tone=str(n.get("tone", "ink")),
+                        )
+                        for n in s.get("speech_notes", ())
+                    ),
+                    flash_words=tuple(s.get("flash_words", ())),
                 )
                 for s in data["scenes"]
             ),

@@ -225,7 +225,7 @@
           "stage_spec": { "type": "string", "minLength": 5 },
           "characters_in_scene": {
             "type": "array",
-            "maxItems": 3,
+            "maxItems": 4,
             "items": { "type": "string" }
           },
           "motion_tier": {
@@ -241,8 +241,115 @@
               "chart_focus",
               "end_screen_safe",
               "section_card",
-              "impact_text"
+              "impact_text",
+              "rapid_word_flash",
+              "multi_character"
             ]
+          },
+          "canvas_style": {
+            "type": "string",
+            "enum": ["paper", "clean_white"]
+          },
+          "font_style": {
+            "type": "string",
+            "enum": ["primary", "rounded"]
+          },
+          "character_style": {
+            "type": "string",
+            "enum": ["stick", "bobble"]
+          },
+          "character_micro_emotions": {
+            "type": "array",
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["brows_furrowed", "brows_raised", "sweat_drop", "tear", "shock_lines"]
+            }
+          },
+          "character_cast": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "character_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+                "style": { "type": "string", "enum": ["stick", "bobble"] },
+                "pose": {
+                  "type": "string",
+                  "enum": [
+                    "standing_explain",
+                    "bracing_pull",
+                    "pointing_callout",
+                    "leaning_inspect",
+                    "head_scratch",
+                    "arms_crossed_skeptic",
+                    "straining_lift"
+                  ]
+                },
+                "expression": {
+                  "type": "string",
+                  "enum": ["curious", "worried", "shocked", "realization", "calm", "confident"]
+                },
+                "shirt_color": {
+                  "type": "string",
+                  "pattern": "^(#[0-9A-Fa-f]{6}|[a-z0-9_]+)$"
+                },
+                "micro_emotions": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "enum": ["brows_furrowed", "brows_raised", "sweat_drop", "tear", "shock_lines"]
+                  }
+                },
+                "flip_x": { "type": "boolean" }
+              }
+            }
+          },
+          "prop_face_overlays": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["smirk", "crying", "shocked", "happy", "determined"]
+            }
+          },
+          "speech_notes": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["text"],
+              "properties": {
+                "text": { "type": "string", "minLength": 1, "maxLength": 48 },
+                "target_slot": {
+                  "type": "string",
+                  "enum": [
+                    "character",
+                    "prop_primary",
+                    "prop_secondary",
+                    "top_left",
+                    "top_right",
+                    "center"
+                  ]
+                },
+                "offset_sec": { "type": "number", "minimum": 0 },
+                "tone": {
+                  "type": "string",
+                  "enum": ["ink", "warning", "positive", "primary"]
+                }
+              }
+            }
+          },
+          "flash_words": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 24,
+            "items": { "type": "string", "minLength": 1, "maxLength": 24 }
           },
           "character_pose": {
             "type": "string",
@@ -420,10 +527,19 @@
                 "offset_sec": { "type": "number", "minimum": 0 },
                 "layer_type": {
                   "type": "string",
-                  "enum": ["kinetic_callout", "icon", "arrow_rough", "prop_add", "pose_expression_change", "diagram_step"]
+                  "enum": [
+                    "kinetic_callout",
+                    "icon",
+                    "arrow_rough",
+                    "prop_add",
+                    "pose_expression_change",
+                    "diagram_step",
+                    "speech_note",
+                    "stamp"
+                  ]
                 },
                 "description": { "type": "string", "minLength": 3 },
-                "label": { "type": "string", "maxLength": 32 },
+                "label": { "type": "string", "maxLength": 48 },
                 "prop_id": {
                   "type": "string",
                   "enum": [
@@ -443,6 +559,25 @@
                     "store_shelf",
                     "shopping_cart",
                     "sign_board"
+                  ]
+                },
+                "stamp_id": {
+                  "type": "string",
+                  "enum": ["check", "cross", "prohibition", "double_question", "sweat_drop", "tear"]
+                },
+                "face_overlay": {
+                  "type": "string",
+                  "enum": ["smirk", "crying", "shocked", "happy", "determined"]
+                },
+                "target_slot": {
+                  "type": "string",
+                  "enum": [
+                    "character",
+                    "prop_primary",
+                    "prop_secondary",
+                    "top_left",
+                    "top_right",
+                    "center"
                   ]
                 },
                 "target_pose": {

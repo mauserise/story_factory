@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character sf-bobble-character" data-character-style="bobble" data-pose="head_scratch">
+  <ellipse cx="160" cy="436" rx="76" ry="12" fill="var(--ink)" opacity="0.14"/>
+  <!-- Legs -->
+  <path d="M 140 318 L 130 376 L 126 424" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 126 424 L 104 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M 180 318 L 188 374 L 194 424" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 194 424 L 218 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round"/>
+  <!-- Left Arm Scratching Head -->
+  <path d="M 120 210 L 72 184 L 96 118" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="98" cy="114" r="11.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <!-- Right Arm Open Uncertainty -->
+  <path d="M 202 212 L 240 248 L 268 232" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="272" cy="230" r="11.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <!-- Rounded Shirt Torso -->
+  <path d="M 124 188 Q 160 176 196 188 C 216 226 220 278 212 318 Q 160 330 108 318 C 100 278 104 226 124 188 Z" fill="var(--shirt-color, var(--bobble-shirt-default, var(--primary)))" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linejoin="round"/>
+  <g data-slot="trait-chest" transform="translate(160, 198) rotate(0)"></g>
+  <!-- Modular Head Slot -->
+  <g data-slot="head" transform="translate(162, 118) rotate(-5)"></g>
+</svg>

@@ -105,6 +105,7 @@
       ],
       "properties": {
         "primary_font": { "type": "string", "minLength": 2 },
+        "rounded_font": { "type": "string", "minLength": 2 },
         "callout_weight": { "type": "integer", "minimum": 600, "maximum": 900 },
         "stroke_width_px": { "type": "number", "minimum": 1, "maximum": 10 },
         "callout_size_px": { "type": "integer", "minimum": 24, "maximum": 80 },
@@ -129,7 +130,9 @@
         "ground_line_y_pct": { "type": "number", "minimum": 65.0, "maximum": 92.0 },
         "rough_bowing": { "type": "number", "minimum": 0.0, "maximum": 4.0 },
         "rough_roughness": { "type": "number", "minimum": 0.0, "maximum": 4.0 },
-        "show_debug_metadata": { "type": "boolean", "const": false }
+        "show_debug_metadata": { "type": "boolean", "const": false },
+        "canvas_surface": { "type": "string", "enum": ["paper", "clean_white"] },
+        "use_rounded_font": { "type": "boolean" }
       }
     },
     "sticky_academy_layering": {
@@ -177,9 +180,10 @@
       "properties": {
         "core_recurring_min": { "type": "integer", "const": 1 },
         "core_recurring_max": { "type": "integer", "const": 2 },
-        "max_per_scene": { "type": "integer", "maximum": 3, "minimum": 1 },
+        "max_per_scene": { "type": "integer", "maximum": 4, "minimum": 1 },
         "distinct_visual_traits_per_character": { "type": "integer", "const": 1 },
-        "posture_over_facial_detail": { "type": "boolean", "const": true }
+        "posture_over_facial_detail": { "type": "boolean", "const": true },
+        "style": { "type": "string", "enum": ["stick", "bobble"] }
       }
     },
     "motion_tiers": {

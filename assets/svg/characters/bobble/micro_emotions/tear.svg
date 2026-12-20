@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" data-micro-emotion="tear">
+  <g>
+    <path d="M 24 8 C 19 20 12 28 16 36 C 19 42 29 42 32 36 C 36 28 29 20 24 8 Z" fill="var(--stamp-sweat-blue, var(--primary))" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/>
+    <circle cx="21" cy="28" r="2.8" fill="var(--white)"/>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="sf-stamp" data-stamp="sweat_drop">
+  <path d="M 60 12 C 44 40 24 62 30 84 C 36 104 84 104 90 84 C 96 62 76 40 60 12 Z" fill="var(--stamp-sweat-blue, var(--primary))" stroke="var(--ink)" stroke-width="7.5" stroke-linejoin="round"/>
+  <path d="M 48 64 Q 44 78 52 86" fill="none" stroke="var(--white)" stroke-width="7" stroke-linecap="round"/>
+</svg>
