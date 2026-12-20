@@ -342,7 +342,11 @@ def _wrap_sticky_document(
     script_js: str,
     rough_js: str,
     font_face_css: str = "",
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
+    eff_speech_end_ms = max(0.0, float(speech_duration_sec or 0.0) * 1000.0)
+    microlife_js = _pw()._build_bobble_microlife_js(eff_speech_end_ms, enabled=enable_microlife)
     return f"""<!doctype html>
 <html>
 <head>
@@ -400,6 +404,7 @@ def _wrap_sticky_document(
   </main>
   <script>
     {rough_js}
+    {microlife_js}
     function sfEaseOut(p) {{
       const c = Math.max(0, Math.min(1, p));
       return 1 - Math.pow(1 - c, 3);
@@ -432,6 +437,13 @@ def _wrap_sticky_document(
       return len;
     }}
     {script_js}
+    const __sfOrigTick = window.__SF_ON_TICK;
+    window.__SF_ON_TICK = (ms) => {{
+      if (typeof __sfOrigTick === 'function') __sfOrigTick(ms);
+      if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {{
+        window.__SF_APPLY_BOBBLE_MICROLIFE(ms);
+      }}
+    }};
     if (typeof window.__SF_STEP_TO !== 'function') {{
       window.__SF_STEP_TO = (ms) => {{
         if (typeof window.__SF_ON_TICK === 'function') window.__SF_ON_TICK(ms);
@@ -454,6 +466,8 @@ def _build_chalkboard_stage_html(
     *,
     duration_sec: float,
     layer_offsets_sec: list[float] | None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
@@ -678,6 +692,8 @@ def _build_chalkboard_stage_html(
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
         font_face_css=pw._build_font_face_css(cfg),
+        speech_duration_sec=speech_duration_sec,
+        enable_microlife=enable_microlife,
     )
 
 
@@ -689,6 +705,8 @@ def _build_numbered_list_stage_html(
     *,
     duration_sec: float,
     layer_offsets_sec: list[float] | None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
@@ -868,6 +886,8 @@ def _build_numbered_list_stage_html(
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
         font_face_css=pw._build_font_face_css(cfg),
+        speech_duration_sec=speech_duration_sec,
+        enable_microlife=enable_microlife,
     )
 
 
@@ -899,6 +919,8 @@ def _build_split_divider_stage_html(
     *,
     duration_sec: float,
     layer_offsets_sec: list[float] | None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
@@ -1178,6 +1200,8 @@ def _build_split_divider_stage_html(
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
         font_face_css=pw._build_font_face_css(cfg),
+        speech_duration_sec=speech_duration_sec,
+        enable_microlife=enable_microlife,
     )
 
 
@@ -1199,6 +1223,8 @@ def _build_flow_diagram_stage_html(
     *,
     duration_sec: float,
     layer_offsets_sec: list[float] | None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
@@ -1505,6 +1531,8 @@ def _build_flow_diagram_stage_html(
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
         font_face_css=pw._build_font_face_css(cfg),
+        speech_duration_sec=speech_duration_sec,
+        enable_microlife=enable_microlife,
     )
 
 
@@ -1516,6 +1544,8 @@ def _build_hub_spoke_stage_html(
     *,
     duration_sec: float,
     layer_offsets_sec: list[float] | None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
@@ -1811,6 +1841,8 @@ def _build_hub_spoke_stage_html(
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
         font_face_css=pw._build_font_face_css(cfg),
+        speech_duration_sec=speech_duration_sec,
+        enable_microlife=enable_microlife,
     )
 
 
@@ -1822,6 +1854,8 @@ def _build_equation_stage_html(
     *,
     duration_sec: float,
     layer_offsets_sec: list[float] | None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
@@ -2039,6 +2073,8 @@ def _build_equation_stage_html(
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
         font_face_css=pw._build_font_face_css(cfg),
+        speech_duration_sec=speech_duration_sec,
+        enable_microlife=enable_microlife,
     )
 
 
@@ -2260,6 +2296,8 @@ def _build_evidence_card_html(
     *,
     duration_sec: float,
     layer_offsets_sec: list[float] | None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
@@ -2552,6 +2590,8 @@ def _build_evidence_card_html(
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
         font_face_css=pw._build_font_face_css(cfg),
+        speech_duration_sec=speech_duration_sec,
+        enable_microlife=enable_microlife,
     )
 
 
@@ -2604,9 +2644,16 @@ def build_sticky_layout_html(
     *,
     duration_sec: float | None = None,
     layer_offsets_sec: list[float] | None = None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
     """Dispatch a Sticky Academy structured layout_template to its HTML/SVG builder."""
     dur = scene.duration_sec if duration_sec is None else duration_sec
+    eff_speech_dur = (
+        speech_duration_sec
+        if speech_duration_sec is not None
+        else (dur if scene.narration.strip() else 0.0)
+    )
     builders = {
         "chalkboard_stage": _build_chalkboard_stage_html,
         "numbered_list_stage": _build_numbered_list_stage_html,
@@ -2624,4 +2671,6 @@ def build_sticky_layout_html(
         colors,
         duration_sec=dur,
         layer_offsets_sec=layer_offsets_sec,
+        speech_duration_sec=eff_speech_dur,
+        enable_microlife=enable_microlife,
     )

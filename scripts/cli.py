@@ -38,6 +38,12 @@ from scripts.render.ffmpeg_muxer import (  # noqa: E402
     mux_video_and_audio,
     probe_media,
 )
+from scripts.render.scene_cache import (  # noqa: E402
+    CacheStats,
+    SceneCache,
+    compute_scene_cache_hash,
+    parse_reroll_scenes,
+)
 from scripts.tts.base import (  # noqa: E402
     export_srt,
     export_vtt,
@@ -202,6 +208,9 @@ def run_compile_pipeline(
     preview_seconds: float | None = None,
     skip_thumbnails: bool = False,
     use_bgm: bool = True,
+    reroll_scenes: str | None = None,
+    use_scene_cache: bool = True,
+    cache_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Validate, synthesize audio, compile all 4 motion tiers, mux MP4, and polish thumbnails."""
     script_path = _resolve_script_path(episode_path, cfg)
@@ -212,6 +221,9 @@ def run_compile_pipeline(
 
     episode = load_episode_script(script_path, repo_root=cfg.repo_root)
     output_dir.mkdir(parents=True, exist_ok=True)
+    reroll_set = parse_reroll_scenes(reroll_scenes, len(episode.scenes))
+    eff_cache_dir = cache_dir if cache_dir is not None else (output_dir / ".scene_cache")
+    scene_cache = SceneCache(eff_cache_dir, enabled=use_scene_cache)
 
     # 1. Audio-First Synthesis & 2-pass EBU R128 Mastering
     audio_info = run_tts_pipeline(
@@ -246,82 +258,98 @@ def run_compile_pipeline(
     # 3. Encoder NVENC Preflight (with clean CPU libx264 fallback)
     encoder_args = detect_video_encoder(cfg)
 
-    # 4. Per-Scene 4-Tier Visual Rendering driven by exact TTS scene_timings
+    # 4. Pre-compute deterministic Type B directions & hash cache lookups before launching Chromium
+    scene_by_num = {s.scene_number: s for s in episode.scenes}
+    ken_burns_flip = False
+    scene_mp4_by_num: dict[int, Path] = {}
+    render_queue: list[
+        tuple[SceneAudioTiming, Scene, list[float], list[WordTimestamp], str, str | None, bool]
+    ] = []
+    cached_count = 0
+    rerolled_count = 0
+
+    for timing in scene_timings:
+        scene = scene_by_num[timing.scene_number]
+        kb_dir: str | None = None
+        if (
+            scene.layout_template not in FULL_CANVAS_ANIMATED_LAYOUTS
+            and scene.motion_tier == "type_B"
+        ):
+            kb_dir = "pull_out" if ken_burns_flip else "push_in"
+            ken_burns_flip = not ken_burns_flip
+
+        scene_words = words_by_scene.get(scene.scene_number, [])
+        remapped_offsets = _remap_layer_offsets(scene, timing, scene_words)
+        scene_hash = compute_scene_cache_hash(
+            episode,
+            scene,
+            cfg,
+            timing=timing,
+            remapped_offsets=remapped_offsets,
+            scene_words=scene_words,
+            encoder_args=encoder_args,
+            ken_burns_direction=kb_dir,
+        )
+        force_reroll = scene.scene_number in reroll_set
+        cached_mp4 = scene_cache.lookup(
+            episode.episode_id,
+            scene.scene_number,
+            scene_hash,
+            expected_frame_count=timing.frame_count,
+            force_reroll=force_reroll,
+        )
+        if cached_mp4 is not None:
+            scene_mp4_by_num[scene.scene_number] = cached_mp4
+            cached_count += 1
+        else:
+            render_queue.append(
+                (timing, scene, remapped_offsets, scene_words, scene_hash, kb_dir, force_reroll)
+            )
+
+    # 5. Per-Scene 4-Tier Visual Rendering for cache misses only
     scenes_work_dir = output_dir / "_scenes_tmp"
     scenes_work_dir.mkdir(parents=True, exist_ok=True)
-    scene_by_num = {s.scene_number: s for s in episode.scenes}
     renderer = PlaywrightStageRenderer(cfg, recycle_every=5)
-    scene_mp4s: list[Path] = []
-    ken_burns_flip = False
+    rendered_count = 0
 
     try:
-        batch_size = renderer.recycle_every
-        for batch_start in range(0, len(scene_timings), batch_size):
-            batch = scene_timings[batch_start : batch_start + batch_size]
-            with launch_stage_browser(cfg) as browser:
-                for timing in batch:
-                    scene = scene_by_num[timing.scene_number]
-                    clip_dur = timing.total_duration_sec
-                    frame_count = timing.frame_count
-                    remapped_offsets = _remap_layer_offsets(
-                        scene,
+        if render_queue:
+            batch_size = renderer.recycle_every
+            for batch_start in range(0, len(render_queue), batch_size):
+                batch = render_queue[batch_start : batch_start + batch_size]
+                with launch_stage_browser(cfg) as browser:
+                    for (
                         timing,
-                        words_by_scene.get(scene.scene_number, []),
-                    )
+                        scene,
+                        remapped_offsets,
+                        scene_words,
+                        scene_hash,
+                        kb_dir,
+                        is_reroll,
+                    ) in batch:
+                        clip_dur = timing.total_duration_sec
+                        frame_count = timing.frame_count
+                        s_dir = scenes_work_dir / f"scene_{scene.scene_number:03d}"
+                        s_dir.mkdir(parents=True, exist_ok=True)
+                        scene_mp4 = scenes_work_dir / f"scene_{scene.scene_number:03d}.mp4"
 
-                    s_dir = scenes_work_dir / f"scene_{scene.scene_number:03d}"
-                    s_dir.mkdir(parents=True, exist_ok=True)
-                    scene_mp4 = scenes_work_dir / f"scene_{scene.scene_number:03d}.mp4"
-
-                    if scene.layout_template in FULL_CANVAS_ANIMATED_LAYOUTS:
-                        frames_dir, _ = renderer.render_scene_frames(
-                            browser,
-                            episode,
-                            scene,
-                            s_dir / "frames",
-                            duration_sec=clip_dur,
-                            num_frames=frame_count,
-                            layer_offsets_sec=remapped_offsets,
-                        )
-                        encode_png_sequence_to_mp4(frames_dir, scene_mp4, cfg, encoder_args)
-                    elif scene.motion_tier in {"type_A", "static_layered"}:
-                        base_png = renderer.render_scene_base_plate(
-                            browser, episode, scene, s_dir / "base_plate.png"
-                        )
-                        ov_dir, _ = renderer.render_scene_frames(
-                            browser,
-                            episode,
-                            scene,
-                            s_dir / "overlay",
-                            duration_sec=clip_dur,
-                            num_frames=frame_count,
-                            layer_offsets_sec=remapped_offsets,
-                        )
-                        composite_alpha_overlay_to_mp4(
-                            base_png,
-                            ov_dir,
-                            clip_dur,
-                            scene_mp4,
-                            cfg,
-                            encoder_args,
-                            num_frames=frame_count,
-                        )
-                    elif scene.motion_tier == "type_B":
-                        base_png = renderer.render_scene_base_plate(
-                            browser, episode, scene, s_dir / "ken_burns_base.png"
-                        )
-                        direction = "pull_out" if ken_burns_flip else "push_in"
-                        ken_burns_flip = not ken_burns_flip
-                        if scene.incremental_layers or scene.kinetic_callouts:
-                            kb_raw_mp4 = s_dir / "kb_raw.mp4"
-                            render_ken_burns_clip(
-                                base_png,
-                                clip_dur,
-                                kb_raw_mp4,
-                                cfg,
-                                encoder_args,
-                                direction=direction,
+                        if scene.layout_template in FULL_CANVAS_ANIMATED_LAYOUTS:
+                            frames_dir, _ = renderer.render_scene_frames(
+                                browser,
+                                episode,
+                                scene,
+                                s_dir / "frames",
+                                duration_sec=clip_dur,
                                 num_frames=frame_count,
+                                layer_offsets_sec=remapped_offsets,
+                                speech_duration_sec=timing.speech_duration_sec,
+                                word_timestamps=scene_words,
+                                scene_start_sec=timing.start_sec,
+                            )
+                            encode_png_sequence_to_mp4(frames_dir, scene_mp4, cfg, encoder_args)
+                        elif scene.motion_tier in {"type_A", "static_layered"}:
+                            base_png = renderer.render_scene_base_plate(
+                                browser, episode, scene, s_dir / "base_plate.png"
                             )
                             ov_dir, _ = renderer.render_scene_frames(
                                 browser,
@@ -330,43 +358,105 @@ def run_compile_pipeline(
                                 s_dir / "overlay",
                                 duration_sec=clip_dur,
                                 num_frames=frame_count,
-                                force_overlay=True,
                                 layer_offsets_sec=remapped_offsets,
+                                speech_duration_sec=timing.speech_duration_sec,
+                                word_timestamps=scene_words,
+                                scene_start_sec=timing.start_sec,
                             )
-                            composite_alpha_overlay_on_video(
-                                kb_raw_mp4,
-                                ov_dir,
-                                frame_count,
-                                scene_mp4,
-                                cfg,
-                                encoder_args,
-                            )
-                        else:
-                            render_ken_burns_clip(
+                            composite_alpha_overlay_to_mp4(
                                 base_png,
+                                ov_dir,
                                 clip_dur,
                                 scene_mp4,
                                 cfg,
                                 encoder_args,
-                                direction=direction,
                                 num_frames=frame_count,
                             )
-                    else:
-                        frames_dir, _ = renderer.render_scene_frames(
-                            browser,
-                            episode,
-                            scene,
-                            s_dir / "frames",
+                        elif scene.motion_tier == "type_B":
+                            base_png = renderer.render_scene_base_plate(
+                                browser, episode, scene, s_dir / "ken_burns_base.png"
+                            )
+                            direction = kb_dir or "push_in"
+                            needs_type_b_ov = bool(
+                                scene.incremental_layers
+                                or scene.kinetic_callouts
+                                or scene.speech_notes
+                                or scene.word_by_word_title is not None
+                            )
+                            if needs_type_b_ov:
+                                kb_raw_mp4 = s_dir / "kb_raw.mp4"
+                                render_ken_burns_clip(
+                                    base_png,
+                                    clip_dur,
+                                    kb_raw_mp4,
+                                    cfg,
+                                    encoder_args,
+                                    direction=direction,
+                                    num_frames=frame_count,
+                                )
+                                ov_dir, _ = renderer.render_scene_frames(
+                                    browser,
+                                    episode,
+                                    scene,
+                                    s_dir / "overlay",
+                                    duration_sec=clip_dur,
+                                    num_frames=frame_count,
+                                    force_overlay=True,
+                                    layer_offsets_sec=remapped_offsets,
+                                    speech_duration_sec=timing.speech_duration_sec,
+                                    word_timestamps=scene_words,
+                                    scene_start_sec=timing.start_sec,
+                                )
+                                composite_alpha_overlay_on_video(
+                                    kb_raw_mp4,
+                                    ov_dir,
+                                    frame_count,
+                                    scene_mp4,
+                                    cfg,
+                                    encoder_args,
+                                )
+                            else:
+                                render_ken_burns_clip(
+                                    base_png,
+                                    clip_dur,
+                                    scene_mp4,
+                                    cfg,
+                                    encoder_args,
+                                    direction=direction,
+                                    num_frames=frame_count,
+                                )
+                        else:
+                            frames_dir, _ = renderer.render_scene_frames(
+                                browser,
+                                episode,
+                                scene,
+                                s_dir / "frames",
+                                duration_sec=clip_dur,
+                                num_frames=frame_count,
+                                layer_offsets_sec=remapped_offsets,
+                                speech_duration_sec=timing.speech_duration_sec,
+                                word_timestamps=scene_words,
+                                scene_start_sec=timing.start_sec,
+                            )
+                            encode_png_sequence_to_mp4(frames_dir, scene_mp4, cfg, encoder_args)
+
+                        stored_mp4 = scene_cache.store(
+                            episode.episode_id,
+                            scene.scene_number,
+                            scene_hash,
+                            scene_mp4,
+                            frame_count=frame_count,
                             duration_sec=clip_dur,
-                            num_frames=frame_count,
-                            layer_offsets_sec=remapped_offsets,
+                            encoder_args=encoder_args,
                         )
-                        encode_png_sequence_to_mp4(frames_dir, scene_mp4, cfg, encoder_args)
+                        scene_mp4_by_num[scene.scene_number] = stored_mp4
+                        rendered_count += 1
+                        if is_reroll:
+                            rerolled_count += 1
+                        # Immediately purge temporary RGBA PNGs to protect 20 GB Kaggle disk cap
+                        shutil.rmtree(s_dir, ignore_errors=True)
 
-                    scene_mp4s.append(scene_mp4)
-                    # Immediately purge temporary RGBA PNGs to protect 20 GB Kaggle disk cap
-                    shutil.rmtree(s_dir, ignore_errors=True)
-
+        scene_mp4s = [scene_mp4_by_num[t.scene_number] for t in scene_timings]
         silent_video_mp4 = output_dir / f"{episode.episode_id}_video_only.mp4"
         concat_scene_mp4s(scene_mp4s, silent_video_mp4)
 
@@ -383,6 +473,15 @@ def run_compile_pipeline(
     finally:
         shutil.rmtree(scenes_work_dir, ignore_errors=True)
 
+    cache_stats = CacheStats(
+        cached=cached_count,
+        rendered=rendered_count,
+        rerolled=rerolled_count,
+        enabled=use_scene_cache,
+        cache_dir=str(eff_cache_dir),
+    )
+    print(f"Scene cache: {cache_stats.summary_line()}", file=sys.stderr)
+
     thumb_results: list[dict[str, Any]] = []
     if not skip_thumbnails:
         thumb_results = renderer.render_thumbnails(episode, output_dir / "thumbnails")
@@ -396,6 +495,7 @@ def run_compile_pipeline(
         "episode_id": episode.episode_id,
         "output_mp4": str(final_mp4),
         "encoder_args": encoder_args,
+        "scene_cache": cache_stats.to_dict(),
         "audio": audio_summary,
         "thumbnails": thumb_results,
         "ffprobe": probe,
@@ -505,6 +605,23 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Disable background music bed and master voice-only audio.",
     )
+    parser.add_argument(
+        "--reroll-scenes",
+        type=str,
+        default=None,
+        help="Comma/range list of scenes to force re-render (e.g. '2,5' or '1-5').",
+    )
+    parser.add_argument(
+        "--no-scene-cache",
+        action="store_true",
+        help="Disable per-scene hash cache reads and writes for a clean full build.",
+    )
+    parser.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=None,
+        help="Optional persistent scene cache directory (default: <out_dir>/.scene_cache).",
+    )
     return parser
 
 
@@ -579,6 +696,9 @@ def main(argv: list[str] | None = None) -> int:
         preview_seconds=args.preview_seconds,
         skip_thumbnails=args.skip_thumbnails,
         use_bgm=not args.no_bgm,
+        reroll_scenes=args.reroll_scenes,
+        use_scene_cache=not args.no_scene_cache,
+        cache_dir=args.cache_dir,
     )
     print(json.dumps(result, indent=2))
     return 0

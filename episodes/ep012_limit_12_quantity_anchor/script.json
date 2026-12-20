@@ -331,7 +331,12 @@
           "offset_sec": 0.5,
           "tone": "positive"
         }
-      ]
+      ],
+      "word_by_word_title": {
+        "text": "Three Cans For Dinner",
+        "start_offset_sec": 0.2,
+        "highlight_word": "Three"
+      }
     },
     {
       "scene_number": 5,
@@ -445,7 +450,12 @@
           "offset_sec": 6.8,
           "tone": "ink"
         }
-      ]
+      ],
+      "word_by_word_title": {
+        "text": "Why Grab More Cans?",
+        "start_offset_sec": 0.2,
+        "highlight_word": "More"
+      }
     },
     {
       "scene_number": 7,
