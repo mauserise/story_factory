@@ -4,6 +4,7 @@
   "slug": "limit_12_quantity_anchor",
   "is_smoke_fixture": false,
   "status": "ready_to_render",
+  "visual_preset": "sticky_academy",
   "title": "Why 'Limit 12' Signs Double How Much You Buy",
   "central_question": "Why does a 'Limit 12 Per Customer' sign make shoppers buy more than double what they planned?",
   "primary_hook_archetype": "6_spiky_pov_contrarian",
@@ -128,18 +129,36 @@
         },
         {
           "offset_sec": 6.8,
-          "layer_type": "icon",
-          "description": "Show warning stamp beside price tag",
-          "label": "LIMIT 12",
-          "prop_id": "warning_stamp",
-          "anchor_word": "buy"
+          "layer_type": "stamp",
+          "description": "Double question stamp questions the Limit 12 sign",
+          "anchor_word": "buy",
+          "stamp_id": "double_question",
+          "target_slot": "prop_secondary"
         }
       ],
       "kinetic_callouts": [
         "LIMIT 12",
         "DOUBLES YOUR CART"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "sweat_drop",
+        "brows_furrowed"
+      ],
+      "prop_face_overlays": {
+        "iron_anchor": "smirk"
+      },
+      "speech_notes": [
+        {
+          "text": "Wait... why am I pulling?",
+          "target_slot": "character",
+          "offset_sec": 0.4,
+          "tone": "ink"
+        }
+      ]
     },
     {
       "scene_number": 2,
@@ -167,25 +186,44 @@
         },
         {
           "offset_sec": 4.5,
-          "layer_type": "icon",
-          "description": "Add magnifying glass icon signaling peer-reviewed supermarket field data",
-          "label": "FIELD DATA",
-          "prop_id": "magnifying_glass",
-          "anchor_word": "data"
+          "layer_type": "stamp",
+          "description": "Sweat drop stamp reacts to leaving with seven cans",
+          "anchor_word": "data",
+          "stamp_id": "sweat_drop",
+          "target_slot": "character"
         },
         {
           "offset_sec": 6.8,
           "layer_type": "prop_add",
-          "description": "Add brain bulb prop above Maya",
-          "prop_id": "brain_bulb",
-          "anchor_word": "brain"
+          "description": "Shocked brain icon enters secondary slot",
+          "prop_id": "brain_icon",
+          "anchor_word": "brain",
+          "face_overlay": "shocked"
         }
       ],
       "kinetic_callouts": [
         "3 BECOMES 7",
         "FIELD DATA"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "shock_lines",
+        "sweat_drop"
+      ],
+      "prop_face_overlays": {
+        "product_can": "happy"
+      },
+      "speech_notes": [
+        {
+          "text": "I only needed three...",
+          "target_slot": "character",
+          "offset_sec": 0.6,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 3,
@@ -231,7 +269,10 @@
         "NOT WILLPOWER",
         "10s FILTER"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble"
     },
     {
       "scene_number": 4,
@@ -247,7 +288,7 @@
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
-        "wallet"
+        "storefront"
       ],
       "incremental_layers": [
         {
@@ -270,14 +311,28 @@
           "description": "Character shifts posture to emphasize key visual contrast",
           "anchor_word": "dinners",
           "target_pose": "pointing_callout",
-          "target_expression": "realization"
+          "target_expression": "confident"
         }
       ],
       "kinetic_callouts": [
         "SIMPLE PLAN",
         "3 CANS PLANNED"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "brows_raised"
+      ],
+      "speech_notes": [
+        {
+          "text": "Three cans. In and out.",
+          "target_slot": "character",
+          "offset_sec": 0.5,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 5,
@@ -289,7 +344,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "rapid_word_flash",
       "character_pose": "leaning_inspect",
       "character_expression": "curious",
       "prop_ids": [
@@ -298,32 +353,39 @@
       "incremental_layers": [
         {
           "offset_sec": 3.0,
-          "layer_type": "prop_add",
-          "description": "Highlight bold display sign on stage",
-          "prop_id": "sign_board",
+          "layer_type": "kinetic_callout",
+          "description": "Flash bright display beat",
           "anchor_word": "display",
-          "label": "LIMIT 12"
+          "label": "BRIGHT DISPLAY"
         },
         {
           "offset_sec": 6.5,
           "layer_type": "kinetic_callout",
           "description": "Flash Limit 12 sign callout",
-          "label": "LIMIT 12 SIGN",
+          "label": "LIMIT 12",
           "anchor_word": "Limit"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "pose_expression_change",
-          "description": "Character shifts posture to emphasize key visual contrast",
+          "layer_type": "kinetic_callout",
+          "description": "Flash per customer beat",
           "anchor_word": "customer",
-          "target_pose": "pointing_callout",
-          "target_expression": "realization"
+          "label": "PER CUSTOMER"
         }
       ],
       "kinetic_callouts": [
         "LIMIT 12 SIGN"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "flash_words": [
+        "SOUP AISLE",
+        "BRIGHT SIGN",
+        "LIMIT 12",
+        "PER CUSTOMER"
+      ]
     },
     {
       "scene_number": 6,
@@ -354,7 +416,8 @@
           "layer_type": "prop_add",
           "description": "Drop iron anchor quietly beside the tag",
           "prop_id": "iron_anchor",
-          "anchor_word": "extra"
+          "anchor_word": "extra",
+          "face_overlay": "smirk"
         },
         {
           "offset_sec": 9.5,
@@ -369,7 +432,21 @@
         "FULL SHELF",
         "HIDDEN PULL"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "brows_raised"
+      ],
+      "speech_notes": [
+        {
+          "text": "Why grab another one?",
+          "target_slot": "character",
+          "offset_sec": 6.8,
+          "tone": "ink"
+        }
+      ]
     },
     {
       "scene_number": 7,
@@ -385,8 +462,8 @@
       "character_pose": "straining_lift",
       "character_expression": "worried",
       "prop_ids": [
-        "coin_stack",
-        "iron_anchor"
+        "shopping_cart",
+        "receipt"
       ],
       "incremental_layers": [
         {
@@ -415,7 +492,24 @@
         "HEAVIER BASKET",
         "NOW 7 CANS"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "sweat_drop"
+      ],
+      "prop_face_overlays": {
+        "receipt": "crying"
+      },
+      "speech_notes": [
+        {
+          "text": "How did seven get in here?!",
+          "target_slot": "character",
+          "offset_sec": 3.2,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 8,
@@ -428,12 +522,11 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "multi_character",
       "character_pose": "arms_crossed_skeptic",
-      "character_expression": "curious",
+      "character_expression": "confident",
       "prop_ids": [
-        "price_tag",
-        "warning_stamp"
+        "price_tag"
       ],
       "incremental_layers": [
         {
@@ -445,11 +538,11 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "icon",
-          "description": "Show brain bulb questioned by Leo",
-          "label": "WEAK CONTROL?",
-          "prop_id": "brain_bulb",
-          "anchor_word": "self-control"
+          "layer_type": "stamp",
+          "description": "Double question stamp challenges willpower claim",
+          "anchor_word": "self-control",
+          "stamp_id": "double_question",
+          "target_slot": "prop_primary"
         },
         {
           "offset_sec": 9.5,
@@ -464,7 +557,43 @@
         "USUAL ANSWER",
         "WEAK CONTROL?"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_cast": [
+        {
+          "character_id": "leo",
+          "style": "bobble",
+          "pose": "arms_crossed_skeptic",
+          "expression": "confident",
+          "shirt_color": "emerald",
+          "micro_emotions": [
+            "brows_raised"
+          ]
+        },
+        {
+          "character_id": "maya",
+          "style": "bobble",
+          "pose": "head_scratch",
+          "expression": "worried",
+          "shirt_color": "default",
+          "micro_emotions": [
+            "sweat_drop"
+          ]
+        }
+      ],
+      "prop_face_overlays": {
+        "price_tag": "smirk"
+      },
+      "speech_notes": [
+        {
+          "text": "Just have self-control!",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "primary"
+        }
+      ]
     },
     {
       "scene_number": 9,
@@ -493,8 +622,8 @@
         {
           "offset_sec": 6.5,
           "layer_type": "prop_add",
-          "description": "Add scale balance tilting toward extra items",
-          "prop_id": "scale_balance",
+          "description": "Banknote enters showing extra spending",
+          "prop_id": "banknote",
           "anchor_word": "discipline"
         },
         {
@@ -510,7 +639,24 @@
         "EASY BLAME",
         "OVER PLAN"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "tear"
+      ],
+      "prop_face_overlays": {
+        "wallet": "crying"
+      },
+      "speech_notes": [
+        {
+          "text": "Must be my discipline...",
+          "target_slot": "character",
+          "offset_sec": 3.2,
+          "tone": "ink"
+        }
+      ]
     },
     {
       "scene_number": 10,
@@ -523,7 +669,7 @@
         "leo"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "equation_stage",
       "character_pose": "pointing_callout",
       "character_expression": "realization",
       "prop_ids": [
@@ -540,24 +686,55 @@
         },
         {
           "offset_sec": 5.5,
-          "layer_type": "arrow_rough",
-          "description": "Draw curved arrow reversing expected direction",
-          "anchor_word": "barrier"
+          "layer_type": "kinetic_callout",
+          "description": "Equation rejects expected shrinking effect",
+          "anchor_word": "barrier",
+          "label": "NOT A BARRIER"
         },
         {
           "offset_sec": 8.5,
-          "layer_type": "icon",
-          "description": "Mark the central paradox with warning stamp",
-          "label": "BUYS MORE",
-          "prop_id": "warning_stamp",
-          "anchor_word": "more"
+          "layer_type": "stamp",
+          "description": "Cross stamp marks broken barrier myth",
+          "anchor_word": "more",
+          "stamp_id": "cross",
+          "target_slot": "prop_primary"
         }
       ],
       "kinetic_callouts": [
         "OPPOSITE RESULT",
         "BUYS MORE"
       ],
-      "silent_pause_after_sec": 1.0
+      "silent_pause_after_sec": 1.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "The Limit Sign Paradox",
+        "lhs": [
+          {
+            "label": "BUYING CAP",
+            "sublabel": "Expected barrier",
+            "prop_id": "sign_board",
+            "tone": "primary",
+            "offset_sec": 0.4
+          }
+        ],
+        "operator": "≠",
+        "rhs": {
+          "label": "SMALLER CART",
+          "sublabel": "Shoppers buy MORE",
+          "prop_id": "shopping_cart",
+          "tone": "warning",
+          "offset_sec": 5.5
+        },
+        "stamps": [
+          {
+            "stamp_id": "cross",
+            "label": "MYTH BROKEN",
+            "offset_sec": 8.5
+          }
+        ]
+      }
     },
     {
       "scene_number": 11,
@@ -603,7 +780,10 @@
         "1998 US STUDY",
         "WANSINK 1998"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble"
     },
     {
       "scene_number": 12,
@@ -615,7 +795,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "evidence_card",
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
@@ -631,25 +811,35 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
-          "description": "Add coin stack representing small ~10% discount",
-          "prop_id": "coin_stack",
-          "anchor_word": "ten"
+          "layer_type": "kinetic_callout",
+          "description": "Note small ~10% discount off regular shelf price",
+          "anchor_word": "ten",
+          "label": "10% OFF"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "pose_expression_change",
-          "description": "Character shifts posture to emphasize key visual contrast",
+          "layer_type": "kinetic_callout",
+          "description": "Confirm baseline display price",
           "anchor_word": "price",
-          "target_pose": "pointing_callout",
-          "target_expression": "realization"
+          "label": "SAME PRICE"
         }
       ],
       "kinetic_callouts": [
         "$0.79 PER CAN",
         "10% OFF"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "mode": "quote",
+        "source": "Journal of Marketing Research",
+        "date_badge": "1998",
+        "headline": "Campbell's soup displayed at $0.79 per can — roughly 10% off regular shelf price.",
+        "highlight_phrase": "$0.79 per can",
+        "footnote": "Wansink, Kent & Hoch (1998) — U.S. Supermarket Field Experiment"
+      }
     },
     {
       "scene_number": 13,
@@ -665,7 +855,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "calm",
       "prop_ids": [
-        "price_tag"
+        "store_shelf"
       ],
       "incremental_layers": [
         {
@@ -684,18 +874,29 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Highlight identical price control condition",
-          "label": "SAME PRICE",
-          "prop_id": "price_tag",
-          "anchor_word": "identical"
+          "layer_type": "stamp",
+          "description": "Check stamp confirms identical control price",
+          "anchor_word": "identical",
+          "stamp_id": "check",
+          "target_slot": "prop_secondary"
         }
       ],
       "kinetic_callouts": [
         "NO LIMIT",
         "SAME PRICE"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "speech_notes": [
+        {
+          "text": "Control days: no limit.",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 14,
@@ -726,7 +927,8 @@
           "layer_type": "prop_add",
           "description": "Drop iron anchor representing Limit of 12",
           "prop_id": "iron_anchor",
-          "anchor_word": "Limit"
+          "anchor_word": "Limit",
+          "face_overlay": "smirk"
         },
         {
           "offset_sec": 9.5,
@@ -739,7 +941,21 @@
         "ONE SMALL SIGN",
         "LIMIT OF 12"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "brows_raised"
+      ],
+      "speech_notes": [
+        {
+          "text": "Just five extra words.",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 15,
@@ -751,7 +967,7 @@
         "maya"
       ],
       "motion_tier": "type_C",
-      "layout_template": "chart_focus",
+      "layout_template": "evidence_card",
       "character_pose": "pointing_callout",
       "character_expression": "shocked",
       "prop_ids": [
@@ -785,68 +1001,31 @@
         "MORE THAN 2X"
       ],
       "silent_pause_after_sec": 0.0,
-      "chart_spec": {
-        "x_label": "Aisle to Checkout",
-        "y_label": "Avg Cans Bought",
-        "x_ticks": [
-          "Entry",
-          "Aisle",
-          "Sign",
-          "Checkout"
-        ],
-        "y_ticks": [
-          "0",
-          "3.3",
-          "7.0"
-        ],
-        "highlight_gap_label": "3.3 VS 7.0 CANS",
-        "subtitle_tag": "Wansink et al. (1998)",
-        "series": [
-          {
-            "label": "Limit 12 Sign",
-            "tone": "warning",
-            "points": [
-              [
-                0,
-                0
-              ],
-              [
-                33,
-                2.5
-              ],
-              [
-                66,
-                5.2
-              ],
-              [
-                100,
-                7.0
-              ]
-            ]
-          },
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "mode": "combined",
+        "source": "Wansink, Kent & Hoch",
+        "date_badge": "1998",
+        "headline": "Adding 'Limit of 12' more than doubled average soup purchases.",
+        "highlight_phrase": "more than doubled",
+        "footnote": "Identical $0.79/can price — Journal of Marketing Research",
+        "chart_type": "bar",
+        "chart_points": [
           {
             "label": "No Limit",
-            "tone": "positive",
-            "points": [
-              [
-                0,
-                0
-              ],
-              [
-                33,
-                1.5
-              ],
-              [
-                66,
-                2.6
-              ],
-              [
-                100,
-                3.3
-              ]
-            ]
+            "value": 3.3
+          },
+          {
+            "label": "Limit 12",
+            "value": 7.0
           }
-        ]
+        ],
+        "chart_unit": " cans",
+        "start_callout": "3.3 cans",
+        "end_callout": "7.0 cans",
+        "trend_label": ">2x cans"
       }
     },
     {
@@ -859,7 +1038,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "rapid_word_flash",
       "character_pose": "head_scratch",
       "character_expression": "shocked",
       "prop_ids": [
@@ -875,25 +1054,34 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
-          "description": "Show unchanged product can beside coin stack",
-          "prop_id": "product_can",
-          "anchor_word": "discount"
+          "layer_type": "kinetic_callout",
+          "description": "Flash unchanged product",
+          "anchor_word": "discount",
+          "label": "SAME SOUP"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "pose_expression_change",
-          "description": "Character shifts posture to emphasize key visual contrast",
+          "layer_type": "kinetic_callout",
+          "description": "Flash unchanged discount",
           "anchor_word": "larger",
-          "target_pose": "leaning_inspect",
-          "target_expression": "curious"
+          "label": "SAME DISCOUNT"
         }
       ],
       "kinetic_callouts": [
         "DOUBLED SALES",
         "SAME DISCOUNT"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "flash_words": [
+        "ONE LINE",
+        "OF INK",
+        "DOUBLED",
+        "SOUP SALES",
+        "SAME PRICE"
+      ]
     },
     {
       "scene_number": 17,
@@ -924,7 +1112,8 @@
           "layer_type": "prop_add",
           "description": "Emphasize iron anchor prop",
           "prop_id": "iron_anchor",
-          "anchor_word": "anchor"
+          "anchor_word": "anchor",
+          "face_overlay": "determined"
         },
         {
           "offset_sec": 9.5,
@@ -939,7 +1128,21 @@
         "NOT A CEILING",
         "MENTAL ANCHOR"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "shock_lines"
+      ],
+      "speech_notes": [
+        {
+          "text": "Not a ceiling—an anchor!",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 18,
@@ -951,7 +1154,7 @@
         "maya"
       ],
       "motion_tier": "type_B",
-      "layout_template": "character_prop_stage",
+      "layout_template": "chalkboard_stage",
       "character_pose": "standing_explain",
       "character_expression": "realization",
       "prop_ids": [
@@ -968,38 +1171,68 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "icon",
-          "description": "Show brain bulb locking onto first visible number",
-          "label": "FIRST NUMBER",
-          "prop_id": "brain_bulb",
-          "anchor_word": "first"
+          "layer_type": "kinetic_callout",
+          "description": "Highlight locking onto first visible number",
+          "anchor_word": "first",
+          "label": "FIRST NUMBER"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "pose_expression_change",
-          "description": "Character shifts posture to emphasize key visual contrast",
+          "layer_type": "kinetic_callout",
+          "description": "Highlight silent target shift",
           "anchor_word": "sees",
-          "target_pose": "pointing_callout",
-          "target_expression": "realization"
+          "label": "NEW TARGET"
         }
       ],
       "kinetic_callouts": [
         "QUANTITY ANCHOR",
         "FIRST NUMBER"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "Purchase Quantity Anchoring",
+        "subtitle": "How an arbitrary cap becomes your target",
+        "show_character": true,
+        "character": {
+          "character_id": "maya",
+          "style": "bobble",
+          "pose": "pointing_callout",
+          "expression": "realization",
+          "shirt_color": "default"
+        },
+        "items": [
+          {
+            "text": "No exact count locked in before aisle",
+            "prop_id": "brain_icon",
+            "offset_sec": 3.0
+          },
+          {
+            "text": "Brain grabs the first printed number",
+            "prop_id": "sign_board",
+            "offset_sec": 6.5
+          },
+          {
+            "text": "Printed cap silently sets your target",
+            "stamp_id": "check",
+            "offset_sec": 9.5
+          }
+        ]
+      }
     },
     {
       "scene_number": 19,
       "block_role": "value_beat_1",
       "duration_sec": 12.0,
-      "narration": "Without a limit sign, your mental math starts at zero. You count upward slowly\u2014one can, two cans, maybe three for the week.",
+      "narration": "Without a limit sign, your mental math starts at zero. You count upward slowly—one can, two cans, maybe three for the week.",
       "stage_spec": "Maya explains calmly beside a balanced scale starting from zero.",
       "characters_in_scene": [
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "flow_diagram_stage",
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
@@ -1016,24 +1249,73 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "arrow_rough",
-          "description": "Gentle upward arrow from zero toward three",
-          "anchor_word": "upward"
+          "layer_type": "kinetic_callout",
+          "description": "Count upward slowly from zero",
+          "anchor_word": "upward",
+          "label": "COUNT UP"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Small coin stack matches three planned cans",
-          "label": "COUNT UP",
-          "prop_id": "coin_stack",
-          "anchor_word": "three"
+          "layer_type": "kinetic_callout",
+          "description": "Stop near three planned cans",
+          "anchor_word": "three",
+          "label": "STOP AT 3"
         }
       ],
       "kinetic_callouts": [
         "START AT 0",
         "COUNT UP"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "No Limit Sign: Counting Up From Zero",
+        "nodes": [
+          {
+            "id": "zero",
+            "label": "Start at 0",
+            "sublabel": "Blank mental slate",
+            "prop_id": "brain_icon",
+            "tone": "positive",
+            "offset_sec": 0.4
+          },
+          {
+            "id": "count",
+            "label": "Count Up",
+            "sublabel": "1 can... 2 cans...",
+            "prop_id": "product_can",
+            "tone": "primary",
+            "offset_sec": 4.0
+          },
+          {
+            "id": "stop",
+            "label": "Stop at ~3",
+            "sublabel": "Matches dinner need",
+            "prop_id": "shopping_cart",
+            "stamp_id": "check",
+            "tone": "positive",
+            "offset_sec": 8.0
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "zero",
+            "to_id": "count",
+            "label": "Add slowly",
+            "style": "solid_primary",
+            "offset_sec": 3.2
+          },
+          {
+            "from_id": "count",
+            "to_id": "stop",
+            "label": "Need met",
+            "style": "solid_black",
+            "offset_sec": 7.2
+          }
+        ]
+      }
     },
     {
       "scene_number": 20,
@@ -1079,7 +1361,10 @@
         "START AT 12",
         "ADJUST DOWN"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble"
     },
     {
       "scene_number": 21,
@@ -1091,7 +1376,7 @@
         "maya"
       ],
       "motion_tier": "type_D",
-      "layout_template": "split_comparison",
+      "layout_template": "split_divider_stage",
       "character_pose": "standing_explain",
       "character_expression": "realization",
       "prop_ids": [
@@ -1126,26 +1411,43 @@
         "LIMIT 12"
       ],
       "silent_pause_after_sec": 0.0,
-      "column_cards": {
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "Same Soup, Different Anchor (Wansink 1998)",
+        "subtitle": "3 cans planned vs. 7 cans carried to checkout",
+        "divider_label": "VS",
         "left": {
-          "title": "NO LIMIT SIGN",
+          "title": "No Limit Sign",
           "metric": "3.3 CANS AVG",
-          "prop_id": "scale_balance",
+          "tone": "positive",
+          "stamp_id": "check",
+          "quantity_grid": {
+            "prop_id": "product_can",
+            "count": 3,
+            "label": "3 cans planned"
+          },
           "points": [
-            "Start counting from 0",
-            "Guided by dinner need",
-            "Wansink et al. (1998)"
-          ]
+            "Count up from 0"
+          ],
+          "offset_sec": 0.5
         },
         "right": {
-          "title": "LIMIT 12 SIGN",
+          "title": "Limit 12 Sign",
           "metric": "7.0 CANS AVG",
-          "prop_id": "iron_anchor",
+          "tone": "warning",
+          "stamp_id": "cross",
+          "quantity_grid": {
+            "prop_id": "product_can",
+            "count": 7,
+            "label": "7 cans bought",
+            "face_overlay": "smirk"
+          },
           "points": [
-            "Start counting from 12",
-            "7 feels like holding back",
-            "More than double bought"
-          ]
+            "Adjust down from 12"
+          ],
+          "offset_sec": 4.0
         }
       }
     },
@@ -1163,7 +1465,7 @@
       "character_pose": "leaning_inspect",
       "character_expression": "worried",
       "prop_ids": [
-        "coin_stack"
+        "receipt"
       ],
       "incremental_layers": [
         {
@@ -1178,28 +1480,43 @@
           "layer_type": "prop_add",
           "description": "Highlight wallet cost impact",
           "prop_id": "wallet",
-          "anchor_word": "wallet"
+          "anchor_word": "wallet",
+          "face_overlay": "crying"
         },
         {
           "offset_sec": 8.5,
-          "layer_type": "icon",
-          "description": "Stamp double cost reminder",
-          "label": "2X BASKET",
-          "prop_id": "warning_stamp",
-          "anchor_word": "needed"
+          "layer_type": "stamp",
+          "description": "Cross stamp flags double grocery spend",
+          "anchor_word": "needed",
+          "stamp_id": "cross",
+          "target_slot": "prop_secondary"
         }
       ],
       "kinetic_callouts": [
         "FEELS CAREFUL",
         "2X BASKET"
       ],
-      "silent_pause_after_sec": 1.0
+      "silent_pause_after_sec": 1.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "sweat_drop"
+      ],
+      "speech_notes": [
+        {
+          "text": "Wait... I still paid 2x?",
+          "target_slot": "character",
+          "offset_sec": 5.8,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 23,
       "block_role": "value_beat_2",
       "duration_sec": 12.0,
-      "narration": "Wait a second\u2014there is a second piece to this puzzle. If twelve is just a number, why does the word Limit make it feel so urgent?",
+      "narration": "Wait a second—there is a second piece to this puzzle. If twelve is just a number, why does the word Limit make it feel so urgent?",
       "stage_spec": "Maya scratches her head while a warning stamp and price tag sit side by side.",
       "characters_in_scene": [
         "maya"
@@ -1239,7 +1556,10 @@
         "WHY LIMIT WORKS",
         "SCARCITY SIGNAL"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble"
     },
     {
       "scene_number": 24,
@@ -1252,7 +1572,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "multi_character",
       "character_pose": "arms_crossed_skeptic",
       "character_expression": "curious",
       "prop_ids": [
@@ -1269,8 +1589,8 @@
         {
           "offset_sec": 6.5,
           "layer_type": "prop_add",
-          "description": "Clock timer signals year-round availability",
-          "prop_id": "clock_timer",
+          "description": "Hourglass shows soup sits on shelves all year",
+          "prop_id": "hourglass",
           "anchor_word": "year"
         },
         {
@@ -1286,7 +1606,40 @@
         "FAIR QUESTION",
         "WHY SPECIAL?"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_cast": [
+        {
+          "character_id": "leo",
+          "style": "bobble",
+          "pose": "arms_crossed_skeptic",
+          "expression": "curious",
+          "shirt_color": "emerald",
+          "micro_emotions": [
+            "brows_furrowed"
+          ]
+        },
+        {
+          "character_id": "maya",
+          "style": "bobble",
+          "pose": "leaning_inspect",
+          "expression": "curious",
+          "shirt_color": "default",
+          "micro_emotions": [
+            "brows_raised"
+          ]
+        }
+      ],
+      "speech_notes": [
+        {
+          "text": "It's literally just soup.",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "primary"
+        }
+      ]
     },
     {
       "scene_number": 25,
@@ -1302,8 +1655,8 @@
       "character_pose": "pointing_callout",
       "character_expression": "realization",
       "prop_ids": [
-        "brain_bulb",
-        "warning_stamp"
+        "megaphone",
+        "brain_icon"
       ],
       "incremental_layers": [
         {
@@ -1323,18 +1676,35 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Warning stamp signals perceived shortage",
-          "label": "SCARCITY CUE",
-          "prop_id": "warning_stamp",
-          "anchor_word": "out"
+          "layer_type": "stamp",
+          "description": "Double question stamp flags artificial scarcity cue",
+          "anchor_word": "out",
+          "stamp_id": "double_question",
+          "target_slot": "prop_secondary"
         }
       ],
       "kinetic_callouts": [
         "SOCIAL CLUE",
         "SCARCITY CUE"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "brows_raised"
+      ],
+      "prop_face_overlays": {
+        "megaphone": "smirk"
+      },
+      "speech_notes": [
+        {
+          "text": "Must be a hot deal!",
+          "target_slot": "prop_primary",
+          "offset_sec": 3.2,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 26,
@@ -1346,7 +1716,7 @@
         "maya"
       ],
       "motion_tier": "type_B",
-      "layout_template": "character_prop_stage",
+      "layout_template": "evidence_card",
       "character_pose": "leaning_inspect",
       "character_expression": "curious",
       "prop_ids": [
@@ -1362,25 +1732,35 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "icon",
-          "description": "Magnifying glass marks controlled lab tests",
-          "label": "2 LAB TESTS",
-          "prop_id": "magnifying_glass",
-          "anchor_word": "lab"
+          "layer_type": "kinetic_callout",
+          "description": "Note two controlled lab tests",
+          "anchor_word": "lab",
+          "label": "2 LAB TESTS"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "prop_add",
-          "description": "Brain bulb highlights commodity theory",
-          "prop_id": "brain_bulb",
-          "anchor_word": "experiments"
+          "layer_type": "kinetic_callout",
+          "description": "Highlight commodity theory finding",
+          "anchor_word": "experiments",
+          "label": "SCARCITY SIGNAL"
         }
       ],
       "kinetic_callouts": [
         "WORCHEL 1975",
         "2 LAB TESTS"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "mode": "quote",
+        "source": "Journal of Personality & Social Psychology",
+        "date_badge": "1975",
+        "headline": "Two controlled lab experiments tested how perceived scarcity changes value.",
+        "highlight_phrase": "perceived scarcity changes value",
+        "footnote": "Worchel, Lee & Adewole (1975) — Commodity Theory Lab Study"
+      }
     },
     {
       "scene_number": 27,
@@ -1415,18 +1795,29 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Highlight same batch control",
-          "label": "SAME BATCH",
-          "prop_id": "magnifying_glass",
-          "anchor_word": "batch"
+          "layer_type": "stamp",
+          "description": "Check stamp confirms identical cookie batch",
+          "anchor_word": "batch",
+          "stamp_id": "check",
+          "target_slot": "prop_secondary"
         }
       ],
       "kinetic_callouts": [
         "COOKIE TEST",
         "SAME BATCH"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "speech_notes": [
+        {
+          "text": "Exact same cookie batch.",
+          "target_slot": "character",
+          "offset_sec": 6.5,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 28,
@@ -1438,7 +1829,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "split_divider_stage",
       "character_pose": "pointing_callout",
       "character_expression": "curious",
       "prop_ids": [
@@ -1455,24 +1846,54 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow compares ten-cookie jar against two-cookie jar",
-          "anchor_word": "scarce"
+          "layer_type": "kinetic_callout",
+          "description": "Contrast abundant jar with scarce jar",
+          "anchor_word": "scarce",
+          "label": "SCARCE JAR"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
+          "layer_type": "kinetic_callout",
           "description": "Highlight scarce jar holding only two cookies",
-          "label": "ONLY 2 LEFT",
-          "prop_id": "warning_stamp",
-          "anchor_word": "two"
+          "anchor_word": "two",
+          "label": "ONLY 2 LEFT"
         }
       ],
       "kinetic_callouts": [
         "10 COOKIES",
         "ONLY 2 LEFT"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "Worchel (1975): Identical Batch, Different Supply",
+        "divider_label": "VS",
+        "left": {
+          "title": "Abundant Jar",
+          "metric": "10 COOKIES",
+          "tone": "primary",
+          "quantity_grid": {
+            "prop_id": "gold_coin",
+            "count": 10,
+            "label": "10 in jar (plenty)"
+          },
+          "offset_sec": 0.5
+        },
+        "right": {
+          "title": "Scarce Jar",
+          "metric": "ONLY 2 LEFT",
+          "tone": "warning",
+          "stamp_id": "double_question",
+          "quantity_grid": {
+            "prop_id": "gold_coin",
+            "count": 2,
+            "label": "2 in jar (scarce)"
+          },
+          "offset_sec": 5.0
+        }
+      }
     },
     {
       "scene_number": 29,
@@ -1520,7 +1941,21 @@
         "SAME FLAVOR",
         "HIGHER VALUE"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "shock_lines"
+      ],
+      "speech_notes": [
+        {
+          "text": "Same taste—higher rating!",
+          "target_slot": "character",
+          "offset_sec": 6.5,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 30,
@@ -1536,7 +1971,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "realization",
       "prop_ids": [
-        "clock_timer",
+        "hourglass",
         "warning_stamp"
       ],
       "incremental_layers": [
@@ -1566,7 +2001,21 @@
         "10 TO 2",
         "HIGH DEMAND"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "brows_raised"
+      ],
+      "speech_notes": [
+        {
+          "text": "Wait—everyone wants these?",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 31,
@@ -1578,7 +2027,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "chalkboard_stage",
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
@@ -1594,25 +2043,56 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
-          "description": "Magnifying glass confirms directional evidence only",
-          "prop_id": "magnifying_glass",
-          "anchor_word": "directional"
+          "layer_type": "kinetic_callout",
+          "description": "Confirm directional evidence only",
+          "anchor_word": "directional",
+          "label": "DIRECTIONAL GAP"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Brain bulb reinforces verified mechanism",
-          "label": "CLEAR PATTERN",
-          "prop_id": "brain_bulb",
-          "anchor_word": "lesson"
+          "layer_type": "kinetic_callout",
+          "description": "Reinforce verified mechanism",
+          "anchor_word": "lesson",
+          "label": "CLEAR PATTERN"
         }
       ],
       "kinetic_callouts": [
         "HONEST DATA",
         "CLEAR PATTERN"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "Honest Evidence Standard",
+        "subtitle": "Worchel, Lee & Adewole (1975) — Verified Scope",
+        "show_character": true,
+        "character": {
+          "character_id": "maya",
+          "style": "bobble",
+          "pose": "standing_explain",
+          "expression": "calm",
+          "shirt_color": "default"
+        },
+        "items": [
+          {
+            "text": "Verified directional gap: 2-jar rated higher",
+            "stamp_id": "check",
+            "offset_sec": 3.0
+          },
+          {
+            "text": "Raw rating means not printed in bank record",
+            "prop_id": "magnifying_glass",
+            "offset_sec": 6.5
+          },
+          {
+            "text": "Social scarcity cue still drives urgency",
+            "prop_id": "brain_icon",
+            "offset_sec": 9.5
+          }
+        ]
+      }
     },
     {
       "scene_number": 32,
@@ -1624,7 +2104,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "impact_text",
+      "layout_template": "equation_stage",
       "character_pose": "standing_explain",
       "character_expression": "realization",
       "prop_ids": [
@@ -1657,7 +2137,45 @@
         "TWO FORCES",
         "SCARCITY RUSH"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "Two Forces Inside One Tiny Card",
+        "lhs": [
+          {
+            "label": "NUMBER 12",
+            "sublabel": "Pulls quantity anchor up",
+            "prop_id": "iron_anchor",
+            "tone": "primary",
+            "offset_sec": 2.5
+          },
+          {
+            "label": "WORD 'LIMIT'",
+            "sublabel": "Adds scarcity urgency",
+            "prop_id": "megaphone",
+            "tone": "accent",
+            "offset_sec": 6.0
+          }
+        ],
+        "lhs_operator": "+",
+        "operator": "=",
+        "rhs": {
+          "label": "2X BASKET",
+          "sublabel": "More than double bought",
+          "prop_id": "shopping_cart",
+          "tone": "warning",
+          "offset_sec": 9.0
+        },
+        "stamps": [
+          {
+            "stamp_id": "prohibition",
+            "label": "NOT A CAP",
+            "offset_sec": 9.5
+          }
+        ]
+      }
     },
     {
       "scene_number": 33,
@@ -1673,7 +2191,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "curious",
       "prop_ids": [
-        "brain_bulb",
+        "brain_icon",
         "sign_board"
       ],
       "incremental_layers": [
@@ -1686,26 +2204,40 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "pose_expression_change",
-          "description": "Character shifts posture to emphasize key visual contrast",
+          "layer_type": "stamp",
+          "description": "Prohibition stamp marks absence of any limit sign",
           "anchor_word": "limit",
-          "target_pose": "leaning_inspect",
-          "target_expression": "curious"
+          "stamp_id": "prohibition",
+          "target_slot": "prop_secondary"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Brain bulb opens second-half question",
-          "label": "NO LIMIT SIGN",
-          "prop_id": "brain_bulb",
-          "anchor_word": "anywhere"
+          "layer_type": "stamp",
+          "description": "Double question stamp opens second-half mystery",
+          "anchor_word": "anywhere",
+          "stamp_id": "double_question",
+          "target_slot": "character"
         }
       ],
       "kinetic_callouts": [
         "HALF THE STORY",
         "NO LIMIT SIGN"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "brows_raised"
+      ],
+      "speech_notes": [
+        {
+          "text": "No sign at all? Watch.",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "primary"
+        }
+      ]
     },
     {
       "scene_number": 34,
@@ -1718,11 +2250,11 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "multi_character",
       "character_pose": "arms_crossed_skeptic",
       "character_expression": "confident",
       "prop_ids": [
-        "price_tag"
+        "wallet"
       ],
       "incremental_layers": [
         {
@@ -1735,8 +2267,8 @@
         {
           "offset_sec": 6.5,
           "layer_type": "prop_add",
-          "description": "Wallet symbolizes rational self-image",
-          "prop_id": "wallet",
+          "description": "Normal street storefront appears beside Leo",
+          "prop_id": "storefront",
           "anchor_word": "notices"
         },
         {
@@ -1751,7 +2283,37 @@
       "kinetic_callouts": [
         "CALM ASSUMPTION"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_cast": [
+        {
+          "character_id": "leo",
+          "style": "bobble",
+          "pose": "arms_crossed_skeptic",
+          "expression": "confident",
+          "shirt_color": "emerald"
+        },
+        {
+          "character_id": "maya",
+          "style": "bobble",
+          "pose": "leaning_inspect",
+          "expression": "curious",
+          "shirt_color": "default",
+          "micro_emotions": [
+            "brows_raised"
+          ]
+        }
+      ],
+      "speech_notes": [
+        {
+          "text": "I only look at what I want.",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 35,
@@ -1763,7 +2325,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "rapid_word_flash",
       "character_pose": "pointing_callout",
       "character_expression": "shocked",
       "prop_ids": [
@@ -1779,23 +2341,34 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
-          "description": "Iron anchor drops beside unrelated item",
-          "prop_id": "iron_anchor",
-          "anchor_word": "door"
+          "layer_type": "kinetic_callout",
+          "description": "Highlight unrelated neighboring price tag",
+          "anchor_word": "door",
+          "label": "NEXT DOOR"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
-          "description": "Arrow jumps across from neighboring tag to your wallet",
-          "anchor_word": "pay"
+          "layer_type": "kinetic_callout",
+          "description": "Show spillover steering what you pay",
+          "anchor_word": "pay",
+          "label": "STEERS YOU"
         }
       ],
       "kinetic_callouts": [
         "UNRELATED TAG",
         "HIDDEN DRIFT"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "flash_words": [
+        "UNRELATED",
+        "PRICE TAG",
+        "NEXT DOOR",
+        "STEERS",
+        "WHAT YOU PAY"
+      ]
     },
     {
       "scene_number": 36,
@@ -1812,7 +2385,7 @@
       "character_expression": "curious",
       "prop_ids": [
         "magnifying_glass",
-        "coin_stack"
+        "banknote"
       ],
       "incremental_layers": [
         {
@@ -1843,7 +2416,21 @@
         "NEARBY NUMBERS",
         "BOARDWALK TEST"
       ],
-      "silent_pause_after_sec": 1.0
+      "silent_pause_after_sec": 1.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "prop_face_overlays": {
+        "banknote": "shocked"
+      },
+      "speech_notes": [
+        {
+          "text": "Numbers bleed across booths.",
+          "target_slot": "character",
+          "offset_sec": 2.8,
+          "tone": "primary"
+        }
+      ]
     },
     {
       "scene_number": 37,
@@ -1889,7 +2476,10 @@
         "THE BOARDWALK TEST",
         "NUNES 2004"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble"
     },
     {
       "scene_number": 38,
@@ -1901,7 +2491,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "split_divider_stage",
       "character_pose": "pointing_callout",
       "character_expression": "calm",
       "prop_ids": [
@@ -1917,25 +2507,52 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "pose_expression_change",
-          "description": "Character shifts posture to emphasize key visual contrast",
+          "layer_type": "kinetic_callout",
+          "description": "Introduce adjacent boardwalk booth",
           "anchor_word": "door",
-          "target_pose": "leaning_inspect",
-          "target_expression": "curious"
+          "label": "NEXT DOOR"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "prop_add",
-          "description": "Add separate price tag for plain sweatshirt",
-          "prop_id": "price_tag",
-          "anchor_word": "sweatshirt"
+          "layer_type": "kinetic_callout",
+          "description": "Label booth two plain sweatshirt",
+          "anchor_word": "sweatshirt",
+          "label": "BOOTH 2: SHIRT"
         }
       ],
       "kinetic_callouts": [
         "BOOTH 1: CD",
         "BOOTH 2: SHIRT"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "Two Separate Boardwalk Booths",
+        "subtitle": "Nunes & Boatwright (2004) — 60 Passing Visitors",
+        "divider_label": "NEXT",
+        "left": {
+          "title": "Booth 1: Music CD",
+          "metric": "VISITOR BID",
+          "tone": "primary",
+          "prop_id": "banknote",
+          "points": [
+            "Buyers name their own price"
+          ],
+          "offset_sec": 2.5
+        },
+        "right": {
+          "title": "Booth 2: Sweatshirt",
+          "metric": "$10 OR $80",
+          "tone": "warning",
+          "prop_id": "price_tag",
+          "points": [
+            "Unrelated item next door"
+          ],
+          "offset_sec": 6.5
+        }
+      }
     },
     {
       "scene_number": 39,
@@ -1947,7 +2564,7 @@
         "maya"
       ],
       "motion_tier": "type_C",
-      "layout_template": "chart_focus",
+      "layout_template": "evidence_card",
       "character_pose": "leaning_inspect",
       "character_expression": "realization",
       "prop_ids": [
@@ -1982,59 +2599,29 @@
         "SAME CD"
       ],
       "silent_pause_after_sec": 0.0,
-      "chart_spec": {
-        "x_label": "30-Minute Swap Window",
-        "y_label": "CD Bid Level",
-        "x_ticks": [
-          "0m",
-          "15m",
-          "30m"
-        ],
-        "y_ticks": [
-          "Low",
-          "$7.29",
-          "Higher"
-        ],
-        "highlight_gap_label": "DIRECTIONAL LIFT",
-        "subtitle_tag": "Nunes & Boatwright (2004)",
-        "series": [
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "mode": "chart",
+        "source": "Nunes & Boatwright (2004)",
+        "date_badge": "N = 60",
+        "title": "Adjacent Sweatshirt Tag Swapped Every 30 Minutes",
+        "footnote": "Identical music CD — directional lift verified; exact $80 mean not printed",
+        "chart_type": "line",
+        "chart_points": [
           {
-            "label": "Beside $80 Shirt",
-            "tone": "warning",
-            "points": [
-              [
-                0,
-                62
-              ],
-              [
-                50,
-                74
-              ],
-              [
-                100,
-                82
-              ]
-            ]
+            "label": "$10 Shirt",
+            "value": 45
           },
           {
-            "label": "Beside $10 Shirt",
-            "tone": "positive",
-            "points": [
-              [
-                0,
-                44
-              ],
-              [
-                50,
-                46
-              ],
-              [
-                100,
-                48
-              ]
-            ]
+            "label": "$80 Shirt",
+            "value": 78
           }
-        ]
+        ],
+        "start_callout": "$7.29 avg",
+        "end_callout": "Higher bids",
+        "trend_label": "Significant rise"
       }
     },
     {
@@ -2052,7 +2639,7 @@
       "character_expression": "calm",
       "prop_ids": [
         "price_tag",
-        "coin_stack"
+        "banknote"
       ],
       "incremental_layers": [
         {
@@ -2083,7 +2670,18 @@
         "$10 SWEATSHIRT",
         "$7.29 BID"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "speech_notes": [
+        {
+          "text": "$10 shirt -> $7.29 CD bid.",
+          "target_slot": "character",
+          "offset_sec": 6.5,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 41,
@@ -2129,7 +2727,24 @@
         "$80 SWEATSHIRT",
         "BIDS ROSE"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "shock_lines"
+      ],
+      "prop_face_overlays": {
+        "iron_anchor": "smirk"
+      },
+      "speech_notes": [
+        {
+          "text": "Bids jumped—same CD!",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 42,
@@ -2141,7 +2756,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "flow_diagram_stage",
       "character_pose": "head_scratch",
       "character_expression": "curious",
       "prop_ids": [
@@ -2157,25 +2772,73 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
-          "description": "Brain bulb illustrates incidental anchor spillover",
-          "prop_id": "brain_bulb",
-          "anchor_word": "sweatshirt"
+          "layer_type": "kinetic_callout",
+          "description": "Note sweatshirt is never purchased",
+          "anchor_word": "sweatshirt",
+          "label": "UNRELATED SHIRT"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "pose_expression_change",
-          "description": "Character shifts posture to emphasize key visual contrast",
+          "layer_type": "kinetic_callout",
+          "description": "Show unrelated tag spilling over to music CD",
           "anchor_word": "music",
-          "target_pose": "leaning_inspect",
-          "target_expression": "curious"
+          "label": "SPILLOVER"
         }
       ],
       "kinetic_callouts": [
         "NO LINK",
         "SPILLOVER"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "Incidental Price Spillover",
+        "nodes": [
+          {
+            "id": "shirt",
+            "label": "$80 Shirt Tag",
+            "sublabel": "Unrelated booth next door",
+            "prop_id": "price_tag",
+            "tone": "warning",
+            "offset_sec": 0.4
+          },
+          {
+            "id": "brain",
+            "label": "Brain's Baseline",
+            "sublabel": "Shifts what feels normal",
+            "prop_id": "brain_icon",
+            "tone": "primary",
+            "offset_sec": 4.0
+          },
+          {
+            "id": "cd",
+            "label": "Higher CD Bid",
+            "sublabel": "Even with zero link",
+            "prop_id": "banknote",
+            "stamp_id": "double_question",
+            "tone": "warning",
+            "offset_sec": 7.5
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "shirt",
+            "to_id": "brain",
+            "label": "No link",
+            "style": "dashed_red",
+            "offset_sec": 3.2
+          },
+          {
+            "from_id": "brain",
+            "to_id": "cd",
+            "label": "Spills over",
+            "style": "solid_black",
+            "offset_sec": 6.8
+          }
+        ]
+      }
     },
     {
       "scene_number": 43,
@@ -2220,7 +2883,10 @@
         "INCIDENTAL ANCHOR",
         "NEW NORMAL"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble"
     },
     {
       "scene_number": 44,
@@ -2232,7 +2898,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "hub_spoke_stage",
       "character_pose": "leaning_inspect",
       "character_expression": "curious",
       "prop_ids": [
@@ -2248,25 +2914,79 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
-          "description": "Add subscription box representing digital bundles",
-          "prop_id": "subscription_box",
-          "anchor_word": "Retailers"
+          "layer_type": "kinetic_callout",
+          "description": "Highlight digital bundle and banner defaults",
+          "anchor_word": "Retailers",
+          "label": "DIGITAL CARTS"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "pose_expression_change",
-          "description": "Character shifts posture to emphasize key visual contrast",
+          "layer_type": "kinetic_callout",
+          "description": "Confirm no printed card required",
           "anchor_word": "aisle",
-          "target_pose": "pointing_callout",
-          "target_expression": "realization"
+          "label": "BEYOND AISLES"
         }
       ],
       "kinetic_callouts": [
         "MODERN DESIGN",
         "DIGITAL CARTS"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "How All 3 Anchors Collide Today",
+        "center": {
+          "label": "Shopper",
+          "sublabel": "Modern Checkout",
+          "use_character": true,
+          "character": {
+            "character_id": "maya",
+            "style": "bobble",
+            "pose": "head_scratch",
+            "expression": "curious",
+            "shirt_color": "default",
+            "micro_emotions": [
+              "brows_raised"
+            ]
+          }
+        },
+        "spokes": [
+          {
+            "label": "Quantity Caps",
+            "sublabel": "Limit 12 / Multi-buy",
+            "prop_id": "sign_board",
+            "tone": "warning",
+            "arrow_style": "solid_black",
+            "offset_sec": 2.5
+          },
+          {
+            "label": "App Bundles",
+            "sublabel": "Default pack sizes",
+            "prop_id": "smartphone",
+            "tone": "primary",
+            "arrow_style": "solid_black",
+            "offset_sec": 4.8
+          },
+          {
+            "label": "Nearby Banners",
+            "sublabel": "High incidental tags",
+            "prop_id": "price_tag",
+            "tone": "accent",
+            "arrow_style": "dashed_red",
+            "offset_sec": 7.0
+          },
+          {
+            "label": "Low-Stock Alerts",
+            "sublabel": "Only 2 left rush",
+            "prop_id": "hourglass",
+            "tone": "warning",
+            "arrow_style": "dashed_red",
+            "offset_sec": 9.0
+          }
+        ]
+      }
     },
     {
       "scene_number": 45,
@@ -2282,7 +3002,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "worried",
       "prop_ids": [
-        "subscription_box"
+        "smartphone"
       ],
       "incremental_layers": [
         {
@@ -2295,24 +3015,39 @@
         {
           "offset_sec": 6.5,
           "layer_type": "prop_add",
-          "description": "High-price banner tag sits beside item",
-          "prop_id": "sign_board",
-          "anchor_word": "banner"
+          "description": "Multi-pack subscription bundle appears beside phone",
+          "prop_id": "subscription_box",
+          "anchor_word": "banner",
+          "face_overlay": "smirk"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Warning stamp marks dual anchor effect",
-          "label": "HIGH BANNER",
-          "prop_id": "warning_stamp",
-          "anchor_word": "premium"
+          "layer_type": "stamp",
+          "description": "Double question stamp flags high-price banner anchor",
+          "anchor_word": "premium",
+          "stamp_id": "double_question",
+          "target_slot": "prop_secondary"
         }
       ],
       "kinetic_callouts": [
         "BUNDLE PRESET",
         "HIGH BANNER"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "brows_furrowed"
+      ],
+      "speech_notes": [
+        {
+          "text": "Why is the 6-pack pre-selected?",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 46,
@@ -2356,7 +3091,18 @@
         "MULTI-BUY SIGN",
         "SAME UNIT RATE"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "speech_notes": [
+        {
+          "text": "1 can is the exact same price.",
+          "target_slot": "character",
+          "offset_sec": 6.5,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 47,
@@ -2368,7 +3114,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "numbered_list_stage",
       "character_pose": "bracing_pull",
       "character_expression": "worried",
       "prop_ids": [
@@ -2385,43 +3131,86 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "icon",
-          "description": "Clock timer signals artificial rush",
-          "label": "TINY RACE",
-          "prop_id": "clock_timer",
-          "anchor_word": "stock"
+          "layer_type": "kinetic_callout",
+          "description": "Note artificial countdown rush",
+          "anchor_word": "stock",
+          "label": "NO PAUSE"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "pose_expression_change",
-          "description": "Character shifts posture to emphasize key visual contrast",
+          "layer_type": "kinetic_callout",
+          "description": "Highlight checkout turning calm choice into race",
           "anchor_word": "race",
-          "target_pose": "straining_lift",
-          "target_expression": "worried"
+          "label": "TINY RACE"
         }
       ],
       "kinetic_callouts": [
         "ONLY 2 LEFT",
         "TINY RACE"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "How Checkout Pages Stack Pressure",
+        "subtitle": "Anchoring + scarcity cues on one screen",
+        "show_character": true,
+        "character": {
+          "character_id": "maya",
+          "style": "bobble",
+          "pose": "bracing_pull",
+          "expression": "worried",
+          "shirt_color": "default",
+          "micro_emotions": [
+            "sweat_drop"
+          ]
+        },
+        "items": [
+          {
+            "number": 1,
+            "text": "'Only 2 left in stock' badge",
+            "subtext": "Triggers Worchel scarcity signal",
+            "prop_id": "warning_stamp",
+            "tone": "warning",
+            "offset_sec": 3.0
+          },
+          {
+            "number": 2,
+            "text": "Countdown pressure kills pause",
+            "subtext": "Turns calm shopping into a race",
+            "prop_id": "hourglass",
+            "tone": "accent",
+            "offset_sec": 6.5
+          },
+          {
+            "number": 3,
+            "text": "One-tap card locks the extra cart",
+            "subtext": "Zero friction before paying",
+            "prop_id": "credit_card",
+            "stamp_id": "cross",
+            "tone": "warning",
+            "offset_sec": 9.5
+          }
+        ]
+      }
     },
     {
       "scene_number": 48,
       "block_role": "value_beat_3",
       "duration_sec": 11.0,
-      "narration": "Leo hears all three experiments and smiles with confidence. He says, Great\u2014now I know the trick, so next time I will just ignore the sign.",
+      "narration": "Leo hears all three experiments and smiles with confidence. He says, Great—now I know the trick, so next time I will just ignore the sign.",
       "stage_spec": "Leo stands with arms crossed confidently beside a brain bulb and price tag.",
       "characters_in_scene": [
         "leo",
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "multi_character",
       "character_pose": "arms_crossed_skeptic",
       "character_expression": "confident",
       "prop_ids": [
-        "price_tag"
+        "sign_board"
       ],
       "incremental_layers": [
         {
@@ -2451,7 +3240,37 @@
         "I KNOW NOW",
         "IGNORE SIGN?"
       ],
-      "silent_pause_after_sec": 1.0
+      "silent_pause_after_sec": 1.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_cast": [
+        {
+          "character_id": "leo",
+          "style": "bobble",
+          "pose": "arms_crossed_skeptic",
+          "expression": "confident",
+          "shirt_color": "emerald"
+        },
+        {
+          "character_id": "maya",
+          "style": "bobble",
+          "pose": "head_scratch",
+          "expression": "worried",
+          "shirt_color": "default",
+          "micro_emotions": [
+            "brows_raised"
+          ]
+        }
+      ],
+      "speech_notes": [
+        {
+          "text": "Easy—I'll just ignore it!",
+          "target_slot": "character",
+          "offset_sec": 2.6,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 49,
@@ -2483,7 +3302,8 @@
           "layer_type": "prop_add",
           "description": "Iron anchor remains heavy despite awareness",
           "prop_id": "iron_anchor",
-          "anchor_word": "careful"
+          "anchor_word": "careful",
+          "face_overlay": "smirk"
         },
         {
           "offset_sec": 9.5,
@@ -2497,7 +3317,18 @@
       "kinetic_callouts": [
         "AWARENESS FAILS"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "speech_notes": [
+        {
+          "text": "Knowing the name isn't enough.",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 50,
@@ -2542,7 +3373,10 @@
         "THE HIDDEN LAYER",
         "FIRES FIRST"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble"
     },
     {
       "scene_number": 51,
@@ -2554,7 +3388,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "flow_diagram_stage",
       "character_pose": "pointing_callout",
       "character_expression": "shocked",
       "prop_ids": [
@@ -2570,25 +3404,73 @@
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
-          "description": "Iron anchor lands before logic engages",
-          "prop_id": "iron_anchor",
-          "anchor_word": "reference"
+          "layer_type": "kinetic_callout",
+          "description": "Reference point lands before logic engages",
+          "anchor_word": "reference",
+          "label": "BEFORE LOGIC"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Clock timer shows logic waking up late",
-          "label": "LOGIC IS LATE",
-          "prop_id": "clock_timer",
-          "anchor_word": "logic"
+          "layer_type": "kinetic_callout",
+          "description": "Highlight logic waking up late",
+          "anchor_word": "logic",
+          "label": "LOGIC IS LATE"
         }
       ],
       "kinetic_callouts": [
         "INSTANT BASELINE",
         "LOGIC IS LATE"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "Why Anchors Beat Willpower",
+        "nodes": [
+          {
+            "id": "see",
+            "label": "Eyes Spot Number",
+            "sublabel": "Limit 12 or $80 tag",
+            "prop_id": "sign_board",
+            "tone": "warning",
+            "offset_sec": 0.4
+          },
+          {
+            "id": "mem",
+            "label": "Working Memory",
+            "sublabel": "Baseline planted instantly",
+            "prop_id": "brain_icon",
+            "tone": "primary",
+            "offset_sec": 3.5
+          },
+          {
+            "id": "logic",
+            "label": "Logic Wakes Late",
+            "sublabel": "Already adjusting down",
+            "prop_id": "clock_timer",
+            "stamp_id": "cross",
+            "tone": "warning",
+            "offset_sec": 8.0
+          }
+        ],
+        "edges": [
+          {
+            "from_id": "see",
+            "to_id": "mem",
+            "label": "Instant",
+            "style": "dashed_red",
+            "offset_sec": 3.0
+          },
+          {
+            "from_id": "mem",
+            "to_id": "logic",
+            "label": "Too late",
+            "style": "solid_black",
+            "offset_sec": 7.2
+          }
+        ]
+      }
     },
     {
       "scene_number": 52,
@@ -2625,18 +3507,35 @@
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Credit card marks effortless checkout speed",
-          "label": "FAST CHECKOUT",
-          "prop_id": "credit_card",
-          "anchor_word": "questioning"
+          "layer_type": "stamp",
+          "description": "Prohibition stamp highlights zero-friction checkout",
+          "anchor_word": "questioning",
+          "stamp_id": "prohibition",
+          "target_slot": "prop_primary"
         }
       ],
       "kinetic_callouts": [
         "NO PAUSE",
         "FAST CHECKOUT"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "sweat_drop"
+      ],
+      "prop_face_overlays": {
+        "credit_card": "smirk"
+      },
+      "speech_notes": [
+        {
+          "text": "One click. Zero pause.",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 53,
@@ -2682,7 +3581,22 @@
         "WILLPOWER LOSES",
         "TOO LITTLE"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_micro_emotions": [
+        "sweat_drop",
+        "brows_furrowed"
+      ],
+      "speech_notes": [
+        {
+          "text": "Too heavy to fight late.",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "warning"
+        }
+      ]
     },
     {
       "scene_number": 54,
@@ -2727,7 +3641,10 @@
         "BEAT IT EARLY",
         "SET FIRST"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble"
     },
     {
       "scene_number": 55,
@@ -2743,7 +3660,7 @@
       "character_pose": "leaning_inspect",
       "character_expression": "calm",
       "prop_ids": [
-        "wallet"
+        "store_shelf"
       ],
       "incremental_layers": [
         {
@@ -2758,7 +3675,8 @@
           "layer_type": "prop_add",
           "description": "Same Limit 12 sign board sits in front of Maya",
           "prop_id": "sign_board",
-          "anchor_word": "Limit"
+          "anchor_word": "Limit",
+          "label": "LIMIT 12"
         },
         {
           "offset_sec": 9.5,
@@ -2773,7 +3691,18 @@
         "SAME AISLE",
         "SAME SIGN"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "speech_notes": [
+        {
+          "text": "Same aisle. Different plan.",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 56,
@@ -2785,7 +3714,7 @@
         "maya"
       ],
       "motion_tier": "type_D",
-      "layout_template": "split_comparison",
+      "layout_template": "split_divider_stage",
       "character_pose": "standing_explain",
       "character_expression": "confident",
       "prop_ids": [
@@ -2820,26 +3749,39 @@
         "NEW FRAME"
       ],
       "silent_pause_after_sec": 0.0,
-      "column_cards": {
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "Same Limit 12 Sign — Two Different Frames",
+        "divider_label": "VS",
         "left": {
-          "title": "OLD FRAME",
+          "title": "Old Frame",
+          "subtitle": "Sign sets the target",
           "metric": "SIGN LEADS",
+          "tone": "warning",
+          "stamp_id": "cross",
           "prop_id": "iron_anchor",
           "points": [
             "Read Limit 12 first",
             "Adjust down from 12",
             "Leave with unplanned extras"
-          ]
+          ],
+          "offset_sec": 1.5
         },
         "right": {
-          "title": "NEW FRAME",
+          "title": "New Frame",
+          "subtitle": "Your plan sets the target",
           "metric": "PLAN LEADS",
+          "tone": "positive",
+          "stamp_id": "check",
           "prop_id": "brain_bulb",
           "points": [
             "Lock count before sign",
             "Ignore printed cap",
             "Carry home real need"
-          ]
+          ],
+          "offset_sec": 5.5
         }
       }
     },
@@ -2857,7 +3799,7 @@
       "character_pose": "pointing_callout",
       "character_expression": "confident",
       "prop_ids": [
-        "scale_balance"
+        "receipt"
       ],
       "incremental_layers": [
         {
@@ -2872,22 +3814,34 @@
           "layer_type": "prop_add",
           "description": "Brain bulb holds internal anchor firmly",
           "prop_id": "brain_bulb",
-          "anchor_word": "brain"
+          "anchor_word": "brain",
+          "face_overlay": "determined"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Scale stays evenly balanced",
-          "label": "OWN ANCHOR",
-          "prop_id": "scale_balance",
-          "anchor_word": "own"
+          "layer_type": "stamp",
+          "description": "Check stamp confirms self-chosen anchor",
+          "anchor_word": "own",
+          "stamp_id": "check",
+          "target_slot": "prop_secondary"
         }
       ],
       "kinetic_callouts": [
         "LOCKED 3 CANS",
         "OWN ANCHOR"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "speech_notes": [
+        {
+          "text": "List says 3. Locked in.",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 58,
@@ -2900,9 +3854,9 @@
         "leo"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "multi_character",
       "character_pose": "standing_explain",
-      "character_expression": "calm",
+      "character_expression": "confident",
       "prop_ids": [
         "product_can"
       ],
@@ -2919,22 +3873,53 @@
           "layer_type": "prop_add",
           "description": "Wallet stays light and intact",
           "prop_id": "wallet",
-          "anchor_word": "calm"
+          "anchor_word": "calm",
+          "face_overlay": "happy"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
-          "description": "Confirm three-can resolution",
-          "label": "3 CANS KEPT",
-          "prop_id": "scale_balance",
-          "anchor_word": "three"
+          "layer_type": "stamp",
+          "description": "Check stamp confirms calm three-can exit",
+          "anchor_word": "three",
+          "stamp_id": "check",
+          "target_slot": "prop_primary"
         }
       ],
       "kinetic_callouts": [
         "HARMLESS INK",
         "3 CANS KEPT"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "bobble",
+          "pose": "standing_explain",
+          "expression": "confident",
+          "shirt_color": "default"
+        },
+        {
+          "character_id": "leo",
+          "style": "bobble",
+          "pose": "pointing_callout",
+          "expression": "realization",
+          "shirt_color": "emerald",
+          "micro_emotions": [
+            "brows_raised"
+          ]
+        }
+      ],
+      "speech_notes": [
+        {
+          "text": "Just cardboard. 3 cans!",
+          "target_slot": "character",
+          "offset_sec": 3.0,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 59,
@@ -2950,7 +3935,7 @@
       "character_pose": "standing_explain",
       "character_expression": "calm",
       "prop_ids": [
-        "brain_bulb"
+        "brain_icon"
       ],
       "incremental_layers": [
         {
@@ -2978,7 +3963,18 @@
         "ONE PAUSE",
         "ZERO CHECKLISTS"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "speech_notes": [
+        {
+          "text": "No 10-step checklist.",
+          "target_slot": "character",
+          "offset_sec": 2.6,
+          "tone": "positive"
+        }
+      ]
     },
     {
       "scene_number": 60,
@@ -2990,7 +3986,7 @@
         "maya"
       ],
       "motion_tier": "type_C",
-      "layout_template": "chart_focus",
+      "layout_template": "chalkboard_stage",
       "character_pose": "pointing_callout",
       "character_expression": "confident",
       "prop_ids": [
@@ -3024,57 +4020,35 @@
         "CLEAR GAP"
       ],
       "silent_pause_after_sec": 0.0,
-      "chart_spec": {
-        "x_label": "Decision Step",
-        "y_label": "Cart Size",
-        "x_ticks": [
-          "See Sign",
-          "10s Pause",
-          "Checkout"
-        ],
-        "y_ticks": [
-          "Planned",
-          "Mid",
-          "Anchored"
-        ],
-        "highlight_gap_label": "FILTER GAP",
-        "subtitle_tag": "Sign-Led vs. Pre-Set Target",
-        "series": [
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "The 10-Second Anchor Filter",
+        "subtitle": "One quiet pause before your hand reaches out",
+        "show_character": true,
+        "character": {
+          "character_id": "maya",
+          "style": "bobble",
+          "pose": "pointing_callout",
+          "expression": "confident",
+          "shirt_color": "default"
+        },
+        "items": [
           {
-            "label": "Sign-Anchored",
-            "tone": "warning",
-            "points": [
-              [
-                0,
-                28
-              ],
-              [
-                50,
-                62
-              ],
-              [
-                100,
-                86
-              ]
-            ]
+            "text": "Spot Limit sign, bundle, or pricey neighbor",
+            "prop_id": "sign_board",
+            "offset_sec": 3.0
           },
           {
-            "label": "Pre-Set Target",
-            "tone": "positive",
-            "points": [
-              [
-                0,
-                28
-              ],
-              [
-                50,
-                30
-              ],
-              [
-                100,
-                32
-              ]
-            ]
+            "text": "Pause 10 seconds before picking quantity",
+            "prop_id": "hourglass",
+            "offset_sec": 6.5
+          },
+          {
+            "text": "Hold your own pre-set target steady",
+            "stamp_id": "check",
+            "offset_sec": 9.5
           }
         ]
       }
@@ -3122,7 +4096,10 @@
         "ONE QUESTION",
         "NO NUMBER?"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble"
     },
     {
       "scene_number": 62,
@@ -3134,7 +4111,7 @@
         "maya"
       ],
       "motion_tier": "type_B",
-      "layout_template": "character_prop_stage",
+      "layout_template": "numbered_list_stage",
       "character_pose": "standing_explain",
       "character_expression": "confident",
       "prop_ids": [
@@ -3150,25 +4127,63 @@
         },
         {
           "offset_sec": 5.5,
-          "layer_type": "prop_add",
-          "description": "Scale returns to calm equilibrium",
-          "prop_id": "scale_balance",
-          "anchor_word": "psychology"
+          "layer_type": "kinetic_callout",
+          "description": "Frame behavioral psychology education without blame",
+          "anchor_word": "psychology",
+          "label": "NO GUILT"
         },
         {
           "offset_sec": 8.5,
-          "layer_type": "icon",
-          "description": "Wallet rests calmly in control",
-          "label": "CALM CONTROL",
-          "prop_id": "wallet",
-          "anchor_word": "control"
+          "layer_type": "kinetic_callout",
+          "description": "Confirm restored calm control",
+          "anchor_word": "control",
+          "label": "CALM CONTROL"
         }
       ],
       "kinetic_callouts": [
         "YOUR OWN NEED",
         "CALM CONTROL"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "layout_payload": {
+        "title": "From Store Anchor to Calm Control",
+        "subtitle": "Educational behavioral psychology — not personal advice",
+        "show_character": true,
+        "character": {
+          "character_id": "maya",
+          "style": "bobble",
+          "pose": "standing_explain",
+          "expression": "confident",
+          "shirt_color": "default"
+        },
+        "items": [
+          {
+            "number": 1,
+            "text": "Replace the store's number with real need",
+            "prop_id": "scale_balance",
+            "tone": "primary",
+            "offset_sec": 2.5
+          },
+          {
+            "number": 2,
+            "text": "Recognize psychology without guilt",
+            "prop_id": "brain_icon",
+            "tone": "positive",
+            "offset_sec": 5.5
+          },
+          {
+            "number": 3,
+            "text": "Walk out calm with your planned cart",
+            "prop_id": "wallet",
+            "stamp_id": "check",
+            "tone": "positive",
+            "offset_sec": 8.5
+          }
+        ]
+      }
     },
     {
       "scene_number": 63,
@@ -3185,7 +4200,7 @@
       "character_expression": "confident",
       "prop_ids": [
         "shopping_cart",
-        "coin_stack"
+        "gold_coin"
       ],
       "incremental_layers": [
         {
@@ -3216,7 +4231,18 @@
         "CART PROTECTED",
         "NEXT: ZERO PRICE"
       ],
-      "silent_pause_after_sec": 0.0
+      "silent_pause_after_sec": 0.0,
+      "canvas_style": "clean_white",
+      "font_style": "rounded",
+      "character_style": "bobble",
+      "speech_notes": [
+        {
+          "text": "Next: why 'free' flips logic.",
+          "target_slot": "character",
+          "offset_sec": 6.5,
+          "tone": "primary"
+        }
+      ]
     }
   ],
   "act3_verification": {

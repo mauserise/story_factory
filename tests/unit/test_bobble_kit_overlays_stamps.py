@@ -188,9 +188,17 @@ def test_multi_character_slots_zero_overlap_and_ep12_preserved() -> None:
             assert nr["x"] >= 0 and nr["y"] >= 0
             assert nr["x"] + nr["w"] <= w and nr["y"] + nr["h"] <= h
 
-    # Classic stick scenes in ep012 with 2 character IDs must stay single-lead
-    for sc in ep.scenes:
-        assert _is_multi_character_scene(sc, cfg) is False
+    # Classic stick scenes with 2 character IDs must stay single-lead
+    classic_two_char = _make_sample_scene(
+        layout_template="character_prop_stage",
+        character_style="stick",
+        characters_in_scene=("leo", "maya"),
+    )
+    assert _is_multi_character_scene(classic_two_char, cfg) is False
+
+    # Sticky Academy ep012 renders multi_character scenes with bobble cast
+    multi_scenes = [sc for sc in ep.scenes if _is_multi_character_scene(sc, cfg)]
+    assert len(multi_scenes) >= 5
 
     # Render a 4-character bobble multi_character scene cleanly
     four_cast = (
