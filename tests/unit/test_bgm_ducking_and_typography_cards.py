@@ -7,6 +7,7 @@ import copy
 import json
 import logging
 import math
+import shutil
 import subprocess
 import wave
 from pathlib import Path
@@ -14,6 +15,7 @@ from pathlib import Path
 import pytest
 
 import scripts.cli as cli_mod
+import scripts.render.ffmpeg_muxer as muxer_mod
 from scripts.audit_visuals import audit_episode_visuals
 from scripts.core.config_loader import (
     find_repo_root,
@@ -196,8 +198,10 @@ def test_audit_visuals_skips_props_on_typography_cards_and_caps_ratio() -> None:
     assert "VIS-TYPO-CARD-OVERUSE" in over_codes
 
 
-def test_ffmpeg_bgm_ducking_filtergraph_and_loudness_and_fallback(
-    tmp_path: Path, caplog: pytest.LogCaptureFixture
+def test_ffmpeg_bgm_ducking_filtergraph_cli_and_mocked_fallback(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     repo_root = find_repo_root()
     cfg = load_channel_config(repo_root=repo_root)
@@ -211,7 +215,86 @@ def test_ffmpeg_bgm_ducking_filtergraph_and_loudness_and_fallback(
     assert "sidechaincompress=threshold=0.025:ratio=3.5:attack=15.0:release=350.0" in fg
     assert "amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89:level=disabled[out]" in fg
 
-    # Build 5s synthetic voice WAV and synthetic /tmp BGM MP3
+    fg_unmeasured = build_bgm_ducking_filtergraph(5.0, audio_cfg, 48000)
+    assert "loudnorm=I=-24.0" in fg_unmeasured
+
+    # CLI --no-bgm flag parses cleanly on root and tts subcommands and disables BGM resolution
+    parsed = cli_mod.build_parser().parse_args(["--smoke", "--no-bgm"])
+    assert parsed.no_bgm is True
+    parsed_tts = cli_mod.build_parser().parse_args(
+        ["tts", "--episode", "ep", "--out-dir", "out", "--no-bgm"]
+    )
+    assert parsed_tts.no_bgm is True
+    assert cli_mod._resolve_bgm_path(cfg, use_bgm=False) is None
+
+    # Mock ffmpeg subprocess calls to verify voice-first ordering and fallback without ffmpeg binary
+    voice_wav = _write_tone_wav(tmp_path / "voice_5s.wav", 48000, tone_sec=5.0, amplitude=0.28)
+    fake_bgm = tmp_path / "fake_bgm.mp3"
+    fake_bgm.write_bytes(b"mock-mp3")
+    calls: list[list[str]] = []
+    mock_loudnorm_json = json.dumps(
+        {
+            "input_i": "-14.0",
+            "input_tp": "-5.5",
+            "input_lra": "3.0",
+            "input_thresh": "-24.0",
+            "target_offset": "0.0",
+        }
+    )
+
+    def _fake_run_subprocess(
+        cmd: list[str], *, check: bool = True
+    ) -> subprocess.CompletedProcess[str]:
+        calls.append(list(cmd))
+        out_arg = cmd[-1]
+        if out_arg != "-" and out_arg.endswith(".wav"):
+            _write_tone_wav(Path(out_arg), 48000, tone_sec=5.0, amplitude=0.25)
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr=mock_loudnorm_json)
+
+    monkeypatch.setattr(muxer_mod, "run_subprocess", _fake_run_subprocess)
+
+    out_with_bgm = tmp_path / "master_with_bgm.wav"
+    stats = master_audio_ebu_r128(voice_wav, out_with_bgm, cfg, bgm_wav=fake_bgm)
+    assert stats["bgm_applied"] is True
+    assert out_with_bgm.is_file()
+
+    # Pass-1 & Pass-2 voice loudnorm must run BEFORE the -stream_loop -1 mix command
+    assert "-af" in calls[0] and "loudnorm=" in calls[0][calls[0].index("-af") + 1]
+    assert calls[0][-1] == "-"
+    assert "-af" in calls[1] and "measured_I=" in calls[1][calls[1].index("-af") + 1]
+    assert calls[1][-1].endswith("_voice_norm.wav")
+
+    mix_cmds = [c for c in calls if "-filter_complex" in c and "-stream_loop" in c]
+    assert len(mix_cmds) == 1
+    mix_idx = calls.index(mix_cmds[0])
+    assert mix_idx >= 2
+    mix_fg = mix_cmds[0][mix_cmds[0].index("-filter_complex") + 1]
+    assert "sidechaincompress=" in mix_fg
+    assert "alimiter=limit=0.89:level=disabled" in mix_fg
+
+    # Missing BGM file -> graceful warning + voice-only fallback
+    calls.clear()
+    missing_bgm = tmp_path / "does_not_exist.mp3"
+    out_fallback = tmp_path / "master_fallback.wav"
+    with caplog.at_level(logging.WARNING):
+        fb_stats = master_audio_ebu_r128(voice_wav, out_fallback, cfg, bgm_wav=missing_bgm)
+    assert fb_stats["bgm_applied"] is False
+    assert out_fallback.is_file()
+    assert not any("-filter_complex" in c for c in calls)
+    assert any("BGM file not found" in rec.message for rec in caplog.records)
+
+
+@pytest.mark.skipif(
+    shutil.which("ffmpeg") is None,
+    reason="ffmpeg binary not installed in pure-Python unit test environment",
+)
+def test_ffmpeg_bgm_ducking_end_to_end_loudness(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    repo_root = find_repo_root()
+    cfg = load_channel_config(repo_root=repo_root)
+
+    # Build 5s synthetic voice WAV and synthetic BGM MP3
     voice_wav = _write_tone_wav(tmp_path / "voice_5s.wav", 48000, tone_sec=5.0, amplitude=0.28)
     bgm_mp3 = tmp_path / "synth_bgm.mp3"
     subprocess.run(
@@ -254,11 +337,6 @@ def test_ffmpeg_bgm_ducking_filtergraph_and_loudness_and_fallback(
     assert fb_stats["bgm_applied"] is False
     assert out_fallback.is_file()
     assert any("BGM file not found" in rec.message for rec in caplog.records)
-
-    # CLI --no-bgm flag parses cleanly and disables BGM resolution
-    parsed = cli_mod.build_parser().parse_args(["--smoke", "--no-bgm"])
-    assert parsed.no_bgm is True
-    assert cli_mod._resolve_bgm_path(cfg, use_bgm=False) is None
 
 
 def test_tts_edge_silence_trim_and_sync_safe_pause_capping(tmp_path: Path) -> None:
