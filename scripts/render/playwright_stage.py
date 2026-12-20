@@ -24,6 +24,11 @@ from scripts.core.contracts import (
     Scene,
     ThumbnailVariant,
 )
+from scripts.render.sticky_layouts import (
+    STICKY_STRUCTURED_LAYOUTS,
+    build_sticky_layout_html,
+    compute_sticky_layout_active_windows,
+)
 
 if TYPE_CHECKING:
     from playwright.sync_api import Browser, Page
@@ -133,6 +138,7 @@ STAGE_LAYOUT_VARIANTS = (
     "multi_character",
 )
 TYPOGRAPHY_CARD_LAYOUTS = frozenset({"section_card", "impact_text", "rapid_word_flash"})
+FULL_CANVAS_ANIMATED_LAYOUTS = TYPOGRAPHY_CARD_LAYOUTS | STICKY_STRUCTURED_LAYOUTS
 _CHARACTER_RHYTHM_VARIANTS = ("standard", "spotlight_card", "mirrored")
 _LABELED_PROPS = frozenset({"sign_board", "price_tag"})
 HEAD_TRAITS = frozenset({"glasses", "hat"})
@@ -962,6 +968,18 @@ def resolve_palette_colors(episode: EpisodeScript, cfg: ChannelConfig) -> dict[s
         "bobble_shirt_emerald": tokens.get("bobble_shirt_emerald", default_positive),
         "bobble_shirt_amber": tokens.get("bobble_shirt_amber", default_highlight),
         "stamp_sweat_blue": tokens.get("stamp_sweat_blue", default_primary),
+        "chalkboard_surface": tokens.get("chalkboard_surface", default_night),
+        "chalkboard_wood_frame": tokens.get("chalkboard_wood_frame", default_highlight),
+        "chalkboard_wood_trim": tokens.get("chalkboard_wood_trim", default_ink),
+        "chalkboard_chalk_text": tokens.get(
+            "chalkboard_chalk_text", tokens.get("thumb_pair2_white", default_bg)
+        ),
+        "surface_card_subtle": tokens.get(
+            "surface_card_subtle", tokens.get("thumb_pair2_white", default_bg)
+        ),
+        "surface_card_border": tokens.get("surface_card_border", default_ink),
+        "ink_muted": tokens.get("ink_muted", default_ink),
+        "highlight_soft_yellow": tokens.get("highlight_soft_yellow", default_highlight),
     }
 
 
@@ -971,6 +989,7 @@ def _css_root_vars(colors: dict[str, str], trait_color: str) -> str:
         f"--clean-white: {colors['clean_white']};"
         f"--night: {colors['night']};"
         f"--ink: {colors['ink']};"
+        f"--cobalt: {colors['cobalt']};"
         f"--primary: {colors['primary']};"
         f"--accent: {colors['accent']};"
         f"--warning: {colors['warning']};"
@@ -979,11 +998,20 @@ def _css_root_vars(colors: dict[str, str], trait_color: str) -> str:
         f"--white: {colors['thumb_white']};"
         f"--thumb-yellow: {colors['thumb_yellow']};"
         f"--thumb-navy: {colors['thumb_navy']};"
+        f"--thumb-red: {colors['thumb_red']};"
         f"--bobble-shirt-default: {colors['bobble_shirt_default']};"
         f"--bobble-shirt-coral: {colors['bobble_shirt_coral']};"
         f"--bobble-shirt-emerald: {colors['bobble_shirt_emerald']};"
         f"--bobble-shirt-amber: {colors['bobble_shirt_amber']};"
         f"--stamp-sweat-blue: {colors['stamp_sweat_blue']};"
+        f"--chalkboard-surface: {colors['chalkboard_surface']};"
+        f"--chalkboard-wood-frame: {colors['chalkboard_wood_frame']};"
+        f"--chalkboard-wood-trim: {colors['chalkboard_wood_trim']};"
+        f"--chalkboard-chalk-text: {colors['chalkboard_chalk_text']};"
+        f"--surface-card-subtle: {colors['surface_card_subtle']};"
+        f"--surface-card-border: {colors['surface_card_border']};"
+        f"--ink-muted: {colors['ink_muted']};"
+        f"--highlight-soft: {colors['highlight_soft_yellow']};"
         f"--trait-color: {trait_color};"
     )
 
@@ -1241,6 +1269,8 @@ def resolve_layout_variant(scene: Scene, pose: str | None = None) -> str:
     if scene.scene_number == 1 or scene.layout_template == "thumbnail_mirror":
         return "thumbnail_mirror"
     if scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS:
+        return scene.layout_template
+    if scene.layout_template in STICKY_STRUCTURED_LAYOUTS:
         return scene.layout_template
     if scene.layout_template == "end_screen_safe" or scene.block_role == "end_screen_bridge":
         return "end_screen_safe"
@@ -2017,6 +2047,8 @@ def _build_base_plate_html(
         return _build_impact_text_html(episode, scene, cfg, colors)
     if scene.layout_template == "rapid_word_flash":
         return _build_rapid_word_flash_html(episode, scene, cfg, colors)
+    if scene.layout_template in STICKY_STRUCTURED_LAYOUTS:
+        return build_sticky_layout_html(episode, scene, cfg, colors)
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
@@ -3700,6 +3732,22 @@ class PlaywrightStageRenderer:
             for beat in beats:
                 t_ms = max(0.0, float(beat["offset_ms"]))
                 active_windows.append((t_ms, t_ms + 220.0 + step_ms))
+        elif scene.layout_template in STICKY_STRUCTURED_LAYOUTS and not force_overlay:
+            transparent = False
+            html_doc = build_sticky_layout_html(
+                episode,
+                scene,
+                self.cfg,
+                colors,
+                duration_sec=dur,
+                layer_offsets_sec=layer_offsets_sec,
+            )
+            active_windows = compute_sticky_layout_active_windows(
+                scene,
+                self.cfg,
+                duration_sec=dur,
+                layer_offsets_sec=layer_offsets_sec,
+            )
         elif force_overlay or scene.motion_tier in {"type_A", "static_layered"}:
             transparent = pw_cfg.omit_background
             html_doc = _build_overlay_html(
