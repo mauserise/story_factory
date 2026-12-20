@@ -233,7 +233,7 @@ def run_compile_pipeline(
     try:
         from scripts.render.opencv_compositor import render_ken_burns_clip
         from scripts.render.playwright_stage import (
-            TYPOGRAPHY_CARD_LAYOUTS,
+            FULL_CANVAS_ANIMATED_LAYOUTS,
             PlaywrightStageRenderer,
             launch_stage_browser,
         )
@@ -273,7 +273,7 @@ def run_compile_pipeline(
                     s_dir.mkdir(parents=True, exist_ok=True)
                     scene_mp4 = scenes_work_dir / f"scene_{scene.scene_number:03d}.mp4"
 
-                    if scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS:
+                    if scene.layout_template in FULL_CANVAS_ANIMATED_LAYOUTS:
                         frames_dir, _ = renderer.render_scene_frames(
                             browser,
                             episode,

@@ -48,7 +48,15 @@
     "bobble_shirt_coral": "#EF4444",
     "bobble_shirt_emerald": "#10B981",
     "bobble_shirt_amber": "#F59E0B",
-    "stamp_sweat_blue": "#38BDF8"
+    "stamp_sweat_blue": "#38BDF8",
+    "chalkboard_surface": "#1E242B",
+    "chalkboard_wood_frame": "#8B5A2B",
+    "chalkboard_wood_trim": "#6B4220",
+    "chalkboard_chalk_text": "#F8FAFC",
+    "surface_card_subtle": "#F8FAFC",
+    "surface_card_border": "#CBD5E1",
+    "ink_muted": "#475569",
+    "highlight_soft_yellow": "#FEF3C7"
   },
   "typography": {
     "primary_font": "Inter, Arial, sans-serif",

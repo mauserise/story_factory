@@ -827,6 +827,137 @@ class IncrementalLayerEvent:
 
 
 @dataclass(frozen=True)
+class QuantityGridSpec:
+    prop_id: str
+    count: int
+    label: str | None = None
+    face_overlay: str | None = None
+
+
+@dataclass(frozen=True)
+class LayoutListItem:
+    text: str
+    subtext: str | None = None
+    number: int | None = None
+    stamp_id: str | None = None
+    prop_id: str | None = None
+    tone: str | None = None
+    offset_sec: float | None = None
+
+
+@dataclass(frozen=True)
+class SplitColumnSpec:
+    title: str | None = None
+    subtitle: str | None = None
+    metric: str | None = None
+    tone: str | None = None
+    prop_id: str | None = None
+    stamp_id: str | None = None
+    points: tuple[str, ...] = ()
+    quantity_grid: QuantityGridSpec | None = None
+    offset_sec: float | None = None
+
+
+@dataclass(frozen=True)
+class FlowNodeSpec:
+    label: str
+    id: str | None = None
+    sublabel: str | None = None
+    prop_id: str | None = None
+    stamp_id: str | None = None
+    tone: str | None = None
+    offset_sec: float | None = None
+
+
+@dataclass(frozen=True)
+class FlowEdgeSpec:
+    from_index: int | None = None
+    to_index: int | None = None
+    from_id: str | None = None
+    to_id: str | None = None
+    label: str | None = None
+    style: str = "solid_black"
+    offset_sec: float | None = None
+
+
+@dataclass(frozen=True)
+class HubCenterSpec:
+    label: str | None = None
+    sublabel: str | None = None
+    prop_id: str | None = None
+    use_character: bool = False
+    character: CharacterCastMember | None = None
+    tone: str | None = None
+
+
+@dataclass(frozen=True)
+class HubSpokeSpec:
+    label: str
+    sublabel: str | None = None
+    prop_id: str | None = None
+    stamp_id: str | None = None
+    arrow_style: str = "solid_black"
+    tone: str | None = None
+    offset_sec: float | None = None
+
+
+@dataclass(frozen=True)
+class EquationTermSpec:
+    label: str | None = None
+    sublabel: str | None = None
+    prop_id: str | None = None
+    stamp_id: str | None = None
+    tone: str | None = None
+    offset_sec: float | None = None
+
+
+@dataclass(frozen=True)
+class StampBadgeSpec:
+    stamp_id: str
+    label: str | None = None
+    offset_sec: float | None = None
+
+
+@dataclass(frozen=True)
+class EvidenceChartPoint:
+    label: str
+    value: float
+
+
+@dataclass(frozen=True)
+class LayoutPayload:
+    title: str | None = None
+    subtitle: str | None = None
+    show_character: bool | None = None
+    character: CharacterCastMember | None = None
+    items: tuple[LayoutListItem, ...] = ()
+    divider_label: str | None = None
+    left: SplitColumnSpec | None = None
+    right: SplitColumnSpec | None = None
+    nodes: tuple[FlowNodeSpec, ...] = ()
+    edges: tuple[FlowEdgeSpec, ...] = ()
+    center: HubCenterSpec | None = None
+    spokes: tuple[HubSpokeSpec, ...] = ()
+    lhs: tuple[EquationTermSpec, ...] = ()
+    lhs_operator: str | None = None
+    operator: str | None = None
+    rhs: EquationTermSpec | None = None
+    stamps: tuple[StampBadgeSpec, ...] = ()
+    mode: str | None = None
+    source: str | None = None
+    date_badge: str | None = None
+    headline: str | None = None
+    highlight_phrase: str | None = None
+    footnote: str | None = None
+    chart_type: str | None = None
+    chart_points: tuple[EvidenceChartPoint, ...] = ()
+    chart_unit: str | None = None
+    start_callout: str | None = None
+    end_callout: str | None = None
+    trend_label: str | None = None
+
+
+@dataclass(frozen=True)
 class Scene:
     scene_number: int
     block_role: str
@@ -852,6 +983,7 @@ class Scene:
     prop_face_overlays: dict[str, str] = field(default_factory=dict)
     speech_notes: tuple[SpeechNoteSpec, ...] = ()
     flash_words: tuple[str, ...] = ()
+    layout_payload: LayoutPayload | None = None
 
 
 def _parse_chart_spec(raw: dict[str, Any] | None) -> ChartSpec | None:
@@ -893,6 +1025,205 @@ def _parse_column_cards(raw: dict[str, Any] | None) -> ColumnCardsSpec | None:
             prop_id=right_raw.get("prop_id"),
             points=tuple(right_raw.get("points", ())),
         ),
+    )
+
+
+def _parse_character_cast_member(raw: dict[str, Any] | None) -> CharacterCastMember | None:
+    if raw is None:
+        return None
+    return CharacterCastMember(
+        character_id=raw.get("character_id"),
+        style=raw.get("style"),
+        pose=raw.get("pose"),
+        expression=raw.get("expression"),
+        shirt_color=raw.get("shirt_color"),
+        micro_emotions=tuple(raw.get("micro_emotions", ())),
+        flip_x=raw.get("flip_x"),
+    )
+
+
+def _parse_opt_float(value: Any) -> float | None:
+    return float(value) if value is not None else None
+
+
+def _parse_quantity_grid(raw: dict[str, Any] | None) -> QuantityGridSpec | None:
+    if raw is None:
+        return None
+    return QuantityGridSpec(
+        prop_id=str(raw["prop_id"]),
+        count=int(raw["count"]),
+        label=raw.get("label"),
+        face_overlay=raw.get("face_overlay"),
+    )
+
+
+def _parse_split_column(raw: dict[str, Any] | None) -> SplitColumnSpec | None:
+    if raw is None:
+        return None
+    return SplitColumnSpec(
+        title=raw.get("title"),
+        subtitle=raw.get("subtitle"),
+        metric=raw.get("metric"),
+        tone=raw.get("tone"),
+        prop_id=raw.get("prop_id"),
+        stamp_id=raw.get("stamp_id"),
+        points=tuple(str(p) for p in raw.get("points", ())),
+        quantity_grid=_parse_quantity_grid(raw.get("quantity_grid")),
+        offset_sec=_parse_opt_float(raw.get("offset_sec")),
+    )
+
+
+def _parse_equation_term(raw: str | dict[str, Any] | None) -> EquationTermSpec | None:
+    if raw is None:
+        return None
+    if isinstance(raw, str):
+        return EquationTermSpec(label=raw)
+    return EquationTermSpec(
+        label=raw.get("label"),
+        sublabel=raw.get("sublabel"),
+        prop_id=raw.get("prop_id"),
+        stamp_id=raw.get("stamp_id"),
+        tone=raw.get("tone"),
+        offset_sec=_parse_opt_float(raw.get("offset_sec")),
+    )
+
+
+def _parse_layout_payload(raw: dict[str, Any] | None) -> LayoutPayload | None:
+    if raw is None:
+        return None
+
+    items: list[LayoutListItem] = []
+    for entry in raw.get("items", ()):
+        if isinstance(entry, str):
+            items.append(LayoutListItem(text=entry))
+        else:
+            items.append(
+                LayoutListItem(
+                    text=str(entry["text"]),
+                    subtext=entry.get("subtext"),
+                    number=int(entry["number"]) if entry.get("number") is not None else None,
+                    stamp_id=entry.get("stamp_id"),
+                    prop_id=entry.get("prop_id"),
+                    tone=entry.get("tone"),
+                    offset_sec=_parse_opt_float(entry.get("offset_sec")),
+                )
+            )
+
+    nodes = tuple(
+        FlowNodeSpec(
+            id=n.get("id"),
+            label=str(n["label"]),
+            sublabel=n.get("sublabel"),
+            prop_id=n.get("prop_id"),
+            stamp_id=n.get("stamp_id"),
+            tone=n.get("tone"),
+            offset_sec=_parse_opt_float(n.get("offset_sec")),
+        )
+        for n in raw.get("nodes", ())
+    )
+    edges = tuple(
+        FlowEdgeSpec(
+            from_index=int(e["from_index"]) if e.get("from_index") is not None else None,
+            to_index=int(e["to_index"]) if e.get("to_index") is not None else None,
+            from_id=e.get("from_id"),
+            to_id=e.get("to_id"),
+            label=e.get("label"),
+            style=str(e.get("style", "solid_black")),
+            offset_sec=_parse_opt_float(e.get("offset_sec")),
+        )
+        for e in raw.get("edges", ())
+    )
+
+    center_raw = raw.get("center")
+    center = (
+        HubCenterSpec(
+            label=center_raw.get("label"),
+            sublabel=center_raw.get("sublabel"),
+            prop_id=center_raw.get("prop_id"),
+            use_character=bool(center_raw.get("use_character", False)),
+            character=_parse_character_cast_member(center_raw.get("character")),
+            tone=center_raw.get("tone"),
+        )
+        if center_raw is not None
+        else None
+    )
+    spokes = tuple(
+        HubSpokeSpec(
+            label=str(sp["label"]),
+            sublabel=sp.get("sublabel"),
+            prop_id=sp.get("prop_id"),
+            stamp_id=sp.get("stamp_id"),
+            arrow_style=str(sp.get("arrow_style", "solid_black")),
+            tone=sp.get("tone"),
+            offset_sec=_parse_opt_float(sp.get("offset_sec")),
+        )
+        for sp in raw.get("spokes", ())
+    )
+
+    lhs_raw = raw.get("lhs")
+    lhs_terms: list[EquationTermSpec] = []
+    if isinstance(lhs_raw, list):
+        for entry in lhs_raw:
+            parsed = _parse_equation_term(entry)
+            if parsed is not None:
+                lhs_terms.append(parsed)
+    elif lhs_raw is not None:
+        parsed = _parse_equation_term(lhs_raw)
+        if parsed is not None:
+            lhs_terms.append(parsed)
+
+    stamps: list[StampBadgeSpec] = []
+    for entry in raw.get("stamps", ()):
+        if isinstance(entry, str):
+            stamps.append(StampBadgeSpec(stamp_id=entry))
+        else:
+            stamps.append(
+                StampBadgeSpec(
+                    stamp_id=str(entry["stamp_id"]),
+                    label=entry.get("label"),
+                    offset_sec=_parse_opt_float(entry.get("offset_sec")),
+                )
+            )
+
+    chart_points: list[EvidenceChartPoint] = []
+    for pt in raw.get("chart_points", ()):
+        if isinstance(pt, dict):
+            chart_points.append(
+                EvidenceChartPoint(label=str(pt["label"]), value=float(pt["value"]))
+            )
+        else:
+            chart_points.append(EvidenceChartPoint(label=str(pt[0]), value=float(pt[1])))
+
+    return LayoutPayload(
+        title=raw.get("title"),
+        subtitle=raw.get("subtitle"),
+        show_character=raw.get("show_character"),
+        character=_parse_character_cast_member(raw.get("character")),
+        items=tuple(items),
+        divider_label=raw.get("divider_label"),
+        left=_parse_split_column(raw.get("left")),
+        right=_parse_split_column(raw.get("right")),
+        nodes=nodes,
+        edges=edges,
+        center=center,
+        spokes=spokes,
+        lhs=tuple(lhs_terms),
+        lhs_operator=raw.get("lhs_operator"),
+        operator=raw.get("operator"),
+        rhs=_parse_equation_term(raw.get("rhs")),
+        stamps=tuple(stamps),
+        mode=raw.get("mode"),
+        source=raw.get("source"),
+        date_badge=raw.get("date_badge"),
+        headline=raw.get("headline"),
+        highlight_phrase=raw.get("highlight_phrase"),
+        footnote=raw.get("footnote"),
+        chart_type=raw.get("chart_type"),
+        chart_points=tuple(chart_points),
+        chart_unit=raw.get("chart_unit"),
+        start_callout=raw.get("start_callout"),
+        end_callout=raw.get("end_callout"),
+        trend_label=raw.get("trend_label"),
     )
 
 
@@ -949,6 +1280,7 @@ class EpisodeScript:
     end_screen_bridge: EndScreenBridge
     compliance_attestation: ComplianceAttestation
     editorial_audit_trail: EditorialAuditTrail | None = None
+    visual_preset: str | None = None
 
     @property
     def total_duration_sec(self) -> float:
@@ -1082,6 +1414,7 @@ class EpisodeScript:
                         for n in s.get("speech_notes", ())
                     ),
                     flash_words=tuple(s.get("flash_words", ())),
+                    layout_payload=_parse_layout_payload(s.get("layout_payload")),
                 )
                 for s in data["scenes"]
             ),
@@ -1115,6 +1448,7 @@ class EpisodeScript:
                 if eat is not None
                 else None
             ),
+            visual_preset=data.get("visual_preset"),
         )
 
 
@@ -1161,6 +1495,7 @@ class VisualInvariants:
     max_typography_card_ratio: float
     require_zero_slot_overlap: bool
     bracing_pull_requires_left_char: bool
+    max_consecutive_same_layout: int = 2
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> VisualInvariants:
@@ -1186,6 +1521,15 @@ class VisualInvariants:
                 errors.append(f"{key} must be a number in [0.0, 1.0]")
             elif not (0.0 <= float(val) <= 1.0):
                 errors.append(f"{key} ({val}) must be between 0.0 and 1.0")
+        raw_max_layout = data.get("max_consecutive_same_layout", 2)
+        if isinstance(raw_max_layout, bool) or not isinstance(raw_max_layout, int):
+            errors.append("max_consecutive_same_layout must be a positive integer")
+            max_consecutive_same_layout = 2
+        elif raw_max_layout < 1:
+            errors.append(f"max_consecutive_same_layout ({raw_max_layout}) must be >= 1")
+            max_consecutive_same_layout = 2
+        else:
+            max_consecutive_same_layout = raw_max_layout
         if errors:
             raise ValueError("; ".join(errors))
         return cls(
@@ -1196,6 +1540,7 @@ class VisualInvariants:
             max_typography_card_ratio=float(data["max_typography_card_ratio"]),
             require_zero_slot_overlap=data["require_zero_slot_overlap"],
             bracing_pull_requires_left_char=data["bracing_pull_requires_left_char"],
+            max_consecutive_same_layout=max_consecutive_same_layout,
         )
 
 

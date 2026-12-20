@@ -24,10 +24,12 @@ from scripts.core.contracts import (  # noqa: E402
     ChannelConfig,
     ConfigValidationError,
     EpisodeScript,
+    Scene,
     VisualInvariants,
 )
 from scripts.render.playwright_stage import (  # noqa: E402
     STAGE_LAYOUT_VARIANTS,
+    STICKY_STRUCTURED_LAYOUTS,
     TYPOGRAPHY_CARD_LAYOUTS,
     VALID_NOTE_SLOTS,
     VALID_PROPS,
@@ -156,6 +158,115 @@ def _check_slot_geometry(
     return violations
 
 
+def _episode_uses_sticky_preset(episode: EpisodeScript) -> bool:
+    if episode.visual_preset == "sticky_academy":
+        return True
+    if episode.visual_preset == "classic_stick":
+        return False
+    return any(s.layout_template in STICKY_STRUCTURED_LAYOUTS for s in episode.scenes)
+
+
+def _audit_layout_payload_assets(
+    scene: Scene,
+    cfg: ChannelConfig,
+    props_dir: Path,
+    stamps_dir: Path,
+    bobble_dir: Path,
+) -> list[VisualAuditViolation]:
+    violations: list[VisualAuditViolation] = []
+    payload = scene.layout_payload
+    if payload is None:
+        return violations
+    loc = f"scene_{scene.scene_number}"
+
+    prop_refs: set[str] = set()
+    stamp_refs: set[str] = set()
+    for item in payload.items:
+        if item.prop_id:
+            prop_refs.add(item.prop_id)
+        if item.stamp_id:
+            stamp_refs.add(item.stamp_id)
+    for col in (payload.left, payload.right):
+        if col is None:
+            continue
+        if col.prop_id:
+            prop_refs.add(col.prop_id)
+        if col.stamp_id:
+            stamp_refs.add(col.stamp_id)
+        if col.quantity_grid is not None and col.quantity_grid.prop_id:
+            prop_refs.add(col.quantity_grid.prop_id)
+    for node in payload.nodes:
+        if node.prop_id:
+            prop_refs.add(node.prop_id)
+        if node.stamp_id:
+            stamp_refs.add(node.stamp_id)
+    if payload.center is not None and payload.center.prop_id:
+        prop_refs.add(payload.center.prop_id)
+    for spoke in payload.spokes:
+        if spoke.prop_id:
+            prop_refs.add(spoke.prop_id)
+        if spoke.stamp_id:
+            stamp_refs.add(spoke.stamp_id)
+    for term in (*payload.lhs, *( (payload.rhs,) if payload.rhs is not None else () )):
+        if term.prop_id:
+            prop_refs.add(term.prop_id)
+        if term.stamp_id:
+            stamp_refs.add(term.stamp_id)
+    for st in payload.stamps:
+        stamp_refs.add(st.stamp_id)
+
+    for prop_id in sorted(prop_refs):
+        prop_svg = props_dir / f"{prop_id}.svg"
+        if not prop_svg.is_file():
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-MISSING-SVG", loc, f"Missing prop SVG: {prop_svg.name}"
+                )
+            )
+    for stamp_id in sorted(stamp_refs):
+        stamp_svg = stamps_dir / f"{stamp_id}.svg"
+        if not stamp_svg.is_file():
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-MISSING-SVG", loc, f"Missing stamp SVG: {stamp_svg.name}"
+                )
+            )
+
+    char_refs = []
+    if payload.character is not None:
+        char_refs.append(payload.character)
+    if payload.center is not None and payload.center.character is not None:
+        char_refs.append(payload.center.character)
+    scene_style = _effective_character_style(scene, cfg)
+    pose_fallback = _resolve_pose(scene)
+    for ref in char_refs:
+        if (ref.style or scene_style) == "bobble":
+            head_svg = bobble_dir / "heads" / "round_base.svg"
+            if not head_svg.is_file():
+                violations.append(
+                    VisualAuditViolation(
+                        "VIS-MISSING-SVG", loc, f"Missing bobble head SVG: {head_svg.name}"
+                    )
+                )
+            body_name = f"{ref.pose or pose_fallback}.svg"
+            body_svg = bobble_dir / "bodies" / body_name
+            if not body_svg.is_file():
+                violations.append(
+                    VisualAuditViolation(
+                        "VIS-MISSING-SVG", loc, f"Missing bobble body SVG: {body_name}"
+                    )
+                )
+            for me in ref.micro_emotions:
+                me_svg = bobble_dir / "micro_emotions" / f"{me}.svg"
+                if not me_svg.is_file():
+                    violations.append(
+                        VisualAuditViolation(
+                            "VIS-MISSING-SVG", loc, f"Missing bobble micro-emotion SVG: {me}.svg"
+                        )
+                    )
+    return violations
+
+
 def audit_episode_visuals(
     episode: EpisodeScript,
     cfg: ChannelConfig,
@@ -184,6 +295,13 @@ def audit_episode_visuals(
             typography_card_scenes.append(scene.scene_number)
             if any(ev.layer_type == "arrow_rough" for ev in scene.incremental_layers):
                 arrow_scenes.append(scene.scene_number)
+            continue
+        if scene.layout_template in STICKY_STRUCTURED_LAYOUTS:
+            if any(ev.layer_type == "arrow_rough" for ev in scene.incremental_layers):
+                arrow_scenes.append(scene.scene_number)
+            violations.extend(
+                _audit_layout_payload_assets(scene, cfg, props_dir, stamps_dir, bobble_dir)
+            )
             continue
 
         pose = _resolve_pose(scene)
@@ -446,6 +564,42 @@ def audit_episode_visuals(
                         ),
                     )
                 )
+
+    if total_scenes > 0 and _episode_uses_sticky_preset(episode):
+        max_run = inv.max_consecutive_same_layout
+        run_layout: str | None = None
+        run_start = 0
+        run_scenes: list[int] = []
+        for scene in episode.scenes:
+            eff_layout = scene.layout_template or "character_prop_stage"
+            if eff_layout == run_layout:
+                run_scenes.append(scene.scene_number)
+            else:
+                if run_layout is not None and len(run_scenes) > max_run:
+                    violations.append(
+                        VisualAuditViolation(
+                            "VIS-LAYOUT-RHYTHM",
+                            f"{episode.episode_id}:scenes_{run_start}_{run_scenes[-1]}",
+                            (
+                                f"Layout {run_layout!r} repeats for {len(run_scenes)} consecutive "
+                                f"scenes ({run_scenes}), exceeding max {max_run}"
+                            ),
+                        )
+                    )
+                run_layout = eff_layout
+                run_start = scene.scene_number
+                run_scenes = [scene.scene_number]
+        if run_layout is not None and len(run_scenes) > max_run:
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-LAYOUT-RHYTHM",
+                    f"{episode.episode_id}:scenes_{run_start}_{run_scenes[-1]}",
+                    (
+                        f"Layout {run_layout!r} repeats for {len(run_scenes)} consecutive "
+                        f"scenes ({run_scenes}), exceeding max {max_run}"
+                    ),
+                )
+            )
 
     return violations
 
