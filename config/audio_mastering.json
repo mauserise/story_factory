@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "bgm_path": "assets/audio/bgm/default_bed.mp3",
+  "bgm_target_lufs": -24.0,
+  "bgm_duck_threshold": 0.025,
+  "bgm_duck_ratio": 3.5,
+  "bgm_duck_attack_ms": 15,
+  "bgm_duck_release_ms": 350,
+  "bgm_fade_out_sec": 2.5,
+  "voice_target_lufs": -14.0,
+  "max_inter_scene_pause_sec": 0.25,
+  "section_transition_pause_sec": 0.40,
+  "trim_tts_edge_silence_db": -42,
+  "trim_tts_edge_pad_sec": 0.06
+}

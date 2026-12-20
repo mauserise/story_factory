@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import shutil
 import sys
 from pathlib import Path
@@ -14,7 +15,12 @@ REPO_ROOT_DEFAULT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT_DEFAULT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT_DEFAULT))
 
-from scripts.core.config_loader import find_repo_root, load_channel_config, load_episode_script  # noqa: E402
+from scripts.core.config_loader import (  # noqa: E402
+    find_repo_root,
+    load_audio_mastering_config,
+    load_channel_config,
+    load_episode_script,
+)
 from scripts.core.contracts import (  # noqa: E402
     ChannelConfig,
     EpisodeScript,
@@ -40,6 +46,8 @@ from scripts.tts.base import (  # noqa: E402
 )
 from scripts.tts.chatterbox_adapter import create_tts_adapter  # noqa: E402
 from scripts.validate_build import validate_repository_and_episodes  # noqa: E402
+
+LOGGER = logging.getLogger(__name__)
 
 
 def _resolve_script_path(episode_arg: Path, cfg: ChannelConfig) -> Path:
@@ -95,6 +103,37 @@ def _remap_layer_offsets(
     return offsets
 
 
+def compute_capped_scene_pauses(episode: EpisodeScript, cfg: ChannelConfig) -> dict[int, float]:
+    """Compute per-scene capped pauses without mutating EpisodeScript or script.json."""
+    audio_cfg = cfg.audio_mastering or load_audio_mastering_config(repo_root=cfg.repo_root)
+    pauses: dict[int, float] = {}
+    scenes = episode.scenes
+    for idx, scene in enumerate(scenes):
+        next_scene = scenes[idx + 1] if idx + 1 < len(scenes) else None
+        cap = (
+            audio_cfg.section_transition_pause_sec
+            if (next_scene is not None and next_scene.layout_template == "section_card")
+            else audio_cfg.max_inter_scene_pause_sec
+        )
+        pauses[scene.scene_number] = round(min(max(0.0, scene.silent_pause_after_sec), cap), 6)
+    return pauses
+
+
+def _resolve_bgm_path(cfg: ChannelConfig, *, use_bgm: bool) -> Path | None:
+    if not use_bgm:
+        return None
+    audio_cfg = cfg.audio_mastering or load_audio_mastering_config(repo_root=cfg.repo_root)
+    candidate = Path(audio_cfg.bgm_path)
+    if not candidate.is_absolute():
+        candidate = (cfg.repo_root / candidate).resolve()
+    if candidate.is_file():
+        return candidate
+    LOGGER.warning(
+        "Configured BGM file missing at %s; continuing with voice-only audio.", candidate
+    )
+    return None
+
+
 def run_tts_pipeline(
     episode: EpisodeScript,
     cfg: ChannelConfig,
@@ -103,23 +142,27 @@ def run_tts_pipeline(
     tts_engine: str,
     language: str = "en",
     max_duration_sec: float | None = None,
+    use_bgm: bool = True,
 ) -> dict[str, Any]:
-    """Synthesize voiceover, master via 2-pass EBU R128, and export external soft subtitles."""
+    """Synthesize voiceover, master via 2-pass EBU R128 (+ ducked BGM), and export subtitles."""
     audio_dir = output_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
+    pause_overrides = compute_capped_scene_pauses(episode, cfg)
     adapter = create_tts_adapter(tts_engine, cfg)
     tts_result = adapter.synthesize_with_timings(
         episode,
         audio_dir,
         language=language,
         max_duration_sec=max_duration_sec,
+        pause_overrides=pause_overrides,
     )
     raw_wav = tts_result.wav_path
     timestamps = tts_result.word_timestamps
     scene_timings = tts_result.scene_timings
 
+    bgm_wav = _resolve_bgm_path(cfg, use_bgm=use_bgm)
     mastered_wav = audio_dir / f"{episode.episode_id}_{language}_master.wav"
-    loudness_stats = master_audio_ebu_r128(raw_wav, mastered_wav, cfg)
+    loudness_stats = master_audio_ebu_r128(raw_wav, mastered_wav, cfg, bgm_wav=bgm_wav)
 
     ts_json = write_timestamps_json(
         timestamps, audio_dir / f"{episode.episode_id}_{language}_timestamps.json"
@@ -158,6 +201,7 @@ def run_compile_pipeline(
     tts_engine: str,
     preview_seconds: float | None = None,
     skip_thumbnails: bool = False,
+    use_bgm: bool = True,
 ) -> dict[str, Any]:
     """Validate, synthesize audio, compile all 4 motion tiers, mux MP4, and polish thumbnails."""
     script_path = _resolve_script_path(episode_path, cfg)
@@ -176,6 +220,7 @@ def run_compile_pipeline(
         output_dir,
         tts_engine=tts_engine,
         max_duration_sec=preview_seconds,
+        use_bgm=use_bgm,
     )
     mastered_wav = Path(audio_info["mastered_wav"])
     scene_timings: list[SceneAudioTiming] = audio_info["scene_timings"]
@@ -188,6 +233,7 @@ def run_compile_pipeline(
     try:
         from scripts.render.opencv_compositor import render_ken_burns_clip
         from scripts.render.playwright_stage import (
+            TYPOGRAPHY_CARD_LAYOUTS,
             PlaywrightStageRenderer,
             launch_stage_browser,
         )
@@ -227,7 +273,18 @@ def run_compile_pipeline(
                     s_dir.mkdir(parents=True, exist_ok=True)
                     scene_mp4 = scenes_work_dir / f"scene_{scene.scene_number:03d}.mp4"
 
-                    if scene.motion_tier in {"type_A", "static_layered"}:
+                    if scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS:
+                        frames_dir, _ = renderer.render_scene_frames(
+                            browser,
+                            episode,
+                            scene,
+                            s_dir / "frames",
+                            duration_sec=clip_dur,
+                            num_frames=frame_count,
+                            layer_offsets_sec=remapped_offsets,
+                        )
+                        encode_png_sequence_to_mp4(frames_dir, scene_mp4, cfg, encoder_args)
+                    elif scene.motion_tier in {"type_A", "static_layered"}:
                         base_png = renderer.render_scene_base_plate(
                             browser, episode, scene, s_dir / "base_plate.png"
                         )
@@ -367,6 +424,11 @@ def build_parser() -> argparse.ArgumentParser:
     tts_parser.add_argument(
         "--preview-seconds", "--preview-sec", dest="preview_seconds", type=float, default=None
     )
+    tts_parser.add_argument(
+        "--no-bgm",
+        action="store_true",
+        help="Disable background music bed and master voice-only audio.",
+    )
 
     parser.add_argument(
         "--episode", type=Path, default=None, help="Episode directory or script.json."
@@ -391,6 +453,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--skip-thumbnails", action="store_true", help="Skip 3-variant thumbnail export."
     )
+    parser.add_argument(
+        "--no-bgm",
+        action="store_true",
+        help="Disable background music bed and master voice-only audio.",
+    )
     return parser
 
 
@@ -410,6 +477,7 @@ def main(argv: list[str] | None = None) -> int:
             tts_engine=args.tts,
             language=args.lang,
             max_duration_sec=args.preview_seconds,
+            use_bgm=not args.no_bgm,
         )
         print(json.dumps(info, indent=2))
         return 0
@@ -440,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
         tts_engine=tts_engine,
         preview_seconds=args.preview_seconds,
         skip_thumbnails=args.skip_thumbnails,
+        use_bgm=not args.no_bgm,
     )
     print(json.dumps(result, indent=2))
     return 0

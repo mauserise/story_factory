@@ -116,6 +116,7 @@ STAGE_LAYOUT_VARIANTS = (
     "mirrored",
     "end_screen_safe",
 )
+TYPOGRAPHY_CARD_LAYOUTS = frozenset({"section_card", "impact_text"})
 _CHARACTER_RHYTHM_VARIANTS = ("standard", "spotlight_card", "mirrored")
 _LABELED_PROPS = frozenset({"sign_board", "price_tag"})
 HEAD_TRAITS = frozenset({"glasses", "hat"})
@@ -620,6 +621,8 @@ def _css_root_vars(colors: dict[str, str], trait_color: str) -> str:
         f"--positive: {colors['positive']};"
         f"--highlight: {colors['highlight']};"
         f"--white: {colors['thumb_white']};"
+        f"--thumb-yellow: {colors['thumb_yellow']};"
+        f"--thumb-navy: {colors['thumb_navy']};"
         f"--trait-color: {trait_color};"
     )
 
@@ -728,6 +731,8 @@ def resolve_layout_variant(scene: Scene, pose: str | None = None) -> str:
     """Resolve deterministic layout variant respecting thumbnail_mirror, end_screen, and bracing."""
     if scene.scene_number == 1 or scene.layout_template == "thumbnail_mirror":
         return "thumbnail_mirror"
+    if scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS:
+        return scene.layout_template
     if scene.layout_template == "end_screen_safe" or scene.block_role == "end_screen_bridge":
         return "end_screen_safe"
     variant = _CHARACTER_RHYTHM_VARIANTS[(scene.scene_number - 1) % len(_CHARACTER_RHYTHM_VARIANTS)]
@@ -862,12 +867,473 @@ def _resolve_unused_scene_callout(
     return ""
 
 
+def _pick_impact_highlight_index(words: list[str]) -> int:
+    """Pick the focal word to highlight: numeric/money token first, else last >=4-char word."""
+    if not words:
+        return 0
+    for idx, word in enumerate(words):
+        if _NUMERIC_SIGN_RE.search(word):
+            return idx
+    for idx in range(len(words) - 1, -1, -1):
+        cleaned = re.sub(r"[^A-Za-z0-9]", "", words[idx])
+        if len(cleaned) >= 4:
+            return idx
+    return len(words) - 1
+
+
+def _resolve_section_card_beats(
+    scene: Scene,
+    layer_offsets_sec: list[float] | None = None,
+) -> tuple[str, list[dict[str, Any]]]:
+    """Derive section_card title and sorted beat-driven sub-line reveals."""
+    if scene.kinetic_callouts and scene.kinetic_callouts[0].strip():
+        title = scene.kinetic_callouts[0].strip().upper()
+    else:
+        first_label = next(
+            (
+                ev.label.strip().upper()
+                for ev in scene.incremental_layers
+                if ev.label and ev.label.strip()
+            ),
+            "",
+        )
+        title = first_label or "KEY MECHANISM"
+
+    beats: list[dict[str, Any]] = []
+    for idx, ev in enumerate(scene.incremental_layers):
+        eff_sec = (
+            layer_offsets_sec[idx]
+            if (layer_offsets_sec is not None and idx < len(layer_offsets_sec))
+            else ev.offset_sec
+        )
+        if ev.label and ev.label.strip():
+            text = ev.label.strip().upper()
+        elif scene.kinetic_callouts:
+            text = scene.kinetic_callouts[(idx + 1) % len(scene.kinetic_callouts)].strip().upper()
+        else:
+            text = title
+        beats.append({"offset_ms": round(max(0.0, eff_sec * 1000.0), 2), "text": text})
+    beats.sort(key=lambda b: b["offset_ms"])
+    return title, beats
+
+
+def _build_section_card_html(
+    episode: EpisodeScript,
+    scene: Scene,
+    cfg: ChannelConfig,
+    colors: dict[str, str],
+    *,
+    layer_offsets_sec: list[float] | None = None,
+) -> str:
+    """Build full-canvas dark section divider card with top pill, animated underline, and beats."""
+    w, h = cfg.width, cfg.height
+    sl = cfg.visual_style.stage_layout
+    tp = cfg.visual_style.typography
+    font_family = html.escape(tp.primary_font)
+    safe_x = int(round(w * sl.safe_margin_pct / 100.0))
+    safe_top = int(round(h * 0.08))
+    safe_bottom = int(round(h * 0.77))
+    stage_w = w - 2 * safe_x
+    stage_h = safe_bottom - safe_top
+    underline_w = min(560, int(w * 0.30))
+
+    section_num = max(
+        1,
+        sum(
+            1
+            for s in episode.scenes
+            if s.layout_template == "section_card" and s.scene_number <= scene.scene_number
+        ),
+    )
+    badge_text = f"PART {section_num:02d}"
+    title_text, beats = _resolve_section_card_beats(scene, layer_offsets_sec)
+    root_vars = _css_root_vars(colors, colors["primary"])
+    dots_markup = "".join(
+        f'<span class="section-dot" data-dot-index="{bi}"></span>' for bi in range(len(beats))
+    )
+
+    return f"""<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {{ {root_vars} }}
+  * {{ box-sizing: border-box; }}
+  html, body {{
+    margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
+    background: var(--thumb-navy); font-family: {font_family}; color: var(--white);
+  }}
+  .card-grid {{
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }}
+  .section-stage {{
+    position: absolute;
+    left: {safe_x}px; top: {safe_top}px;
+    width: {stage_w}px; height: {stage_h}px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 30px; overflow: hidden;
+  }}
+  .section-pill {{
+    padding: 12px 30px; border-radius: 999px;
+    background: var(--thumb-yellow); color: var(--thumb-navy);
+    font-size: 30px; font-weight: {tp.callout_weight};
+    letter-spacing: 0.14em; text-transform: uppercase;
+    opacity: 0; transform: translateY(-10px);
+    white-space: nowrap;
+  }}
+  .section-title {{
+    margin: 0; padding: 8px 16px;
+    max-width: {stage_w - 32}px; max-height: 256px;
+    font-size: 94px; font-weight: {tp.callout_weight};
+    line-height: 1.22; letter-spacing: -0.02em;
+    text-align: center; text-transform: uppercase;
+    color: var(--white); overflow: hidden;
+    white-space: normal; overflow-wrap: break-word;
+    opacity: 0; transform: translateY(16px);
+  }}
+  .section-underline-track {{
+    width: {underline_w}px; height: 10px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18); overflow: hidden;
+  }}
+  .section-underline-fill {{
+    width: 100%; height: 100%;
+    background: var(--thumb-yellow);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }}
+  .section-subline {{
+    margin: 0; padding: 10px 24px;
+    max-width: {stage_w - 64}px; max-height: 140px;
+    font-size: 46px; font-weight: {tp.callout_weight};
+    line-height: 1.26; letter-spacing: 0.04em;
+    text-align: center; text-transform: uppercase;
+    color: var(--white); overflow: hidden;
+    opacity: 0; transform: translateY(14px);
+    white-space: normal; overflow-wrap: break-word;
+  }}
+  .section-dots {{
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; min-height: 16px;
+  }}
+  .section-dot {{
+    width: 12px; height: 12px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    transition: none;
+  }}
+  .section-dot.active {{
+    background: var(--thumb-yellow);
+    transform: scale(1.25);
+  }}
+</style>
+</head>
+<body data-layout-variant="section_card">
+  <div class="card-grid"></div>
+  <main class="section-stage">
+    <div id="section-pill" class="section-pill">{html.escape(badge_text)}</div>
+    <h1 id="section-title" class="section-title">{html.escape(title_text)}</h1>
+    <div id="section-underline-track" class="section-underline-track">
+      <div id="section-underline-fill" class="section-underline-fill"
+           data-underline-progress="0.000"></div>
+    </div>
+    <p id="section-subline" class="section-subline" data-beat-index="-1"></p>
+    <div class="section-dots">{dots_markup}</div>
+  </main>
+  <script>
+    {_load_rough_stage_js(cfg)}
+    const BEATS = {json.dumps(beats)};
+    const pillEl = document.getElementById('section-pill');
+    const titleEl = document.getElementById('section-title');
+    const underlineEl = document.getElementById('section-underline-fill');
+    const sublineEl = document.getElementById('section-subline');
+    const dotEls = Array.from(document.querySelectorAll('.section-dot'));
+    let renderedBeatIdx = -1;
+
+    if (titleEl && titleEl.textContent.trim()) {{
+      window.StoryRough.shrinkToFit(titleEl, 94, 84);
+    }}
+
+    window.__SF_ON_TICK = (ms) => {{
+      const pillP = Math.max(0, Math.min(1, ms / 280.0));
+      const pillEase = 1 - Math.pow(1 - pillP, 3);
+      pillEl.style.opacity = pillEase.toFixed(3);
+      pillEl.style.transform = pillEase >= 1
+        ? 'none'
+        : `translateY(${{(-10 * (1 - pillEase)).toFixed(2)}}px)`;
+
+      const titleP = Math.max(0, Math.min(1, (ms - 80.0) / 300.0));
+      const titleEase = 1 - Math.pow(1 - titleP, 3);
+      titleEl.style.opacity = titleEase.toFixed(3);
+      titleEl.style.transform = titleEase >= 1
+        ? 'none'
+        : `translateY(${{(16 * (1 - titleEase)).toFixed(2)}}px)`;
+
+      const lineP = Math.max(0, Math.min(1, (ms - 120.0) / 560.0));
+      const lineEase = 1 - Math.pow(1 - lineP, 3);
+      underlineEl.style.transform = `scaleX(${{lineEase.toFixed(4)}})`;
+      underlineEl.setAttribute('data-underline-progress', lineEase.toFixed(3));
+
+      let activeIdx = -1;
+      for (let i = 0; i < BEATS.length; i++) {{
+        if (ms >= BEATS[i].offset_ms) {{
+          activeIdx = i;
+        }}
+      }}
+
+      if (activeIdx >= 0) {{
+        const beat = BEATS[activeIdx];
+        if (activeIdx !== renderedBeatIdx) {{
+          sublineEl.textContent = beat.text;
+          sublineEl.setAttribute('data-beat-index', String(activeIdx));
+          window.StoryRough.shrinkToFit(sublineEl, 46, 28);
+          renderedBeatIdx = activeIdx;
+        }}
+        const startMs = beat.offset_ms <= 50.0 ? 360.0 : beat.offset_ms;
+        const subP = Math.max(0, Math.min(1, (ms - startMs) / 360.0));
+        const subEase = 1 - Math.pow(1 - subP, 3);
+        sublineEl.style.opacity = subEase.toFixed(3);
+        sublineEl.style.transform = subEase >= 1
+          ? 'none'
+          : `translateY(${{(14 * (1 - subEase)).toFixed(2)}}px)`;
+      }} else {{
+        sublineEl.style.opacity = '0';
+      }}
+
+      for (let i = 0; i < dotEls.length; i++) {{
+        dotEls[i].classList.toggle('active', i === activeIdx);
+      }}
+    }};
+  </script>
+</body>
+</html>
+"""
+
+
+def _resolve_impact_text_beats(
+    scene: Scene,
+    layer_offsets_sec: list[float] | None = None,
+) -> list[dict[str, Any]]:
+    """Build multi-phase 2-4 word kinetic impact_text beats sorted by offset_ms."""
+    raw_beats: list[tuple[float, str]] = []
+    for idx, ev in enumerate(scene.incremental_layers):
+        eff_sec = (
+            layer_offsets_sec[idx]
+            if (layer_offsets_sec is not None and idx < len(layer_offsets_sec))
+            else ev.offset_sec
+        )
+        if ev.label and ev.label.strip():
+            text = _clamp_callout_words(ev.label, 4)
+        elif scene.kinetic_callouts:
+            text = _clamp_callout_words(
+                scene.kinetic_callouts[idx % len(scene.kinetic_callouts)], 4
+            )
+        else:
+            text = "KEY INSIGHT"
+        raw_beats.append((round(max(0.0, eff_sec * 1000.0), 2), text))
+
+    raw_beats.sort(key=lambda item: item[0])
+    if not raw_beats or raw_beats[0][0] > 50.0:
+        opening_text = (
+            _clamp_callout_words(scene.kinetic_callouts[0], 4)
+            if scene.kinetic_callouts
+            else "KEY INSIGHT"
+        )
+        raw_beats.insert(0, (0.0, opening_text))
+
+    beats: list[dict[str, Any]] = []
+    for offset_ms, text in raw_beats:
+        words = [w for w in text.split() if w][:4]
+        if not words:
+            words = ["KEY", "INSIGHT"]
+        beats.append(
+            {
+                "offset_ms": offset_ms,
+                "text": " ".join(words),
+                "words": words,
+                "highlight_idx": _pick_impact_highlight_index(words),
+            }
+        )
+    return beats
+
+
+def _build_impact_text_html(
+    episode: EpisodeScript,
+    scene: Scene,
+    cfg: ChannelConfig,
+    colors: dict[str, str],
+    *,
+    layer_offsets_sec: list[float] | None = None,
+) -> str:
+    """Build full-canvas paper impact_text card with staggered word pop-in and marker highlight."""
+    w, h = cfg.width, cfg.height
+    sl = cfg.visual_style.stage_layout
+    tp = cfg.visual_style.typography
+    font_family = html.escape(tp.primary_font)
+    stroke_w = tp.stroke_width_px
+    safe_x = int(round(w * sl.safe_margin_pct / 100.0))
+    safe_top = int(round(h * 0.08))
+    safe_bottom = int(round(h * 0.77))
+    stage_w = w - 2 * safe_x
+    stage_h = safe_bottom - safe_top
+
+    beats = _resolve_impact_text_beats(scene, layer_offsets_sec)
+    root_vars = _css_root_vars(colors, colors["primary"])
+    dots_markup = "".join(
+        f'<span class="impact-dot" data-dot-index="{bi}"></span>' for bi in range(len(beats))
+    )
+
+    return f"""<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {{ {root_vars} }}
+  * {{ box-sizing: border-box; }}
+  html, body {{
+    margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
+    background: var(--paper); font-family: {font_family}; color: var(--ink);
+  }}
+  .paper-grain {{
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }}
+  .impact-stage {{
+    position: absolute;
+    left: {safe_x}px; top: {safe_top}px;
+    width: {stage_w}px; height: {stage_h}px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 34px; overflow: hidden;
+  }}
+  .impact-phrase {{
+    display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: center;
+    gap: 20px 26px;
+    max-width: {stage_w - 32}px; max-height: {stage_h - 96}px;
+    padding: 18px 26px;
+    font-size: 110px; font-weight: {tp.callout_weight};
+    line-height: 1.15; letter-spacing: -0.025em;
+    text-align: center; text-transform: uppercase;
+    color: var(--ink); overflow: hidden;
+  }}
+  .impact-word {{
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(24px) scale(0.88);
+    white-space: nowrap;
+  }}
+  .impact-word.impact-highlight {{
+    background: var(--thumb-yellow);
+    color: var(--ink);
+    padding: 6px 24px;
+    border-radius: 16px;
+    border: {stroke_w + 1}px solid var(--ink);
+    box-shadow: 0 8px 0 var(--ink);
+  }}
+  .impact-dots {{
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; min-height: 18px;
+  }}
+  .impact-dot {{
+    width: 12px; height: 12px; border-radius: 50%;
+    background: rgba(26, 29, 36, 0.22);
+  }}
+  .impact-dot.active {{
+    background: var(--ink);
+    transform: scale(1.25);
+  }}
+</style>
+</head>
+<body data-layout-variant="impact_text">
+  <div class="paper-grain"></div>
+  <main class="impact-stage">
+    <div id="impact-phrase" class="impact-phrase" data-beat-index="-1" data-beat-text=""></div>
+    <div class="impact-dots">{dots_markup}</div>
+  </main>
+  <script>
+    const BEATS = {json.dumps(beats)};
+    const phraseEl = document.getElementById('impact-phrase');
+    const dotEls = Array.from(document.querySelectorAll('.impact-dot'));
+    let renderedIdx = -1;
+    let wordEls = [];
+
+    function fitPhraseFont() {{
+      let size = 110;
+      phraseEl.style.fontSize = `${{size}}px`;
+      let guard = 0;
+      while (
+        guard < 24 &&
+        size > 72 &&
+        (phraseEl.scrollWidth > phraseEl.clientWidth + 1 ||
+         phraseEl.scrollHeight > phraseEl.clientHeight + 1)
+      ) {{
+        size -= 2;
+        phraseEl.style.fontSize = `${{size}}px`;
+        guard++;
+      }}
+    }}
+
+    function renderBeat(idx) {{
+      const beat = BEATS[idx];
+      phraseEl.innerHTML = '';
+      wordEls = beat.words.map((word, wi) => {{
+        const span = document.createElement('span');
+        span.className = wi === beat.highlight_idx
+          ? 'impact-word impact-highlight'
+          : 'impact-word';
+        span.setAttribute('data-word-index', String(wi));
+        span.textContent = word;
+        phraseEl.appendChild(span);
+        return span;
+      }});
+      phraseEl.setAttribute('data-beat-index', String(idx));
+      phraseEl.setAttribute('data-beat-text', beat.text);
+      fitPhraseFont();
+      renderedIdx = idx;
+    }}
+
+    window.__SF_ON_TICK = (ms) => {{
+      let activeIdx = 0;
+      for (let i = 0; i < BEATS.length; i++) {{
+        if (ms >= BEATS[i].offset_ms) {{
+          activeIdx = i;
+        }}
+      }}
+      if (activeIdx !== renderedIdx) {{
+        renderBeat(activeIdx);
+      }}
+      const beatDt = Math.max(0, ms - BEATS[activeIdx].offset_ms);
+      for (let wi = 0; wi < wordEls.length; wi++) {{
+        const p = Math.max(0, Math.min(1, (beatDt - wi * 180.0) / 220.0));
+        const ease = 1 - Math.pow(1 - p, 3);
+        wordEls[wi].style.opacity = ease.toFixed(3);
+        const ty = (24 * (1 - ease)).toFixed(2);
+        const sc = (0.88 + 0.12 * ease).toFixed(3);
+        wordEls[wi].style.transform = ease >= 1 ? 'none' : `translateY(${{ty}}px) scale(${{sc}})`;
+      }}
+      for (let i = 0; i < dotEls.length; i++) {{
+        dotEls[i].classList.toggle('active', i === activeIdx);
+      }}
+    }};
+  </script>
+</body>
+</html>
+"""
+
+
 def _build_base_plate_html(
     episode: EpisodeScript,
     scene: Scene,
     cfg: ChannelConfig,
     colors: dict[str, str],
 ) -> str:
+    if scene.layout_template == "section_card":
+        return _build_section_card_html(episode, scene, cfg, colors)
+    if scene.layout_template == "impact_text":
+        return _build_impact_text_html(episode, scene, cfg, colors)
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
@@ -2275,7 +2741,43 @@ class PlaywrightStageRenderer:
         )
         step_ms = 1000.0 / float(self.cfg.fps)
 
-        if force_overlay or scene.motion_tier in {"type_A", "static_layered"}:
+        if scene.layout_template == "section_card" and not force_overlay:
+            transparent = False
+            html_doc = _build_section_card_html(
+                episode,
+                scene,
+                self.cfg,
+                colors,
+                layer_offsets_sec=layer_offsets_sec,
+            )
+            active_windows: list[tuple[float, float]] = [(0.0, 900.0 + step_ms)]
+            for idx, ev in enumerate(scene.incremental_layers):
+                off = (
+                    layer_offsets_sec[idx]
+                    if layer_offsets_sec is not None and idx < len(layer_offsets_sec)
+                    else ev.offset_sec
+                )
+                t_ms = max(0.0, off * 1000.0)
+                active_windows.append((t_ms, t_ms + 500.0 + step_ms))
+        elif scene.layout_template == "impact_text" and not force_overlay:
+            transparent = False
+            html_doc = _build_impact_text_html(
+                episode,
+                scene,
+                self.cfg,
+                colors,
+                layer_offsets_sec=layer_offsets_sec,
+            )
+            active_windows = [(0.0, 1000.0 + step_ms)]
+            for idx, ev in enumerate(scene.incremental_layers):
+                off = (
+                    layer_offsets_sec[idx]
+                    if layer_offsets_sec is not None and idx < len(layer_offsets_sec)
+                    else ev.offset_sec
+                )
+                t_ms = max(0.0, off * 1000.0)
+                active_windows.append((t_ms, t_ms + 1000.0 + step_ms))
+        elif force_overlay or scene.motion_tier in {"type_A", "static_layered"}:
             transparent = pw_cfg.omit_background
             html_doc = _build_overlay_html(
                 episode,
@@ -2284,7 +2786,7 @@ class PlaywrightStageRenderer:
                 colors,
                 layer_offsets_sec=layer_offsets_sec,
             )
-            active_windows: list[tuple[float, float]] = [(0.0, 440.0 + step_ms)]
+            active_windows = [(0.0, 440.0 + step_ms)]
             for idx, ev in enumerate(scene.incremental_layers):
                 off = (
                     layer_offsets_sec[idx]

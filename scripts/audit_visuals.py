@@ -28,6 +28,7 @@ from scripts.core.contracts import (  # noqa: E402
 )
 from scripts.render.playwright_stage import (  # noqa: E402
     STAGE_LAYOUT_VARIANTS,
+    TYPOGRAPHY_CARD_LAYOUTS,
     _assets_root,
     _resolve_expression,
     _resolve_layer_prop,
@@ -115,10 +116,17 @@ def audit_episode_visuals(
 
     total_scenes = len(episode.scenes)
     arrow_scenes: list[int] = []
+    typography_card_scenes: list[int] = []
     prop_scene_counts: Counter[str] = Counter()
 
     for scene in episode.scenes:
         loc = f"scene_{scene.scene_number}"
+        if scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS:
+            typography_card_scenes.append(scene.scene_number)
+            if any(ev.layer_type == "arrow_rough" for ev in scene.incremental_layers):
+                arrow_scenes.append(scene.scene_number)
+            continue
+
         pose = _resolve_pose(scene)
         expr = _resolve_expression(scene)
         variant = resolve_layout_variant(scene, pose)
@@ -234,6 +242,20 @@ def audit_episode_visuals(
                         f"arrow_rough appears in {len(arrow_scenes)}/{total_scenes} scenes "
                         f"({arrow_ratio:.1%}), exceeding max {inv.max_arrow_scene_ratio:.0%}. "
                         f"Scenes: {arrow_scenes}"
+                    ),
+                )
+            )
+
+        typo_ratio = len(typography_card_scenes) / float(total_scenes)
+        if typo_ratio > inv.max_typography_card_ratio + 1e-9:
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-TYPO-CARD-OVERUSE",
+                    episode.episode_id,
+                    (
+                        f"Typography cards appear in {len(typography_card_scenes)}/{total_scenes} "
+                        f"scenes ({typo_ratio:.1%}), exceeding max "
+                        f"{inv.max_typography_card_ratio:.0%}. Scenes: {typography_card_scenes}"
                     ),
                 )
             )

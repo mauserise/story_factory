@@ -239,7 +239,9 @@
               "character_prop_stage",
               "split_comparison",
               "chart_focus",
-              "end_screen_safe"
+              "end_screen_safe",
+              "section_card",
+              "impact_text"
             ]
           },
           "character_pose": {
