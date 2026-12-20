@@ -30,12 +30,14 @@ from scripts.render.playwright_stage import (  # noqa: E402
     STICKY_STRUCTURED_LAYOUTS,
     PlaywrightStageRenderer,
     _build_base_plate_html,
+    _build_font_face_css,
     _build_impact_text_html,
     _build_overlay_html,
     _build_rapid_word_flash_html,
     _build_section_card_html,
     _build_type_c_html,
     _build_type_d_html,
+    _format_css_font_family,
     _resolve_rapid_word_flash_beats,
     launch_stage_browser,
     resolve_layout_variant,
@@ -169,7 +171,7 @@ def compute_representative_timestamp_ms(
     for note in scene.speech_notes:
         max_offset_ms = max(max_offset_ms, note.offset_sec * 1000.0)
     if scene.layout_template == "rapid_word_flash":
-        for beat in _resolve_rapid_word_flash_beats(scene):
+        for beat in _resolve_rapid_word_flash_beats(scene, duration_sec=scene.duration_sec):
             max_offset_ms = max(max_offset_ms, float(beat["offset_ms"]))
     if scene.motion_tier == "type_C":
         hold_ms = cfg.visual_style.motion_tiers.type_C_min_hold_sec * 1000.0
@@ -384,7 +386,13 @@ def _build_full_canvas_scene_html(
     if scene.layout_template == "impact_text":
         return _build_impact_text_html(episode, scene, cfg, colors)
     if scene.layout_template == "rapid_word_flash":
-        return _build_rapid_word_flash_html(episode, scene, cfg, colors)
+        return _build_rapid_word_flash_html(
+            episode,
+            scene,
+            cfg,
+            colors,
+            duration_sec=scene.duration_sec,
+        )
     if scene.layout_template in STICKY_STRUCTURED_LAYOUTS:
         return build_sticky_layout_html(
             episode,
@@ -541,7 +549,8 @@ def build_contact_sheet_html(
     """Assemble a self-contained offline contact_sheet.html string (zero external resources)."""
     colors = resolve_palette_colors(episode, cfg)
     root_vars = _build_contact_sheet_root_vars(colors)
-    font_family = html.escape(cfg.visual_style.typography.primary_font)
+    font_family = _format_css_font_family(cfg.visual_style.typography.primary_font)
+    font_face_css = _build_font_face_css(cfg)
     preset = html.escape(episode.visual_preset or "default")
     mode_label = "DRY-RUN" if dry_run else "CHROMIUM PREVIEW"
     mode_cls = "mode-dry" if dry_run else "mode-live"
@@ -639,6 +648,7 @@ def build_contact_sheet_html(
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{html.escape(episode.episode_id)} Contact Sheet - {html.escape(episode.title)}</title>
 <style>
+  {font_face_css}
   :root {{
     {root_vars}
   }}

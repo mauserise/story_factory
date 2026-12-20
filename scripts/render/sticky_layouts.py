@@ -341,12 +341,14 @@ def _wrap_sticky_document(
     body_html: str,
     script_js: str,
     rough_js: str,
+    font_face_css: str = "",
 ) -> str:
     return f"""<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <style>
+  {font_face_css}
   :root {{ {root_vars} }}
   * {{ box-sizing: border-box; }}
   html, body {{
@@ -675,6 +677,7 @@ def _build_chalkboard_stage_html(
         body_html=body_html,
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
+        font_face_css=pw._build_font_face_css(cfg),
     )
 
 
@@ -864,6 +867,7 @@ def _build_numbered_list_stage_html(
         body_html=body_html,
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
+        font_face_css=pw._build_font_face_css(cfg),
     )
 
 
@@ -1173,6 +1177,7 @@ def _build_split_divider_stage_html(
         body_html=body_html,
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
+        font_face_css=pw._build_font_face_css(cfg),
     )
 
 
@@ -1499,6 +1504,7 @@ def _build_flow_diagram_stage_html(
         body_html=body_html,
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
+        font_face_css=pw._build_font_face_css(cfg),
     )
 
 
@@ -1804,6 +1810,7 @@ def _build_hub_spoke_stage_html(
         body_html=body_html,
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
+        font_face_css=pw._build_font_face_css(cfg),
     )
 
 
@@ -2031,6 +2038,7 @@ def _build_equation_stage_html(
         body_html=body_html,
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
+        font_face_css=pw._build_font_face_css(cfg),
     )
 
 
@@ -2543,6 +2551,7 @@ def _build_evidence_card_html(
         body_html=body_html,
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),
+        font_face_css=pw._build_font_face_css(cfg),
     )
 
 

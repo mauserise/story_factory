@@ -5,15 +5,15 @@
   <path d="M 108 424 L 86 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round"/>
   <path d="M 176 318 L 184 374 L 192 424" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M 192 424 L 216 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round"/>
-  <!-- Left Arm on Hip -->
-  <path d="M 118 214 L 82 246 L 108 282" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="110" cy="284" r="11" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
   <!-- Rounded Shirt Torso -->
   <path d="M 122 188 Q 158 176 194 188 C 212 226 214 278 206 318 Q 156 330 106 318 C 98 278 102 226 122 188 Z" fill="var(--shirt-color, var(--bobble-shirt-default, var(--primary)))" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linejoin="round"/>
+  <!-- Left Arm on Hip (in front of torso) -->
+  <path d="M 118 214 L 82 246 L 106 282" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="108" cy="283" r="9.5" fill="var(--figure-line, var(--ink))"/>
   <!-- Extended Pointing Arm -->
   <path d="M 198 210 L 244 192 L 284 168" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M 284 168 L 306 156" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="282" cy="169" r="11.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <circle cx="282" cy="169" r="9.5" fill="var(--figure-line, var(--ink))"/>
   <g data-slot="trait-chest" transform="translate(158, 198) rotate(5)"></g>
   <!-- Modular Head Slot -->
   <g data-slot="head" transform="translate(160, 118)"></g>

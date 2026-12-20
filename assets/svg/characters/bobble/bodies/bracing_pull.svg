@@ -11,8 +11,8 @@
   <path d="M 78 202 Q 112 186 146 198 C 170 232 178 280 172 318 Q 124 330 78 314 C 66 280 66 236 78 202 Z" fill="var(--shirt-color, var(--bobble-shirt-default, var(--primary)))" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linejoin="round"/>
   <!-- Front Arm Gripping Forward -->
   <path d="M 128 228 L 186 246 L 246 238" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="222" cy="234" r="11" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
-  <circle cx="246" cy="238" r="11" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <circle cx="222" cy="234" r="9.5" fill="var(--figure-line, var(--ink))"/>
+  <circle cx="246" cy="238" r="9.5" fill="var(--figure-line, var(--ink))"/>
   <g data-slot="trait-chest" transform="translate(114, 210) rotate(-14)"></g>
   <!-- Modular Head Slot (tilted back bracing) -->
   <g data-slot="head" transform="translate(98, 128) rotate(-8)"></g>

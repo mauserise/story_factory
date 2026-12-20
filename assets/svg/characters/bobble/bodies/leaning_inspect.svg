@@ -7,13 +7,13 @@
   <path d="M 198 424 L 222 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round"/>
   <!-- Balance Arm Behind -->
   <path d="M 118 214 L 86 258 L 80 296" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="80" cy="300" r="11" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <circle cx="80" cy="298" r="9.5" fill="var(--figure-line, var(--ink))"/>
   <!-- Forward-Leaning Shirt Torso -->
   <path d="M 134 190 Q 172 178 206 196 C 218 236 210 282 198 318 Q 148 330 100 318 C 98 278 110 226 134 190 Z" fill="var(--shirt-color, var(--bobble-shirt-default, var(--primary)))" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linejoin="round"/>
-  <!-- Hand to Chin Inspecting -->
-  <path d="M 200 224 L 234 236 L 208 186" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="206" cy="182" r="11.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
   <g data-slot="trait-chest" transform="translate(168, 202) rotate(10)"></g>
   <!-- Modular Head Slot -->
   <g data-slot="head" transform="translate(182, 122) rotate(6)"></g>
+  <!-- Hand to Chin Inspecting -->
+  <path d="M 200 224 L 234 236 L 208 186" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="207" cy="184" r="9.5" fill="var(--figure-line, var(--ink))"/>
 </svg>

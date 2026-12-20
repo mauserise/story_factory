@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import json
 import os
@@ -560,18 +561,23 @@ def compute_speech_note_rect(
 ) -> dict[str, int]:
     """Return viewport-clamped pixel rect for a borderless speech_note near a target slot."""
     slot_key = target_slot if target_slot in VALID_NOTE_SLOTS else "character"
-    note_w = int(round(w * 0.22))
-    note_h = int(round(h * 0.12))
+    note_w = int(round(w * 0.24))
+    note_h = int(round(h * 0.105))
     max_right = (
         int(slots["end_screen_zone"]["x"]) - 16 if slots.get("end_screen_zone") else (w - safe_x)
     )
     max_x = max(safe_x, max_right - note_w)
     max_y = max(safe_y, h - safe_y - note_h)
 
-    if slot_key in {"character", "prop_primary", "prop_secondary"}:
+    if slot_key == "character":
         target = slots[slot_key]
         raw_x = target["x"] + (target["w"] - note_w) // 2
-        raw_y = target["y"] - note_h - 14
+        head_top_y = target["y"] + int(round(target["h"] * 0.08))
+        raw_y = head_top_y - note_h - 8
+    elif slot_key in {"prop_primary", "prop_secondary"}:
+        target = slots[slot_key]
+        raw_x = target["x"] + (target["w"] - note_w) // 2
+        raw_y = target["y"] - note_h - 10
     elif slot_key == "top_left":
         raw_x = safe_x
         raw_y = safe_y + int(round(h * 0.15))
@@ -996,6 +1002,9 @@ def resolve_palette_colors(episode: EpisodeScript, cfg: ChannelConfig) -> dict[s
         "surface_card_border": tokens.get("surface_card_border", default_ink),
         "ink_muted": tokens.get("ink_muted", default_ink),
         "highlight_soft_yellow": tokens.get("highlight_soft_yellow", default_highlight),
+        "speech_note_ink": tokens.get("speech_note_ink", default_ink),
+        "speech_note_warning": tokens.get("speech_note_warning", default_warning),
+        "speech_note_positive": tokens.get("speech_note_positive", default_positive),
     }
 
 
@@ -1032,6 +1041,69 @@ def _css_root_vars(colors: dict[str, str], trait_color: str) -> str:
     )
 
 
+def _format_css_font_family(raw_stack: str) -> str:
+    """Sanitize a CSS font-family stack without HTML-escaping quotes inside <style>."""
+    cleaned = re.sub(r"[<>;{}\r\n]", "", raw_stack).strip()
+    if not cleaned:
+        return '"Inter", "DejaVu Sans", "Liberation Sans", sans-serif'
+    lower_tail = cleaned.rsplit(",", 1)[-1].strip().lower()
+    if lower_tail != "sans-serif":
+        cleaned = f"{cleaned}, sans-serif"
+    return cleaned
+
+
+@lru_cache(maxsize=8)
+def _load_font_b64_cached(path_str: str) -> str:
+    raw = Path(path_str).read_bytes()
+    return base64.b64encode(raw).decode("ascii")
+
+
+def _build_font_face_css(cfg: ChannelConfig) -> str:
+    """Return offline base64 @font-face rules for bundled rounded display fonts."""
+    fonts_dir = _assets_root(cfg) / "fonts"
+    if not fonts_dir.is_dir():
+        return ""
+    rules: list[str] = []
+    semi_path = fonts_dir / "Fredoka-SemiBold.woff2"
+    bold_path = fonts_dir / "Fredoka-Bold.woff2"
+    if semi_path.is_file():
+        b64 = _load_font_b64_cached(str(semi_path.resolve()))
+        rules.append(
+            "@font-face {"
+            ' font-family: "Fredoka";'
+            " font-style: normal;"
+            " font-weight: 400 600;"
+            " font-display: block;"
+            f' src: url("data:font/woff2;base64,{b64}") format("woff2");'
+            " }"
+        )
+    if bold_path.is_file():
+        b64 = _load_font_b64_cached(str(bold_path.resolve()))
+        rules.append(
+            "@font-face {"
+            ' font-family: "Fredoka";'
+            " font-style: normal;"
+            " font-weight: 700 900;"
+            " font-display: block;"
+            f' src: url("data:font/woff2;base64,{b64}") format("woff2");'
+            " }"
+        )
+    if not rules:
+        var_ttf = fonts_dir / "Fredoka-Variable.ttf"
+        if var_ttf.is_file():
+            b64 = _load_font_b64_cached(str(var_ttf.resolve()))
+            rules.append(
+                "@font-face {"
+                ' font-family: "Fredoka";'
+                " font-style: normal;"
+                " font-weight: 300 900;"
+                " font-display: block;"
+                f' src: url("data:font/ttf;base64,{b64}") format("truetype");'
+                " }"
+            )
+    return "\n  ".join(rules)
+
+
 def _resolve_canvas_style(scene: Scene, cfg: ChannelConfig, *, default: str | None = None) -> str:
     if scene.canvas_style in VALID_CANVAS_STYLES:
         return scene.canvas_style
@@ -1044,12 +1116,12 @@ def _resolve_canvas_style(scene: Scene, cfg: ChannelConfig, *, default: str | No
 def _resolve_font_family(scene: Scene, cfg: ChannelConfig, *, default_rounded: bool = False) -> str:
     tp = cfg.visual_style.typography
     if scene.font_style == "rounded":
-        return html.escape(tp.rounded_font)
+        return _format_css_font_family(tp.rounded_font)
     if scene.font_style == "primary":
-        return html.escape(tp.primary_font)
+        return _format_css_font_family(tp.primary_font)
     if default_rounded or cfg.visual_style.stage_layout.use_rounded_font:
-        return html.escape(tp.rounded_font)
-    return html.escape(tp.primary_font)
+        return _format_css_font_family(tp.rounded_font)
+    return _format_css_font_family(tp.primary_font)
 
 
 def _resolve_shirt_color(
@@ -1494,7 +1566,8 @@ def _build_section_card_html(
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    font_family = html.escape(tp.primary_font)
+    font_family = _resolve_font_family(scene, cfg)
+    font_face_css = _build_font_face_css(cfg)
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
     safe_top = int(round(h * 0.08))
     safe_bottom = int(round(h * 0.77))
@@ -1522,6 +1595,7 @@ def _build_section_card_html(
 <head>
 <meta charset="utf-8">
 <style>
+  {font_face_css}
   :root {{ {root_vars} }}
   * {{ box-sizing: border-box; }}
   html, body {{
@@ -1735,7 +1809,8 @@ def _build_impact_text_html(
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    font_family = html.escape(tp.primary_font)
+    font_family = _resolve_font_family(scene, cfg)
+    font_face_css = _build_font_face_css(cfg)
     stroke_w = tp.stroke_width_px
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
     safe_top = int(round(h * 0.08))
@@ -1754,6 +1829,7 @@ def _build_impact_text_html(
 <head>
 <meta charset="utf-8">
 <style>
+  {font_face_css}
   :root {{ {root_vars} }}
   * {{ box-sizing: border-box; }}
   html, body {{
@@ -1892,31 +1968,43 @@ def _build_impact_text_html(
 def _resolve_rapid_word_flash_beats(
     scene: Scene,
     layer_offsets_sec: list[float] | None = None,
+    *,
+    duration_sec: float | None = None,
 ) -> list[dict[str, Any]]:
-    """Build rapid centered 1-2 word flash beats sorted by offset_ms."""
+    """Build rapid centered 1-2 word flash beats scaled to actual rendered duration."""
+    base_dur = max(0.05, float(scene.duration_sec))
+    eff_dur = max(0.35, float(scene.duration_sec if duration_sec is None else duration_sec))
+    dur_scale = (eff_dur / base_dur) if duration_sec is not None else 1.0
+    max_off = max(0.0, eff_dur - 0.35)
+
+    def _clamp_off(sec: float) -> float:
+        val = max(0.0, float(sec))
+        if duration_sec is not None:
+            val = min(max_off, val)
+        return round(val * 1000.0, 2)
+
     raw_beats: list[tuple[float, str]] = []
     if scene.flash_words:
         words = [w.strip().upper() for w in scene.flash_words if w.strip()]
         if words:
             if layer_offsets_sec is not None and len(layer_offsets_sec) == len(words):
                 for off, word in zip(layer_offsets_sec, words):
-                    raw_beats.append((round(max(0.0, off * 1000.0), 2), word))
+                    raw_beats.append((_clamp_off(off), word))
             elif len(scene.incremental_layers) == len(words):
                 for ev, word in zip(scene.incremental_layers, words):
-                    raw_beats.append((round(max(0.0, ev.offset_sec * 1000.0), 2), word))
+                    raw_beats.append((_clamp_off(ev.offset_sec * dur_scale), word))
             else:
-                step_sec = max(0.35, scene.duration_sec / float(max(1, len(words))))
+                step_sec = eff_dur / float(max(1, len(words)))
                 for idx, word in enumerate(words):
                     raw_beats.append((round(idx * step_sec * 1000.0, 2), word))
     else:
         for idx, ev in enumerate(scene.incremental_layers):
-            eff_sec = (
-                layer_offsets_sec[idx]
-                if (layer_offsets_sec is not None and idx < len(layer_offsets_sec))
-                else ev.offset_sec
-            )
+            if layer_offsets_sec is not None and idx < len(layer_offsets_sec):
+                eff_sec = layer_offsets_sec[idx]
+            else:
+                eff_sec = ev.offset_sec * dur_scale
             if ev.label and ev.label.strip():
-                raw_beats.append((round(max(0.0, eff_sec * 1000.0), 2), ev.label.strip().upper()))
+                raw_beats.append((_clamp_off(eff_sec), ev.label.strip().upper()))
         if not raw_beats and scene.kinetic_callouts:
             chunks: list[str] = []
             for callout in scene.kinetic_callouts:
@@ -1924,7 +2012,7 @@ def _resolve_rapid_word_flash_beats(
                 for i in range(0, len(tokens), 2):
                     chunks.append(" ".join(tokens[i : i + 2]))
             if chunks:
-                step_sec = max(0.4, scene.duration_sec / float(max(1, len(chunks))))
+                step_sec = eff_dur / float(max(1, len(chunks)))
                 for idx, chunk in enumerate(chunks):
                     raw_beats.append((round(idx * step_sec * 1000.0, 2), chunk))
 
@@ -1932,7 +2020,17 @@ def _resolve_rapid_word_flash_beats(
         raw_beats = [(0.0, "FOCUS")]
 
     raw_beats.sort(key=lambda item: item[0])
-    return [{"offset_ms": off_ms, "text": txt} for off_ms, txt in raw_beats]
+    beats = [
+        {
+            "offset_ms": off_ms,
+            "text": txt,
+            "is_focal": bool(_NUMERIC_SIGN_RE.search(txt)),
+        }
+        for off_ms, txt in raw_beats
+    ]
+    if not any(b["is_focal"] for b in beats) and len(beats) >= 2:
+        beats[len(beats) // 2]["is_focal"] = True
+    return beats
 
 
 def _build_rapid_word_flash_html(
@@ -1942,13 +2040,16 @@ def _build_rapid_word_flash_html(
     colors: dict[str, str],
     *,
     layer_offsets_sec: list[float] | None = None,
+    duration_sec: float | None = None,
 ) -> str:
     """Build centered rapid_word_flash typography card defaulting to clean white + rounded sans."""
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
+    stroke_w = tp.stroke_width_px
     canvas_style = _resolve_canvas_style(scene, cfg, default="clean_white")
     font_family = _resolve_font_family(scene, cfg, default_rounded=True)
+    font_face_css = _build_font_face_css(cfg)
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
     safe_top = int(round(h * 0.10))
     safe_bottom = int(round(h * 0.90))
@@ -1957,7 +2058,9 @@ def _build_rapid_word_flash_html(
 
     bg_css = colors["clean_white"] if canvas_style == "clean_white" else colors["bg"]
     grain_html = "" if canvas_style == "clean_white" else '<div class="paper-grain"></div>'
-    beats = _resolve_rapid_word_flash_beats(scene, layer_offsets_sec)
+    beats = _resolve_rapid_word_flash_beats(
+        scene, layer_offsets_sec, duration_sec=duration_sec
+    )
     root_vars = _css_root_vars(colors, colors["primary"])
 
     return f"""<!doctype html>
@@ -1965,6 +2068,7 @@ def _build_rapid_word_flash_html(
 <head>
 <meta charset="utf-8">
 <style>
+  {font_face_css}
   :root {{ {root_vars} }}
   * {{ box-sizing: border-box; }}
   html, body {{
@@ -1980,15 +2084,17 @@ def _build_rapid_word_flash_html(
     position: absolute;
     left: {safe_x}px; top: {safe_top}px;
     width: {stage_w}px; height: {stage_h}px;
+    padding: 20px;
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
   }}
   .rapid-flash-word {{
     margin: 0;
-    max-width: {stage_w - 48}px;
-    max-height: {stage_h - 64}px;
-    padding: 12px 24px;
-    font-size: 132px;
+    max-width: {stage_w - 80}px;
+    max-height: {stage_h - 88}px;
+    padding: 14px 36px;
+    border-radius: 22px;
+    font-size: 124px;
     font-weight: {tp.callout_weight};
     line-height: 1.08;
     letter-spacing: -0.02em;
@@ -1998,30 +2104,37 @@ def _build_rapid_word_flash_html(
     white-space: nowrap;
     overflow: hidden;
     opacity: 0;
-    transform: scale(0.86);
+    transform: scale(0.90);
+  }}
+  .rapid-flash-word.is-focal {{
+    background: var(--thumb-yellow);
+    color: var(--ink);
+    border: {stroke_w + 1}px solid var(--ink);
+    box-shadow: 0 10px 0 var(--ink);
   }}
 </style>
 </head>
 <body data-layout-variant="rapid_word_flash" data-canvas-style="{canvas_style}">
   {grain_html}
   <main class="rapid-flash-stage">
-    <div id="rapid-flash-word" class="rapid-flash-word" data-beat-index="-1"></div>
+    <div id="rapid-flash-word" class="rapid-flash-word"
+         data-beat-index="-1" data-focal="false"></div>
   </main>
   <script>
     const BEATS = {json.dumps(beats)};
     const wordEl = document.getElementById('rapid-flash-word');
-    const MAX_W = {stage_w - 48};
-    const MAX_H = {stage_h - 64};
+    const MAX_W = {stage_w - 80};
+    const MAX_H = {stage_h - 88};
     let renderedIdx = -1;
 
     function fitFlashWord() {{
       if (!wordEl) return;
-      let size = 132;
+      let size = 124;
       wordEl.style.fontSize = `${{size}}px`;
       let guard = 0;
       while (
-        guard < 48 &&
-        size > 44 &&
+        guard < 44 &&
+        size > 48 &&
         (wordEl.scrollWidth > MAX_W + 1 ||
          wordEl.scrollHeight > MAX_H + 1 ||
          wordEl.scrollWidth > wordEl.clientWidth + 1 ||
@@ -2040,17 +2153,20 @@ def _build_rapid_word_flash_html(
           activeIdx = i;
         }}
       }}
+      const beat = BEATS[activeIdx];
       if (activeIdx !== renderedIdx) {{
-        wordEl.textContent = BEATS[activeIdx].text;
+        wordEl.textContent = beat.text;
+        wordEl.classList.toggle('is-focal', Boolean(beat.is_focal));
+        wordEl.setAttribute('data-focal', beat.is_focal ? 'true' : 'false');
         wordEl.setAttribute('data-beat-index', String(activeIdx));
         fitFlashWord();
         renderedIdx = activeIdx;
       }}
-      const dt = Math.max(0, ms - BEATS[activeIdx].offset_ms);
-      const p = Math.max(0, Math.min(1, dt / 110.0));
+      const dt = Math.max(0, ms - beat.offset_ms);
+      const p = Math.max(0, Math.min(1, dt / 120.0));
       const ease = 1 - Math.pow(1 - p, 3);
       wordEl.style.opacity = ease.toFixed(3);
-      const sc = (0.86 + 0.14 * ease).toFixed(3);
+      const sc = (0.90 + 0.10 * ease).toFixed(3);
       wordEl.style.transform = ease >= 1 ? 'none' : `scale(${{sc}})`;
     }};
   </script>
@@ -2078,6 +2194,7 @@ def _build_base_plate_html(
     tp = cfg.visual_style.typography
     canvas_style = _resolve_canvas_style(scene, cfg)
     font_family = _resolve_font_family(scene, cfg)
+    font_face_css = _build_font_face_css(cfg)
     stroke_w = tp.stroke_width_px
     seed = cfg.visual_style.playwright.rough_js_seed
     rough_js = _load_rough_stage_js(cfg)
@@ -2109,6 +2226,8 @@ def _build_base_plate_html(
         rect = char_slots[idx]
         eff_flip = slots["char_flip_x"] if member["flip_x"] is None else bool(member["flip_x"])
         cls = "char-stage flipped" if eff_flip else "char-stage"
+        on_dark = is_night or (is_thumb_mirror and (rect["x"] + rect["w"] * 0.5) < w * 0.44)
+        on_dark_attr = 'data-on-dark="true" ' if on_dark else ""
         member_svg = _build_character_svg(
             cfg,
             member["pose"],
@@ -2120,7 +2239,7 @@ def _build_base_plate_html(
             micro_emotions=member["micro_emotions"],
         )
         char_divs.append(
-            f'<div class="{cls}" data-character-index="{idx}" '
+            f'<div class="{cls}" {on_dark_attr}data-character-index="{idx}" '
             f'data-character-id="{html.escape(member["character_id"])}" '
             f'data-character-style="{member["style"]}" '
             f'style="left: {rect["x"]}px; top: {rect["y"]}px; '
@@ -2183,7 +2302,7 @@ def _build_base_plate_html(
         card_bg = colors["bg"]
         card_border = f"border: {stroke_w + 1}px solid {colors['accent']};"
         card_shadow = "box-shadow: none;"
-    elif is_spotlight:
+    elif is_spotlight and not is_clean_white:
         card_bg = colors["thumb_white"]
         card_border = f"border: {stroke_w + 2}px solid {colors['ink']};"
         card_shadow = f"box-shadow: 0 12px 0 {colors['ink']};"
@@ -2211,9 +2330,10 @@ def _build_base_plate_html(
             f"M {ra['x0']} {ra['y0']} L {ra['x1']} {ra['y1']} "
             f"Q {ra['cx']} {ra['cy']} {ra['x2']} {ra['y2']}"
         )
+        rope_fist_fill = "var(--figure-line)" if lead["style"] == "bobble" else "var(--white)"
         fists = "".join(
             f'<circle class="rope-grip" cx="{gx}" cy="{gy}" r="{ra["hand_r"]}" '
-            f'fill="var(--white)" stroke="var(--figure-line)" '
+            f'fill="{rope_fist_fill}" stroke="var(--figure-line)" '
             f'stroke-width="{ra["hand_stroke"]}" />'
             for gx, gy in ((ra["x0"], ra["y0"]), (ra["x1"], ra["y1"]))
         )
@@ -2243,6 +2363,7 @@ def _build_base_plate_html(
 <head>
 <meta charset="utf-8">
 <style>
+  {font_face_css}
   :root {{
     {root_vars}
     --figure-line: {figure_line};
@@ -2282,6 +2403,13 @@ def _build_base_plate_html(
     position: absolute;
     display: flex; align-items: flex-end; justify-content: center;
     z-index: 2;
+  }}
+  .char-stage[data-on-dark="true"] {{
+    --bobble-dark-rim: var(--white);
+    --bobble-head-stroke: var(--ink);
+  }}
+  .char-stage[data-on-dark="true"] svg.sf-bobble-character {{
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.30));
   }}
   .char-stage.flipped svg {{ transform: scaleX(-1); }}
   .char-stage.flipped svg text {{
@@ -2344,11 +2472,11 @@ def _resolve_speech_note_color(
     if on_dark:
         return colors["thumb_white"]
     return {
-        "warning": colors["warning"],
-        "positive": colors["positive"],
+        "warning": colors["speech_note_warning"],
+        "positive": colors["speech_note_positive"],
         "primary": colors["cobalt"],
-        "ink": colors["ink"],
-    }.get(tone, colors["ink"])
+        "ink": colors["speech_note_ink"],
+    }.get(tone, colors["speech_note_ink"])
 
 
 def _build_overlay_html(
@@ -2364,7 +2492,8 @@ def _build_overlay_html(
     tp = cfg.visual_style.typography
     canvas_style = _resolve_canvas_style(scene, cfg)
     font_family = _resolve_font_family(scene, cfg)
-    rounded_font = html.escape(tp.rounded_font)
+    rounded_font = _format_css_font_family(tp.rounded_font)
+    font_face_css = _build_font_face_css(cfg)
     callout_weight = tp.callout_weight
     stroke_w = tp.stroke_width_px
     seed = cfg.visual_style.playwright.rough_js_seed
@@ -2413,6 +2542,10 @@ def _build_overlay_html(
     swap_bg = colors["thumb_navy"] if is_thumb_mirror else surface_bg
     swap_figure_line = colors["thumb_white"] if is_thumb_mirror else colors["ink"]
     swap_ground_stroke = colors["accent"] if is_thumb_mirror else colors["ink"]
+    swap_on_dark = is_night or (
+        is_thumb_mirror and (char_rect["x"] + char_rect["w"] * 0.5) < w * 0.44
+    )
+    swap_on_dark_attr = 'data-on-dark="true" ' if swap_on_dark else ""
     swap_grain_html = "" if is_clean_white else '<div class="ov-char-grain"></div>'
     ground_pts = [
         [safe_x, ground_y],
@@ -2576,7 +2709,7 @@ def _build_overlay_html(
                     char_rect["h"],
                 )
                 char_swaps_html.append(
-                    f'<div id="{dom_id}" class="{swap_class}" '
+                    f'<div id="{dom_id}" class="{swap_class}" {swap_on_dark_attr}'
                     f'data-target-pose="{target_pose}" data-target-expression="{target_expr}">'
                     f"{swap_grain_html}"
                     f'<svg class="ov-char-ground" width="{cw}" height="{ch}" '
@@ -2683,6 +2816,7 @@ def _build_overlay_html(
 <head>
 <meta charset="utf-8">
 <style>
+  {font_face_css}
   :root {{ {root_vars} }}
   * {{ box-sizing: border-box; }}
   html, body {{
@@ -2738,6 +2872,13 @@ def _build_overlay_html(
     opacity: 0; pointer-events: none; overflow: hidden;
     z-index: 1;
   }}
+  .ov-char-swap[data-on-dark="true"] {{
+    --bobble-dark-rim: var(--white);
+    --bobble-head-stroke: var(--ink);
+  }}
+  .ov-char-swap[data-on-dark="true"] svg.sf-bobble-character {{
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.30));
+  }}
   .ov-char-grain {{
     position: absolute; inset: 0; pointer-events: none;
     background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px);
@@ -2773,22 +2914,24 @@ def _build_overlay_html(
   .speech-note {{
     position: absolute;
     display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
+    align-items: center; justify-content: flex-end;
     text-align: center;
-    padding: 6px 10px;
+    padding: 6px 12px;
     background: transparent;
     border: none;
     box-shadow: none;
     font-family: {rounded_font};
-    font-size: 38px;
-    font-weight: {callout_weight};
-    line-height: 1.15;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
     white-space: normal;
     overflow-wrap: break-word;
     word-break: break-word;
     overflow: hidden;
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px) scale(0.92) rotate(-2.5deg);
+    transform-origin: center bottom;
     pointer-events: none;
     z-index: 4;
   }}
@@ -2819,13 +2962,19 @@ def _build_overlay_html(
       .sort((a, b) => a.offset_ms - b.offset_ms);
     const calloutEl = document.getElementById('callout-banner');
 
-    if (calloutEl && calloutEl.textContent.trim()) {{
-      window.StoryRough.shrinkToFit(calloutEl, {tp.callout_size_px}, 22);
-    }}
-    for (const noteEl of document.querySelectorAll('.speech-note')) {{
-      if (noteEl.textContent.trim()) {{
-        window.StoryRough.shrinkToFit(noteEl, 38, 18);
+    function refitOverlayText() {{
+      if (calloutEl && calloutEl.textContent.trim()) {{
+        window.StoryRough.shrinkToFit(calloutEl, {tp.callout_size_px}, 22);
       }}
+      for (const noteEl of document.querySelectorAll('.speech-note')) {{
+        if (noteEl.textContent.trim()) {{
+          window.StoryRough.shrinkToFit(noteEl, 34, 20);
+        }}
+      }}
+    }}
+    refitOverlayText();
+    if (document.fonts && document.fonts.ready) {{
+      document.fonts.ready.then(refitOverlayText);
     }}
 
     const [swapGroundD1, swapGroundD2] = window.StoryRough.roughDoublePaths(
@@ -2956,11 +3105,15 @@ def _build_overlay_html(
           if (!isActive || dt < 0) {{
             el.style.opacity = '0';
           }} else {{
-            const p = Math.max(0, Math.min(1, dt / 260.0));
+            const p = Math.max(0, Math.min(1, dt / 240.0));
             const ease = 1 - Math.pow(1 - p, 3);
             el.style.opacity = ease.toFixed(3);
-            const ty = (8 * (1 - ease)).toFixed(2);
-            el.style.transform = ease >= 1 ? 'none' : `translateY(${{ty}}px)`;
+            const ty = (10 * (1 - ease)).toFixed(2);
+            const sc = (0.92 + 0.08 * ease).toFixed(3);
+            el.style.transform =
+              ease >= 1
+                ? 'rotate(-2.5deg)'
+                : `translateY(${{ty}}px) scale(${{sc}}) rotate(-2.5deg)`;
           }}
         }} else if (ev.kind === 'icon') {{
           const el = document.getElementById(ev.id);
@@ -3074,7 +3227,8 @@ def _build_type_c_html(
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    font_family = html.escape(tp.primary_font)
+    font_family = _format_css_font_family(tp.primary_font)
+    font_face_css = _build_font_face_css(cfg)
     callout_weight = tp.callout_weight
     stroke_w = tp.stroke_width_px
     seed = cfg.visual_style.playwright.rough_js_seed
@@ -3223,6 +3377,7 @@ def _build_type_c_html(
 <head>
 <meta charset="utf-8">
 <style>
+  {font_face_css}
   :root {{ {root_vars} }}
   * {{ box-sizing: border-box; }}
   html, body {{
@@ -3389,7 +3544,8 @@ def _build_type_d_html(
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    font_family = html.escape(tp.primary_font)
+    font_family = _format_css_font_family(tp.primary_font)
+    font_face_css = _build_font_face_css(cfg)
     callout_weight = tp.callout_weight
     stroke_w = tp.stroke_width_px
     max_words = cfg.voice_profile.subtitles.kinetic_callout_max_words
@@ -3406,6 +3562,7 @@ def _build_type_d_html(
 <head>
 <meta charset="utf-8">
 <style>
+  {font_face_css}
   :root {{ {root_vars} }}
   * {{ box-sizing: border-box; }}
   html, body {{
@@ -3480,7 +3637,8 @@ def _build_thumbnail_html(
     tp = cfg.visual_style.typography
     tw, th_h = th.width, th.height
     ts = th.text_style
-    font_family = html.escape(tp.primary_font)
+    font_family = _format_css_font_family(tp.primary_font)
+    font_face_css = _build_font_face_css(cfg)
     rough_js = _load_rough_stage_js(cfg)
 
     trait_kind, trait_color = _resolve_character_trait(episode, None, colors)
@@ -3554,6 +3712,7 @@ def _build_thumbnail_html(
 <head>
 <meta charset="utf-8">
 <style>
+  {font_face_css}
   :root {{
     {root_vars}
     --figure-line: {figure_line};
@@ -3660,6 +3819,7 @@ class PlaywrightStageRenderer:
     def _load_html(self, page: Page, html_path: Path, html_doc: str) -> None:
         html_path.write_text(html_doc, encoding="utf-8")
         page.goto(html_path.resolve().as_uri(), wait_until="load")
+        page.evaluate("() => (document.fonts ? document.fonts.ready.then(() => true) : true)")
 
     def render_scene_base_plate(
         self,
@@ -3750,8 +3910,11 @@ class PlaywrightStageRenderer:
                 self.cfg,
                 colors,
                 layer_offsets_sec=layer_offsets_sec,
+                duration_sec=dur,
             )
-            beats = _resolve_rapid_word_flash_beats(scene, layer_offsets_sec)
+            beats = _resolve_rapid_word_flash_beats(
+                scene, layer_offsets_sec, duration_sec=dur
+            )
             active_windows = [(0.0, 220.0 + step_ms)]
             for beat in beats:
                 t_ms = max(0.0, float(beat["offset_ms"]))
