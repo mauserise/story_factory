@@ -483,27 +483,7 @@
           "prop_ids": {
             "type": "array",
             "maxItems": 4,
-            "items": {
-              "type": "string",
-              "enum": [
-                "iron_anchor",
-                "credit_statement",
-                "credit_card",
-                "coin_stack",
-                "price_tag",
-                "scale_balance",
-                "clock_timer",
-                "magnifying_glass",
-                "warning_stamp",
-                "brain_bulb",
-                "wallet",
-                "subscription_box",
-                "product_can",
-                "store_shelf",
-                "shopping_cart",
-                "sign_board"
-              ]
-            }
+            "items": { "$ref": "#/$defs/prop_id_enum" }
           },
           "chart_spec": {
             "type": "object",
@@ -565,27 +545,7 @@
                 "properties": {
                   "title": { "type": "string", "minLength": 1, "maxLength": 28 },
                   "metric": { "type": "string", "maxLength": 24 },
-                  "prop_id": {
-                    "type": "string",
-                    "enum": [
-                      "iron_anchor",
-                      "credit_statement",
-                      "credit_card",
-                      "coin_stack",
-                      "price_tag",
-                      "scale_balance",
-                      "clock_timer",
-                      "magnifying_glass",
-                      "warning_stamp",
-                      "brain_bulb",
-                      "wallet",
-                      "subscription_box",
-                      "product_can",
-                      "store_shelf",
-                      "shopping_cart",
-                      "sign_board"
-                    ]
-                  },
+                  "prop_id": { "$ref": "#/$defs/prop_id_enum" },
                   "points": {
                     "type": "array",
                     "maxItems": 3,
@@ -600,27 +560,7 @@
                 "properties": {
                   "title": { "type": "string", "minLength": 1, "maxLength": 28 },
                   "metric": { "type": "string", "maxLength": 24 },
-                  "prop_id": {
-                    "type": "string",
-                    "enum": [
-                      "iron_anchor",
-                      "credit_statement",
-                      "credit_card",
-                      "coin_stack",
-                      "price_tag",
-                      "scale_balance",
-                      "clock_timer",
-                      "magnifying_glass",
-                      "warning_stamp",
-                      "brain_bulb",
-                      "wallet",
-                      "subscription_box",
-                      "product_can",
-                      "store_shelf",
-                      "shopping_cart",
-                      "sign_board"
-                    ]
-                  },
+                  "prop_id": { "$ref": "#/$defs/prop_id_enum" },
                   "points": {
                     "type": "array",
                     "maxItems": 3,
@@ -653,27 +593,7 @@
                 },
                 "description": { "type": "string", "minLength": 3 },
                 "label": { "type": "string", "maxLength": 48 },
-                "prop_id": {
-                  "type": "string",
-                  "enum": [
-                    "iron_anchor",
-                    "credit_statement",
-                    "credit_card",
-                    "coin_stack",
-                    "price_tag",
-                    "scale_balance",
-                    "clock_timer",
-                    "magnifying_glass",
-                    "warning_stamp",
-                    "brain_bulb",
-                    "wallet",
-                    "subscription_box",
-                    "product_can",
-                    "store_shelf",
-                    "shopping_cart",
-                    "sign_board"
-                  ]
-                },
+                "prop_id": { "$ref": "#/$defs/prop_id_enum" },
                 "stamp_id": {
                   "type": "string",
                   "enum": ["check", "cross", "prohibition", "double_question", "sweat_drop", "tear"]
@@ -795,7 +715,15 @@
         "product_can",
         "store_shelf",
         "shopping_cart",
-        "sign_board"
+        "sign_board",
+        "banknote",
+        "gold_coin",
+        "brain_icon",
+        "smartphone",
+        "receipt",
+        "storefront",
+        "megaphone",
+        "hourglass"
       ]
     },
     "stamp_id_enum": {

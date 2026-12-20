@@ -1,19 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="iron_anchor">
-  <!-- Chain links extending up-left -->
-  <ellipse cx="78" cy="24" rx="14" ry="8" transform="rotate(-25 78 24)" fill="none" stroke="var(--ink)" stroke-width="5.5"/>
-  <ellipse cx="102" cy="36" rx="14" ry="8" transform="rotate(20 102 36)" fill="none" stroke="var(--ink)" stroke-width="5.5"/>
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="222" rx="68" ry="10" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Chain links extending up-left (outer link centered at (78, 24) preserved for ROPE_PROP_ATTACH) -->
+  <ellipse cx="78" cy="24" rx="14" ry="8" transform="rotate(-25 78 24)" fill="none" stroke="#1A1A2E" stroke-width="6"/>
+  <ellipse cx="102" cy="36" rx="14" ry="8" transform="rotate(20 102 36)" fill="none" stroke="#1A1A2E" stroke-width="6"/>
+  <ellipse cx="78" cy="24" rx="14" ry="8" transform="rotate(-25 78 24)" fill="none" stroke="#94A3B8" stroke-width="2.5"/>
+  <ellipse cx="102" cy="36" rx="14" ry="8" transform="rotate(20 102 36)" fill="none" stroke="#94A3B8" stroke-width="2.5"/>
   <!-- Anchor Ring -->
-  <circle cx="120" cy="54" r="16" fill="none" stroke="var(--ink)" stroke-width="7"/>
+  <circle cx="120" cy="54" r="16" fill="none" stroke="#1A1A2E" stroke-width="9"/>
+  <circle cx="120" cy="54" r="16" fill="none" stroke="#64748B" stroke-width="3.5"/>
   <!-- Cross Stock Bar -->
-  <rect x="66" y="76" width="108" height="16" rx="7" fill="var(--night)" stroke="var(--ink)" stroke-width="5"/>
+  <rect x="66" y="76" width="108" height="16" rx="7" fill="#475569"/>
+  <rect x="70" y="79" width="100" height="5" rx="2.5" fill="#64748B"/>
+  <rect x="66" y="76" width="108" height="16" rx="7" fill="none" stroke="#1A1A2E" stroke-width="5"/>
   <!-- Vertical Shank -->
-  <rect x="110" y="68" width="20" height="122" rx="8" fill="var(--night)" stroke="var(--ink)" stroke-width="5"/>
-  <!-- Curved Arms & Flukes -->
-  <path d="M 42 138 C 46 196 90 218 120 218 C 150 218 194 196 198 138" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
-  <path d="M 42 138 C 46 196 90 218 120 218 C 150 218 194 196 198 138" fill="none" stroke="var(--night)" stroke-width="8" stroke-linecap="round"/>
-  <!-- Left & Right Fluke Arrowheads -->
-  <polygon points="24,148 44,114 62,148" fill="var(--warning)" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"/>
-  <polygon points="178,148 196,114 216,148" fill="var(--warning)" stroke="var(--ink)" stroke-width="4.5" stroke-linejoin="round"/>
-  <!-- Highlight Sheen -->
-  <path d="M 116 96 L 116 172" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
+  <rect x="110" y="68" width="20" height="122" rx="8" fill="#475569"/>
+  <rect x="121" y="72" width="7" height="114" rx="3" fill="#334155"/>
+  <rect x="110" y="68" width="20" height="122" rx="8" fill="none" stroke="#1A1A2E" stroke-width="5"/>
+  <!-- Curved Arms -->
+  <path d="M 42 138 C 46 196 90 218 120 218 C 150 218 194 196 198 138" fill="none" stroke="#1A1A2E" stroke-width="20" stroke-linecap="round"/>
+  <path d="M 42 138 C 46 196 90 218 120 218 C 150 218 194 196 198 138" fill="none" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 52 152 C 62 190 92 206 116 208" fill="none" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Left & Right Coral Fluke Arrowheads -->
+  <polygon points="24,148 44,114 62,148" fill="#EF4444"/>
+  <polygon points="44,114 62,148 44,148" fill="#DC2626"/>
+  <polygon points="24,148 44,114 62,148" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="178,148 196,114 216,148" fill="#EF4444"/>
+  <polygon points="196,114 216,148 196,148" fill="#DC2626"/>
+  <polygon points="178,148 196,114 216,148" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Golden Highlight Sheen -->
+  <path d="M 116 96 L 116 172" fill="none" stroke="#FACC15" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
 </svg>

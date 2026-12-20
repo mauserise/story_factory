@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="brain_icon">
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="204" rx="72" ry="11" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Brain stem nub -->
+  <path d="M 108 168 L 108 190 Q 120 198 132 190 L 132 168 Z" fill="#EC4899" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Left lobe -->
+  <path d="M 120 62 C 102 44 72 52 68 78 C 44 82 36 112 50 130 C 42 152 62 178 90 174 C 100 182 114 180 120 170 Z" fill="#F472B6"/>
+  <!-- Right lobe -->
+  <path d="M 120 62 C 138 44 168 52 172 78 C 196 82 204 112 190 130 C 198 152 178 178 150 174 C 140 182 126 180 120 170 Z" fill="#F472B6"/>
+  <!-- Underside 2-tone shade -->
+  <path d="M 48 134 C 46 156 64 176 90 174 C 100 182 114 180 120 170 L 120 156 C 98 162 72 156 48 134 Z" fill="#EC4899"/>
+  <path d="M 192 134 C 194 156 176 176 150 174 C 140 182 126 180 120 170 L 120 156 C 142 162 168 156 192 134 Z" fill="#EC4899"/>
+  <!-- Upper highlight arcs -->
+  <path d="M 78 78 C 82 64 98 59 110 66" fill="none" stroke="#FBCFE8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 134 66 C 146 59 162 64 166 78" fill="none" stroke="#FBCFE8" stroke-width="6" stroke-linecap="round"/>
+  <!-- Crisp outer dark lobe outlines -->
+  <path d="M 120 62 C 102 44 72 52 68 78 C 44 82 36 112 50 130 C 42 152 62 178 90 174 C 100 182 114 180 120 170 Z" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="M 120 62 C 138 44 168 52 172 78 C 196 82 204 112 190 130 C 198 152 178 178 150 174 C 140 182 126 180 120 170 Z" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Clean curved gyri folds -->
+  <path d="M 86 92 C 74 96 70 112 84 118 C 96 122 104 114 106 104" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 70 144 C 82 138 96 144 102 156" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 154 92 C 166 96 170 112 156 118 C 144 122 136 114 134 104" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 170 144 C 158 138 144 144 138 156" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Tiny golden neural spark dots -->
+  <circle cx="50" cy="46" r="6" fill="#FACC15" stroke="#1A1A2E" stroke-width="3.5"/>
+  <circle cx="192" cy="48" r="5" fill="#FACC15" stroke="#1A1A2E" stroke-width="3.5"/>
+  <line x1="120" y1="22" x2="120" y2="38" stroke="#FACC15" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -1,13 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="price_tag">
-  <!-- String -->
-  <path d="M 52 54 Q 28 32 42 18" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Ground shadow -->
+  <ellipse cx="136" cy="208" rx="54" ry="10" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Twine string -->
+  <path d="M 54 56 Q 26 32 42 16" fill="none" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 54 56 Q 26 32 42 16" fill="none" stroke="#1A1A2E" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
   <!-- Tag body -->
-  <polygon points="48,46 124,42 206,124 134,196 52,114" fill="var(--accent)" stroke="var(--ink)" stroke-width="5.5" stroke-linejoin="round"/>
-  <!-- Eyelet hole -->
-  <circle cx="80" cy="76" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="4.5"/>
-  <!-- Tag lines / label slot -->
+  <polygon points="48,46 124,42 206,124 134,196 52,114" fill="#FACC15"/>
+  <!-- Bottom-right amber bevel shade -->
+  <polygon points="124,42 206,124 134,196 120,182 186,118 112,44" fill="#EAB308"/>
+  <!-- Top-left light highlight edge -->
+  <line x1="60" y1="54" x2="116" y2="51" stroke="#FEF08A" stroke-width="5" stroke-linecap="round"/>
+  <!-- Crisp dark outline -->
+  <polygon points="48,46 124,42 206,124 134,196 52,114" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Eyelet hole centered at (80, 76) -->
+  <circle cx="80" cy="76" r="14" fill="#EAB308" stroke="#1A1A2E" stroke-width="4"/>
+  <circle cx="80" cy="76" r="9" fill="#FEF3C7" stroke="#1A1A2E" stroke-width="4"/>
+  <!-- Dynamic label slot (zero text in default fallback) -->
   <g data-slot="prop-label">
-    <line x1="96" y1="106" x2="150" y2="106" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" transform="rotate(45 120 120)"/>
-    <line x1="92" y1="132" x2="136" y2="132" stroke="var(--warning)" stroke-width="6" stroke-linecap="round" transform="rotate(45 120 120)"/>
+    <line x1="96" y1="106" x2="152" y2="106" stroke="#1A1A2E" stroke-width="6.5" stroke-linecap="round" transform="rotate(45 120 120)"/>
+    <line x1="94" y1="132" x2="140" y2="132" stroke="#EF4444" stroke-width="6.5" stroke-linecap="round" transform="rotate(45 120 120)"/>
   </g>
 </svg>

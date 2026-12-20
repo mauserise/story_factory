@@ -1,10 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="magnifying_glass">
-  <!-- Handle -->
-  <line x1="142" y1="142" x2="206" y2="206" stroke="var(--ink)" stroke-width="20" stroke-linecap="round"/>
-  <line x1="142" y1="142" x2="206" y2="206" stroke="var(--primary)" stroke-width="10" stroke-linecap="round"/>
-  <!-- Lens rim -->
-  <circle cx="98" cy="98" r="62" fill="var(--white)" fill-opacity="0.88" stroke="var(--ink)" stroke-width="9"/>
-  <circle cx="98" cy="98" r="50" fill="var(--primary)" fill-opacity="0.12"/>
-  <!-- Glint -->
-  <path d="M 62 72 A 42 42 0 0 1 102 52" fill="none" stroke="var(--white)" stroke-width="6" stroke-linecap="round"/>
+  <!-- Subtle ground shadow -->
+  <ellipse cx="122" cy="212" rx="60" ry="9" fill="#1A1A2E" opacity="0.12"/>
+  <!-- Handle collar -->
+  <line x1="138" y1="138" x2="154" y2="154" stroke="#1A1A2E" stroke-width="20" stroke-linecap="round"/>
+  <line x1="138" y1="138" x2="154" y2="154" stroke="#F59E0B" stroke-width="10" stroke-linecap="round"/>
+  <!-- Handle grip -->
+  <line x1="152" y1="152" x2="206" y2="206" stroke="#1A1A2E" stroke-width="26" stroke-linecap="round"/>
+  <line x1="152" y1="152" x2="206" y2="206" stroke="#2563EB" stroke-width="15" stroke-linecap="round"/>
+  <line x1="156" y1="148" x2="198" y2="190" stroke="#60A5FA" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+  <!-- Metallic bezel ring -->
+  <circle cx="98" cy="98" r="64" fill="#475569" stroke="#1A1A2E" stroke-width="6"/>
+  <path d="M 48 64 A 58 58 0 0 1 138 54" fill="none" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Translucent sky-blue lens -->
+  <circle cx="98" cy="98" r="50" fill="#BAE6FD" fill-opacity="0.55" stroke="#1A1A2E" stroke-width="5"/>
+  <!-- Soft diagonal lens tint -->
+  <path d="M 60 128 L 128 60 A 50 50 0 0 1 60 128 Z" fill="#FFFFFF" opacity="0.22"/>
+  <!-- Glossy curved white reflection -->
+  <path d="M 64 80 A 38 38 0 0 1 106 58" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="66" cy="98" r="4.5" fill="#FFFFFF"/>
 </svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="banknote">
+  <!-- Ground shadow -->
+  <ellipse cx="122" cy="192" rx="84" ry="12" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Slightly tilted emerald dollar bill (zero text) -->
+  <g transform="rotate(-8 120 118)">
+    <!-- Subtle stacked backing edge -->
+    <rect x="26" y="74" width="194" height="104" rx="12" fill="#15803D" stroke="#1A1A2E" stroke-width="5.5"/>
+    <!-- Front banknote sheet -->
+    <rect x="20" y="64" width="194" height="104" rx="12" fill="#22C55E"/>
+    <!-- Lower 2-tone shadow strip -->
+    <path d="M 20 138 L 214 138 L 214 156 A 12 12 0 0 1 202 168 L 32 168 A 12 12 0 0 1 20 156 Z" fill="#16A34A"/>
+    <!-- Glossy diagonal sheen -->
+    <polygon points="56,64 90,64 62,168 28,168" fill="#86EFAC" opacity="0.35"/>
+    <!-- Crisp outer dark outline -->
+    <rect x="20" y="64" width="194" height="104" rx="12" fill="none" stroke="#1A1A2E" stroke-width="5.5"/>
+    <!-- Decorative inner frame border -->
+    <rect x="34" y="78" width="166" height="76" rx="7" fill="none" stroke="#86EFAC" stroke-width="4"/>
+    <!-- Corner filigree circles -->
+    <circle cx="48" cy="92" r="7" fill="#DCFCE7" stroke="#1A1A2E" stroke-width="3.5"/>
+    <circle cx="186" cy="92" r="7" fill="#DCFCE7" stroke="#1A1A2E" stroke-width="3.5"/>
+    <circle cx="48" cy="140" r="7" fill="#DCFCE7" stroke="#1A1A2E" stroke-width="3.5"/>
+    <circle cx="186" cy="140" r="7" fill="#DCFCE7" stroke="#1A1A2E" stroke-width="3.5"/>
+    <!-- Center medallion & diamond emblem -->
+    <circle cx="117" cy="116" r="28" fill="#DCFCE7" stroke="#1A1A2E" stroke-width="5"/>
+    <polygon points="117,96 131,116 117,136 103,116" fill="#22C55E" stroke="#1A1A2E" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="117" cy="116" r="4.5" fill="#FEF08A"/>
+  </g>
+</svg>
