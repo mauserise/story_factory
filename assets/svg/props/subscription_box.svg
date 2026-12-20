@@ -1,12 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="subscription_box">
-  <!-- Shadow -->
-  <rect x="44" y="54" width="160" height="148" rx="16" fill="var(--ink)" opacity="0.16"/>
-  <!-- Box body -->
-  <rect x="36" y="46" width="160" height="148" rx="16" fill="var(--white)" stroke="var(--ink)" stroke-width="5.5"/>
-  <!-- Top lid band -->
-  <rect x="36" y="46" width="160" height="36" rx="12" fill="var(--primary)" stroke="var(--ink)" stroke-width="5.5"/>
-  <!-- Auto-renew circular loop icon -->
-  <path d="M 86 130 A 30 30 0 1 1 142 142" fill="none" stroke="var(--warning)" stroke-width="8" stroke-linecap="round"/>
-  <polygon points="134,154 156,144 138,128" fill="var(--warning)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="116" cy="134" r="8" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/>
+  <!-- Ground shadow -->
+  <rect x="44" y="56" width="160" height="148" rx="16" fill="#1A1A2E" opacity="0.16"/>
+  <!-- Crisp box body -->
+  <rect x="36" y="46" width="160" height="148" rx="16" fill="#FFFFFF"/>
+  <!-- Right-side 2-tone shadow band -->
+  <path d="M 168 46 L 180 46 A 16 16 0 0 1 196 62 L 196 178 A 16 16 0 0 1 180 194 L 168 194 Z" fill="#E2E8F0"/>
+  <!-- Vibrant cobalt top lid -->
+  <rect x="36" y="46" width="160" height="38" rx="12" fill="#3B82F6"/>
+  <rect x="36" y="72" width="160" height="12" rx="4" fill="#2563EB"/>
+  <line x1="52" y1="56" x2="112" y2="56" stroke="#93C5FD" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="36" y="46" width="160" height="38" rx="12" fill="none" stroke="#1A1A2E" stroke-width="5.5"/>
+  <!-- Outer box outline -->
+  <rect x="36" y="46" width="160" height="148" rx="16" fill="none" stroke="#1A1A2E" stroke-width="5.5"/>
+  <!-- Bold coral auto-renew circular loop icon -->
+  <path d="M 85 130 A 31 31 0 1 1 143 144" fill="none" stroke="#1A1A2E" stroke-width="14" stroke-linecap="round"/>
+  <path d="M 85 130 A 31 31 0 1 1 143 144" fill="none" stroke="#EF4444" stroke-width="7.5" stroke-linecap="round"/>
+  <polygon points="132,158 158,146 138,128" fill="#EF4444" stroke="#1A1A2E" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Golden center dot -->
+  <circle cx="116" cy="134" r="10" fill="#FACC15" stroke="#1A1A2E" stroke-width="4"/>
+  <circle cx="113" cy="131" r="2.8" fill="#FEF08A"/>
 </svg>

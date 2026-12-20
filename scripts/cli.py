@@ -430,8 +430,45 @@ def build_parser() -> argparse.ArgumentParser:
         help="Disable background music bed and master voice-only audio.",
     )
 
+    cs_parser = subparsers.add_parser(
+        "contact-sheet",
+        help="Generate a self-contained offline contact_sheet.html preview (zero TTS/GPU/FFmpeg).",
+    )
+    cs_parser.add_argument(
+        "--episode", type=Path, required=True, help="Episode dir or script.json."
+    )
+    cs_parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Output HTML file path (or directory).",
+    )
+    cs_parser.add_argument(
+        "--out-dir",
+        "--output-dir",
+        dest="output_dir",
+        type=Path,
+        default=Path("/tmp/story_factory_out"),
+    )
+    cs_parser.add_argument("--thumb-width", type=int, default=480)
+    cs_parser.add_argument("--image-format", choices=["jpeg", "png"], default="jpeg")
+    cs_parser.add_argument("--beat", choices=["peak", "mid", "start"], default="peak")
+    cs_parser.add_argument("--scenes", type=str, default=None, help="Scene slice e.g. '1-3,8'.")
+    cs_parser.add_argument("--max-scenes", type=int, default=None)
+    cs_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Generate HTML with SVG placeholder thumbnails (zero Chromium/Pillow).",
+    )
+
     parser.add_argument(
         "--episode", type=Path, default=None, help="Episode directory or script.json."
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Output HTML path when using --contact-sheet.",
     )
     parser.add_argument(
         "--out-dir",
@@ -443,6 +480,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--dry-run", action="store_true", help="Validate schema and print timeline math only."
     )
+    parser.add_argument(
+        "--contact-sheet",
+        action="store_true",
+        help="Generate offline contact_sheet.html preview (zero TTS/GPU/FFmpeg).",
+    )
+    parser.add_argument("--thumb-width", type=int, default=480)
+    parser.add_argument("--image-format", choices=["jpeg", "png"], default="jpeg")
+    parser.add_argument("--beat", choices=["peak", "mid", "start"], default="peak")
+    parser.add_argument("--scenes", type=str, default=None, help="Scene slice e.g. '1-3,8'.")
+    parser.add_argument("--max-scenes", type=int, default=None)
     parser.add_argument(
         "--smoke", action="store_true", help="Run 10s CI smoke render using SmokeTTSAdapter."
     )
@@ -480,6 +527,29 @@ def main(argv: list[str] | None = None) -> int:
             use_bgm=not args.no_bgm,
         )
         print(json.dumps(info, indent=2))
+        return 0
+
+    if args.subcommand == "contact-sheet" or args.contact_sheet:
+        from scripts.render.contact_sheet import generate_contact_sheet
+
+        ep_arg = args.episode
+        if ep_arg is None and getattr(args, "smoke", False):
+            ep_arg = Path(cfg.channel_profile.naming_convention.smoke_fixture_dir)
+        if ep_arg is None:
+            parser.error("--episode is required for contact-sheet generation.")
+        target = args.out if args.out is not None else args.output_dir
+        summary = generate_contact_sheet(
+            ep_arg,
+            target,
+            cfg,
+            beat_mode=args.beat,
+            thumb_width=args.thumb_width,
+            image_format=args.image_format,
+            scenes_spec=args.scenes,
+            max_scenes=args.max_scenes,
+            dry_run=args.dry_run,
+        )
+        print(json.dumps(summary, indent=2))
         return 0
 
     ep_arg = args.episode

@@ -1,18 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="clock_timer">
-  <!-- Top crown -->
-  <rect x="104" y="18" width="32" height="14" rx="5" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
-  <line x1="120" y1="32" x2="120" y2="44" stroke="var(--ink)" stroke-width="6"/>
-  <!-- Outer bezel -->
-  <circle cx="120" cy="130" r="84" fill="var(--white)" stroke="var(--ink)" stroke-width="6.5"/>
-  <!-- Elapsed wedge -->
-  <path d="M 120 130 L 120 62 A 68 68 0 0 1 182 158 Z" fill="var(--warning)" opacity="0.28"/>
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="218" rx="64" ry="10" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Side push button -->
+  <rect x="172" y="54" width="16" height="22" rx="4" transform="rotate(42 180 65)" fill="#FACC15" stroke="#1A1A2E" stroke-width="5"/>
+  <!-- Golden top crown -->
+  <rect x="112" y="30" width="16" height="18" fill="#64748B" stroke="#1A1A2E" stroke-width="5"/>
+  <rect x="98" y="16" width="44" height="16" rx="6" fill="#FACC15" stroke="#1A1A2E" stroke-width="5"/>
+  <line x1="106" y1="22" x2="122" y2="22" stroke="#FEF08A" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Outer cobalt bezel (left edge at x=36, y=130 preserved for ROPE_PROP_ATTACH) -->
+  <circle cx="120" cy="130" r="84" fill="#3B82F6"/>
+  <!-- Lower-right bezel shade -->
+  <path d="M 180 71 A 84 84 0 0 1 61 189 A 76 76 0 0 0 180 71 Z" fill="#2563EB"/>
+  <!-- Upper-left highlight arc -->
+  <path d="M 52 94 A 76 76 0 0 1 116 54" fill="none" stroke="#93C5FD" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="120" cy="130" r="84" fill="none" stroke="#1A1A2E" stroke-width="6"/>
+  <!-- Crisp white dial face -->
+  <circle cx="120" cy="130" r="66" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="5"/>
+  <!-- Soft inner dial tint -->
+  <path d="M 120 66 A 64 64 0 0 0 60 152 A 64 64 0 0 1 120 66 Z" fill="#F1F5F9" opacity="0.65"/>
+  <!-- Elapsed coral wedge -->
+  <path d="M 120 130 L 120 68 A 62 62 0 0 1 175 159 Z" fill="#F43F5E" opacity="0.32"/>
   <!-- Tick marks -->
-  <line x1="120" y1="58" x2="120" y2="70" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
-  <line x1="120" y1="190" x2="120" y2="202" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
-  <line x1="48" y1="130" x2="60" y2="130" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
-  <line x1="180" y1="130" x2="192" y2="130" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
-  <!-- Hands -->
-  <line x1="120" y1="130" x2="120" y2="78" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
-  <line x1="120" y1="130" x2="164" y2="152" stroke="var(--warning)" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="120" cy="130" r="8" fill="var(--ink)"/>
+  <line x1="120" y1="74" x2="120" y2="85" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+  <line x1="120" y1="175" x2="120" y2="186" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+  <line x1="64" y1="130" x2="75" y2="130" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+  <line x1="165" y1="130" x2="176" y2="130" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+  <!-- Clock hands -->
+  <line x1="120" y1="130" x2="120" y2="84" stroke="#1A1A2E" stroke-width="7.5" stroke-linecap="round"/>
+  <line x1="120" y1="130" x2="162" y2="152" stroke="#F43F5E" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="120" cy="130" r="9" fill="#FACC15" stroke="#1A1A2E" stroke-width="4.5"/>
 </svg>

@@ -127,6 +127,14 @@ VALID_PROPS = frozenset(
         "store_shelf",
         "shopping_cart",
         "sign_board",
+        "banknote",
+        "gold_coin",
+        "brain_icon",
+        "smartphone",
+        "receipt",
+        "storefront",
+        "megaphone",
+        "hourglass",
     }
 )
 STAGE_LAYOUT_VARIANTS = (
@@ -162,6 +170,14 @@ PROP_FACE_ANCHORS: dict[str, tuple[float, float, float]] = {
     "price_tag": (126.0, 126.0, 0.60),
     "sign_board": (120.0, 94.0, 0.74),
     "shopping_cart": (120.0, 114.0, 0.68),
+    "banknote": (120.0, 120.0, 0.70),
+    "gold_coin": (120.0, 120.0, 0.72),
+    "brain_icon": (120.0, 118.0, 0.68),
+    "smartphone": (120.0, 118.0, 0.66),
+    "receipt": (120.0, 116.0, 0.66),
+    "storefront": (120.0, 132.0, 0.64),
+    "megaphone": (118.0, 112.0, 0.60),
+    "hourglass": (120.0, 120.0, 0.56),
     "default": (120.0, 120.0, 0.68),
 }
 
@@ -1256,6 +1272,14 @@ def _match_props_in_text(text: str) -> list[str]:
         ("store_shelf", ("shelf", "aisle", "display", "rack", "store")),
         ("shopping_cart", ("cart", "basket", "trolley", "grocery", "checkout")),
         ("sign_board", ("sign", "limit", "banner", "placard", "board")),
+        ("banknote", ("banknote", "dollar bill", "paper bill", "currency note")),
+        ("gold_coin", ("gold coin", "single coin")),
+        ("brain_icon", ("brain icon", "neural", "cortex")),
+        ("smartphone", ("smartphone", "phone", "mobile app")),
+        ("receipt", ("receipt", "checkout slip")),
+        ("storefront", ("storefront", "shopfront", "retail shop")),
+        ("megaphone", ("megaphone", "bullhorn", "broadcast", "hype")),
+        ("hourglass", ("hourglass", "sandglass")),
     )
     matched: list[str] = []
     for prop_id, keywords in rules:

@@ -1,27 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="shopping_cart">
   <!-- Ground shadow -->
-  <ellipse cx="122" cy="204" rx="74" ry="12" fill="var(--ink)" opacity="0.14"/>
+  <ellipse cx="122" cy="206" rx="74" ry="12" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Colorful peeking groceries -->
+  <rect x="82" y="54" width="28" height="30" rx="5" fill="#22C55E" stroke="#1A1A2E" stroke-width="4.5"/>
+  <rect x="114" y="48" width="32" height="36" rx="5" fill="#3B82F6" stroke="#1A1A2E" stroke-width="4.5"/>
+  <rect x="119" y="53" width="8" height="20" rx="2" fill="#93C5FD"/>
+  <rect x="150" y="60" width="26" height="24" rx="5" fill="#FACC15" stroke="#1A1A2E" stroke-width="4.5"/>
   <!-- Handlebar -->
-  <path d="M 28 56 L 54 56 L 68 78" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="22" y="48" width="26" height="14" rx="7" fill="var(--warning)" stroke="var(--ink)" stroke-width="4.5"/>
-  <!-- Accent grocery item peek inside cart -->
-  <rect x="114" y="60" width="32" height="22" rx="4" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
+  <path d="M 28 56 L 54 56 L 68 78" fill="none" stroke="#1A1A2E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 28 56 L 54 56 L 68 78" fill="none" stroke="#64748B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="18" y="46" width="30" height="16" rx="8" fill="#EF4444" stroke="#1A1A2E" stroke-width="5"/>
+  <line x1="25" y1="51" x2="39" y2="51" stroke="#FCA5A5" stroke-width="3" stroke-linecap="round"/>
   <!-- Wire basket -->
-  <polygon points="62,78 206,78 188,150 76,150" fill="var(--white)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
-  <!-- Basket horizontal bars -->
-  <line x1="67" y1="102" x2="200" y2="102" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
-  <line x1="72" y1="126" x2="194" y2="126" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
-  <!-- Basket vertical ribs -->
-  <line x1="98" y1="78" x2="104" y2="150" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
-  <line x1="134" y1="78" x2="134" y2="150" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
-  <line x1="170" y1="78" x2="162" y2="150" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>
-  <!-- Front top rim over grocery item -->
-  <line x1="62" y1="78" x2="206" y2="78" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
-  <!-- Lower frame -->
-  <path d="M 76 150 L 70 176 L 188 176" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="62,78 206,78 188,150 76,150" fill="#F1F5F9"/>
+  <polygon points="154,78 206,78 188,150 144,150" fill="#E2E8F0"/>
+  <!-- Horizontal & vertical basket bars -->
+  <line x1="67" y1="102" x2="200" y2="102" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="72" y1="126" x2="194" y2="126" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="98" y1="78" x2="104" y2="150" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="134" y1="78" x2="134" y2="150" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="170" y1="78" x2="162" y2="150" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <polygon points="62,78 206,78 188,150 76,150" fill="none" stroke="#1A1A2E" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Lower steel frame -->
+  <path d="M 76 150 L 70 176 L 188 176" fill="none" stroke="#1A1A2E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 76 150 L 70 176 L 188 176" fill="none" stroke="#64748B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Caster wheels -->
-  <circle cx="88" cy="192" r="15" fill="var(--night)" stroke="var(--ink)" stroke-width="5"/>
-  <circle cx="88" cy="192" r="5" fill="var(--paper)"/>
-  <circle cx="174" cy="192" r="15" fill="var(--night)" stroke="var(--ink)" stroke-width="5"/>
-  <circle cx="174" cy="192" r="5" fill="var(--paper)"/>
+  <circle cx="88" cy="192" r="15" fill="#334155" stroke="#1A1A2E" stroke-width="5"/>
+  <circle cx="88" cy="192" r="5.5" fill="#E2E8F0"/>
+  <circle cx="174" cy="192" r="15" fill="#334155" stroke="#1A1A2E" stroke-width="5"/>
+  <circle cx="174" cy="192" r="5.5" fill="#E2E8F0"/>
 </svg>

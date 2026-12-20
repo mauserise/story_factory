@@ -1,13 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="coin_stack">
-  <ellipse cx="120" cy="198" rx="68" ry="16" fill="var(--ink)" opacity="0.14"/>
-  <!-- Coin stack cylinders bottom to top -->
-  <path d="M 60 166 L 60 186 A 60 16 0 0 0 180 186 L 180 166 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
-  <ellipse cx="120" cy="166" rx="60" ry="16" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
-  <path d="M 60 132 L 60 152 A 60 16 0 0 0 180 152 L 180 132 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
-  <ellipse cx="120" cy="132" rx="60" ry="16" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
-  <path d="M 60 98 L 60 118 A 60 16 0 0 0 180 118 L 180 98 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
-  <ellipse cx="120" cy="98" rx="60" ry="16" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
-  <path d="M 60 64 L 60 84 A 60 16 0 0 0 180 84 L 180 64 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
-  <ellipse cx="120" cy="64" rx="60" ry="16" fill="var(--white)" stroke="var(--ink)" stroke-width="4.5"/>
-  <ellipse cx="120" cy="64" rx="44" ry="10" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/>
+  <!-- Ground shadow -->
+  <ellipse cx="122" cy="202" rx="70" ry="16" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Coin 1 (bottom) -->
+  <path d="M 58 166 L 58 186 A 62 16 0 0 0 182 186 L 182 166 Z" fill="#EAB308"/>
+  <path d="M 136 179 L 136 199 A 62 16 0 0 0 182 186 L 182 166 A 62 16 0 0 1 136 179 Z" fill="#CA8A04"/>
+  <path d="M 74 176 L 74 195" stroke="#FEF9C3" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M 58 166 L 58 186 A 62 16 0 0 0 182 186 L 182 166 Z" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="120" cy="166" rx="62" ry="16" fill="#FACC15" stroke="#1A1A2E" stroke-width="5"/>
+  <!-- Coin 2 -->
+  <path d="M 58 132 L 58 152 A 62 16 0 0 0 182 152 L 182 132 Z" fill="#EAB308"/>
+  <path d="M 136 145 L 136 165 A 62 16 0 0 0 182 152 L 182 132 A 62 16 0 0 1 136 145 Z" fill="#CA8A04"/>
+  <path d="M 74 142 L 74 161" stroke="#FEF9C3" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M 58 132 L 58 152 A 62 16 0 0 0 182 152 L 182 132 Z" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="120" cy="132" rx="62" ry="16" fill="#FACC15" stroke="#1A1A2E" stroke-width="5"/>
+  <!-- Coin 3 -->
+  <path d="M 58 98 L 58 118 A 62 16 0 0 0 182 118 L 182 98 Z" fill="#EAB308"/>
+  <path d="M 136 111 L 136 131 A 62 16 0 0 0 182 118 L 182 98 A 62 16 0 0 1 136 111 Z" fill="#CA8A04"/>
+  <path d="M 74 108 L 74 127" stroke="#FEF9C3" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M 58 98 L 58 118 A 62 16 0 0 0 182 118 L 182 98 Z" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="120" cy="98" rx="62" ry="16" fill="#FACC15" stroke="#1A1A2E" stroke-width="5"/>
+  <!-- Coin 4 (top) -->
+  <path d="M 58 64 L 58 84 A 62 16 0 0 0 182 84 L 182 64 Z" fill="#EAB308"/>
+  <path d="M 136 77 L 136 97 A 62 16 0 0 0 182 84 L 182 64 A 62 16 0 0 1 136 77 Z" fill="#CA8A04"/>
+  <path d="M 74 74 L 74 93" stroke="#FEF9C3" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M 58 64 L 58 84 A 62 16 0 0 0 182 84 L 182 64 Z" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Top face with bevel & specular shine -->
+  <ellipse cx="120" cy="64" rx="62" ry="16" fill="#FEF08A" stroke="#1A1A2E" stroke-width="5"/>
+  <ellipse cx="120" cy="64" rx="44" ry="10.5" fill="#FACC15" stroke="#CA8A04" stroke-width="3.5"/>
+  <path d="M 88 62 Q 108 55 130 57" fill="none" stroke="#FEF9C3" stroke-width="3.5" stroke-linecap="round"/>
 </svg>

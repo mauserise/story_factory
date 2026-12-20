@@ -1,17 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="credit_statement">
   <!-- Drop shadow -->
-  <rect x="46" y="24" width="154" height="196" rx="12" fill="var(--ink)" opacity="0.16"/>
-  <!-- Paper sheet -->
-  <rect x="38" y="16" width="154" height="196" rx="12" fill="var(--white)" stroke="var(--ink)" stroke-width="5.5"/>
-  <!-- Header bar -->
-  <rect x="54" y="34" width="122" height="22" rx="6" fill="var(--primary)" opacity="0.16"/>
-  <line x1="62" y1="45" x2="132" y2="45" stroke="var(--primary)" stroke-width="5" stroke-linecap="round"/>
+  <rect x="46" y="24" width="154" height="196" rx="12" fill="#1A1A2E" opacity="0.16"/>
+  <!-- Crisp white paper sheet -->
+  <rect x="38" y="16" width="154" height="196" rx="12" fill="#FFFFFF"/>
+  <!-- Right-side subtle fold shadow -->
+  <path d="M 174 16 L 180 16 A 12 12 0 0 1 192 28 L 192 200 A 12 12 0 0 1 180 212 L 174 212 Z" fill="#E2E8F0"/>
+  <!-- Cobalt header band -->
+  <rect x="52" y="32" width="126" height="28" rx="7" fill="#3B82F6" stroke="#1A1A2E" stroke-width="4"/>
+  <line x1="64" y1="46" x2="132" y2="46" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="160" cy="46" r="5" fill="#FACC15"/>
+  <!-- Sheet outline -->
+  <rect x="38" y="16" width="154" height="196" rx="12" fill="none" stroke="#1A1A2E" stroke-width="5.5"/>
   <!-- Full balance rows -->
-  <line x1="56" y1="78" x2="140" y2="78" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" opacity="0.45"/>
-  <line x1="56" y1="100" x2="168" y2="100" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" opacity="0.3"/>
-  <line x1="56" y1="122" x2="152" y2="122" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" opacity="0.3"/>
+  <line x1="56" y1="78" x2="138" y2="78" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>
+  <line x1="150" y1="78" x2="170" y2="78" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+  <line x1="56" y1="100" x2="132" y2="100" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="146" y1="100" x2="170" y2="100" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="56" y1="122" x2="124" y2="122" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="142" y1="122" x2="170" y2="122" stroke="#EF4444" stroke-width="4.5" stroke-linecap="round"/>
   <!-- Highlighted Minimum Due Box -->
-  <rect x="52" y="146" width="126" height="48" rx="9" fill="var(--accent)" stroke="var(--ink)" stroke-width="4.5"/>
-  <text x="115" y="166" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">MIN DUE</text>
-  <rect x="76" y="174" width="78" height="10" rx="5" fill="var(--ink)" opacity="0.82"/>
+  <rect x="52" y="146" width="126" height="48" rx="9" fill="#FACC15"/>
+  <rect x="52" y="182" width="126" height="12" rx="6" fill="#EAB308"/>
+  <rect x="52" y="146" width="126" height="48" rx="9" fill="none" stroke="#1A1A2E" stroke-width="4.5"/>
+  <text x="115" y="166" text-anchor="middle" font-size="14" font-weight="900" fill="#1A1A2E">MIN DUE</text>
+  <rect x="76" y="174" width="78" height="10" rx="5" fill="#1A1A2E"/>
 </svg>

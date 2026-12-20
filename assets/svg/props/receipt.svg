@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="receipt">
+  <!-- Ground shadow -->
+  <ellipse cx="122" cy="216" rx="68" ry="10" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Tall paper receipt with zigzag serrated top & bottom edges (zero text) -->
+  <path d="M 52 24 L 69 36 L 86 24 L 103 36 L 120 24 L 137 36 L 154 24 L 171 36 L 188 24 L 188 206 L 171 194 L 154 206 L 137 194 L 120 206 L 103 194 L 86 206 L 69 194 L 52 206 Z" fill="#FFFFFF"/>
+  <!-- Subtle right fold shadow -->
+  <path d="M 168 26 L 171 36 L 188 24 L 188 206 L 171 194 L 168 197 Z" fill="#E2E8F0"/>
+  <!-- Cobalt header band -->
+  <rect x="66" y="48" width="108" height="24" rx="6" fill="#3B82F6" stroke="#1A1A2E" stroke-width="4"/>
+  <line x1="78" y1="60" x2="138" y2="60" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="156" cy="60" r="5" fill="#FACC15"/>
+  <!-- Itemized line bars & price dashes -->
+  <line x1="68" y1="90" x2="128" y2="90" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>
+  <line x1="146" y1="90" x2="172" y2="90" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+  <line x1="68" y1="110" x2="120" y2="110" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="148" y1="110" x2="172" y2="110" stroke="#475569" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="68" y1="130" x2="132" y2="130" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="144" y1="130" x2="172" y2="130" stroke="#475569" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Dashed subtotal separator -->
+  <line x1="68" y1="148" x2="172" y2="148" stroke="#94A3B8" stroke-width="3.5" stroke-dasharray="6 6" stroke-linecap="round"/>
+  <!-- Coral highlighted total band -->
+  <rect x="66" y="158" width="108" height="28" rx="7" fill="#FEE2E2" stroke="#EF4444" stroke-width="4"/>
+  <line x1="78" y1="172" x2="118" y2="172" stroke="#EF4444" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="134" y1="172" x2="162" y2="172" stroke="#1A1A2E" stroke-width="6" stroke-linecap="round"/>
+  <!-- Crisp outer zigzag outline -->
+  <path d="M 52 24 L 69 36 L 86 24 L 103 36 L 120 24 L 137 36 L 154 24 L 171 36 L 188 24 L 188 206 L 171 194 L 154 206 L 137 194 L 120 206 L 103 194 L 86 206 L 69 194 L 52 206 Z" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop" data-prop="gold_coin">
+  <!-- Ground shadow -->
+  <ellipse cx="122" cy="212" rx="68" ry="11" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Extruded 3D gold rim edge -->
+  <ellipse cx="128" cy="120" rx="78" ry="82" fill="#EAB308" stroke="#1A1A2E" stroke-width="5.5"/>
+  <!-- Rim groove notches -->
+  <line x1="196" y1="86" x2="204" y2="86" stroke="#CA8A04" stroke-width="4" stroke-linecap="round"/>
+  <line x1="201" y1="120" x2="206" y2="120" stroke="#CA8A04" stroke-width="4" stroke-linecap="round"/>
+  <line x1="196" y1="154" x2="204" y2="154" stroke="#CA8A04" stroke-width="4" stroke-linecap="round"/>
+  <!-- Front coin face -->
+  <ellipse cx="114" cy="120" rx="78" ry="82" fill="#FACC15" stroke="#1A1A2E" stroke-width="5.5"/>
+  <!-- Inner recessed ring -->
+  <ellipse cx="114" cy="120" rx="58" ry="62" fill="#EAB308" stroke="#CA8A04" stroke-width="4"/>
+  <!-- Inner bright disk -->
+  <ellipse cx="114" cy="120" rx="50" ry="54" fill="#FACC15"/>
+  <!-- Diagonal shine band (clipped cleanly via polygon path inside coin face) -->
+  <polygon points="84,48 118,44 74,186 48,170" fill="#FEF08A" opacity="0.58"/>
+  <!-- Crisp 4-point sparkle/star emblem in center (zero text) -->
+  <path d="M 114 78 L 126 106 L 154 120 L 126 134 L 114 162 L 102 134 L 74 120 L 102 106 Z" fill="#FEF9C3" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="114" cy="120" r="9" fill="#FACC15" stroke="#1A1A2E" stroke-width="4"/>
+  <!-- Accent sparkle dot -->
+  <circle cx="160" cy="60" r="5" fill="#FEF08A" stroke="#1A1A2E" stroke-width="3"/>
+</svg>
