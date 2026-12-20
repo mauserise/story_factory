@@ -42,10 +42,17 @@
     "thumb_pair2_forest_green": "#1B4332",
     "thumb_pair3_red_urgency": "#E63946",
     "thumb_pair3_crisp_white": "#FFFFFF",
-    "thumb_pair3_crisp_black": "#0A0A0A"
+    "thumb_pair3_crisp_black": "#0A0A0A",
+    "background_clean_white": "#FFFFFF",
+    "bobble_shirt_default": "#3B82F6",
+    "bobble_shirt_coral": "#EF4444",
+    "bobble_shirt_emerald": "#10B981",
+    "bobble_shirt_amber": "#F59E0B",
+    "stamp_sweat_blue": "#38BDF8"
   },
   "typography": {
     "primary_font": "Inter, Arial, sans-serif",
+    "rounded_font": "'Fredoka', 'Nunito', 'Quicksand', 'Inter', Arial, sans-serif",
     "callout_weight": 800,
     "stroke_width_px": 3,
     "callout_size_px": 44,
@@ -59,7 +66,9 @@
     "ground_line_y_pct": 82.0,
     "rough_bowing": 1.2,
     "rough_roughness": 1.35,
-    "show_debug_metadata": false
+    "show_debug_metadata": false,
+    "canvas_surface": "paper",
+    "use_rounded_font": false
   },
   "sticky_academy_layering": {
     "allow_static_backgrounds": true,
@@ -70,9 +79,10 @@
   "characters": {
     "core_recurring_min": 1,
     "core_recurring_max": 2,
-    "max_per_scene": 3,
+    "max_per_scene": 4,
     "distinct_visual_traits_per_character": 1,
-    "posture_over_facial_detail": true
+    "posture_over_facial_detail": true,
+    "style": "stick"
   },
   "motion_tiers": {
     "type_A_share_pct": 45,

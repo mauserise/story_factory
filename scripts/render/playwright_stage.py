@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any, Iterator
 
 from scripts.core.contracts import (
     ChannelConfig,
+    CharacterCastMember,
     ChartSeriesSpec,
     ChartSpec,
     ColumnCardSide,
@@ -89,6 +90,20 @@ VALID_POSES = frozenset(
 VALID_EXPRESSIONS = frozenset(
     {"curious", "worried", "shocked", "realization", "calm", "confident"}
 )
+VALID_CHARACTER_STYLES = frozenset({"stick", "bobble"})
+VALID_MICRO_EMOTIONS = frozenset(
+    {"brows_furrowed", "brows_raised", "sweat_drop", "tear", "shock_lines"}
+)
+VALID_FACE_OVERLAYS = frozenset({"smirk", "crying", "shocked", "happy", "determined"})
+VALID_STAMPS = frozenset(
+    {"check", "cross", "prohibition", "double_question", "sweat_drop", "tear"}
+)
+VALID_CANVAS_STYLES = frozenset({"paper", "clean_white"})
+VALID_FONT_STYLES = frozenset({"primary", "rounded"})
+VALID_NOTE_SLOTS = frozenset(
+    {"character", "prop_primary", "prop_secondary", "top_left", "top_right", "center"}
+)
+VALID_NOTE_TONES = frozenset({"ink", "warning", "positive", "primary"})
 VALID_PROPS = frozenset(
     {
         "iron_anchor",
@@ -115,12 +130,34 @@ STAGE_LAYOUT_VARIANTS = (
     "spotlight_card",
     "mirrored",
     "end_screen_safe",
+    "multi_character",
 )
-TYPOGRAPHY_CARD_LAYOUTS = frozenset({"section_card", "impact_text"})
+TYPOGRAPHY_CARD_LAYOUTS = frozenset({"section_card", "impact_text", "rapid_word_flash"})
 _CHARACTER_RHYTHM_VARIANTS = ("standard", "spotlight_card", "mirrored")
 _LABELED_PROPS = frozenset({"sign_board", "price_tag"})
 HEAD_TRAITS = frozenset({"glasses", "hat"})
 CHEST_TRAITS = frozenset({"tie", "scarf"})
+BOBBLE_SHIRT_TOKEN_CYCLE = (
+    "bobble_shirt_default",
+    "bobble_shirt_coral",
+    "bobble_shirt_emerald",
+    "bobble_shirt_amber",
+)
+PROP_FACE_ANCHORS: dict[str, tuple[float, float, float]] = {
+    "product_can": (120.0, 126.0, 0.72),
+    "wallet": (120.0, 126.0, 0.78),
+    "subscription_box": (120.0, 134.0, 0.76),
+    "credit_card": (120.0, 120.0, 0.72),
+    "credit_statement": (120.0, 118.0, 0.76),
+    "brain_bulb": (120.0, 108.0, 0.70),
+    "clock_timer": (120.0, 126.0, 0.70),
+    "iron_anchor": (120.0, 124.0, 0.62),
+    "coin_stack": (120.0, 130.0, 0.66),
+    "price_tag": (126.0, 126.0, 0.60),
+    "sign_board": (120.0, 94.0, 0.74),
+    "shopping_cart": (120.0, 114.0, 0.68),
+    "default": (120.0, 120.0, 0.68),
+}
 
 _INNER_G_RE = re.compile(r"<svg\b[^>]*>(.*)</svg>", re.DOTALL | re.IGNORECASE)
 _PROP_LABEL_SLOT_RE = re.compile(
@@ -171,11 +208,60 @@ def quad_bezier_rect_hits(
     return False
 
 
+def compute_multi_character_slots(
+    w: int,
+    h: int,
+    count: int,
+    layout_variant: str = "multi_character",
+) -> list[dict[str, int]]:
+    """Return non-overlapping ground-aligned pixel rects for 2-4 characters."""
+    n = max(2, min(4, int(count)))
+    variant = layout_variant if layout_variant in STAGE_LAYOUT_VARIANTS else "multi_character"
+    ground_y = int(round(h * 0.82))
+
+    if variant == "multi_character":
+        band_x0 = int(round(w * 0.06))
+        band_x1 = int(round(w * 0.94))
+        char_h = int(round(h * 0.47))
+        gap = max(12, int(round(w * 0.015)))
+        max_char_w = int(round(w * 0.22))
+    elif variant == "mirrored":
+        band_x0 = int(round(w * 0.53))
+        band_x1 = int(round(w * 0.96))
+        char_h = int(round(h * 0.52))
+        gap = max(12, int(round(w * 0.012)))
+        max_char_w = int(round(w * 0.20))
+    elif variant == "end_screen_safe":
+        band_x0 = int(round(w * 0.04))
+        band_x1 = int(round(w * 0.28))
+        char_h = int(round(h * 0.48))
+        gap = max(12, int(round(w * 0.008)))
+        max_char_w = int(round(w * 0.14))
+    else:
+        band_x0 = int(round(w * 0.04))
+        band_x1 = int(round(w * 0.46))
+        char_h = int(round(h * 0.52))
+        gap = max(12, int(round(w * 0.012)))
+        max_char_w = int(round(w * 0.20))
+
+    band_w = band_x1 - band_x0
+    slot_w = min(max_char_w, max(1, (band_w - (n - 1) * gap) // n))
+    total_w = n * slot_w + (n - 1) * gap
+    start_x = band_x0 + (band_w - total_w) // 2
+    char_y = ground_y - char_h + int(round(h * 0.02))
+
+    return [
+        {"x": start_x + i * (slot_w + gap), "y": char_y, "w": slot_w, "h": char_h}
+        for i in range(n)
+    ]
+
+
 def compute_stage_slots(
     w: int,
     h: int,
     layout_variant: str = "standard",
     rope_prop_id: str | None = None,
+    character_count: int = 1,
 ) -> dict[str, Any]:
     """Return single-source pixel rects and anchor coordinates for a stage layout variant."""
     variant = layout_variant if layout_variant in STAGE_LAYOUT_VARIANTS else "standard"
@@ -183,7 +269,31 @@ def compute_stage_slots(
     char_flip_x = False
     end_screen_zone: dict[str, int] | None = None
 
-    if variant == "mirrored":
+    if variant == "multi_character":
+        eff_count = max(2, min(4, int(character_count)))
+        char_slots = compute_multi_character_slots(w, h, eff_count, variant)
+        character = dict(char_slots[0])
+        prim_side = min(int(round(w * 0.13)), int(round(h * 0.24)))
+        sec_side = min(int(round(w * 0.12)), int(round(h * 0.22)))
+        prop_primary = {
+            "x": int(round(w * 0.28)),
+            "y": int(round(h * 0.08)),
+            "w": prim_side,
+            "h": prim_side,
+        }
+        prop_secondary = {
+            "x": int(round(w * 0.58)),
+            "y": int(round(h * 0.08)),
+            "w": sec_side,
+            "h": sec_side,
+        }
+        prop_stage_card = {
+            "x": int(round(w * 0.24)),
+            "y": int(round(h * 0.05)),
+            "w": int(round(w * 0.52)),
+            "h": int(round(h * 0.30)),
+        }
+    elif variant == "mirrored":
         char_w = int(round(w * 0.25))
         char_h = int(round(h * 0.56))
         char_x = int(round(w * 0.65))
@@ -209,6 +319,13 @@ def compute_stage_slots(
             "h": int(round(h * 0.56)),
         }
         char_flip_x = True
+        character = {"x": char_x, "y": char_y, "w": char_w, "h": char_h}
+        char_slots = (
+            compute_multi_character_slots(w, h, character_count, variant)
+            if character_count >= 2
+            else [character]
+        )
+        character = dict(char_slots[0])
     elif variant == "end_screen_safe":
         char_w = int(round(w * 0.21))
         char_h = int(round(h * 0.52))
@@ -241,6 +358,13 @@ def compute_stage_slots(
             "w": w - end_screen_x,
             "h": int(round(h * 0.65)),
         }
+        character = {"x": char_x, "y": char_y, "w": char_w, "h": char_h}
+        char_slots = (
+            compute_multi_character_slots(w, h, character_count, variant)
+            if character_count >= 2
+            else [character]
+        )
+        character = dict(char_slots[0])
     else:
         # thumbnail_mirror, standard, spotlight_card (left-char / right-props)
         char_w = int(round(w * 0.25))
@@ -267,8 +391,18 @@ def compute_stage_slots(
             "w": int(round(w * 0.48)),
             "h": int(round(h * 0.56)),
         }
+        character = {"x": char_x, "y": char_y, "w": char_w, "h": char_h}
+        char_slots = (
+            compute_multi_character_slots(w, h, character_count, variant)
+            if character_count >= 2
+            else [character]
+        )
+        character = dict(char_slots[0])
 
-    character = {"x": char_x, "y": char_y, "w": char_w, "h": char_h}
+    char_x = character["x"]
+    char_y = character["y"]
+    char_w = character["w"]
+    char_h = character["h"]
 
     # Map bracing_pull SVG hand coordinates (viewBox 320x460) with xMidYMid meet.
     vb_w, vb_h = CHARACTER_VIEWBOX
@@ -382,6 +516,7 @@ def compute_stage_slots(
         "layout_variant": variant,
         "ground_y": ground_y,
         "character": character,
+        "character_slots": char_slots,
         "prop_primary": prop_primary,
         "prop_secondary": prop_secondary,
         "prop_stage_card": prop_stage_card,
@@ -390,6 +525,85 @@ def compute_stage_slots(
         "rope_anchor": rope_anchor,
         "arrow_anchors": arrow_anchors,
         "end_screen_zone": end_screen_zone,
+    }
+
+
+def compute_speech_note_rect(
+    w: int,
+    h: int,
+    slots: dict[str, Any],
+    target_slot: str,
+    safe_x: int,
+    safe_y: int,
+) -> dict[str, int]:
+    """Return viewport-clamped pixel rect for a borderless speech_note near a target slot."""
+    slot_key = target_slot if target_slot in VALID_NOTE_SLOTS else "character"
+    note_w = int(round(w * 0.22))
+    note_h = int(round(h * 0.12))
+    max_right = (
+        int(slots["end_screen_zone"]["x"]) - 16 if slots.get("end_screen_zone") else (w - safe_x)
+    )
+    max_x = max(safe_x, max_right - note_w)
+    max_y = max(safe_y, h - safe_y - note_h)
+
+    if slot_key in {"character", "prop_primary", "prop_secondary"}:
+        target = slots[slot_key]
+        raw_x = target["x"] + (target["w"] - note_w) // 2
+        raw_y = target["y"] - note_h - 14
+    elif slot_key == "top_left":
+        raw_x = safe_x
+        raw_y = safe_y + int(round(h * 0.15))
+    elif slot_key == "top_right":
+        raw_x = max_right - note_w
+        raw_y = safe_y + int(round(h * 0.15))
+    else:
+        raw_x = (w - note_w) // 2
+        raw_y = int(round(h * 0.18))
+
+    return {
+        "x": max(safe_x, min(max_x, raw_x)),
+        "y": max(safe_y, min(max_y, raw_y)),
+        "w": note_w,
+        "h": note_h,
+    }
+
+
+def compute_stamp_rect(
+    w: int,
+    h: int,
+    slots: dict[str, Any],
+    target_slot: str,
+    safe_x: int,
+    safe_y: int,
+) -> dict[str, int]:
+    """Return viewport-clamped square pixel rect for a crisp SVG visual stamp overlay."""
+    slot_key = target_slot if target_slot in VALID_NOTE_SLOTS else "prop_primary"
+    size = min(int(round(w * 0.085)), int(round(h * 0.15)))
+    max_right = (
+        int(slots["end_screen_zone"]["x"]) - 16 if slots.get("end_screen_zone") else (w - safe_x)
+    )
+    max_x = max(safe_x, max_right - size)
+    max_y = max(safe_y, h - safe_y - size)
+
+    if slot_key in {"character", "prop_primary", "prop_secondary"}:
+        target = slots[slot_key]
+        raw_x = target["x"] + target["w"] - int(round(size * 0.65))
+        raw_y = target["y"] - int(round(size * 0.30))
+    elif slot_key == "top_left":
+        raw_x = safe_x
+        raw_y = safe_y + int(round(h * 0.14))
+    elif slot_key == "top_right":
+        raw_x = max_right - size
+        raw_y = safe_y + int(round(h * 0.14))
+    else:
+        raw_x = (w - size) // 2
+        raw_y = (h - size) // 2
+
+    return {
+        "x": max(safe_x, min(max_x, raw_x)),
+        "y": max(safe_y, min(max_y, raw_y)),
+        "w": size,
+        "h": size,
     }
 
 
@@ -492,10 +706,52 @@ def _build_prop_label_svg(prop_id: str, label_text: str) -> str:
     )
 
 
+def _load_stamp_svg(cfg: ChannelConfig, stamp_id: str) -> str:
+    safe_id = stamp_id if stamp_id in VALID_STAMPS else "check"
+    svg_path = _assets_root(cfg) / "svg" / "stamps" / f"{safe_id}.svg"
+    raw = _read_text_cached(str(svg_path.resolve()))
+    return raw.replace("<svg ", '<svg width="100%" height="100%" ', 1)
+
+
+def _load_face_overlay_svg(cfg: ChannelConfig, mood: str) -> str:
+    safe_mood = mood if mood in VALID_FACE_OVERLAYS else "smirk"
+    overlays_dir = _assets_root(cfg) / "svg" / "overlays"
+    wrapper_svg = _read_text_cached(str((overlays_dir / "face_overlay.svg").resolve()))
+    mood_svg = _read_text_cached(str((overlays_dir / f"face_{safe_mood}.svg").resolve()))
+    mood_inner = _extract_svg_inner(mood_svg)
+    composed = re.sub(
+        r'(<g\s+data-slot="face-mood"[^>]*>)(.*?)(</g>)',
+        lambda m: (f'{m.group(1)}<g data-face-overlay="{safe_mood}">{mood_inner}</g>{m.group(3)}'),
+        wrapper_svg,
+        flags=re.DOTALL,
+    )
+    return composed.replace("<svg ", '<svg width="100%" height="100%" ', 1)
+
+
+def _attach_face_overlay_to_prop_svg(
+    prop_svg: str,
+    cfg: ChannelConfig,
+    prop_id: str,
+    mood: str,
+) -> str:
+    safe_mood = mood if mood in VALID_FACE_OVERLAYS else "smirk"
+    overlay_inner = _extract_svg_inner(_load_face_overlay_svg(cfg, safe_mood))
+    cx, cy, scale = PROP_FACE_ANCHORS.get(prop_id, PROP_FACE_ANCHORS["default"])
+    overlay_group = (
+        f'  <g class="sf-prop-face-overlay" data-face-overlay="{safe_mood}" '
+        f'transform="translate({cx:g}, {cy:g}) scale({scale:g})">{overlay_inner}</g>\n'
+    )
+    idx = prop_svg.rfind("</svg>")
+    if idx == -1:
+        return prop_svg
+    return f"{prop_svg[:idx]}{overlay_group}{prop_svg[idx:]}"
+
+
 def _load_prop_svg(
     cfg: ChannelConfig,
     prop_id: str,
     label_text: str | None = None,
+    face_overlay: str | None = None,
 ) -> str:
     safe_id = prop_id if prop_id in VALID_PROPS else "credit_statement"
     svg_path = _assets_root(cfg) / "svg" / "props" / f"{safe_id}.svg"
@@ -514,7 +770,84 @@ def _load_prop_svg(
             raw,
             count=1,
         )
+    if face_overlay and face_overlay in VALID_FACE_OVERLAYS:
+        raw = _attach_face_overlay_to_prop_svg(raw, cfg, safe_id, face_overlay)
     return raw.replace("<svg ", '<svg width="100%" height="100%" ', 1)
+
+
+def _build_bobble_character_svg(
+    cfg: ChannelConfig,
+    pose: str,
+    expression: str,
+    trait_kind: str | None,
+    trait_color: str,
+    shirt_color: str | None = None,
+    micro_emotions: tuple[str, ...] = (),
+) -> str:
+    safe_pose = pose if pose in VALID_POSES else "standing_explain"
+    safe_expr = expression if expression in VALID_EXPRESSIONS else "curious"
+    bobble_dir = _assets_root(cfg) / "svg" / "characters" / "bobble"
+    body_svg = _read_text_cached(str((bobble_dir / "bodies" / f"{safe_pose}.svg").resolve()))
+    head_svg = _read_text_cached(str((bobble_dir / "heads" / "round_base.svg").resolve()))
+    head_inner = _extract_svg_inner(head_svg)
+
+    expr_path = (
+        _assets_root(cfg) / "svg" / "characters" / "expressions" / f"{safe_expr}.svg"
+    )
+    expr_svg = _read_text_cached(str(expr_path.resolve()))
+    expr_inner = _extract_svg_inner(expr_svg)
+    head_inner = re.sub(
+        r'(<g\s+data-slot="expression"[^>]*>)(.*?)(</g>)',
+        lambda m: f'{m.group(1)}<g data-expression="{safe_expr}">{expr_inner}</g>{m.group(3)}',
+        head_inner,
+        flags=re.DOTALL,
+    )
+
+    micro_parts: list[str] = []
+    for me in micro_emotions:
+        if me in VALID_MICRO_EMOTIONS:
+            me_path = bobble_dir / "micro_emotions" / f"{me}.svg"
+            if me_path.is_file():
+                me_inner = _extract_svg_inner(_read_text_cached(str(me_path.resolve())))
+                micro_parts.append(f'<g data-micro-emotion="{me}">{me_inner}</g>')
+    if micro_parts:
+        micro_markup = "".join(micro_parts)
+        head_inner = re.sub(
+            r'(<g\s+data-slot="micro-emotion"[^>]*>)(.*?)(</g>)',
+            lambda m: f"{m.group(1)}{micro_markup}{m.group(3)}",
+            head_inner,
+            flags=re.DOTALL,
+        )
+
+    rig_svg = re.sub(
+        r'(<g\s+data-slot="head"[^>]*>)(.*?)(</g>)',
+        lambda m: f'{m.group(1)}<g data-bobble-head="round_base">{head_inner}</g>{m.group(3)}',
+        body_svg,
+        flags=re.DOTALL,
+    )
+
+    if trait_kind in HEAD_TRAITS or trait_kind in CHEST_TRAITS:
+        trait_path = _assets_root(cfg) / "svg" / "traits" / f"{trait_kind}.svg"
+        if trait_path.is_file():
+            trait_inner = _extract_svg_inner(_read_text_cached(str(trait_path.resolve())))
+            slot = "trait-head" if trait_kind in HEAD_TRAITS else "trait-chest"
+            rig_svg = re.sub(
+                rf'(<g\s+data-slot="{slot}"[^>]*>)(.*?)(</g>)',
+                lambda m: (
+                    f'{m.group(1)}<g data-trait="{trait_kind}">{trait_inner}</g>{m.group(3)}'
+                ),
+                rig_svg,
+                flags=re.DOTALL,
+            )
+
+    eff_shirt = shirt_color or cfg.visual_style.palette_tokens.get(
+        "bobble_shirt_default", cfg.visual_style.palette_tokens["accent_primary"]
+    )
+    style_attr = (
+        f'style="--trait-color: {html.escape(trait_color)}; '
+        f'--shirt-color: {html.escape(eff_shirt)};" '
+    )
+    return rig_svg.replace("<svg ", f'<svg width="100%" height="100%" {style_attr}', 1)
 
 
 def _build_character_svg(
@@ -523,7 +856,21 @@ def _build_character_svg(
     expression: str,
     trait_kind: str | None,
     trait_color: str,
+    *,
+    style: str = "stick",
+    shirt_color: str | None = None,
+    micro_emotions: tuple[str, ...] = (),
 ) -> str:
+    if style == "bobble":
+        return _build_bobble_character_svg(
+            cfg,
+            pose,
+            expression,
+            trait_kind,
+            trait_color,
+            shirt_color=shirt_color,
+            micro_emotions=micro_emotions,
+        )
     safe_pose = pose if pose in VALID_POSES else "standing_explain"
     safe_expr = expression if expression in VALID_EXPRESSIONS else "curious"
     char_dir = _assets_root(cfg) / "svg" / "characters"
@@ -592,6 +939,9 @@ def resolve_palette_colors(episode: EpisodeScript, cfg: ChannelConfig) -> dict[s
 
     return {
         "bg": default_bg,
+        "clean_white": tokens.get(
+            "background_clean_white", tokens.get("thumb_pair2_white", default_bg)
+        ),
         "night": default_night,
         "ink": default_ink,
         "cobalt": default_primary,
@@ -607,12 +957,18 @@ def resolve_palette_colors(episode: EpisodeScript, cfg: ChannelConfig) -> dict[s
         "thumb_green": tokens.get("thumb_pair2_forest_green", default_positive),
         "thumb_red": tokens.get("thumb_pair3_red_urgency", default_warning),
         "thumb_black": tokens.get("thumb_pair3_crisp_black", default_ink),
+        "bobble_shirt_default": tokens.get("bobble_shirt_default", default_primary),
+        "bobble_shirt_coral": tokens.get("bobble_shirt_coral", default_warning),
+        "bobble_shirt_emerald": tokens.get("bobble_shirt_emerald", default_positive),
+        "bobble_shirt_amber": tokens.get("bobble_shirt_amber", default_highlight),
+        "stamp_sweat_blue": tokens.get("stamp_sweat_blue", default_primary),
     }
 
 
 def _css_root_vars(colors: dict[str, str], trait_color: str) -> str:
     return (
         f"--paper: {colors['bg']};"
+        f"--clean-white: {colors['clean_white']};"
         f"--night: {colors['night']};"
         f"--ink: {colors['ink']};"
         f"--primary: {colors['primary']};"
@@ -623,26 +979,53 @@ def _css_root_vars(colors: dict[str, str], trait_color: str) -> str:
         f"--white: {colors['thumb_white']};"
         f"--thumb-yellow: {colors['thumb_yellow']};"
         f"--thumb-navy: {colors['thumb_navy']};"
+        f"--bobble-shirt-default: {colors['bobble_shirt_default']};"
+        f"--bobble-shirt-coral: {colors['bobble_shirt_coral']};"
+        f"--bobble-shirt-emerald: {colors['bobble_shirt_emerald']};"
+        f"--bobble-shirt-amber: {colors['bobble_shirt_amber']};"
+        f"--stamp-sweat-blue: {colors['stamp_sweat_blue']};"
         f"--trait-color: {trait_color};"
     )
 
 
-def _resolve_character_trait(
-    episode: EpisodeScript, scene: Scene | None, colors: dict[str, str]
-) -> tuple[str | None, str]:
-    chars_by_id = {
-        c.character_id: c.distinct_visual_trait
-        for c in (*episode.characters.core_recurring, *episode.characters.supporting)
-    }
-    trait_desc = ""
-    if scene and scene.characters_in_scene:
-        for cid in scene.characters_in_scene:
-            if cid in chars_by_id:
-                trait_desc = chars_by_id[cid]
-                break
-    if not trait_desc and episode.characters.core_recurring:
-        trait_desc = episode.characters.core_recurring[0].distinct_visual_trait
+def _resolve_canvas_style(scene: Scene, cfg: ChannelConfig, *, default: str | None = None) -> str:
+    if scene.canvas_style in VALID_CANVAS_STYLES:
+        return scene.canvas_style
+    if default in VALID_CANVAS_STYLES:
+        return default
+    cfg_surface = cfg.visual_style.stage_layout.canvas_surface
+    return cfg_surface if cfg_surface in VALID_CANVAS_STYLES else "paper"
 
+
+def _resolve_font_family(scene: Scene, cfg: ChannelConfig, *, default_rounded: bool = False) -> str:
+    tp = cfg.visual_style.typography
+    if scene.font_style == "rounded":
+        return html.escape(tp.rounded_font)
+    if scene.font_style == "primary":
+        return html.escape(tp.primary_font)
+    if default_rounded or cfg.visual_style.stage_layout.use_rounded_font:
+        return html.escape(tp.rounded_font)
+    return html.escape(tp.primary_font)
+
+
+def _resolve_shirt_color(
+    raw_color: str | None,
+    idx: int,
+    colors: dict[str, str],
+) -> str:
+    if raw_color:
+        if raw_color.startswith("#"):
+            return raw_color
+        if raw_color in colors:
+            return colors[raw_color]
+        token_key = f"bobble_shirt_{raw_color}"
+        if token_key in colors:
+            return colors[token_key]
+    cycle_key = BOBBLE_SHIRT_TOKEN_CYCLE[idx % len(BOBBLE_SHIRT_TOKEN_CYCLE)]
+    return colors.get(cycle_key, colors["cobalt"])
+
+
+def _resolve_trait_from_desc(trait_desc: str, colors: dict[str, str]) -> tuple[str | None, str]:
     low = trait_desc.lower()
     kind: str | None = None
     for candidate in ("tie", "glasses", "hat", "scarf"):
@@ -662,6 +1045,132 @@ def _resolve_character_trait(
     elif "navy" in low or "black" in low:
         color = colors["night"]
     return kind, color
+
+
+def _resolve_character_trait(
+    episode: EpisodeScript, scene: Scene | None, colors: dict[str, str]
+) -> tuple[str | None, str]:
+    chars_by_id = {
+        c.character_id: c.distinct_visual_trait
+        for c in (*episode.characters.core_recurring, *episode.characters.supporting)
+    }
+    trait_desc = ""
+    if scene and scene.characters_in_scene:
+        for cid in scene.characters_in_scene:
+            if cid in chars_by_id:
+                trait_desc = chars_by_id[cid]
+                break
+    if not trait_desc and episode.characters.core_recurring:
+        trait_desc = episode.characters.core_recurring[0].distinct_visual_trait
+    return _resolve_trait_from_desc(trait_desc, colors)
+
+
+def _resolve_character_trait_for_id(
+    episode: EpisodeScript, character_id: str | None, colors: dict[str, str]
+) -> tuple[str | None, str]:
+    chars_by_id = {
+        c.character_id: c.distinct_visual_trait
+        for c in (*episode.characters.core_recurring, *episode.characters.supporting)
+    }
+    trait_desc = chars_by_id.get(character_id or "", "")
+    if not trait_desc and episode.characters.core_recurring:
+        trait_desc = episode.characters.core_recurring[0].distinct_visual_trait
+    return _resolve_trait_from_desc(trait_desc, colors)
+
+
+def _effective_character_style(scene: Scene, cfg: ChannelConfig) -> str:
+    if scene.character_style in VALID_CHARACTER_STYLES:
+        return scene.character_style
+    cfg_style = cfg.visual_style.characters.style
+    return cfg_style if cfg_style in VALID_CHARACTER_STYLES else "stick"
+
+
+def _is_multi_character_scene(scene: Scene, cfg: ChannelConfig) -> bool:
+    if len(scene.character_cast) >= 2:
+        return True
+    if scene.layout_template == "multi_character":
+        return True
+    return (
+        _effective_character_style(scene, cfg) == "bobble"
+        and len(scene.characters_in_scene) >= 2
+    )
+
+
+def _resolve_scene_cast(
+    episode: EpisodeScript,
+    scene: Scene,
+    cfg: ChannelConfig,
+    colors: dict[str, str],
+) -> list[dict[str, Any]]:
+    """Resolve 1-4 character render specs, preserving classic single-lead stick scenes."""
+    default_style = _effective_character_style(scene, cfg)
+    default_pose = _resolve_pose(scene)
+    default_expr = _resolve_expression(scene)
+    multi = _is_multi_character_scene(scene, cfg)
+
+    entries: list[CharacterCastMember]
+    if scene.character_cast:
+        entries = list(scene.character_cast[:4])
+    elif multi:
+        ids = list(scene.characters_in_scene[:4]) or [
+            c.character_id for c in episode.characters.core_recurring[:2]
+        ]
+        entries = [CharacterCastMember(character_id=cid) for cid in ids]
+    else:
+        lead_id = scene.characters_in_scene[0] if scene.characters_in_scene else None
+        entries = [CharacterCastMember(character_id=lead_id)]
+
+    cast_specs: list[dict[str, Any]] = []
+    for idx, member in enumerate(entries):
+        member_id = member.character_id
+        if member_id is None and idx < len(scene.characters_in_scene):
+            member_id = scene.characters_in_scene[idx]
+        if scene.character_cast or multi:
+            trait_kind, trait_color = _resolve_character_trait_for_id(episode, member_id, colors)
+        else:
+            trait_kind, trait_color = _resolve_character_trait(episode, scene, colors)
+        style = member.style if member.style in VALID_CHARACTER_STYLES else default_style
+        pose = member.pose if member.pose in VALID_POSES else default_pose
+        expr = member.expression if member.expression in VALID_EXPRESSIONS else default_expr
+        micro = (
+            tuple(m for m in member.micro_emotions if m in VALID_MICRO_EMOTIONS)
+            if member.micro_emotions
+            else (
+                tuple(m for m in scene.character_micro_emotions if m in VALID_MICRO_EMOTIONS)
+                if idx == 0
+                else ()
+            )
+        )
+        shirt_color = _resolve_shirt_color(member.shirt_color, idx, colors)
+        cast_specs.append(
+            {
+                "character_id": member_id or f"char_{idx}",
+                "style": style,
+                "pose": pose,
+                "expression": expr,
+                "trait_kind": trait_kind,
+                "trait_color": trait_color,
+                "shirt_color": shirt_color,
+                "micro_emotions": micro,
+                "flip_x": member.flip_x,
+            }
+        )
+    return cast_specs
+
+
+def _resolve_prop_face_overlay(
+    scene: Scene,
+    prop_id: str | None,
+    slot_name: str,
+    ev: IncrementalLayerEvent | None = None,
+) -> str | None:
+    if ev is not None and ev.face_overlay in VALID_FACE_OVERLAYS:
+        return ev.face_overlay
+    if prop_id and scene.prop_face_overlays.get(prop_id) in VALID_FACE_OVERLAYS:
+        return scene.prop_face_overlays[prop_id]
+    if scene.prop_face_overlays.get(slot_name) in VALID_FACE_OVERLAYS:
+        return scene.prop_face_overlays[slot_name]
+    return None
 
 
 def _resolve_pose(scene: Scene) -> str:
@@ -735,6 +1244,8 @@ def resolve_layout_variant(scene: Scene, pose: str | None = None) -> str:
         return scene.layout_template
     if scene.layout_template == "end_screen_safe" or scene.block_role == "end_screen_bridge":
         return "end_screen_safe"
+    if scene.layout_template == "multi_character":
+        return "multi_character"
     variant = _CHARACTER_RHYTHM_VARIANTS[(scene.scene_number - 1) % len(_CHARACTER_RHYTHM_VARIANTS)]
     eff_pose = pose if pose is not None else _resolve_pose(scene)
     if eff_pose == "bracing_pull" and variant == "mirrored":
@@ -1324,6 +1835,176 @@ def _build_impact_text_html(
 """
 
 
+def _resolve_rapid_word_flash_beats(
+    scene: Scene,
+    layer_offsets_sec: list[float] | None = None,
+) -> list[dict[str, Any]]:
+    """Build rapid centered 1-2 word flash beats sorted by offset_ms."""
+    raw_beats: list[tuple[float, str]] = []
+    if scene.flash_words:
+        words = [w.strip().upper() for w in scene.flash_words if w.strip()]
+        if words:
+            if layer_offsets_sec is not None and len(layer_offsets_sec) == len(words):
+                for off, word in zip(layer_offsets_sec, words):
+                    raw_beats.append((round(max(0.0, off * 1000.0), 2), word))
+            elif len(scene.incremental_layers) == len(words):
+                for ev, word in zip(scene.incremental_layers, words):
+                    raw_beats.append((round(max(0.0, ev.offset_sec * 1000.0), 2), word))
+            else:
+                step_sec = max(0.35, scene.duration_sec / float(max(1, len(words))))
+                for idx, word in enumerate(words):
+                    raw_beats.append((round(idx * step_sec * 1000.0, 2), word))
+    else:
+        for idx, ev in enumerate(scene.incremental_layers):
+            eff_sec = (
+                layer_offsets_sec[idx]
+                if (layer_offsets_sec is not None and idx < len(layer_offsets_sec))
+                else ev.offset_sec
+            )
+            if ev.label and ev.label.strip():
+                raw_beats.append((round(max(0.0, eff_sec * 1000.0), 2), ev.label.strip().upper()))
+        if not raw_beats and scene.kinetic_callouts:
+            chunks: list[str] = []
+            for callout in scene.kinetic_callouts:
+                tokens = [t.upper() for t in callout.strip().split() if t]
+                for i in range(0, len(tokens), 2):
+                    chunks.append(" ".join(tokens[i : i + 2]))
+            if chunks:
+                step_sec = max(0.4, scene.duration_sec / float(max(1, len(chunks))))
+                for idx, chunk in enumerate(chunks):
+                    raw_beats.append((round(idx * step_sec * 1000.0, 2), chunk))
+
+    if not raw_beats:
+        raw_beats = [(0.0, "FOCUS")]
+
+    raw_beats.sort(key=lambda item: item[0])
+    return [{"offset_ms": off_ms, "text": txt} for off_ms, txt in raw_beats]
+
+
+def _build_rapid_word_flash_html(
+    episode: EpisodeScript,
+    scene: Scene,
+    cfg: ChannelConfig,
+    colors: dict[str, str],
+    *,
+    layer_offsets_sec: list[float] | None = None,
+) -> str:
+    """Build centered rapid_word_flash typography card defaulting to clean white + rounded sans."""
+    w, h = cfg.width, cfg.height
+    sl = cfg.visual_style.stage_layout
+    tp = cfg.visual_style.typography
+    canvas_style = _resolve_canvas_style(scene, cfg, default="clean_white")
+    font_family = _resolve_font_family(scene, cfg, default_rounded=True)
+    safe_x = int(round(w * sl.safe_margin_pct / 100.0))
+    safe_top = int(round(h * 0.10))
+    safe_bottom = int(round(h * 0.90))
+    stage_w = w - 2 * safe_x
+    stage_h = safe_bottom - safe_top
+
+    bg_css = colors["clean_white"] if canvas_style == "clean_white" else colors["bg"]
+    grain_html = "" if canvas_style == "clean_white" else '<div class="paper-grain"></div>'
+    beats = _resolve_rapid_word_flash_beats(scene, layer_offsets_sec)
+    root_vars = _css_root_vars(colors, colors["primary"])
+
+    return f"""<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {{ {root_vars} }}
+  * {{ box-sizing: border-box; }}
+  html, body {{
+    margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
+    background: {bg_css}; font-family: {font_family}; color: var(--ink);
+  }}
+  .paper-grain {{
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }}
+  .rapid-flash-stage {{
+    position: absolute;
+    left: {safe_x}px; top: {safe_top}px;
+    width: {stage_w}px; height: {stage_h}px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }}
+  .rapid-flash-word {{
+    margin: 0;
+    max-width: {stage_w - 48}px;
+    max-height: {stage_h - 64}px;
+    padding: 12px 24px;
+    font-size: 132px;
+    font-weight: {tp.callout_weight};
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.86);
+  }}
+</style>
+</head>
+<body data-layout-variant="rapid_word_flash" data-canvas-style="{canvas_style}">
+  {grain_html}
+  <main class="rapid-flash-stage">
+    <div id="rapid-flash-word" class="rapid-flash-word" data-beat-index="-1"></div>
+  </main>
+  <script>
+    const BEATS = {json.dumps(beats)};
+    const wordEl = document.getElementById('rapid-flash-word');
+    const MAX_W = {stage_w - 48};
+    const MAX_H = {stage_h - 64};
+    let renderedIdx = -1;
+
+    function fitFlashWord() {{
+      if (!wordEl) return;
+      let size = 132;
+      wordEl.style.fontSize = `${{size}}px`;
+      let guard = 0;
+      while (
+        guard < 48 &&
+        size > 44 &&
+        (wordEl.scrollWidth > MAX_W + 1 ||
+         wordEl.scrollHeight > MAX_H + 1 ||
+         wordEl.scrollWidth > wordEl.clientWidth + 1 ||
+         wordEl.scrollHeight > wordEl.clientHeight + 1)
+      ) {{
+        size -= 2;
+        wordEl.style.fontSize = `${{size}}px`;
+        guard++;
+      }}
+    }}
+
+    window.__SF_ON_TICK = (ms) => {{
+      let activeIdx = 0;
+      for (let i = 0; i < BEATS.length; i++) {{
+        if (ms >= BEATS[i].offset_ms) {{
+          activeIdx = i;
+        }}
+      }}
+      if (activeIdx !== renderedIdx) {{
+        wordEl.textContent = BEATS[activeIdx].text;
+        wordEl.setAttribute('data-beat-index', String(activeIdx));
+        fitFlashWord();
+        renderedIdx = activeIdx;
+      }}
+      const dt = Math.max(0, ms - BEATS[activeIdx].offset_ms);
+      const p = Math.max(0, Math.min(1, dt / 110.0));
+      const ease = 1 - Math.pow(1 - p, 3);
+      wordEl.style.opacity = ease.toFixed(3);
+      const sc = (0.86 + 0.14 * ease).toFixed(3);
+      wordEl.style.transform = ease >= 1 ? 'none' : `scale(${{sc}})`;
+    }};
+  </script>
+</body>
+</html>
+"""
+
+
 def _build_base_plate_html(
     episode: EpisodeScript,
     scene: Scene,
@@ -1334,53 +2015,99 @@ def _build_base_plate_html(
         return _build_section_card_html(episode, scene, cfg, colors)
     if scene.layout_template == "impact_text":
         return _build_impact_text_html(episode, scene, cfg, colors)
+    if scene.layout_template == "rapid_word_flash":
+        return _build_rapid_word_flash_html(episode, scene, cfg, colors)
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    font_family = html.escape(tp.primary_font)
+    canvas_style = _resolve_canvas_style(scene, cfg)
+    font_family = _resolve_font_family(scene, cfg)
     stroke_w = tp.stroke_width_px
     seed = cfg.visual_style.playwright.rough_js_seed
     rough_js = _load_rough_stage_js(cfg)
 
-    trait_kind, trait_color = _resolve_character_trait(episode, scene, colors)
-    pose = _resolve_pose(scene)
-    expr = _resolve_expression(scene)
+    cast_specs = _resolve_scene_cast(episode, scene, cfg, colors)
+    lead = cast_specs[0]
+    trait_color = lead["trait_color"]
+    pose = lead["pose"]
     layout_variant = resolve_layout_variant(scene, pose)
     stage_props = resolve_stage_props(episode, scene)
     primary_prop_id: str | None = stage_props["primary"]
     secondary_prop_id: str | None = stage_props["secondary"]
-    slots = compute_stage_slots(w, h, layout_variant, rope_prop_id=primary_prop_id)
+    slots = compute_stage_slots(
+        w,
+        h,
+        layout_variant,
+        rope_prop_id=primary_prop_id,
+        character_count=len(cast_specs),
+    )
+    char_slots = slots["character_slots"]
 
     is_thumb_mirror = layout_variant == "thumbnail_mirror"
     is_spotlight = layout_variant == "spotlight_card"
-    is_night = scene.motion_tier == "type_B"
+    is_clean_white = canvas_style == "clean_white"
+    is_night = scene.motion_tier == "type_B" and not is_clean_white
 
-    char_svg = _build_character_svg(cfg, pose, expr, trait_kind, trait_color)
+    char_divs: list[str] = []
+    for idx, member in enumerate(cast_specs):
+        rect = char_slots[idx]
+        eff_flip = slots["char_flip_x"] if member["flip_x"] is None else bool(member["flip_x"])
+        cls = "char-stage flipped" if eff_flip else "char-stage"
+        member_svg = _build_character_svg(
+            cfg,
+            member["pose"],
+            member["expression"],
+            member["trait_kind"],
+            member["trait_color"],
+            style=member["style"],
+            shirt_color=member["shirt_color"],
+            micro_emotions=member["micro_emotions"],
+        )
+        char_divs.append(
+            f'<div class="{cls}" data-character-index="{idx}" '
+            f'data-character-id="{html.escape(member["character_id"])}" '
+            f'data-character-style="{member["style"]}" '
+            f'style="left: {rect["x"]}px; top: {rect["y"]}px; '
+            f'width: {rect["w"]}px; height: {rect["h"]}px;">{member_svg}</div>'
+        )
+    characters_html = "".join(char_divs)
 
+    primary_face = _resolve_prop_face_overlay(scene, primary_prop_id, "primary")
+    secondary_face = _resolve_prop_face_overlay(scene, secondary_prop_id, "secondary")
     primary_prop_svg = (
-        _load_prop_svg(cfg, primary_prop_id, _resolve_prop_label(scene, primary_prop_id))
+        _load_prop_svg(
+            cfg,
+            primary_prop_id,
+            _resolve_prop_label(scene, primary_prop_id),
+            face_overlay=primary_face,
+        )
         if primary_prop_id
         else ""
     )
     secondary_prop_svg = (
-        _load_prop_svg(cfg, secondary_prop_id, _resolve_prop_label(scene, secondary_prop_id))
+        _load_prop_svg(
+            cfg,
+            secondary_prop_id,
+            _resolve_prop_label(scene, secondary_prop_id),
+            face_overlay=secondary_face,
+        )
         if secondary_prop_id
         else ""
     )
 
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
     ground_y = slots["ground_y"]
-    char_rect = slots["character"]
     card_rect = slots["prop_stage_card"]
     p1_rect = slots["prop_primary"]
     p2_rect = slots["prop_secondary"]
+    surface_bg = colors["clean_white"] if is_clean_white else colors["bg"]
 
     if is_thumb_mirror:
         split_pct = 44
         bg_css = (
             f"linear-gradient(90deg, {colors['thumb_navy']} 0%, "
             f"{colors['thumb_navy']} {split_pct}%, "
-            f"{colors['bg']} {split_pct}%, {colors['bg']} 100%)"
+            f"{surface_bg} {split_pct}%, {surface_bg} 100%)"
         )
         figure_line = colors["thumb_white"]
         ground_stroke = colors["accent"]
@@ -1389,7 +2116,7 @@ def _build_base_plate_html(
         figure_line = colors["thumb_white"]
         ground_stroke = colors["accent"]
     else:
-        bg_css = colors["bg"]
+        bg_css = surface_bg
         figure_line = colors["ink"]
         ground_stroke = colors["ink"]
 
@@ -1409,11 +2136,11 @@ def _build_base_plate_html(
         card_border = "border: none;"
         card_shadow = "box-shadow: none;"
 
-    char_stage_class = "char-stage flipped" if slots["char_flip_x"] else "char-stage"
     halo_size = int(round(min(card_rect["w"], card_rect["h"]) * 0.88))
     halo_left = card_rect["x"] + (card_rect["w"] - halo_size) // 2
     halo_top = card_rect["y"] + (card_rect["h"] - halo_size) // 2
 
+    grain_html = "" if is_clean_white else '<div class="paper-grain"></div>'
     primary_html = (
         f'<div class="prop-primary">{primary_prop_svg}</div>' if primary_prop_svg else ""
     )
@@ -1422,7 +2149,7 @@ def _build_base_plate_html(
     )
 
     rope_svg_html = ""
-    if pose == "bracing_pull":
+    if pose == "bracing_pull" and layout_variant != "multi_character":
         ra = slots["rope_anchor"]
         rope_d = (
             f"M {ra['x0']} {ra['y0']} L {ra['x1']} {ra['y1']} "
@@ -1497,8 +2224,6 @@ def _build_base_plate_html(
   }}
   .char-stage {{
     position: absolute;
-    left: {char_rect["x"]}px; top: {char_rect["y"]}px;
-    width: {char_rect["w"]}px; height: {char_rect["h"]}px;
     display: flex; align-items: flex-end; justify-content: center;
     z-index: 2;
   }}
@@ -1522,8 +2247,8 @@ def _build_base_plate_html(
   }}
 </style>
 </head>
-<body data-layout-variant="{layout_variant}" {end_screen_note}>
-  <div class="paper-grain"></div>
+<body data-layout-variant="{layout_variant}" data-canvas-style="{canvas_style}" {end_screen_note}>
+  {grain_html}
   <svg class="stage-ground" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
     <path id="ground-path" fill="none" stroke="{ground_stroke}"
           stroke-width="{stroke_w + 1}" stroke-linecap="round" opacity="0.55" />
@@ -1532,7 +2257,7 @@ def _build_base_plate_html(
   </svg>
   <div class="prop-stage-card"></div>
   <div class="focal-halo"></div>
-  <div class="{char_stage_class}">{char_svg}</div>
+  {characters_html}
   {primary_html}
   {secondary_html}
   {rope_svg_html}
@@ -1551,6 +2276,25 @@ def _build_base_plate_html(
 """
 
 
+def _resolve_speech_note_color(
+    tone: str,
+    is_night: bool,
+    is_thumb_mirror: bool,
+    rect: dict[str, int],
+    w: int,
+    colors: dict[str, str],
+) -> str:
+    on_dark = is_night or (is_thumb_mirror and (rect["x"] + rect["w"] * 0.5) < w * 0.44)
+    if on_dark:
+        return colors["thumb_white"]
+    return {
+        "warning": colors["warning"],
+        "positive": colors["positive"],
+        "primary": colors["cobalt"],
+        "ink": colors["ink"],
+    }.get(tone, colors["ink"])
+
+
 def _build_overlay_html(
     episode: EpisodeScript,
     scene: Scene,
@@ -1562,24 +2306,37 @@ def _build_overlay_html(
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    font_family = html.escape(tp.primary_font)
+    canvas_style = _resolve_canvas_style(scene, cfg)
+    font_family = _resolve_font_family(scene, cfg)
+    rounded_font = html.escape(tp.rounded_font)
     callout_weight = tp.callout_weight
     stroke_w = tp.stroke_width_px
     seed = cfg.visual_style.playwright.rough_js_seed
     max_words = cfg.voice_profile.subtitles.kinetic_callout_max_words
     rough_js = _load_rough_stage_js(cfg)
 
-    trait_kind, trait_color = _resolve_character_trait(episode, scene, colors)
+    cast_specs = _resolve_scene_cast(episode, scene, cfg, colors)
+    lead = cast_specs[0]
+    trait_kind = lead["trait_kind"]
+    trait_color = lead["trait_color"]
     root_vars = _css_root_vars(colors, trait_color)
     stage_props = resolve_stage_props(episode, scene)
     scene_props = stage_props["scene_props"]
-    pose = _resolve_pose(scene)
+    pose = lead["pose"]
     layout_variant = resolve_layout_variant(scene, pose)
-    slots = compute_stage_slots(w, h, layout_variant, rope_prop_id=stage_props["primary"])
-    char_rect = slots["character"]
+    slots = compute_stage_slots(
+        w,
+        h,
+        layout_variant,
+        rope_prop_id=stage_props["primary"],
+        character_count=len(cast_specs),
+    )
+    char_rect = slots["character_slots"][0]
     p2_rect = slots["prop_secondary"]
     ground_y = slots["ground_y"]
     is_thumb_mirror = layout_variant == "thumbnail_mirror"
+    is_clean_white = canvas_style == "clean_white"
+    is_night = scene.motion_tier == "type_B" and not is_clean_white
     arrow_anchor_map = slots["arrow_anchors"]
     arrow_anchor_keys = tuple(arrow_anchor_map.keys())
     has_secondary_prop = bool(stage_props["has_secondary"])
@@ -1596,9 +2353,11 @@ def _build_overlay_html(
         (w - slots["end_screen_zone"]["x"] + 16) if slots["end_screen_zone"] else safe_x
     )
 
-    swap_bg = colors["thumb_navy"] if is_thumb_mirror else colors["bg"]
+    surface_bg = colors["clean_white"] if is_clean_white else colors["bg"]
+    swap_bg = colors["thumb_navy"] if is_thumb_mirror else surface_bg
     swap_figure_line = colors["thumb_white"] if is_thumb_mirror else colors["ink"]
     swap_ground_stroke = colors["accent"] if is_thumb_mirror else colors["ink"]
+    swap_grain_html = "" if is_clean_white else '<div class="ov-char-grain"></div>'
     ground_pts = [
         [safe_x, ground_y],
         [int(w * 0.35), ground_y - 3],
@@ -1610,6 +2369,8 @@ def _build_overlay_html(
     prop_svgs_html: list[str] = []
     char_swaps_html: list[str] = []
     stat_badges_html: list[str] = []
+    stamps_html: list[str] = []
+    speech_notes_html: list[str] = []
     arrow_specs: list[dict[str, Any]] = []
     assigned_pose_callouts: set[str] = set()
 
@@ -1626,9 +2387,10 @@ def _build_overlay_html(
             pid = _resolve_layer_prop(ev, scene_props)
             dom_id = f"ov-prop-{idx}"
             prop_label = _resolve_prop_label(scene, pid, ev)
+            prop_face = _resolve_prop_face_overlay(scene, pid, "secondary", ev)
             prop_svgs_html.append(
                 f'<div id="{dom_id}" class="ov-prop">'
-                f"{_load_prop_svg(cfg, pid, prop_label)}</div>"
+                f"{_load_prop_svg(cfg, pid, prop_label, face_overlay=prop_face)}</div>"
             )
             events_spec.append(
                 {
@@ -1638,6 +2400,51 @@ def _build_overlay_html(
                     "label": "",
                 }
             )
+        elif ev.layer_type == "stamp":
+            stamp_id = ev.stamp_id if ev.stamp_id in VALID_STAMPS else "check"
+            slot_name = ev.target_slot if ev.target_slot in VALID_NOTE_SLOTS else "prop_primary"
+            s_rect = compute_stamp_rect(w, h, slots, slot_name, safe_x, safe_y)
+            dom_id = f"ov-stamp-{idx}"
+            stamps_html.append(
+                f'<div id="{dom_id}" class="ov-stamp" data-stamp-id="{stamp_id}" '
+                f'data-target-slot="{slot_name}" '
+                f'style="left: {s_rect["x"]}px; top: {s_rect["y"]}px; '
+                f'width: {s_rect["w"]}px; height: {s_rect["h"]}px;">'
+                f"{_load_stamp_svg(cfg, stamp_id)}</div>"
+            )
+            events_spec.append(
+                {
+                    "id": dom_id,
+                    "kind": "stamp",
+                    "offset_ms": eff_ms,
+                    "label": "",
+                }
+            )
+        elif ev.layer_type == "speech_note":
+            note_text = ev.label.strip() if ev.label and ev.label.strip() else ""
+            if note_text:
+                slot_name = ev.target_slot if ev.target_slot in VALID_NOTE_SLOTS else "character"
+                n_rect = compute_speech_note_rect(w, h, slots, slot_name, safe_x, safe_y)
+                dom_id = f"ov-note-{idx}"
+                note_color = _resolve_speech_note_color(
+                    "ink", is_night, is_thumb_mirror, n_rect, w, colors
+                )
+                speech_notes_html.append(
+                    f'<div id="{dom_id}" class="speech-note" '
+                    f'data-target-slot="{slot_name}" '
+                    f'style="left: {n_rect["x"]}px; top: {n_rect["y"]}px; '
+                    f'width: {n_rect["w"]}px; height: {n_rect["h"]}px; '
+                    f'color: {note_color};">{html.escape(note_text)}</div>'
+                )
+                events_spec.append(
+                    {
+                        "id": dom_id,
+                        "kind": "speech_note",
+                        "slot": slot_name,
+                        "offset_ms": eff_ms,
+                        "label": note_text,
+                    }
+                )
         elif ev.layer_type == "icon":
             pid = _resolve_layer_prop(ev, ["warning_stamp"])
             dom_id = f"ov-stat-{idx}"
@@ -1697,7 +2504,14 @@ def _build_overlay_html(
                 dom_id = f"ov-char-{idx}"
                 swap_class = "ov-char-swap flipped" if slots["char_flip_x"] else "ov-char-swap"
                 swap_svg = _build_character_svg(
-                    cfg, target_pose, target_expr, trait_kind, trait_color
+                    cfg,
+                    target_pose,
+                    target_expr,
+                    trait_kind,
+                    trait_color,
+                    style=lead["style"],
+                    shirt_color=lead["shirt_color"],
+                    micro_emotions=lead["micro_emotions"],
                 )
                 cx, cy, cw, ch = (
                     char_rect["x"],
@@ -1708,7 +2522,7 @@ def _build_overlay_html(
                 char_swaps_html.append(
                     f'<div id="{dom_id}" class="{swap_class}" '
                     f'data-target-pose="{target_pose}" data-target-expression="{target_expr}">'
-                    f'<div class="ov-char-grain"></div>'
+                    f"{swap_grain_html}"
                     f'<svg class="ov-char-ground" width="{cw}" height="{ch}" '
                     f'viewBox="{cx} {cy} {cw} {ch}">'
                     f'<path class="ov-ground-path-1" fill="none" stroke="{swap_ground_stroke}" '
@@ -1744,6 +2558,34 @@ def _build_overlay_html(
                     "label": label_txt,
                 }
             )
+
+    for n_idx, note in enumerate(scene.speech_notes):
+        note_text = note.text.strip()
+        if not note_text:
+            continue
+        slot_name = note.target_slot if note.target_slot in VALID_NOTE_SLOTS else "character"
+        tone = note.tone if note.tone in VALID_NOTE_TONES else "ink"
+        n_rect = compute_speech_note_rect(w, h, slots, slot_name, safe_x, safe_y)
+        dom_id = f"ov-snote-{n_idx}"
+        note_color = _resolve_speech_note_color(
+            tone, is_night, is_thumb_mirror, n_rect, w, colors
+        )
+        speech_notes_html.append(
+            f'<div id="{dom_id}" class="speech-note" '
+            f'data-target-slot="{slot_name}" '
+            f'style="left: {n_rect["x"]}px; top: {n_rect["y"]}px; '
+            f'width: {n_rect["w"]}px; height: {n_rect["h"]}px; '
+            f'color: {note_color};">{html.escape(note_text)}</div>'
+        )
+        events_spec.append(
+            {
+                "id": dom_id,
+                "kind": "speech_note",
+                "slot": slot_name,
+                "offset_ms": max(0.0, note.offset_sec * 1000.0),
+                "label": note_text,
+            }
+        )
 
     initial_raw = (
         _clamp_callout_words(scene.kinetic_callouts[0], max_words)
@@ -1865,9 +2707,38 @@ def _build_overlay_html(
     position: absolute; inset: 0; opacity: 0; transform: translateY(-28px) scale(0.92);
     display: flex; align-items: center; justify-content: center;
   }}
+  .ov-stamp {{
+    position: absolute;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0.65);
+    pointer-events: none;
+    z-index: 4;
+  }}
+  .speech-note {{
+    position: absolute;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 6px 10px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    font-family: {rounded_font};
+    font-size: 38px;
+    font-weight: {callout_weight};
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    z-index: 4;
+  }}
 </style>
 </head>
-<body data-layout-variant="{layout_variant}">
+<body data-layout-variant="{layout_variant}" data-canvas-style="{canvas_style}">
   {"".join(char_swaps_html)}
   <svg class="rough-overlay" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
     {arrow_paths_markup}
@@ -1878,6 +2749,8 @@ def _build_overlay_html(
   <div class="ov-prop-stage">
     {"".join(prop_svgs_html)}
   </div>
+  {"".join(stamps_html)}
+  {"".join(speech_notes_html)}
   <script>
     {rough_js}
     const EVENTS = {json.dumps(events_spec)};
@@ -1892,6 +2765,11 @@ def _build_overlay_html(
 
     if (calloutEl && calloutEl.textContent.trim()) {{
       window.StoryRough.shrinkToFit(calloutEl, {tp.callout_size_px}, 22);
+    }}
+    for (const noteEl of document.querySelectorAll('.speech-note')) {{
+      if (noteEl.textContent.trim()) {{
+        window.StoryRough.shrinkToFit(noteEl, 38, 18);
+      }}
     }}
 
     const [swapGroundD1, swapGroundD2] = window.StoryRough.roughDoublePaths(
@@ -1967,6 +2845,16 @@ def _build_overlay_html(
       let beatActive = false;
       let beatTransform = '';
       let forceShowCallout = false;
+      const activeNoteBySlot = {{}};
+
+      for (const ev of EVENTS) {{
+        if (ev.kind === 'speech_note' && ms >= ev.offset_ms) {{
+          const prev = activeNoteBySlot[ev.slot];
+          if (!prev || ev.offset_ms >= prev.offset_ms) {{
+            activeNoteBySlot[ev.slot] = ev;
+          }}
+        }}
+      }}
 
       for (let pi = 0; pi < PROP_ADD_EVENTS.length; pi++) {{
         const ev = PROP_ADD_EVENTS[pi];
@@ -1997,6 +2885,27 @@ def _build_overlay_html(
         const dt = ms - ev.offset_ms;
         if (ev.kind === 'prop_add') {{
           continue;
+        }} else if (ev.kind === 'stamp') {{
+          const el = document.getElementById(ev.id);
+          if (!el) continue;
+          const p = Math.max(0, Math.min(1, dt / 220.0));
+          const ease = 1 - Math.pow(1 - p, 3);
+          el.style.opacity = ease.toFixed(3);
+          const sc = (0.65 + 0.35 * ease).toFixed(3);
+          el.style.transform = ease >= 1 ? 'none' : `scale(${{sc}})`;
+        }} else if (ev.kind === 'speech_note') {{
+          const el = document.getElementById(ev.id);
+          if (!el) continue;
+          const isActive = activeNoteBySlot[ev.slot] && activeNoteBySlot[ev.slot].id === ev.id;
+          if (!isActive || dt < 0) {{
+            el.style.opacity = '0';
+          }} else {{
+            const p = Math.max(0, Math.min(1, dt / 260.0));
+            const ease = 1 - Math.pow(1 - p, 3);
+            el.style.opacity = ease.toFixed(3);
+            const ty = (8 * (1 - ease)).toFixed(2);
+            el.style.transform = ease >= 1 ? 'none' : `translateY(${{ty}}px)`;
+          }}
         }} else if (ev.kind === 'icon') {{
           const el = document.getElementById(ev.id);
           if (!el) continue;
@@ -2777,6 +3686,20 @@ class PlaywrightStageRenderer:
                 )
                 t_ms = max(0.0, off * 1000.0)
                 active_windows.append((t_ms, t_ms + 1000.0 + step_ms))
+        elif scene.layout_template == "rapid_word_flash" and not force_overlay:
+            transparent = False
+            html_doc = _build_rapid_word_flash_html(
+                episode,
+                scene,
+                self.cfg,
+                colors,
+                layer_offsets_sec=layer_offsets_sec,
+            )
+            beats = _resolve_rapid_word_flash_beats(scene, layer_offsets_sec)
+            active_windows = [(0.0, 220.0 + step_ms)]
+            for beat in beats:
+                t_ms = max(0.0, float(beat["offset_ms"]))
+                active_windows.append((t_ms, t_ms + 220.0 + step_ms))
         elif force_overlay or scene.motion_tier in {"type_A", "static_layered"}:
             transparent = pw_cfg.omit_background
             html_doc = _build_overlay_html(
@@ -2795,6 +3718,9 @@ class PlaywrightStageRenderer:
                 )
                 t_ms = max(0.0, off * 1000.0)
                 active_windows.append((t_ms, t_ms + 460.0 + step_ms))
+            for note in scene.speech_notes:
+                t_ms = max(0.0, note.offset_sec * 1000.0)
+                active_windows.append((t_ms, t_ms + 320.0 + step_ms))
         elif scene.motion_tier == "type_C":
             transparent = False
             html_doc = _build_type_c_html(

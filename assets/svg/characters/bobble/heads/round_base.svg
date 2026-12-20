@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" data-bobble-head="round_base">
+  <circle cx="0" cy="0" r="64" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7.5"/>
+  <g data-slot="expression"></g>
+  <g data-slot="micro-emotion"></g>
+  <g data-slot="trait-head"></g>
+</svg>

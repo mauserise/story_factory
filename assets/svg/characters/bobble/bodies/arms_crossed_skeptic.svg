@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character sf-bobble-character" data-character-style="bobble" data-pose="arms_crossed_skeptic">
+  <ellipse cx="160" cy="436" rx="76" ry="12" fill="var(--ink)" opacity="0.14"/>
+  <!-- Firm Stance Legs -->
+  <path d="M 138 318 L 126 376 L 122 424" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 122 424 L 98 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M 182 318 L 190 374 L 194 424" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 194 424 L 220 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round"/>
+  <!-- Rounded Shirt Torso -->
+  <path d="M 124 188 Q 160 176 196 188 C 216 226 220 278 212 318 Q 160 330 108 318 C 100 278 104 226 124 188 Z" fill="var(--shirt-color, var(--bobble-shirt-default, var(--primary)))" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linejoin="round"/>
+  <g data-slot="trait-chest" transform="translate(160, 198) rotate(-3)"></g>
+  <!-- Crossed Arms -->
+  <path d="M 118 220 L 98 250 L 204 252" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 204 220 L 224 246 L 116 264" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="116" cy="264" r="10.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <!-- Modular Head Slot -->
+  <g data-slot="head" transform="translate(158, 118) rotate(-4)"></g>
+</svg>

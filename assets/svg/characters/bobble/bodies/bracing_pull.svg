@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character sf-bobble-character" data-character-style="bobble" data-pose="bracing_pull">
+  <ellipse cx="150" cy="436" rx="88" ry="12" fill="var(--ink)" opacity="0.14"/>
+  <!-- Braced Legs -->
+  <path d="M 116 318 L 94 374 L 82 424" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 82 424 L 60 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M 152 318 L 182 368 L 210 424" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 210 424 L 234 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round"/>
+  <!-- Back Arm Gripping Forward -->
+  <path d="M 136 214 L 180 226 L 222 234" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Back-leaning Rounded Shirt Torso -->
+  <path d="M 78 202 Q 112 186 146 198 C 170 232 178 280 172 318 Q 124 330 78 314 C 66 280 66 236 78 202 Z" fill="var(--shirt-color, var(--bobble-shirt-default, var(--primary)))" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linejoin="round"/>
+  <!-- Front Arm Gripping Forward -->
+  <path d="M 128 228 L 186 246 L 246 238" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="222" cy="234" r="11" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <circle cx="246" cy="238" r="11" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <g data-slot="trait-chest" transform="translate(114, 210) rotate(-14)"></g>
+  <!-- Modular Head Slot (tilted back bracing) -->
+  <g data-slot="head" transform="translate(98, 128) rotate(-8)"></g>
+</svg>

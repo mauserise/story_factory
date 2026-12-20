@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -50 140 100" data-face-overlay="determined">
+  <g>
+    <path d="M -40 -22 L -10 -10" fill="none" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M 40 -22 L 10 -10" fill="none" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round"/>
+    <circle cx="-22" cy="-1" r="7" fill="var(--ink)"/>
+    <circle cx="22" cy="-1" r="7" fill="var(--ink)"/>
+    <path d="M -22 20 Q 0 28 22 18" fill="none" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+</svg>
