@@ -675,6 +675,7 @@ class ChannelConfig:
     visual_style: VisualStyle
     voice_profile: VoiceProfile
     pacing_rules: PacingRules
+    audio_mastering: AudioMasteringConfig | None = None
 
     @property
     def width(self) -> int:
@@ -1084,6 +1085,7 @@ class VisualInvariants:
     forbid_duplicate_prop_add: bool
     max_arrow_scene_ratio: float
     max_single_prop_ratio: float
+    max_typography_card_ratio: float
     require_zero_slot_overlap: bool
     bracing_pull_requires_left_char: bool
 
@@ -1094,7 +1096,11 @@ class VisualInvariants:
             "require_zero_slot_overlap",
             "bracing_pull_requires_left_char",
         )
-        required_ratios = ("max_arrow_scene_ratio", "max_single_prop_ratio")
+        required_ratios = (
+            "max_arrow_scene_ratio",
+            "max_single_prop_ratio",
+            "max_typography_card_ratio",
+        )
         errors: list[str] = []
         if not isinstance(data.get("schema_version"), str) or not data["schema_version"].strip():
             errors.append("schema_version must be a non-empty string")
@@ -1114,8 +1120,93 @@ class VisualInvariants:
             forbid_duplicate_prop_add=data["forbid_duplicate_prop_add"],
             max_arrow_scene_ratio=float(data["max_arrow_scene_ratio"]),
             max_single_prop_ratio=float(data["max_single_prop_ratio"]),
+            max_typography_card_ratio=float(data["max_typography_card_ratio"]),
             require_zero_slot_overlap=data["require_zero_slot_overlap"],
             bracing_pull_requires_left_char=data["bracing_pull_requires_left_char"],
+        )
+
+
+@dataclass(frozen=True)
+class AudioMasteringConfig:
+    schema_version: str
+    bgm_path: str
+    bgm_target_lufs: float
+    bgm_duck_threshold: float
+    bgm_duck_ratio: float
+    bgm_duck_attack_ms: float
+    bgm_duck_release_ms: float
+    bgm_fade_out_sec: float
+    voice_target_lufs: float
+    max_inter_scene_pause_sec: float
+    section_transition_pause_sec: float
+    trim_tts_edge_silence_db: float
+    trim_tts_edge_pad_sec: float
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> AudioMasteringConfig:
+        errors: list[str] = []
+        if not isinstance(data.get("schema_version"), str) or not data["schema_version"].strip():
+            errors.append("schema_version must be a non-empty string")
+        if not isinstance(data.get("bgm_path"), str) or not data["bgm_path"].strip():
+            errors.append("bgm_path must be a non-empty string")
+
+        numeric_fields = (
+            "bgm_target_lufs",
+            "bgm_duck_threshold",
+            "bgm_duck_ratio",
+            "bgm_duck_attack_ms",
+            "bgm_duck_release_ms",
+            "bgm_fade_out_sec",
+            "voice_target_lufs",
+            "max_inter_scene_pause_sec",
+            "section_transition_pause_sec",
+            "trim_tts_edge_silence_db",
+            "trim_tts_edge_pad_sec",
+        )
+        nums: dict[str, float] = {}
+        for key in numeric_fields:
+            val = data.get(key)
+            if isinstance(val, bool) or not isinstance(val, (int, float)):
+                errors.append(f"{key} must be a number")
+            else:
+                nums[key] = float(val)
+
+        if "bgm_duck_threshold" in nums and nums["bgm_duck_threshold"] <= 0.0:
+            errors.append("bgm_duck_threshold must be > 0")
+        if "bgm_duck_ratio" in nums and nums["bgm_duck_ratio"] < 1.0:
+            errors.append("bgm_duck_ratio must be >= 1.0")
+        if "bgm_duck_attack_ms" in nums and nums["bgm_duck_attack_ms"] <= 0.0:
+            errors.append("bgm_duck_attack_ms must be > 0")
+        if "bgm_duck_release_ms" in nums and nums["bgm_duck_release_ms"] <= 0.0:
+            errors.append("bgm_duck_release_ms must be > 0")
+        if "bgm_fade_out_sec" in nums and nums["bgm_fade_out_sec"] < 0.0:
+            errors.append("bgm_fade_out_sec must be >= 0")
+        if "max_inter_scene_pause_sec" in nums and nums["max_inter_scene_pause_sec"] < 0.0:
+            errors.append("max_inter_scene_pause_sec must be >= 0")
+        if "section_transition_pause_sec" in nums and nums["section_transition_pause_sec"] < 0.0:
+            errors.append("section_transition_pause_sec must be >= 0")
+        if "trim_tts_edge_silence_db" in nums and nums["trim_tts_edge_silence_db"] > 0.0:
+            errors.append("trim_tts_edge_silence_db must be <= 0")
+        if "trim_tts_edge_pad_sec" in nums and nums["trim_tts_edge_pad_sec"] < 0.0:
+            errors.append("trim_tts_edge_pad_sec must be >= 0")
+
+        if errors:
+            raise ValueError("; ".join(errors))
+
+        return cls(
+            schema_version=data["schema_version"],
+            bgm_path=data["bgm_path"],
+            bgm_target_lufs=nums["bgm_target_lufs"],
+            bgm_duck_threshold=nums["bgm_duck_threshold"],
+            bgm_duck_ratio=nums["bgm_duck_ratio"],
+            bgm_duck_attack_ms=nums["bgm_duck_attack_ms"],
+            bgm_duck_release_ms=nums["bgm_duck_release_ms"],
+            bgm_fade_out_sec=nums["bgm_fade_out_sec"],
+            voice_target_lufs=nums["voice_target_lufs"],
+            max_inter_scene_pause_sec=nums["max_inter_scene_pause_sec"],
+            section_transition_pause_sec=nums["section_transition_pause_sec"],
+            trim_tts_edge_silence_db=nums["trim_tts_edge_silence_db"],
+            trim_tts_edge_pad_sec=nums["trim_tts_edge_pad_sec"],
         )
 
 

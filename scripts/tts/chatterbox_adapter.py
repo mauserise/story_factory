@@ -6,17 +6,194 @@ import array
 import math
 import os
 import wave
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from scripts.core.config_loader import load_audio_mastering_config
 from scripts.core.contracts import (
     ChannelConfig,
     EpisodeScript,
+    Scene,
     SceneAudioTiming,
     TTSResult,
     WordTimestamp,
 )
 from scripts.tts.base import TTSAdapter
+
+
+def trim_edge_silence_samples(
+    samples: Sequence[float],
+    sample_rate: int,
+    *,
+    threshold_db: float,
+    pad_sec: float,
+) -> tuple[list[float], float, float]:
+    """Trim leading/trailing silence below threshold_db while retaining pad_sec."""
+    total = len(samples)
+    if total == 0:
+        return [], 0.0, 0.0
+
+    threshold_amp = 10.0 ** (threshold_db / 20.0)
+    pad_samples = max(0, int(round(pad_sec * sample_rate)))
+
+    first_idx: int | None = None
+    last_idx: int | None = None
+    for idx, val in enumerate(samples):
+        if abs(val) >= threshold_amp:
+            if first_idx is None:
+                first_idx = idx
+            last_idx = idx
+
+    if first_idx is None or last_idx is None:
+        return list(samples), 0.0, 0.0
+
+    start = max(0, first_idx - pad_samples)
+    end = min(total, last_idx + 1 + pad_samples)
+    inv_sr = 1.0 / float(sample_rate)
+    return list(samples[start:end]), start * inv_sr, (total - end) * inv_sr
+
+
+def trim_edge_silence_wav(
+    input_wav: Path,
+    output_wav: Path,
+    *,
+    threshold_db: float,
+    pad_sec: float,
+) -> dict[str, float]:
+    """Trim leading/trailing dead silence below threshold_db on a 16-bit PCM WAV."""
+    with wave.open(str(input_wav), "rb") as wf:
+        nchannels = wf.getnchannels()
+        sampwidth = wf.getsampwidth()
+        framerate = wf.getframerate()
+        nframes = wf.getnframes()
+        raw_bytes = wf.readframes(nframes)
+
+    if sampwidth != 2:
+        raise ValueError(f"Expected 16-bit PCM WAV (sampwidth=2), got sampwidth={sampwidth}")
+
+    samples = array.array("h")
+    samples.frombytes(raw_bytes)
+    if nchannels == 1:
+        env = [abs(s) / 32768.0 for s in samples]
+    else:
+        env = [
+            max(abs(samples[f * nchannels + ch]) for ch in range(nchannels)) / 32768.0
+            for f in range(nframes)
+        ]
+
+    threshold_amp = 10.0 ** (threshold_db / 20.0)
+    pad_frames = max(0, int(round(pad_sec * framerate)))
+    first_idx: int | None = None
+    last_idx: int | None = None
+    for idx, amp in enumerate(env):
+        if amp >= threshold_amp:
+            if first_idx is None:
+                first_idx = idx
+            last_idx = idx
+
+    if first_idx is None or last_idx is None:
+        start_frame = 0
+        end_frame = nframes
+    else:
+        start_frame = max(0, first_idx - pad_frames)
+        end_frame = min(nframes, last_idx + 1 + pad_frames)
+
+    trimmed = samples[start_frame * nchannels : end_frame * nchannels]
+    output_wav.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(output_wav), "wb") as wf:
+        wf.setnchannels(nchannels)
+        wf.setsampwidth(sampwidth)
+        wf.setframerate(framerate)
+        wf.writeframes(trimmed.tobytes())
+
+    inv_sr = 1.0 / float(framerate)
+    return {
+        "original_duration_sec": round(nframes * inv_sr, 6),
+        "trimmed_duration_sec": round((end_frame - start_frame) * inv_sr, 6),
+        "leading_trimmed_sec": round(start_frame * inv_sr, 6),
+        "trailing_trimmed_sec": round((nframes - end_frame) * inv_sr, 6),
+    }
+
+
+def trim_edge_silence_tensor(
+    wav_tensor: Any,
+    sample_rate: int,
+    *,
+    threshold_db: float,
+    pad_sec: float,
+) -> tuple[Any, float, float]:
+    """Trim leading/trailing silence below threshold_db on a (C, N) float torch tensor."""
+    total = int(wav_tensor.shape[-1])
+    if total == 0:
+        return wav_tensor, 0.0, 0.0
+
+    threshold_amp = 10.0 ** (threshold_db / 20.0)
+    pad_samples = max(0, int(round(pad_sec * sample_rate)))
+    active_mask = wav_tensor.abs().max(dim=0).values >= threshold_amp
+    active_idx = active_mask.nonzero(as_tuple=False)
+    if active_idx.numel() == 0:
+        return wav_tensor, 0.0, 0.0
+
+    first_idx = int(active_idx[0].item())
+    last_idx = int(active_idx[-1].item())
+    start = max(0, first_idx - pad_samples)
+    end = min(total, last_idx + 1 + pad_samples)
+    inv_sr = 1.0 / float(sample_rate)
+    return wav_tensor[:, start:end], start * inv_sr, (total - end) * inv_sr
+
+
+def derive_scene_timing_from_wav(
+    wav_path: Path,
+    scene: Scene,
+    fps: int,
+    *,
+    start_sec: float,
+    tail_pad_sec: float,
+    silent_pause_sec: float,
+    trim_threshold_db: float,
+    trim_pad_sec: float,
+    trimmed_out_wav: Path | None = None,
+) -> tuple[SceneAudioTiming, list[WordTimestamp], dict[str, float]]:
+    """Trim edge silence from a scene WAV first, then derive locked timing and timestamps."""
+    out_path = trimmed_out_wav if trimmed_out_wav is not None else wav_path
+    trim_stats = trim_edge_silence_wav(
+        wav_path,
+        out_path,
+        threshold_db=trim_threshold_db,
+        pad_sec=trim_pad_sec,
+    )
+    speech_dur = trim_stats["trimmed_duration_sec"]
+    raw_total = speech_dur + tail_pad_sec + silent_pause_sec
+    frame_count = max(1, math.ceil(raw_total * fps))
+    exact_dur = frame_count / float(fps)
+
+    words = [w for w in scene.narration.strip().split() if w]
+    timestamps: list[WordTimestamp] = []
+    if words and speech_dur > 0.0:
+        slot = speech_dur / len(words)
+        for idx, word in enumerate(words):
+            ws = start_sec + idx * slot
+            we = min(start_sec + speech_dur, ws + slot * 0.85)
+            timestamps.append(
+                WordTimestamp(
+                    word=word,
+                    start_sec=round(ws, 4),
+                    end_sec=round(we, 4),
+                    scene_number=scene.scene_number,
+                )
+            )
+
+    timing = SceneAudioTiming(
+        scene_number=scene.scene_number,
+        start_sec=round(start_sec, 6),
+        speech_duration_sec=round(speech_dur, 6),
+        tail_pad_sec=tail_pad_sec,
+        silent_pause_sec=silent_pause_sec,
+        total_duration_sec=round(exact_dur, 6),
+        frame_count=frame_count,
+    )
+    return timing, timestamps, trim_stats
 
 
 class SmokeTTSAdapter(TTSAdapter):
@@ -45,6 +222,7 @@ class SmokeTTSAdapter(TTSAdapter):
         *,
         language: str = "en",
         max_duration_sec: float | None = None,
+        pause_overrides: dict[int, float] | None = None,
     ) -> TTSResult:
         output_dir.mkdir(parents=True, exist_ok=True)
         sample_rate = self.config.voice_profile.mastering.sample_rate_hz
@@ -74,7 +252,12 @@ class SmokeTTSAdapter(TTSAdapter):
             else:
                 active_base = max(scene.duration_sec, speech_dur + tail_pad)
 
-            raw_total = active_base + scene.silent_pause_after_sec
+            eff_pause = (
+                pause_overrides[scene.scene_number]
+                if (pause_overrides is not None and scene.scene_number in pause_overrides)
+                else scene.silent_pause_after_sec
+            )
+            raw_total = active_base + eff_pause
             frame_count = max(1, math.ceil(raw_total * fps))
             exact_dur = frame_count / float(fps)
             total_scene_samples = int(round(exact_dur * sample_rate))
@@ -121,7 +304,7 @@ class SmokeTTSAdapter(TTSAdapter):
                     start_sec=round(t_cursor, 6),
                     speech_duration_sec=round(speech_dur, 6),
                     tail_pad_sec=round(max(tail_pad, active_base - speech_dur), 6),
-                    silent_pause_sec=scene.silent_pause_after_sec,
+                    silent_pause_sec=eff_pause,
                     total_duration_sec=round(exact_dur, 6),
                     frame_count=frame_count,
                 )
@@ -192,8 +375,12 @@ class ChatterboxTTSAdapter(TTSAdapter):
         *,
         language: str = "en",
         max_duration_sec: float | None = None,
+        pause_overrides: dict[int, float] | None = None,
     ) -> TTSResult:
         vp = self.config.voice_profile
+        audio_cfg = self.config.audio_mastering or load_audio_mastering_config(
+            repo_root=self.config.repo_root
+        )
         os.environ.setdefault("OMP_NUM_THREADS", str(vp.worker_num_threads))
         os.environ.setdefault("OPENBLAS_NUM_THREADS", str(vp.worker_num_threads))
         os.environ.setdefault("MKL_NUM_THREADS", str(vp.worker_num_threads))
@@ -259,11 +446,23 @@ class ChatterboxTTSAdapter(TTSAdapter):
                 if model.sr != target_sr:
                     wav_tensor = torchaudio.functional.resample(wav_tensor, model.sr, target_sr)
                 wav_cpu = wav_tensor[:1, :].detach().cpu()
+                # Trim dead leading/trailing silence BEFORE computing duration & timestamps.
+                wav_cpu, _, _ = trim_edge_silence_tensor(
+                    wav_cpu,
+                    target_sr,
+                    threshold_db=audio_cfg.trim_tts_edge_silence_db,
+                    pad_sec=audio_cfg.trim_tts_edge_pad_sec,
+                )
             else:
                 wav_cpu = torch.zeros((1, int(round(scene.duration_sec * target_sr))))
 
             speech_dur = wav_cpu.shape[1] / float(target_sr)
-            raw_total = speech_dur + tail_pad + scene.silent_pause_after_sec
+            eff_pause = (
+                pause_overrides[scene.scene_number]
+                if (pause_overrides is not None and scene.scene_number in pause_overrides)
+                else scene.silent_pause_after_sec
+            )
+            raw_total = speech_dur + tail_pad + eff_pause
             frame_count = max(1, math.ceil(raw_total * fps))
             exact_dur = frame_count / float(fps)
 
@@ -294,7 +493,7 @@ class ChatterboxTTSAdapter(TTSAdapter):
                     start_sec=round(t_cursor, 6),
                     speech_duration_sec=round(speech_dur, 6),
                     tail_pad_sec=tail_pad,
-                    silent_pause_sec=scene.silent_pause_after_sec,
+                    silent_pause_sec=eff_pause,
                     total_duration_sec=round(exact_dur, 6),
                     frame_count=frame_count,
                 )

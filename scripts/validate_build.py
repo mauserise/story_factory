@@ -22,6 +22,7 @@ from scripts.core.config_loader import (  # noqa: E402
     StudyBankIndex,
     TopicRoadmapIndex,
     find_repo_root,
+    load_audio_mastering_config,
     load_channel_config,
     load_episode_script,
     load_visual_invariants,
@@ -1025,6 +1026,7 @@ def validate_repository_and_episodes(
     try:
         cfg = load_channel_config(repo_root=root)
         invariants = load_visual_invariants(repo_root=root)
+        load_audio_mastering_config(repo_root=root)
     except ConfigValidationError as exc:
         for err in exc.errors:
             violations.append(ValidationViolation("CFG-SCHEMA-INVALID", str(exc.path), err))

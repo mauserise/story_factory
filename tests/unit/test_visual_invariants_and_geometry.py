@@ -43,6 +43,7 @@ def test_visual_invariants_config_loads() -> None:
     assert inv.forbid_duplicate_prop_add is True
     assert inv.max_arrow_scene_ratio == 0.25
     assert inv.max_single_prop_ratio == 0.30
+    assert inv.max_typography_card_ratio == 0.25
     assert inv.require_zero_slot_overlap is True
     assert inv.bracing_pull_requires_left_char is True
 
@@ -247,6 +248,8 @@ def test_audit_catches_dropped_base_prop_and_implicit_prop_add() -> None:
     # Scene 2 with 2 base props + prop_add -> VIS-DROPPED-BASE-PROP
     mutated["scenes"][1]["prop_ids"] = ["scale_balance", "sign_board"]
     # Scene 3 with implicit prop_add (no prop_id) whose description matches base prop 'brain_bulb'
+    mutated["scenes"][2]["layout_template"] = "character_prop_stage"
+    mutated["scenes"][2]["prop_ids"] = ["brain_bulb", "clock_timer"]
     mutated["scenes"][2]["incremental_layers"].append(
         {
             "offset_sec": 7.5,
@@ -438,8 +441,8 @@ def test_zero_pose_expression_change_noops_in_ep12() -> None:
             else:
                 beat_scenes += 1
                 assert "callout-pill.beat-emphasis" in ov_html
-    assert checked == 28
-    assert swap_scenes == 22
+    assert checked == 25
+    assert swap_scenes == 19
     assert beat_scenes == 6
 
 
@@ -453,7 +456,7 @@ def test_left_callout_band_order_dynamic_badge_arrow_js_and_crisp_pose_cut() -> 
     colors = resolve_palette_colors(ep, cfg)
 
     # Left-aligned bands emit #callout-banner before .ov-stat so it stays flush left at t = 0
-    for scene_num in (3, 30, 63):
+    for scene_num in (9, 30, 63):
         ov_html = _build_overlay_html(ep, ep.scenes[scene_num - 1], cfg, colors)
         assert ov_html.index('id="callout-banner"') < ov_html.index('class="ov-stat"')
 

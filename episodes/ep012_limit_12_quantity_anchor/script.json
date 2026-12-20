@@ -197,7 +197,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "impact_text",
       "character_pose": "pointing_callout",
       "character_expression": "realization",
       "prop_ids": [
@@ -209,21 +209,21 @@
           "offset_sec": 2.0,
           "layer_type": "kinetic_callout",
           "description": "Display not willpower callout",
-          "label": "NOT WILLPOWER",
+          "label": "A PRINTED NUMBER",
           "anchor_word": "willpower"
         },
         {
           "offset_sec": 4.5,
-          "layer_type": "arrow_rough",
+          "layer_type": "kinetic_callout",
           "description": "Rough.js arrow points from printed number to brain bulb",
+          "label": "SHIFTS YOUR TARGET",
           "anchor_word": "target"
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "icon",
+          "layer_type": "kinetic_callout",
           "description": "Clock timer icon highlights ten-second mental filter",
-          "label": "10s FILTER",
-          "prop_id": "clock_timer",
+          "label": "10s FILTER BREAKS IT",
           "anchor_word": "filter"
         }
       ],
@@ -569,7 +569,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "section_card",
       "character_pose": "leaning_inspect",
       "character_expression": "curious",
       "prop_ids": [
@@ -581,24 +581,22 @@
           "offset_sec": 3.0,
           "layer_type": "kinetic_callout",
           "description": "Introduce 1998 U.S. study citation",
-          "label": "1998 US STUDY",
+          "label": "SUPERMARKET FIELD TEST",
           "anchor_word": "1998"
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "icon",
+          "layer_type": "kinetic_callout",
           "description": "Add magnifying glass icon for peer-reviewed field test",
-          "label": "WANSINK 1998",
-          "prop_id": "magnifying_glass",
+          "label": "WANSINK, KENT & HOCH",
           "anchor_word": "Wansink"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "pose_expression_change",
+          "layer_type": "kinetic_callout",
           "description": "Character shifts posture to emphasize key visual contrast",
-          "anchor_word": "aisles",
-          "target_pose": "pointing_callout",
-          "target_expression": "realization"
+          "label": "REAL SHOPPERS, REAL AISLES",
+          "anchor_word": "aisles"
         }
       ],
       "kinetic_callouts": [
@@ -1047,7 +1045,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "impact_text",
       "character_pose": "pointing_callout",
       "character_expression": "shocked",
       "prop_ids": [
@@ -1059,21 +1057,21 @@
           "offset_sec": 3.0,
           "layer_type": "kinetic_callout",
           "description": "Show reference point jumping to twelve",
-          "label": "START AT 12",
+          "label": "JUMPS TO TWELVE",
           "anchor_word": "twelve"
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "arrow_rough",
+          "layer_type": "kinetic_callout",
           "description": "Arrow steps downward from 12 toward 7",
+          "label": "ADJUSTS DOWNWARD",
           "anchor_word": "downward"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
+          "layer_type": "kinetic_callout",
           "description": "Highlight adjustment trap",
-          "label": "ADJUST DOWN",
-          "prop_id": "warning_stamp",
+          "label": "NOT COUNTING UP",
           "anchor_word": "upward"
         }
       ],
@@ -1207,7 +1205,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "section_card",
       "character_pose": "head_scratch",
       "character_expression": "curious",
       "prop_ids": [
@@ -1219,29 +1217,27 @@
           "offset_sec": 3.0,
           "layer_type": "kinetic_callout",
           "description": "Introduce second layer of the mechanism",
-          "label": "SECOND PIECE",
+          "label": "THE SECOND PIECE",
           "anchor_word": "puzzle"
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "pose_expression_change",
+          "layer_type": "kinetic_callout",
           "description": "Character shifts posture to emphasize key visual contrast",
-          "anchor_word": "Limit",
-          "target_pose": "leaning_inspect",
-          "target_expression": "curious"
+          "label": "THE WORD LIMIT",
+          "anchor_word": "Limit"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
+          "layer_type": "kinetic_callout",
           "description": "Highlight urgency trigger",
-          "label": "WHY URGENT?",
-          "prop_id": "clock_timer",
+          "label": "WHY IT FEELS URGENT",
           "anchor_word": "urgent"
         }
       ],
       "kinetic_callouts": [
-        "SECOND PIECE",
-        "WHY URGENT?"
+        "WHY LIMIT WORKS",
+        "SCARCITY SIGNAL"
       ],
       "silent_pause_after_sec": 0.0
     },
@@ -1628,7 +1624,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "impact_text",
       "character_pose": "standing_explain",
       "character_expression": "realization",
       "prop_ids": [
@@ -1639,22 +1635,21 @@
           "offset_sec": 3.0,
           "layer_type": "kinetic_callout",
           "description": "Combine both behavioral forces",
-          "label": "TWO FORCES",
+          "label": "ONE TINY CARD",
           "anchor_word": "forces"
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
+          "layer_type": "kinetic_callout",
           "description": "Iron anchor shows upward target pull",
-          "prop_id": "iron_anchor",
+          "label": "12 PULLS UPWARD",
           "anchor_word": "anchor"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
+          "layer_type": "kinetic_callout",
           "description": "Warning stamp adds scarcity rush",
-          "label": "SCARCITY RUSH",
-          "prop_id": "warning_stamp",
+          "label": "LIMIT ADDS SCARCITY",
           "anchor_word": "scarcity"
         }
       ],
@@ -1860,7 +1855,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "section_card",
       "character_pose": "standing_explain",
       "character_expression": "curious",
       "prop_ids": [
@@ -1872,28 +1867,27 @@
           "offset_sec": 3.0,
           "layer_type": "kinetic_callout",
           "description": "Cite 2004 Nunes and Boatwright study",
-          "label": "NUNES 2004",
+          "label": "NUNES & BOATWRIGHT 2004",
           "anchor_word": "2004"
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "icon",
+          "layer_type": "kinetic_callout",
           "description": "Magnifying glass marks U.S. boardwalk field setting",
-          "label": "US BOARDWALK",
-          "prop_id": "magnifying_glass",
+          "label": "US WEST COAST BOARDWALK",
           "anchor_word": "boardwalk"
         },
         {
           "offset_sec": 9.5,
           "layer_type": "kinetic_callout",
           "description": "Show exact sample size 60 visitors",
-          "label": "60 VISITORS",
+          "label": "60 PASSING VISITORS",
           "anchor_word": "sixty"
         }
       ],
       "kinetic_callouts": [
-        "NUNES 2004",
-        "60 VISITORS"
+        "THE BOARDWALK TEST",
+        "NUNES 2004"
       ],
       "silent_pause_after_sec": 0.0
     },
@@ -2193,7 +2187,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "impact_text",
       "character_pose": "standing_explain",
       "character_expression": "realization",
       "prop_ids": [
@@ -2204,23 +2198,22 @@
           "offset_sec": 3.0,
           "layer_type": "kinetic_callout",
           "description": "State incidental anchoring principle",
-          "label": "INCIDENTAL ANCHOR",
+          "label": "NO SEPARATE FOLDERS",
           "anchor_word": "folders"
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
+          "layer_type": "kinetic_callout",
           "description": "Iron anchor drags reference standard upward",
-          "prop_id": "iron_anchor",
+          "label": "ANY LARGE NUMBER",
           "anchor_word": "large"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "pose_expression_change",
+          "layer_type": "kinetic_callout",
           "description": "Character shifts posture to emphasize key visual contrast",
-          "anchor_word": "normal",
-          "target_pose": "pointing_callout",
-          "target_expression": "realization"
+          "label": "LIFTS WHAT'S NORMAL",
+          "anchor_word": "normal"
         }
       ],
       "kinetic_callouts": [
@@ -2516,7 +2509,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "section_card",
       "character_pose": "standing_explain",
       "character_expression": "realization",
       "prop_ids": [
@@ -2527,25 +2520,26 @@
           "offset_sec": 3.0,
           "layer_type": "kinetic_callout",
           "description": "Reveal Act-3 hidden layer twist",
-          "label": "HIDDEN LAYER",
+          "label": "MOST PEOPLE MISS THIS",
           "anchor_word": "hidden"
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
+          "layer_type": "kinetic_callout",
           "description": "Brain bulb lights up fast on number entry",
-          "prop_id": "brain_bulb",
+          "label": "BRAIN READS NUMBERS FIRST",
           "anchor_word": "brain"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "arrow_rough",
+          "layer_type": "kinetic_callout",
           "description": "Arrow shows automatic reading happens before doubt",
+          "label": "BEFORE LOGIC WAKES UP",
           "anchor_word": "first"
         }
       ],
       "kinetic_callouts": [
-        "HIDDEN LAYER",
+        "THE HIDDEN LAYER",
         "FIRES FIRST"
       ],
       "silent_pause_after_sec": 0.0
@@ -2700,7 +2694,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "impact_text",
       "character_pose": "standing_explain",
       "character_expression": "confident",
       "prop_ids": [
@@ -2711,22 +2705,21 @@
           "offset_sec": 3.0,
           "layer_type": "kinetic_callout",
           "description": "State the core strategic inversion",
-          "label": "BEAT IT EARLY",
+          "label": "NEVER ARGUE AFTER",
           "anchor_word": "arguing"
         },
         {
           "offset_sec": 6.5,
-          "layer_type": "prop_add",
+          "layer_type": "kinetic_callout",
           "description": "Brain bulb holds self-chosen target first",
-          "prop_id": "brain_bulb",
+          "label": "PLACE YOUR NUMBER",
           "anchor_word": "number"
         },
         {
           "offset_sec": 9.5,
-          "layer_type": "icon",
+          "layer_type": "kinetic_callout",
           "description": "Wallet stays protected before sign appears",
-          "label": "SET FIRST",
-          "prop_id": "wallet",
+          "label": "BEFORE YOU LOOK",
           "anchor_word": "look"
         }
       ],
@@ -3096,7 +3089,7 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "impact_text",
       "character_pose": "leaning_inspect",
       "character_expression": "calm",
       "prop_ids": [
@@ -3107,22 +3100,21 @@
           "offset_sec": 2.5,
           "layer_type": "kinetic_callout",
           "description": "Display the single quiet reflection question",
-          "label": "ONE QUESTION",
+          "label": "ONE QUIET QUESTION",
           "anchor_word": "question"
         },
         {
           "offset_sec": 5.5,
-          "layer_type": "prop_add",
+          "layer_type": "kinetic_callout",
           "description": "Price tag stripped of anchor number",
-          "prop_id": "sign_board",
+          "label": "NO NUMBER PRINTED?",
           "anchor_word": "number"
         },
         {
           "offset_sec": 8.5,
-          "layer_type": "icon",
+          "layer_type": "kinetic_callout",
           "description": "Brain bulb brings real need into plain sight",
-          "label": "NO NUMBER?",
-          "prop_id": "brain_bulb",
+          "label": "HOW MANY TODAY?",
           "anchor_word": "home"
         }
       ],

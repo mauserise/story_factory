@@ -174,6 +174,7 @@ class TTSAdapter(ABC):
         *,
         language: str = "en",
         max_duration_sec: float | None = None,
+        pause_overrides: dict[int, float] | None = None,
     ) -> TTSResult:
         """Synthesize narration and derive frame-aligned SceneAudioTiming boundaries."""
         wav_path, timestamps = self.synthesize(
@@ -216,7 +217,12 @@ class TTSAdapter(ABC):
             if idx == len(selected_scenes) - 1 and wav_dur > cursor + speech_dur:
                 speech_dur = wav_dur - cursor
 
-            raw_total = speech_dur + tail_pad + scene.silent_pause_after_sec
+            eff_pause = (
+                pause_overrides[scene.scene_number]
+                if (pause_overrides is not None and scene.scene_number in pause_overrides)
+                else scene.silent_pause_after_sec
+            )
+            raw_total = speech_dur + tail_pad + eff_pause
             frame_count = max(1, math.ceil(raw_total * fps))
             exact_dur = frame_count / float(fps)
             scene_timings.append(
@@ -225,7 +231,7 @@ class TTSAdapter(ABC):
                     start_sec=round(cursor, 6),
                     speech_duration_sec=round(speech_dur, 6),
                     tail_pad_sec=tail_pad,
-                    silent_pause_sec=scene.silent_pause_after_sec,
+                    silent_pause_sec=eff_pause,
                     total_duration_sec=round(exact_dur, 6),
                     frame_count=frame_count,
                 )

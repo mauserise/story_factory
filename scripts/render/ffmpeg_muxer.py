@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import shutil
 import subprocess
+import wave
 from pathlib import Path
 from typing import Any
 
-from scripts.core.contracts import ChannelConfig
+from scripts.core.config_loader import load_audio_mastering_config
+from scripts.core.contracts import AudioMasteringConfig, ChannelConfig
+
+LOGGER = logging.getLogger(__name__)
 
 
 def run_subprocess(cmd: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
@@ -207,56 +212,113 @@ def _extract_loudnorm_json(stderr_text: str) -> dict[str, Any] | None:
         return None
 
 
+def measure_loudness_ebu_r128(
+    audio_path: Path,
+    cfg: ChannelConfig,
+    *,
+    audio_filter: str | None = None,
+    duration_sec: float | None = None,
+    stream_loop: bool = False,
+) -> dict[str, Any] | None:
+    """Measure EBU R128 loudness stats via FFmpeg loudnorm Pass 1."""
+    m = cfg.voice_profile.mastering
+    audio_cfg = cfg.audio_mastering
+    target_lufs = audio_cfg.voice_target_lufs if audio_cfg is not None else m.target_lufs
+    loudnorm_spec = (
+        f"loudnorm=I={target_lufs}:TP={m.max_true_peak_dbtp}:LRA={m.lra}:print_format=json"
+    )
+    full_af = f"{audio_filter},{loudnorm_spec}" if audio_filter else loudnorm_spec
+    cmd: list[str] = ["ffmpeg", "-y"]
+    if stream_loop:
+        cmd.extend(["-stream_loop", "-1"])
+    if duration_sec is not None:
+        cmd.extend(["-t", f"{duration_sec:.6f}"])
+    cmd.extend(["-i", str(audio_path), "-af", full_af, "-f", "null", "-"])
+    proc = run_subprocess(cmd)
+    return _extract_loudnorm_json(proc.stderr)
+
+
+def build_bgm_ducking_filtergraph(
+    duration_sec: float,
+    audio_cfg: AudioMasteringConfig,
+    sample_rate_hz: int,
+    *,
+    bgm_gain_db: float | None = None,
+) -> str:
+    """Build FFmpeg filter_complex string for vocal-cleared, sidechain-ducked BGM mixing."""
+    fade_in_dur = min(0.4, max(0.0, duration_sec * 0.5))
+    fade_out_dur = min(audio_cfg.bgm_fade_out_sec, max(0.0, duration_sec - fade_in_dur))
+    fade_out_start = max(0.0, duration_sec - fade_out_dur)
+    bgm_level_stage = (
+        f"volume={bgm_gain_db:.2f}dB"
+        if bgm_gain_db is not None
+        else f"loudnorm=I={audio_cfg.bgm_target_lufs}:TP=-2.0:LRA=11"
+    )
+    sr = sample_rate_hz
+    parts = [
+        f"[0:a]aresample={sr},aformat=sample_fmts=fltp:channel_layouts=mono,asplit=2[v_sc][v_mix]",
+        (
+            f"[1:a]aresample={sr},aformat=sample_fmts=fltp:channel_layouts=mono,"
+            f"atrim=0:{duration_sec:.6f},asetpts=PTS-STARTPTS,"
+            f"afade=t=in:st=0:d={fade_in_dur:.3f},"
+            f"afade=t=out:st={fade_out_start:.3f}:d={fade_out_dur:.3f},"
+            f"highpass=f=80,equalizer=f=1200:t=q:w=1.2:g=-3,"
+            f"{bgm_level_stage}[bgm_bed]"
+        ),
+        (
+            f"[bgm_bed][v_sc]sidechaincompress=threshold={audio_cfg.bgm_duck_threshold}:"
+            f"ratio={audio_cfg.bgm_duck_ratio}:attack={audio_cfg.bgm_duck_attack_ms}:"
+            f"release={audio_cfg.bgm_duck_release_ms}[bgm_ducked]"
+        ),
+        "[v_mix][bgm_ducked]amix=inputs=2:duration=first:normalize=0,"
+        "alimiter=limit=0.89:level=disabled[out]",
+    ]
+    return ";".join(parts)
+
+
 def master_audio_ebu_r128(
     raw_wav: Path,
     output_wav: Path,
     cfg: ChannelConfig,
     *,
     bgm_wav: Path | None = None,
+    audio_mastering: AudioMasteringConfig | None = None,
 ) -> dict[str, Any]:
-    """Run 2-pass FFmpeg EBU R128 loudnorm mastering (-14 LUFS, TP <= -1.5 dBTP)."""
+    """Master voice via 2-pass EBU R128 loudnorm first, then optionally mix ducked BGM."""
     output_wav.parent.mkdir(parents=True, exist_ok=True)
     m = cfg.voice_profile.mastering
     al = cfg.voice_profile.audio_layering
+    if al.allow_transition_sfx or al.allow_pop_thud_sfx:
+        raise ValueError("CONFLICT-12 violation: transition/pop/thud SFX must remain disabled")
 
-    source_for_norm = raw_wav
-    mixed_tmp: Path | None = None
-    if bgm_wav is not None and bgm_wav.is_file():
-        if al.allow_transition_sfx or al.allow_pop_thud_sfx:
-            raise ValueError("CONFLICT-12 violation: transition/pop/thud SFX must remain disabled")
-        mixed_tmp = output_wav.with_name(f"{output_wav.stem}_bgm_ducked.wav")
-        run_subprocess(
-            [
-                "ffmpeg",
-                "-y",
-                "-i",
-                str(raw_wav),
-                "-stream_loop",
-                "-1",
-                "-i",
-                str(bgm_wav),
-                "-filter_complex",
-                "[1:a]volume=0.06[bgm];"
-                "[bgm][0:a]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=350[ducked];"
-                "[0:a][ducked]amix=inputs=2:duration=first:normalize=0",
-                "-ar",
-                str(m.sample_rate_hz),
-                "-ac",
-                "1",
-                str(mixed_tmp),
-            ]
-        )
-        source_for_norm = mixed_tmp
+    audio_cfg = audio_mastering or cfg.audio_mastering or load_audio_mastering_config(
+        repo_root=cfg.repo_root
+    )
+    voice_lufs = audio_cfg.voice_target_lufs
+    sr = m.sample_rate_hz
 
+    bgm_available = False
+    if bgm_wav is not None:
+        if bgm_wav.is_file():
+            bgm_available = True
+        else:
+            LOGGER.warning(
+                "BGM file not found at %s; falling back to voice-only mastering.", bgm_wav
+            )
+
+    voice_target_wav = (
+        output_wav.with_name(f"{output_wav.stem}_voice_norm.wav") if bgm_available else output_wav
+    )
     try:
+        # 1. Run two-pass EBU R128 loudnorm on the voice track FIRST.
         pass1 = run_subprocess(
             [
                 "ffmpeg",
                 "-y",
                 "-i",
-                str(source_for_norm),
+                str(raw_wav),
                 "-af",
-                f"loudnorm=I={m.target_lufs}:TP={m.max_true_peak_dbtp}:LRA={m.lra}:print_format=json",
+                f"loudnorm=I={voice_lufs}:TP={m.max_true_peak_dbtp}:LRA={m.lra}:print_format=json",
                 "-f",
                 "null",
                 "-",
@@ -270,9 +332,9 @@ def master_audio_ebu_r128(
                     "ffmpeg",
                     "-y",
                     "-i",
-                    str(source_for_norm),
+                    str(raw_wav),
                     "-ar",
-                    str(m.sample_rate_hz),
+                    str(sr),
                     "-ac",
                     "1",
                     "-c:a",
@@ -280,10 +342,14 @@ def master_audio_ebu_r128(
                     str(output_wav),
                 ]
             )
-            return {"mode": "copy_silent_fallback", "sample_rate_hz": m.sample_rate_hz}
+            return {
+                "mode": "copy_silent_fallback",
+                "sample_rate_hz": sr,
+                "bgm_applied": False,
+            }
 
         loudnorm_pass2 = (
-            f"loudnorm=I={m.target_lufs}:TP={m.max_true_peak_dbtp}:LRA={m.lra}:"
+            f"loudnorm=I={voice_lufs}:TP={m.max_true_peak_dbtp}:LRA={m.lra}:"
             f"measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:"
             f"measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}:"
             f"offset={stats['target_offset']}:linear=true:print_format=json"
@@ -293,11 +359,71 @@ def master_audio_ebu_r128(
                 "ffmpeg",
                 "-y",
                 "-i",
-                str(source_for_norm),
+                str(raw_wav),
                 "-af",
                 loudnorm_pass2,
                 "-ar",
-                str(m.sample_rate_hz),
+                str(sr),
+                "-ac",
+                "1",
+                "-c:a",
+                "pcm_s16le",
+                str(voice_target_wav),
+            ]
+        )
+        voice_stats = _extract_loudnorm_json(pass2.stderr) or stats
+
+        if not bgm_available or bgm_wav is None:
+            return {**voice_stats, "mode": m.method, "bgm_applied": False}
+
+        # 2. Measure vocal-cleared BGM bed loudness across exact voice duration.
+        with wave.open(str(voice_target_wav), "rb") as wf:
+            dur_sec = wf.getnframes() / float(wf.getframerate())
+
+        bgm_measure_filter = (
+            f"aresample={sr},aformat=sample_fmts=fltp:channel_layouts=mono,"
+            f"atrim=0:{dur_sec:.6f},asetpts=PTS-STARTPTS,"
+            f"highpass=f=80,equalizer=f=1200:t=q:w=1.2:g=-3"
+        )
+        bgm_stats = measure_loudness_ebu_r128(
+            bgm_wav,
+            cfg,
+            audio_filter=bgm_measure_filter,
+            duration_sec=dur_sec,
+            stream_loop=True,
+        )
+        if bgm_stats is None or str(bgm_stats.get("input_i", "")).strip() == "-inf":
+            LOGGER.warning("BGM track %s is silent; keeping voice-only master.", bgm_wav)
+            shutil.copy2(voice_target_wav, output_wav)
+            return {
+                **voice_stats,
+                "mode": m.method,
+                "bgm_applied": False,
+                "bgm_fallback_reason": "silent_bgm",
+            }
+
+        bgm_gain_db = max(
+            -60.0,
+            min(24.0, audio_cfg.bgm_target_lufs - float(bgm_stats["input_i"])),
+        )
+        # 3. Sidechain-duck BGM under normalized voice and mix without shifting voice loudness.
+        fg = build_bgm_ducking_filtergraph(dur_sec, audio_cfg, sr, bgm_gain_db=bgm_gain_db)
+        run_subprocess(
+            [
+                "ffmpeg",
+                "-y",
+                "-i",
+                str(voice_target_wav),
+                "-stream_loop",
+                "-1",
+                "-i",
+                str(bgm_wav),
+                "-filter_complex",
+                fg,
+                "-map",
+                "[out]",
+                "-ar",
+                str(sr),
                 "-ac",
                 "1",
                 "-c:a",
@@ -305,12 +431,19 @@ def master_audio_ebu_r128(
                 str(output_wav),
             ]
         )
-        out_stats = _extract_loudnorm_json(pass2.stderr) or stats
-        out_stats["mode"] = m.method
-        return out_stats
+        final_stats = measure_loudness_ebu_r128(output_wav, cfg) or voice_stats
+        return {
+            **final_stats,
+            "mode": f"{m.method}_with_ducked_bgm",
+            "bgm_applied": True,
+            "bgm_path": str(bgm_wav),
+            "bgm_gain_db": round(bgm_gain_db, 3),
+            "bgm_target_lufs": audio_cfg.bgm_target_lufs,
+            "voice_loudness": voice_stats,
+        }
     finally:
-        if mixed_tmp is not None and mixed_tmp.exists():
-            mixed_tmp.unlink()
+        if bgm_available and voice_target_wav != output_wav and voice_target_wav.exists():
+            voice_target_wav.unlink()
 
 
 def concat_scene_mp4s(scene_mp4s: list[Path], output_mp4: Path) -> Path:

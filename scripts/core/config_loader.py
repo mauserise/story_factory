@@ -9,6 +9,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from scripts.core.contracts import (
+    AudioMasteringConfig,
     ChannelConfig,
     ChannelProfile,
     ConfigValidationError,
@@ -108,12 +109,18 @@ def load_channel_config(
     if semantic_errors:
         raise ConfigValidationError(cfg_dir / "visual_style.json", semantic_errors)
 
+    audio_cfg_path = cfg_dir / "audio_mastering.json"
+    if not audio_cfg_path.is_file():
+        audio_cfg_path = root / "config" / "audio_mastering.json"
+    audio_mastering = load_audio_mastering_config(repo_root=root, config_path=audio_cfg_path)
+
     return ChannelConfig(
         repo_root=root,
         channel_profile=channel_profile,
         visual_style=visual_style,
         voice_profile=voice_profile,
         pacing_rules=pacing_rules,
+        audio_mastering=audio_mastering,
     )
 
 
@@ -142,6 +149,25 @@ def load_visual_invariants(
         return VisualInvariants.from_dict(data)
     except ValueError as exc:
         raise ConfigValidationError(inv_path, [str(exc)]) from exc
+
+
+def load_audio_mastering_config(
+    repo_root: Path | None = None,
+    config_path: Path | None = None,
+) -> AudioMasteringConfig:
+    """Load and validate config/audio_mastering.json without altering CONFIG_SCHEMA_MAP."""
+    root = (repo_root or find_repo_root(config_path)).resolve()
+    audio_path = (config_path or (root / "config" / "audio_mastering.json")).resolve()
+    try:
+        data = _load_json(audio_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ConfigValidationError(audio_path, [f"Failed to read/parse JSON: {exc}"]) from exc
+    if not isinstance(data, dict):
+        raise ConfigValidationError(audio_path, ["Top-level JSON value must be an object"])
+    try:
+        return AudioMasteringConfig.from_dict(data)
+    except ValueError as exc:
+        raise ConfigValidationError(audio_path, [str(exc)]) from exc
 
 
 class StudyBankIndex:
