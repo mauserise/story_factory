@@ -7,10 +7,10 @@
   <path d="M 194 424 L 218 428" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round"/>
   <!-- Left Arm (relaxed) -->
   <path d="M 116 212 L 88 256 L 84 294" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="84" cy="298" r="12" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <circle cx="84" cy="296" r="9.5" fill="var(--figure-line, var(--ink))"/>
   <!-- Right Arm (explaining upward) -->
   <path d="M 204 212 L 240 226 L 266 178" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="268" cy="174" r="12" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <circle cx="267" cy="176" r="9.5" fill="var(--figure-line, var(--ink))"/>
   <!-- Rounded Shirt Torso -->
   <path d="M 124 188 Q 160 176 196 188 C 216 226 220 278 212 318 Q 160 330 108 318 C 100 278 104 226 124 188 Z" fill="var(--shirt-color, var(--bobble-shirt-default, var(--primary)))" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linejoin="round"/>
   <g data-slot="trait-chest" transform="translate(160, 198) rotate(0)"></g>

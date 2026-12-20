@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" data-bobble-head="round_base">
-  <circle cx="0" cy="0" r="64" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7.5"/>
+  <circle class="bobble-head-rim" cx="0" cy="0" r="68" fill="none" stroke="var(--bobble-dark-rim, transparent)" stroke-width="7"/>
+  <circle class="bobble-head-shell" cx="0" cy="0" r="64" fill="var(--white)" stroke="var(--bobble-head-stroke, var(--figure-line, var(--ink)))" stroke-width="7.5"/>
   <g data-slot="expression"></g>
   <g data-slot="micro-emotion"></g>
   <g data-slot="trait-head"></g>

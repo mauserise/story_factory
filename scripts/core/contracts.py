@@ -194,7 +194,10 @@ class TypographyConfig:
     chart_label_size_px: int
     thumb_title_max_px: int
     thumb_title_min_px: int
-    rounded_font: str = "'Fredoka', 'Nunito', 'Quicksand', 'Inter', Arial, sans-serif"
+    rounded_font: str = (
+        '"Fredoka", "Nunito", "Quicksand", "Inter", '
+        '"DejaVu Sans", "Liberation Sans", sans-serif'
+    )
 
 
 @dataclass(frozen=True)
@@ -347,7 +350,8 @@ class VisualStyle:
                 rounded_font=str(
                     t.get(
                         "rounded_font",
-                        "'Fredoka', 'Nunito', 'Quicksand', 'Inter', Arial, sans-serif",
+                        '"Fredoka", "Nunito", "Quicksand", "Inter", '
+                        '"DejaVu Sans", "Liberation Sans", sans-serif',
                     )
                 ),
             ),

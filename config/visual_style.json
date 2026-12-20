@@ -56,11 +56,14 @@
     "surface_card_subtle": "#F8FAFC",
     "surface_card_border": "#CBD5E1",
     "ink_muted": "#475569",
-    "highlight_soft_yellow": "#FEF3C7"
+    "highlight_soft_yellow": "#FEF3C7",
+    "speech_note_ink": "#111827",
+    "speech_note_warning": "#DC2626",
+    "speech_note_positive": "#059669"
   },
   "typography": {
-    "primary_font": "Inter, Arial, sans-serif",
-    "rounded_font": "'Fredoka', 'Nunito', 'Quicksand', 'Inter', Arial, sans-serif",
+    "primary_font": "\"Inter\", \"DejaVu Sans\", \"Liberation Sans\", Arial, sans-serif",
+    "rounded_font": "\"Fredoka\", \"Nunito\", \"Quicksand\", \"Inter\", \"DejaVu Sans\", \"Liberation Sans\", sans-serif",
     "callout_weight": 800,
     "stroke_width_px": 3,
     "callout_size_px": 44,

@@ -186,11 +186,10 @@
         },
         {
           "offset_sec": 4.5,
-          "layer_type": "stamp",
-          "description": "Sweat drop stamp reacts to leaving with seven cans",
-          "anchor_word": "data",
-          "stamp_id": "sweat_drop",
-          "target_slot": "character"
+          "layer_type": "kinetic_callout",
+          "description": "Highlight supermarket field data explaining why shoppers grab seven cans",
+          "label": "FIELD DATA",
+          "anchor_word": "data"
         },
         {
           "offset_sec": 6.8,

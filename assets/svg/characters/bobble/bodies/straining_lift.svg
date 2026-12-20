@@ -11,8 +11,8 @@
   <path d="M 134 214 Q 170 202 204 218 C 218 254 212 298 198 334 Q 148 344 100 330 C 96 294 108 248 134 214 Z" fill="var(--shirt-color, var(--bobble-shirt-default, var(--primary)))" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linejoin="round"/>
   <!-- Front Lifting Arm -->
   <path d="M 186 244 L 224 264 L 260 222" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="270" cy="202" r="11" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
-  <circle cx="262" cy="218" r="11" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <circle cx="269" cy="204" r="9.5" fill="var(--figure-line, var(--ink))"/>
+  <circle cx="261" cy="220" r="9.5" fill="var(--figure-line, var(--ink))"/>
   <g data-slot="trait-chest" transform="translate(166, 224) rotate(12)"></g>
   <!-- Modular Head Slot -->
   <g data-slot="head" transform="translate(178, 146) rotate(8)"></g>

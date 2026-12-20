@@ -267,6 +267,57 @@ def _audit_layout_payload_assets(
     return violations
 
 
+DUPLICATE_MICRO_EMOTION_STAMPS = frozenset({"sweat_drop", "tear"})
+
+
+def _check_duplicate_micro_emotion_stamps(scene: Scene, loc: str) -> list[VisualAuditViolation]:
+    """Flag scenes combining a character micro_emotion with the same stamp (sweat_drop/tear)."""
+    active_micros: set[str] = set(scene.character_micro_emotions)
+    for member in scene.character_cast:
+        active_micros.update(member.micro_emotions)
+
+    active_stamps: set[str] = {
+        ev.stamp_id
+        for ev in scene.incremental_layers
+        if ev.layer_type == "stamp" and ev.stamp_id
+    }
+
+    payload = scene.layout_payload
+    if payload is not None:
+        if payload.character is not None:
+            active_micros.update(payload.character.micro_emotions)
+        if payload.center is not None and payload.center.character is not None:
+            active_micros.update(payload.center.character.micro_emotions)
+        for item in payload.items:
+            if item.stamp_id:
+                active_stamps.add(item.stamp_id)
+        for col in (payload.left, payload.right):
+            if col is not None and col.stamp_id:
+                active_stamps.add(col.stamp_id)
+        for node in payload.nodes:
+            if node.stamp_id:
+                active_stamps.add(node.stamp_id)
+        for spoke in payload.spokes:
+            if spoke.stamp_id:
+                active_stamps.add(spoke.stamp_id)
+        for term in (*payload.lhs, *((payload.rhs,) if payload.rhs is not None else ())):
+            if term.stamp_id:
+                active_stamps.add(term.stamp_id)
+        for st in payload.stamps:
+            if st.stamp_id:
+                active_stamps.add(st.stamp_id)
+
+    duplicates = sorted((active_micros & active_stamps) & DUPLICATE_MICRO_EMOTION_STAMPS)
+    return [
+        VisualAuditViolation(
+            "VIS-DUP-MICRO-STAMP",
+            loc,
+            f"Scene combines character micro_emotion {dup!r} with redundant stamp {dup!r}",
+        )
+        for dup in duplicates
+    ]
+
+
 def audit_episode_visuals(
     episode: EpisodeScript,
     cfg: ChannelConfig,
@@ -291,6 +342,7 @@ def audit_episode_visuals(
 
     for scene in episode.scenes:
         loc = f"scene_{scene.scene_number}"
+        violations.extend(_check_duplicate_micro_emotion_stamps(scene, loc))
         if scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS:
             typography_card_scenes.append(scene.scene_number)
             if any(ev.layer_type == "arrow_rough" for ev in scene.incremental_layers):

@@ -11,7 +11,7 @@
   <!-- Crossed Arms -->
   <path d="M 118 220 L 98 250 L 204 252" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M 204 220 L 224 246 L 116 264" fill="none" stroke="var(--figure-line, var(--ink))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="116" cy="264" r="10.5" fill="var(--white)" stroke="var(--figure-line, var(--ink))" stroke-width="7"/>
+  <circle cx="116" cy="264" r="9.5" fill="var(--figure-line, var(--ink))"/>
   <!-- Modular Head Slot -->
   <g data-slot="head" transform="translate(158, 118) rotate(-4)"></g>
 </svg>
