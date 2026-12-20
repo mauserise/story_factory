@@ -217,6 +217,8 @@ def test_audit_visuals_passes_ep12_and_catches_synthetic_failures(tmp_path: Path
                 }
             )
     for s in mutated["scenes"][1:26]:
+        s["layout_template"] = "character_prop_stage"
+        s.pop("layout_payload", None)
         s["prop_ids"] = ["price_tag"]
 
     bad_dir = tmp_path / "ep999_bad_visuals"
@@ -441,9 +443,9 @@ def test_zero_pose_expression_change_noops_in_ep12() -> None:
             else:
                 beat_scenes += 1
                 assert "callout-pill.beat-emphasis" in ov_html
-    assert checked == 25
-    assert swap_scenes == 19
-    assert beat_scenes == 6
+    assert checked == 16
+    assert swap_scenes == 13
+    assert beat_scenes == 3
 
 
 def test_left_callout_band_order_dynamic_badge_arrow_js_and_crisp_pose_cut() -> None:

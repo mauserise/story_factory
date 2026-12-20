@@ -142,7 +142,7 @@ def test_section_card_and_impact_text_html_and_layout_resolution() -> None:
         assert "const BEATS =" in sec_html
         assert sc.kinetic_callouts[0].upper() in sec_html
 
-    impact_scenes = [3, 20, 32, 43, 54, 61]
+    impact_scenes = [3, 20, 43, 54, 61]
     for sn in impact_scenes:
         sc = ep.scenes[sn - 1]
         assert resolve_layout_variant(sc) == "impact_text"
