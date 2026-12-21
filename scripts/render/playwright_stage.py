@@ -29,9 +29,20 @@ from scripts.core.contracts import (
     WordTimestamp,
 )
 from scripts.render.sticky_layouts import (
-    STICKY_STRUCTURED_LAYOUTS,
     build_sticky_layout_html,
     compute_sticky_layout_active_windows,
+)
+from scripts.render.theme_and_assets import (
+    BUNDLED_FONT_FILES,
+    STICKY_STRUCTURED_LAYOUTS,
+    TYPOGRAPHY_CARD_LAYOUTS,
+    VALID_CHARACTER_STYLES,
+    VALID_EXPRESSIONS,
+    VALID_POSES,
+    build_post_font_refit_js,
+    format_css_font_family,
+    resolve_scene_theme,
+    resolve_tone_foreground,
 )
 
 if TYPE_CHECKING:
@@ -85,21 +96,6 @@ VIRTUAL_CLOCK_INIT_JS = """
 })();
 """
 
-VALID_POSES = frozenset(
-    {
-        "standing_explain",
-        "bracing_pull",
-        "pointing_callout",
-        "leaning_inspect",
-        "head_scratch",
-        "arms_crossed_skeptic",
-        "straining_lift",
-    }
-)
-VALID_EXPRESSIONS = frozenset(
-    {"curious", "worried", "shocked", "realization", "calm", "confident"}
-)
-VALID_CHARACTER_STYLES = frozenset({"stick", "bobble"})
 VALID_MICRO_EMOTIONS = frozenset(
     {"brows_furrowed", "brows_raised", "sweat_drop", "tear", "shock_lines"}
 )
@@ -107,8 +103,6 @@ VALID_FACE_OVERLAYS = frozenset({"smirk", "crying", "shocked", "happy", "determi
 VALID_STAMPS = frozenset(
     {"check", "cross", "prohibition", "double_question", "sweat_drop", "tear"}
 )
-VALID_CANVAS_STYLES = frozenset({"paper", "clean_white"})
-VALID_FONT_STYLES = frozenset({"primary", "rounded"})
 VALID_NOTE_SLOTS = frozenset(
     {"character", "prop_primary", "prop_secondary", "top_left", "top_right", "center"}
 )
@@ -149,7 +143,6 @@ STAGE_LAYOUT_VARIANTS = (
     "end_screen_safe",
     "multi_character",
 )
-TYPOGRAPHY_CARD_LAYOUTS = frozenset({"section_card", "impact_text", "rapid_word_flash"})
 FULL_CANVAS_ANIMATED_LAYOUTS = TYPOGRAPHY_CARD_LAYOUTS | STICKY_STRUCTURED_LAYOUTS
 _CHARACTER_RHYTHM_VARIANTS = ("standard", "spotlight_card", "mirrored")
 _LABELED_PROPS = frozenset({"sign_board", "price_tag"})
@@ -358,16 +351,6 @@ def _sync_tokens_match(a: str, b: str) -> bool:
     if len(a) >= 4 and len(b) >= 4 and (a.startswith(b) or b.startswith(a)):
         return True
     return False
-
-
-def _is_clean_white_surface(episode: EpisodeScript, scene: Scene, cfg: ChannelConfig) -> bool:
-    if scene.canvas_style == "clean_white":
-        return True
-    if scene.canvas_style == "paper":
-        return False
-    if episode.visual_preset == "sticky_academy":
-        return True
-    return _resolve_canvas_style(scene, cfg) == "clean_white"
 
 
 def quad_bezier_point(route: dict[str, int], t: float) -> tuple[float, float]:
@@ -1438,15 +1421,7 @@ def _css_root_vars(colors: dict[str, str], trait_color: str) -> str:
     )
 
 
-def _format_css_font_family(raw_stack: str) -> str:
-    """Sanitize a CSS font-family stack without HTML-escaping quotes inside <style>."""
-    cleaned = re.sub(r"[<>;{}\r\n]", "", raw_stack).strip()
-    if not cleaned:
-        return '"Inter", "DejaVu Sans", "Liberation Sans", sans-serif'
-    lower_tail = cleaned.rsplit(",", 1)[-1].strip().lower()
-    if lower_tail != "sans-serif":
-        cleaned = f"{cleaned}, sans-serif"
-    return cleaned
+_format_css_font_family = format_css_font_family
 
 
 @lru_cache(maxsize=8)
@@ -1461,8 +1436,8 @@ def _build_font_face_css(cfg: ChannelConfig) -> str:
     if not fonts_dir.is_dir():
         return ""
     rules: list[str] = []
-    semi_path = fonts_dir / "Fredoka-SemiBold.woff2"
-    bold_path = fonts_dir / "Fredoka-Bold.woff2"
+    semi_path = fonts_dir / BUNDLED_FONT_FILES[0]
+    bold_path = fonts_dir / BUNDLED_FONT_FILES[1]
     if semi_path.is_file():
         b64 = _load_font_b64_cached(str(semi_path.resolve()))
         rules.append(
@@ -1486,7 +1461,7 @@ def _build_font_face_css(cfg: ChannelConfig) -> str:
             " }"
         )
     if not rules:
-        var_ttf = fonts_dir / "Fredoka-Variable.ttf"
+        var_ttf = fonts_dir / BUNDLED_FONT_FILES[2]
         if var_ttf.is_file():
             b64 = _load_font_b64_cached(str(var_ttf.resolve()))
             rules.append(
@@ -1499,26 +1474,6 @@ def _build_font_face_css(cfg: ChannelConfig) -> str:
                 " }"
             )
     return "\n  ".join(rules)
-
-
-def _resolve_canvas_style(scene: Scene, cfg: ChannelConfig, *, default: str | None = None) -> str:
-    if scene.canvas_style in VALID_CANVAS_STYLES:
-        return scene.canvas_style
-    if default in VALID_CANVAS_STYLES:
-        return default
-    cfg_surface = cfg.visual_style.stage_layout.canvas_surface
-    return cfg_surface if cfg_surface in VALID_CANVAS_STYLES else "paper"
-
-
-def _resolve_font_family(scene: Scene, cfg: ChannelConfig, *, default_rounded: bool = False) -> str:
-    tp = cfg.visual_style.typography
-    if scene.font_style == "rounded":
-        return _format_css_font_family(tp.rounded_font)
-    if scene.font_style == "primary":
-        return _format_css_font_family(tp.primary_font)
-    if default_rounded or cfg.visual_style.stage_layout.use_rounded_font:
-        return _format_css_font_family(tp.rounded_font)
-    return _format_css_font_family(tp.primary_font)
 
 
 def _resolve_shirt_color(
@@ -1591,20 +1546,17 @@ def _resolve_character_trait_for_id(
     return _resolve_trait_from_desc(trait_desc, colors)
 
 
-def _effective_character_style(scene: Scene, cfg: ChannelConfig) -> str:
-    if scene.character_style in VALID_CHARACTER_STYLES:
-        return scene.character_style
-    cfg_style = cfg.visual_style.characters.style
-    return cfg_style if cfg_style in VALID_CHARACTER_STYLES else "stick"
-
-
-def _is_multi_character_scene(scene: Scene, cfg: ChannelConfig) -> bool:
+def _is_multi_character_scene(
+    scene: Scene,
+    cfg: ChannelConfig,
+    episode: EpisodeScript | None = None,
+) -> bool:
     if len(scene.character_cast) >= 2:
         return True
     if scene.layout_template == "multi_character":
         return True
     return (
-        _effective_character_style(scene, cfg) == "bobble"
+        resolve_scene_theme(episode, scene, cfg).character_style == "bobble"
         and len(scene.characters_in_scene) >= 2
     )
 
@@ -1616,10 +1568,10 @@ def _resolve_scene_cast(
     colors: dict[str, str],
 ) -> list[dict[str, Any]]:
     """Resolve 1-4 character render specs, preserving classic single-lead stick scenes."""
-    default_style = _effective_character_style(scene, cfg)
+    default_style = resolve_scene_theme(episode, scene, cfg).character_style
     default_pose = _resolve_pose(scene)
     default_expr = _resolve_expression(scene)
-    multi = _is_multi_character_scene(scene, cfg)
+    multi = _is_multi_character_scene(scene, cfg, episode=episode)
 
     entries: list[CharacterCastMember]
     if scene.character_cast:
@@ -1964,9 +1916,10 @@ def _build_section_card_html(
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
     stroke_w = tp.stroke_width_px
-    is_clean_white = _is_clean_white_surface(episode, scene, cfg)
-    canvas_style = "clean_white" if is_clean_white else "paper"
-    font_family = _resolve_font_family(scene, cfg)
+    theme = resolve_scene_theme(episode, scene, cfg)
+    canvas_style = theme.canvas_style
+    is_clean_white = canvas_style == "clean_white"
+    font_family = theme.font_family
     font_face_css = _build_font_face_css(cfg)
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
     safe_top = int(round(h * 0.08))
@@ -2012,6 +1965,16 @@ def _build_section_card_html(
         dot_bg = "rgba(255, 255, 255, 0.25)"
         dot_active_bg = "var(--thumb-yellow)"
         grid_html = '<div class="card-grid"></div>'
+
+    section_refit_js = build_post_font_refit_js(
+        "refitSectionText",
+        "    if (titleEl && titleEl.textContent.trim()) {\n"
+        "      window.StoryRough.shrinkToFit(titleEl, 94, 84);\n"
+        "    }\n"
+        "    if (sublineEl && sublineEl.textContent.trim()) {\n"
+        "      window.StoryRough.shrinkToFit(sublineEl, 46, 28);\n"
+        "    }",
+    )
 
     return f"""<!doctype html>
 <html>
@@ -2114,9 +2077,7 @@ def _build_section_card_html(
     const dotEls = Array.from(document.querySelectorAll('.section-dot'));
     let renderedBeatIdx = -1;
 
-    if (titleEl && titleEl.textContent.trim()) {{
-      window.StoryRough.shrinkToFit(titleEl, 94, 84);
-    }}
+    {section_refit_js}
 
     window.__SF_ON_TICK = (ms) => {{
       const pillP = Math.max(0, Math.min(1, ms / 280.0));
@@ -2233,7 +2194,10 @@ def _build_impact_text_html(
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    font_family = _resolve_font_family(scene, cfg)
+    theme = resolve_scene_theme(episode, scene, cfg)
+    canvas_style = theme.canvas_style
+    is_clean_white = canvas_style == "clean_white"
+    font_family = theme.font_family
     font_face_css = _build_font_face_css(cfg)
     stroke_w = tp.stroke_width_px
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
@@ -2243,8 +2207,6 @@ def _build_impact_text_html(
     stage_h = safe_bottom - safe_top
 
     beats = _resolve_impact_text_beats(scene, layer_offsets_sec)
-    is_clean_white = _is_clean_white_surface(episode, scene, cfg)
-    canvas_style = "clean_white" if is_clean_white else "paper"
     bg_css = "var(--clean-white)" if is_clean_white else "var(--paper)"
     grain_html = "" if is_clean_white else '<div class="paper-grain"></div>'
     root_vars = _css_root_vars(colors, colors["primary"])
@@ -2343,6 +2305,11 @@ def _build_impact_text_html(
         phraseEl.style.fontSize = `${{size}}px`;
         guard++;
       }}
+    }}
+    if (document.fonts && document.fonts.ready) {{
+      document.fonts.ready.then(() => {{
+        if (renderedIdx >= 0) fitPhraseFont();
+      }});
     }}
 
     function renderBeat(idx) {{
@@ -2681,8 +2648,9 @@ def _build_rapid_word_flash_html(
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
     stroke_w = tp.stroke_width_px
-    canvas_style = _resolve_canvas_style(scene, cfg, default="clean_white")
-    font_family = _resolve_font_family(scene, cfg, default_rounded=True)
+    theme = resolve_scene_theme(episode, scene, cfg)
+    canvas_style = theme.canvas_style
+    font_family = theme.font_family
     font_face_css = _build_font_face_css(cfg)
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
     safe_top = int(round(h * 0.10))
@@ -2783,6 +2751,11 @@ def _build_rapid_word_flash_html(
         guard++;
       }}
     }}
+    if (document.fonts && document.fonts.ready) {{
+      document.fonts.ready.then(() => {{
+        if (renderedIdx >= 0) fitFlashWord();
+      }});
+    }}
 
     window.__SF_ON_TICK = (ms) => {{
       let activeIdx = 0;
@@ -2840,8 +2813,9 @@ def _build_base_plate_html(
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    canvas_style = _resolve_canvas_style(scene, cfg)
-    font_family = _resolve_font_family(scene, cfg)
+    theme = resolve_scene_theme(episode, scene, cfg)
+    canvas_style = theme.canvas_style
+    font_family = theme.font_family
     font_face_css = _build_font_face_css(cfg)
     stroke_w = tp.stroke_width_px
     seed = cfg.visual_style.playwright.rough_js_seed
@@ -3207,8 +3181,9 @@ def _build_overlay_html(
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    canvas_style = _resolve_canvas_style(scene, cfg)
-    font_family = _resolve_font_family(scene, cfg)
+    theme = resolve_scene_theme(episode, scene, cfg)
+    canvas_style = theme.canvas_style
+    font_family = theme.font_family
     rounded_font = _format_css_font_family(tp.rounded_font)
     font_face_css = _build_font_face_css(cfg)
     callout_weight = tp.callout_weight
@@ -3620,6 +3595,21 @@ def _build_overlay_html(
                 f"{wbw_spans}</div>"
             )
 
+    overlay_refit_js = build_post_font_refit_js(
+        "refitOverlayText",
+        "    if (calloutEl && calloutEl.textContent.trim()) {\n"
+        f"      window.StoryRough.shrinkToFit(calloutEl, {tp.callout_size_px}, 22);\n"
+        "    }\n"
+        "    if (wbwEl && wbwEl.textContent.trim()) {\n"
+        "      window.StoryRough.shrinkToFit(wbwEl, 46, 24);\n"
+        "    }\n"
+        "    for (const noteEl of document.querySelectorAll('.speech-note')) {\n"
+        "      if (noteEl.textContent.trim()) {\n"
+        "        window.StoryRough.shrinkToFit(noteEl, 34, 20);\n"
+        "      }\n"
+        "    }",
+    )
+
     return f"""<!doctype html>
 <html>
 <head>
@@ -3822,23 +3812,7 @@ def _build_overlay_html(
     const secHaloEl = document.getElementById('ov-secondary-halo');
     const mlLeadEl = document.getElementById('ov-microlife-0');
 
-    function refitOverlayText() {{
-      if (calloutEl && calloutEl.textContent.trim()) {{
-        window.StoryRough.shrinkToFit(calloutEl, {tp.callout_size_px}, 22);
-      }}
-      if (wbwEl && wbwEl.textContent.trim()) {{
-        window.StoryRough.shrinkToFit(wbwEl, 46, 24);
-      }}
-      for (const noteEl of document.querySelectorAll('.speech-note')) {{
-        if (noteEl.textContent.trim()) {{
-          window.StoryRough.shrinkToFit(noteEl, 34, 20);
-        }}
-      }}
-    }}
-    refitOverlayText();
-    if (document.fonts && document.fonts.ready) {{
-      document.fonts.ready.then(refitOverlayText);
-    }}
+    {overlay_refit_js}
 
     const [swapGroundD1, swapGroundD2] = window.StoryRough.roughDoublePaths(
       GROUND_PTS, {seed}, {sl.rough_roughness}, {sl.rough_bowing}
@@ -4117,7 +4091,11 @@ def _build_type_c_html(
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    font_family = _format_css_font_family(tp.primary_font)
+    theme = resolve_scene_theme(episode, scene, cfg)
+    font_family = theme.font_family
+    bg_css = "var(--clean-white)" if theme.canvas_style == "clean_white" else "var(--paper)"
+    accent_fg = resolve_tone_foreground("accent", colors)
+    gap_text_fill = colors["ink"] if accent_fg == "var(--ink)" else colors["thumb_white"]
     font_face_css = _build_font_face_css(cfg)
     callout_weight = tp.callout_weight
     stroke_w = tp.stroke_width_px
@@ -4143,8 +4121,21 @@ def _build_type_c_html(
         trait_kind, trait_color = _resolve_character_trait(episode, scene, colors)
         pose = _resolve_pose(scene)
         expr = _resolve_expression(scene)
-        char_svg = _build_character_svg(cfg, pose, expr, trait_kind, trait_color)
-        char_html = f'<div class="chart-char">{char_svg}</div>'
+        micro = tuple(m for m in scene.character_micro_emotions if m in VALID_MICRO_EMOTIONS)
+        char_svg = _build_character_svg(
+            cfg,
+            pose,
+            expr,
+            trait_kind,
+            trait_color,
+            style=theme.character_style,
+            shirt_color=_resolve_shirt_color(None, 0, colors),
+            micro_emotions=micro,
+        )
+        char_html = (
+            f'<div class="chart-char" data-character-style="{theme.character_style}">'
+            f"{char_svg}</div>"
+        )
 
     root_vars = _css_root_vars(colors, trait_color)
 
@@ -4240,7 +4231,7 @@ def _build_type_c_html(
             f'fill="{colors["accent"]}" stroke="{colors["ink"]}" stroke-width="3" />'
             f'<text x="{gx}" y="{gy + 6}" text-anchor="middle" '
             f'font-size="{tp.chart_label_size_px - 5}" font-weight="800" '
-            f'fill="{colors["ink"]}">{html.escape(chart.highlight_gap_label)}</text>'
+            f'fill="{gap_text_fill}">{html.escape(chart.highlight_gap_label)}</text>'
             f"</g>"
         )
 
@@ -4272,7 +4263,7 @@ def _build_type_c_html(
   * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
-    background: var(--paper); font-family: {font_family}; color: var(--ink);
+    background: {bg_css}; font-family: {font_family}; color: var(--ink);
   }}
   .chart-header {{
     position: absolute; left: {safe_x}px; right: {safe_x}px; top: {safe_y}px;
@@ -4285,7 +4276,7 @@ def _build_type_c_html(
     overflow: hidden; white-space: nowrap;
   }}
   .chart-sub {{
-    padding: 10px 22px; border-radius: 14px; background: var(--accent);
+    padding: 10px 22px; border-radius: 14px; background: var(--accent); color: {accent_fg};
     border: {stroke_w}px solid var(--ink); font-size: {tp.chart_label_size_px}px;
     font-weight: {callout_weight}; white-space: nowrap;
   }}
@@ -4300,7 +4291,7 @@ def _build_type_c_html(
   }}
 </style>
 </head>
-<body>
+<body data-canvas-style="{theme.canvas_style}">
   <div class="chart-header">
     <h1 id="chart-title" class="chart-title">{html.escape(title_text)}</h1>
     {subtitle_pill}
@@ -4332,7 +4323,10 @@ def _build_type_c_html(
   <script>
     {rough_js}
     const titleEl = document.getElementById('chart-title');
-    if (titleEl) window.StoryRough.shrinkToFit(titleEl, {tp.stat_size_px}, 28);
+    {build_post_font_refit_js(
+        "refitChartText",
+        f"    if (titleEl) window.StoryRough.shrinkToFit(titleEl, {tp.stat_size_px}, 28);",
+    )}
 
     const axX = window.StoryRough.roughStrokePath(
       [[{plot_x0}, {plot_y1}], [{plot_x1}, {plot_y1}]], {seed}, 0.9, 0.8
@@ -4430,11 +4424,16 @@ def _build_type_d_html(
     scene: Scene,
     cfg: ChannelConfig,
     colors: dict[str, str],
+    *,
+    episode: EpisodeScript | None = None,
 ) -> str:
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
-    font_family = _format_css_font_family(tp.primary_font)
+    theme = resolve_scene_theme(episode, scene, cfg)
+    font_family = theme.font_family
+    bg_css = "var(--clean-white)" if theme.canvas_style == "clean_white" else "var(--paper)"
+    accent_fg = resolve_tone_foreground("accent", colors)
     font_face_css = _build_font_face_css(cfg)
     callout_weight = tp.callout_weight
     stroke_w = tp.stroke_width_px
@@ -4457,7 +4456,7 @@ def _build_type_d_html(
   * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
-    background: var(--paper); font-family: {font_family}; color: var(--ink);
+    background: {bg_css}; font-family: {font_family}; color: var(--ink);
   }}
   .cols {{
     position: absolute; left: {safe_x}px; right: {safe_x}px;
@@ -4483,7 +4482,7 @@ def _build_type_d_html(
   .col-prop {{ width: {int(w * 0.14)}px; height: {int(w * 0.14)}px; }}
   .col-metric {{
     padding: 10px 26px; border-radius: 14px;
-    background: var(--accent); color: var(--ink);
+    background: var(--accent); color: {accent_fg};
     font-size: {tp.callout_size_px}px; font-weight: {callout_weight};
   }}
   .col-list {{
@@ -4495,7 +4494,7 @@ def _build_type_d_html(
   }}
 </style>
 </head>
-<body>
+<body data-canvas-style="{theme.canvas_style}">
   <div class="cols">
     {left_html}
     {right_html}
@@ -4597,6 +4596,15 @@ def _build_thumbnail_html(
     prop_w = int(round(tw * 0.42))
     prop_h = int(round(th_h * 0.61))
 
+    thumb_refit_js = build_post_font_refit_js(
+        "refitThumbnailText",
+        "    if (textEl) {\n"
+        "      window.StoryRough.shrinkToFit(\n"
+        f"        textEl, {tp.thumb_title_max_px}, {tp.thumb_title_min_px}\n"
+        "      );\n"
+        "    }",
+    )
+
     return f"""<!doctype html>
 <html>
 <head>
@@ -4662,9 +4670,7 @@ def _build_thumbnail_html(
   <script>
     {rough_js}
     const textEl = document.getElementById('thumb-text');
-    if (textEl) {{
-      window.StoryRough.shrinkToFit(textEl, {tp.thumb_title_max_px}, {tp.thumb_title_min_px});
-    }}
+    {thumb_refit_js}
   </script>
 </body>
 </html>
@@ -4743,6 +4749,7 @@ class PlaywrightStageRenderer:
     ) -> int:
         if scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS and not force_overlay:
             return 0
+        theme = resolve_scene_theme(episode, scene, self.cfg)
         if scene.layout_template in STICKY_STRUCTURED_LAYOUTS and not force_overlay:
             payload = scene.layout_payload
             if scene.layout_template in {"chalkboard_stage", "numbered_list_stage"}:
@@ -4759,11 +4766,7 @@ class PlaywrightStageRenderer:
                 style = (
                     ref.style
                     if (ref is not None and ref.style in VALID_CHARACTER_STYLES)
-                    else (
-                        scene.character_style
-                        if scene.character_style in VALID_CHARACTER_STYLES
-                        else "bobble"
-                    )
+                    else theme.character_style
                 )
                 return 1 if style == "bobble" else 0
             if scene.layout_template == "hub_spoke_stage":
@@ -4780,11 +4783,7 @@ class PlaywrightStageRenderer:
                 style = (
                     ref.style
                     if (ref is not None and ref.style in VALID_CHARACTER_STYLES)
-                    else (
-                        scene.character_style
-                        if scene.character_style in VALID_CHARACTER_STYLES
-                        else "bobble"
-                    )
+                    else theme.character_style
                 )
                 return 1 if style == "bobble" else 0
             return 0
@@ -4955,7 +4954,7 @@ class PlaywrightStageRenderer:
             active_windows = [(0.0, draw_ms + 2.0 * step_ms)]
         else:
             transparent = False
-            html_doc = _build_type_d_html(scene, self.cfg, colors)
+            html_doc = _build_type_d_html(scene, self.cfg, colors, episode=episode)
             active_windows = [(0.0, 620.0 + step_ms)]
 
         bobble_count = self._count_live_bobble_characters(

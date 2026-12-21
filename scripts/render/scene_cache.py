@@ -9,6 +9,7 @@ import os
 import shutil
 import tempfile
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -20,28 +21,23 @@ from scripts.core.contracts import (
     WordTimestamp,
 )
 from scripts.render.contact_sheet import parse_scene_selection
+from scripts.render.theme_and_assets import (
+    BUNDLED_FONT_FILES,
+    VALID_CHARACTER_STYLES,
+    VALID_EXPRESSIONS,
+    VALID_POSES,
+    iter_layout_payload_refs,
+    resolve_scene_theme,
+)
 
 SCENE_CACHE_SCHEMA_VERSION = "4.0.0"
 
-_BUNDLED_FONT_FILES = (
-    "Fredoka-SemiBold.woff2",
-    "Fredoka-Bold.woff2",
-    "Fredoka-Variable.ttf",
-)
-_VALID_CHARACTER_STYLES = frozenset({"stick", "bobble"})
-_VALID_POSES = frozenset(
-    {
-        "standing_explain",
-        "bracing_pull",
-        "pointing_callout",
-        "leaning_inspect",
-        "head_scratch",
-        "arms_crossed_skeptic",
-        "straining_lift",
-    }
-)
-_VALID_EXPRESSIONS = frozenset(
-    {"curious", "worried", "shocked", "realization", "calm", "confident"}
+CORE_RENDERER_MODULES: tuple[str, ...] = (
+    "theme_and_assets.py",
+    "playwright_stage.py",
+    "sticky_layouts.py",
+    "opencv_compositor.py",
+    "scene_cache.py",
 )
 
 
@@ -68,6 +64,46 @@ def _assets_root(cfg: ChannelConfig) -> Path:
     return Path(__file__).resolve().parents[2] / "assets"
 
 
+def _render_dir(cfg: ChannelConfig) -> Path:
+    candidate = cfg.repo_root / "scripts" / "render"
+    if candidate.is_dir():
+        return candidate
+    return Path(__file__).resolve().parent
+
+
+@lru_cache(maxsize=32)
+def _hash_renderer_sources_cached(file_signatures: tuple[tuple[str, int, int, int], ...]) -> str:
+    digest = hashlib.sha256()
+    for path_str, _mtime_ns, _size, _ino in file_signatures:
+        path = Path(path_str)
+        digest.update(path.name.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def compute_renderer_source_hash(
+    cfg: ChannelConfig | None = None,
+    *,
+    renderer_paths: Sequence[Path] | None = None,
+) -> str:
+    """Compute a cached SHA-256 digest over core renderer Python source modules."""
+    if renderer_paths is not None:
+        paths = [Path(p) for p in renderer_paths]
+    else:
+        base_dir = _render_dir(cfg) if cfg is not None else Path(__file__).resolve().parent
+        paths = [base_dir / name for name in CORE_RENDERER_MODULES]
+
+    sigs: list[tuple[str, int, int, int]] = []
+    for path in sorted(paths, key=lambda p: p.name):
+        resolved = path.resolve()
+        if resolved.is_file():
+            st = resolved.stat()
+            sigs.append((resolved.as_posix(), st.st_mtime_ns, st.st_size, st.st_ino))
+    return _hash_renderer_sources_cached(tuple(sigs))
+
+
 def _infer_trait_kind(desc: str) -> str | None:
     low = desc.lower()
     for candidate in ("tie", "glasses", "hat", "scarf"):
@@ -77,7 +113,7 @@ def _infer_trait_kind(desc: str) -> str | None:
 
 
 def _resolve_scene_pose_fallback(scene: Scene) -> str:
-    if scene.character_pose in _VALID_POSES:
+    if scene.character_pose in VALID_POSES:
         return scene.character_pose
     text = f"{scene.stage_spec} {scene.block_role}".lower()
     if "pull" in text or "brace" in text or "anchor" in text:
@@ -96,7 +132,7 @@ def _resolve_scene_pose_fallback(scene: Scene) -> str:
 
 
 def _resolve_scene_expr_fallback(scene: Scene) -> str:
-    if scene.character_expression in _VALID_EXPRESSIONS:
+    if scene.character_expression in VALID_EXPRESSIONS:
         return scene.character_expression
     text = f"{scene.stage_spec} {scene.block_role}".lower()
     if "shock" in text or "surpris" in text:
@@ -135,18 +171,11 @@ def collect_scene_asset_paths(
 
     # Always include shared rough helper and bundled fonts
     _add(assets_dir / "js" / "rough_stage.js")
-    for fname in _BUNDLED_FONT_FILES:
+    for fname in BUNDLED_FONT_FILES:
         _add(assets_dir / "fonts" / fname)
 
-    default_style = (
-        scene.character_style
-        if scene.character_style in _VALID_CHARACTER_STYLES
-        else (
-            cfg.visual_style.characters.style
-            if cfg.visual_style.characters.style in _VALID_CHARACTER_STYLES
-            else "stick"
-        )
-    )
+    theme = resolve_scene_theme(episode, scene, cfg)
+    default_style = theme.character_style
     default_pose = _resolve_scene_pose_fallback(scene)
     default_expr = _resolve_scene_expr_fallback(scene)
 
@@ -162,11 +191,11 @@ def collect_scene_asset_paths(
     for member in scene.character_cast:
         if member.character_id:
             char_ids_used.add(member.character_id)
-        if member.style in _VALID_CHARACTER_STYLES:
+        if member.style in VALID_CHARACTER_STYLES:
             styles_used.add(member.style)
-        if member.pose in _VALID_POSES:
+        if member.pose in VALID_POSES:
             poses_used.add(member.pose)
-        if member.expression in _VALID_EXPRESSIONS:
+        if member.expression in VALID_EXPRESSIONS:
             exprs_used.add(member.expression)
         micros_used.update(member.micro_emotions)
 
@@ -183,9 +212,9 @@ def collect_scene_asset_paths(
             stamp_ids.add("check")
         if ev.face_overlay:
             face_moods.add(ev.face_overlay)
-        if ev.target_pose in _VALID_POSES:
+        if ev.target_pose in VALID_POSES:
             poses_used.add(ev.target_pose)
-        if ev.target_expression in _VALID_EXPRESSIONS:
+        if ev.target_expression in VALID_EXPRESSIONS:
             exprs_used.add(ev.target_expression)
 
     if scene.column_cards is not None:
@@ -193,61 +222,22 @@ def collect_scene_asset_paths(
             if side.prop_id:
                 prop_ids.add(side.prop_id)
 
-    payload = scene.layout_payload
-    if payload is not None:
-        for item in payload.items:
-            if item.prop_id:
-                prop_ids.add(item.prop_id)
-            if item.stamp_id:
-                stamp_ids.add(item.stamp_id)
-        for col in (payload.left, payload.right):
-            if col is None:
-                continue
-            if col.prop_id:
-                prop_ids.add(col.prop_id)
-            if col.stamp_id:
-                stamp_ids.add(col.stamp_id)
-            if col.quantity_grid is not None and col.quantity_grid.prop_id:
-                prop_ids.add(col.quantity_grid.prop_id)
-            if col.quantity_grid is not None and col.quantity_grid.face_overlay:
-                face_moods.add(col.quantity_grid.face_overlay)
-        for node in payload.nodes:
-            if node.prop_id:
-                prop_ids.add(node.prop_id)
-            if node.stamp_id:
-                stamp_ids.add(node.stamp_id)
-        if payload.center is not None and payload.center.prop_id:
-            prop_ids.add(payload.center.prop_id)
-        for spoke in payload.spokes:
-            if spoke.prop_id:
-                prop_ids.add(spoke.prop_id)
-            if spoke.stamp_id:
-                stamp_ids.add(spoke.stamp_id)
-        for term in (*payload.lhs, *((payload.rhs,) if payload.rhs is not None else ())):
-            if term.prop_id:
-                prop_ids.add(term.prop_id)
-            if term.stamp_id:
-                stamp_ids.add(term.stamp_id)
-        for st in payload.stamps:
-            stamp_ids.add(st.stamp_id)
-        for ref in (
-            payload.character,
-            payload.center.character if payload.center is not None else None,
-        ):
-            if ref is None:
-                continue
-            styles_used.add(ref.style if ref.style in _VALID_CHARACTER_STYLES else "bobble")
-            if ref.character_id:
-                char_ids_used.add(ref.character_id)
-            if ref.pose in _VALID_POSES:
-                poses_used.add(ref.pose)
-            if ref.expression in _VALID_EXPRESSIONS:
-                exprs_used.add(ref.expression)
-            micros_used.update(ref.micro_emotions)
-
-    # Structured layouts default to bobble when showing a character
-    if scene.layout_template in {"chalkboard_stage", "numbered_list_stage", "hub_spoke_stage"}:
-        styles_used.add("bobble")
+    for kind, val in iter_layout_payload_refs(scene):
+        if kind == "prop":
+            prop_ids.add(val)
+        elif kind == "stamp":
+            stamp_ids.add(val)
+        elif kind == "face_overlay":
+            face_moods.add(val)
+        elif kind == "character":
+            styles_used.add(val.style if val.style in VALID_CHARACTER_STYLES else default_style)
+            if val.character_id:
+                char_ids_used.add(val.character_id)
+            if val.pose in VALID_POSES:
+                poses_used.add(val.pose)
+            if val.expression in VALID_EXPRESSIONS:
+                exprs_used.add(val.expression)
+            micros_used.update(val.micro_emotions)
 
     # Include default fallback prop assets for scenes without explicit prop_ids
     if not prop_ids:
@@ -318,8 +308,11 @@ def compute_scene_cache_hash(
             ),
         )
 
+    resolved_theme = resolve_scene_theme(episode, scene, cfg)
     payload: dict[str, Any] = {
         "schema_version": SCENE_CACHE_SCHEMA_VERSION,
+        "renderer_source_sha256": compute_renderer_source_hash(cfg),
+        "resolved_theme": dataclasses.asdict(resolved_theme),
         "episode_visual_context": {
             "episode_id": episode.episode_id,
             "visual_preset": episode.visual_preset,

@@ -4,12 +4,13 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import logging
 import shutil
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 REPO_ROOT_DEFAULT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT_DEFAULT) not in sys.path:
@@ -37,6 +38,7 @@ from scripts.render.ffmpeg_muxer import (  # noqa: E402
     master_audio_ebu_r128,
     mux_video_and_audio,
     probe_media,
+    verify_rendered_media,
 )
 from scripts.render.scene_cache import (  # noqa: E402
     CacheStats,
@@ -82,17 +84,26 @@ def _summarize_timeline(episode: EpisodeScript, cfg: ChannelConfig) -> dict[str,
     }
 
 
-def _remap_layer_offsets(
+def remap_scene_timeline(
     scene: Scene,
     timing: SceneAudioTiming,
-    scene_words: list[WordTimestamp],
-) -> list[float]:
-    """Remap incremental layer offsets to real TTS timing ('See It, Then Hear Why')."""
+    scene_words: Sequence[WordTimestamp],
+    *,
+    margin: float = 0.4,
+) -> Scene:
+    """Remap and clamp ALL timed scene beat sources to real TTS audio duration."""
     speech_plus_pad = timing.speech_duration_sec + timing.tail_pad_sec
     base_dur = max(0.05, scene.duration_sec)
-    max_offset = max(0.0, timing.total_duration_sec - 0.4)
-    offsets: list[float] = []
+    scale = speech_plus_pad / base_dur if speech_plus_pad > 0 else 1.0
+    max_offset = max(0.0, timing.total_duration_sec - margin)
 
+    def _clamp(val: float) -> float:
+        return round(min(max_offset, max(0.0, float(val))), 4)
+
+    def _scale_and_clamp(raw_sec: float) -> float:
+        return _clamp(float(raw_sec) * scale)
+
+    remapped_layers = []
     for ev in scene.incremental_layers:
         resolved: float | None = None
         if ev.anchor_word and scene_words:
@@ -103,10 +114,120 @@ def _remap_layer_offsets(
                     resolved = max(0.0, (wt.start_sec - timing.start_sec) - 0.15)
                     break
         if resolved is None:
-            scale = speech_plus_pad / base_dur if speech_plus_pad > 0 else 1.0
             resolved = ev.offset_sec * scale
-        offsets.append(round(min(max_offset, max(0.0, resolved)), 4))
-    return offsets
+        remapped_layers.append(dataclasses.replace(ev, offset_sec=_clamp(resolved)))
+
+    remapped_notes = tuple(
+        dataclasses.replace(note, offset_sec=_scale_and_clamp(note.offset_sec))
+        for note in scene.speech_notes
+    )
+
+    remapped_wbw = scene.word_by_word_title
+    if remapped_wbw is not None:
+        new_start = _scale_and_clamp(remapped_wbw.start_offset_sec)
+        new_step = remapped_wbw.word_step_sec
+        if new_step is not None:
+            n_words = len([w for w in remapped_wbw.text.strip().split() if w])
+            scaled_step = max(0.06, float(new_step) * scale)
+            if n_words > 1:
+                if max_offset > new_start:
+                    max_step = (max_offset - new_start) / float(n_words - 1)
+                    scaled_step = min(scaled_step, max_step)
+                else:
+                    scaled_step = 0.0
+            new_step = round(scaled_step, 4)
+        remapped_wbw = dataclasses.replace(
+            remapped_wbw,
+            start_offset_sec=new_start,
+            word_step_sec=new_step,
+        )
+
+    remapped_payload = scene.layout_payload
+    if remapped_payload is not None:
+        remapped_payload = dataclasses.replace(
+            remapped_payload,
+            items=tuple(
+                dataclasses.replace(it, offset_sec=_scale_and_clamp(it.offset_sec))
+                if it.offset_sec is not None
+                else it
+                for it in remapped_payload.items
+            ),
+            nodes=tuple(
+                dataclasses.replace(nd, offset_sec=_scale_and_clamp(nd.offset_sec))
+                if nd.offset_sec is not None
+                else nd
+                for nd in remapped_payload.nodes
+            ),
+            edges=tuple(
+                dataclasses.replace(ed, offset_sec=_scale_and_clamp(ed.offset_sec))
+                if ed.offset_sec is not None
+                else ed
+                for ed in remapped_payload.edges
+            ),
+            spokes=tuple(
+                dataclasses.replace(sp, offset_sec=_scale_and_clamp(sp.offset_sec))
+                if sp.offset_sec is not None
+                else sp
+                for sp in remapped_payload.spokes
+            ),
+            stamps=tuple(
+                dataclasses.replace(st, offset_sec=_scale_and_clamp(st.offset_sec))
+                if st.offset_sec is not None
+                else st
+                for st in remapped_payload.stamps
+            ),
+            left=(
+                dataclasses.replace(
+                    remapped_payload.left,
+                    offset_sec=_scale_and_clamp(remapped_payload.left.offset_sec),
+                )
+                if remapped_payload.left is not None
+                and remapped_payload.left.offset_sec is not None
+                else remapped_payload.left
+            ),
+            right=(
+                dataclasses.replace(
+                    remapped_payload.right,
+                    offset_sec=_scale_and_clamp(remapped_payload.right.offset_sec),
+                )
+                if remapped_payload.right is not None
+                and remapped_payload.right.offset_sec is not None
+                else remapped_payload.right
+            ),
+            lhs=tuple(
+                dataclasses.replace(tm, offset_sec=_scale_and_clamp(tm.offset_sec))
+                if tm.offset_sec is not None
+                else tm
+                for tm in remapped_payload.lhs
+            ),
+            rhs=(
+                dataclasses.replace(
+                    remapped_payload.rhs,
+                    offset_sec=_scale_and_clamp(remapped_payload.rhs.offset_sec),
+                )
+                if remapped_payload.rhs is not None
+                and remapped_payload.rhs.offset_sec is not None
+                else remapped_payload.rhs
+            ),
+        )
+
+    return dataclasses.replace(
+        scene,
+        incremental_layers=tuple(remapped_layers),
+        speech_notes=remapped_notes,
+        word_by_word_title=remapped_wbw,
+        layout_payload=remapped_payload,
+    )
+
+
+def _remap_layer_offsets(
+    scene: Scene,
+    timing: SceneAudioTiming,
+    scene_words: Sequence[WordTimestamp],
+) -> list[float]:
+    """Compatibility wrapper returning remapped incremental layer offsets."""
+    remapped = remap_scene_timeline(scene, timing, scene_words)
+    return [ev.offset_sec for ev in remapped.incremental_layers]
 
 
 def compute_capped_scene_pauses(episode: EpisodeScript, cfg: ChannelConfig) -> dict[int, float]:
@@ -279,10 +400,11 @@ def run_compile_pipeline(
             ken_burns_flip = not ken_burns_flip
 
         scene_words = words_by_scene.get(scene.scene_number, [])
-        remapped_offsets = _remap_layer_offsets(scene, timing, scene_words)
+        remapped_scene = remap_scene_timeline(scene, timing, scene_words)
+        remapped_offsets = [ev.offset_sec for ev in remapped_scene.incremental_layers]
         scene_hash = compute_scene_cache_hash(
             episode,
-            scene,
+            remapped_scene,
             cfg,
             timing=timing,
             remapped_offsets=remapped_offsets,
@@ -303,7 +425,15 @@ def run_compile_pipeline(
             cached_count += 1
         else:
             render_queue.append(
-                (timing, scene, remapped_offsets, scene_words, scene_hash, kb_dir, force_reroll)
+                (
+                    timing,
+                    remapped_scene,
+                    remapped_offsets,
+                    scene_words,
+                    scene_hash,
+                    kb_dir,
+                    force_reroll,
+                )
             )
 
     # 5. Per-Scene 4-Tier Visual Rendering for cache misses only
@@ -487,6 +617,17 @@ def run_compile_pipeline(
         thumb_results = renderer.render_thumbnails(episode, output_dir / "thumbnails")
 
     probe = probe_media(final_mp4)
+    srt_candidates = [
+        Path(p) for p in audio_info.get("subtitles", []) if str(p).lower().endswith(".srt")
+    ]
+    srt_path = srt_candidates[0] if srt_candidates else None
+    media_verification = verify_rendered_media(
+        final_mp4,
+        scene_timings,
+        srt_path,
+        cfg,
+        probe=probe,
+    )
     # Strip large in-memory dataclass objects from JSON-serializable CLI return payload
     audio_summary = {
         k: v for k, v in audio_info.items() if k not in {"word_timestamps", "scene_timings"}
@@ -499,6 +640,7 @@ def run_compile_pipeline(
         "audio": audio_summary,
         "thumbnails": thumb_results,
         "ffprobe": probe,
+        "media_verification": media_verification,
     }
 
 

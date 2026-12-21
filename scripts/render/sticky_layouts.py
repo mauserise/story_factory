@@ -23,17 +23,14 @@ from scripts.core.contracts import (
     SplitColumnSpec,
     StampBadgeSpec,
 )
-
-STICKY_STRUCTURED_LAYOUTS = frozenset(
-    {
-        "chalkboard_stage",
-        "numbered_list_stage",
-        "split_divider_stage",
-        "flow_diagram_stage",
-        "hub_spoke_stage",
-        "equation_stage",
-        "evidence_card",
-    }
+from scripts.render.theme_and_assets import (
+    VALID_CHARACTER_STYLES,
+    VALID_EXPRESSIONS,
+    VALID_POSES,
+    build_post_font_refit_js,
+    iter_layout_payload_offsets,
+    resolve_scene_theme,
+    resolve_tone_foreground,
 )
 
 _GRID_SHAPE_BY_COUNT: dict[int, tuple[int, int]] = {
@@ -180,24 +177,32 @@ def _pick_beat_ms(
     idx: int,
     ev_offsets_ms: list[float],
     even_ms: list[float],
+    *,
+    duration_sec: float | None = None,
 ) -> float:
     if explicit_sec is not None:
-        return round(max(0.0, explicit_sec * 1000.0), 2)
-    if idx < len(ev_offsets_ms):
-        return ev_offsets_ms[idx]
-    if idx < len(even_ms):
-        return even_ms[idx]
-    return round(idx * 550.0, 2)
+        val = max(0.0, float(explicit_sec) * 1000.0)
+    elif idx < len(ev_offsets_ms):
+        val = ev_offsets_ms[idx]
+    elif idx < len(even_ms):
+        val = even_ms[idx]
+    else:
+        val = idx * 550.0
+    if duration_sec is not None:
+        max_ms = max(0.0, (float(duration_sec) - 0.35) * 1000.0)
+        val = min(max_ms, max(0.0, val))
+    return round(val, 2)
 
 
 def _resolve_surface_and_font(
+    episode: EpisodeScript,
     scene: Scene,
     cfg: ChannelConfig,
     colors: dict[str, str],
 ) -> tuple[str, str, str, str]:
-    pw = _pw()
-    canvas_style = pw._resolve_canvas_style(scene, cfg, default="clean_white")
-    font_family = pw._resolve_font_family(scene, cfg, default_rounded=True)
+    theme = resolve_scene_theme(episode, scene, cfg)
+    canvas_style = theme.canvas_style
+    font_family = theme.font_family
     bg_css = colors["clean_white"] if canvas_style == "clean_white" else colors["bg"]
     grain_html = "" if canvas_style == "clean_white" else '<div class="paper-grain"></div>'
     return canvas_style, font_family, bg_css, grain_html
@@ -210,11 +215,15 @@ def _render_char_svg_from_ref(
     colors: dict[str, str],
     char_ref: CharacterCastMember | None = None,
     *,
-    default_style: str = "bobble",
+    default_style: str | None = None,
     default_pose: str | None = None,
     default_expr: str | None = None,
 ) -> tuple[str, str]:
     pw = _pw()
+    theme = resolve_scene_theme(episode, scene, cfg)
+    eff_default_style = (
+        default_style if default_style in VALID_CHARACTER_STYLES else theme.character_style
+    )
     ref = char_ref
     if ref is None and scene.character_cast:
         ref = scene.character_cast[0]
@@ -227,21 +236,17 @@ def _render_char_svg_from_ref(
     trait_kind, trait_color = pw._resolve_character_trait_for_id(episode, char_id, colors)
     style = (
         ref.style
-        if (ref is not None and ref.style in pw.VALID_CHARACTER_STYLES)
-        else (
-            scene.character_style
-            if scene.character_style in pw.VALID_CHARACTER_STYLES
-            else default_style
-        )
+        if (ref is not None and ref.style in VALID_CHARACTER_STYLES)
+        else eff_default_style
     )
     pose = (
         ref.pose
-        if (ref is not None and ref.pose in pw.VALID_POSES)
+        if (ref is not None and ref.pose in VALID_POSES)
         else (default_pose or pw._resolve_pose(scene))
     )
     expr = (
         ref.expression
-        if (ref is not None and ref.expression in pw.VALID_EXPRESSIONS)
+        if (ref is not None and ref.expression in VALID_EXPRESSIONS)
         else (default_expr or pw._resolve_expression(scene))
     )
     micro = (
@@ -292,12 +297,13 @@ def _resolve_list_items(
                 label = callout_pool[idx].strip()
             if not label:
                 continue
+            eff_sec = ev_offsets_ms[idx] / 1000.0 if idx < len(ev_offsets_ms) else ev.offset_sec
             items_raw.append(
                 LayoutListItem(
                     text=label,
                     stamp_id=ev.stamp_id if ev.stamp_id in pw.VALID_STAMPS else None,
                     prop_id=ev.prop_id if ev.prop_id in pw.VALID_PROPS else None,
-                    offset_sec=ev.offset_sec,
+                    offset_sec=eff_sec,
                 )
             )
         if not items_raw:
@@ -320,7 +326,9 @@ def _resolve_list_items(
                 "stamp_id": item.stamp_id if item.stamp_id in pw.VALID_STAMPS else None,
                 "prop_id": item.prop_id if item.prop_id in pw.VALID_PROPS else None,
                 "tone": item.tone or "primary",
-                "offset_ms": _pick_beat_ms(item.offset_sec, idx, ev_offsets_ms, even_ms),
+                "offset_ms": _pick_beat_ms(
+                    item.offset_sec, idx, ev_offsets_ms, even_ms, duration_sec=duration_sec
+                ),
             }
         )
     return resolved
@@ -472,7 +480,9 @@ def _build_chalkboard_stage_html(
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
     payload = scene.layout_payload
-    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(scene, cfg, colors)
+    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
+        episode, scene, cfg, colors
+    )
     ev_offsets_ms = _effective_offsets_ms(scene, layer_offsets_sec)
     title_text = _resolve_heading_text(scene, payload, "KEY RULES")
     items = _resolve_list_items(scene, payload, ev_offsets_ms, duration_sec)
@@ -491,7 +501,6 @@ def _build_chalkboard_stage_html(
             cfg,
             colors,
             payload.character if payload is not None else None,
-            default_style="bobble",
             default_pose="pointing_callout",
         )
         flip = (
@@ -654,13 +663,17 @@ def _build_chalkboard_stage_html(
     items_js = json.dumps(
         [{"id": f"chalk-row-{it['index']}", "offset_ms": it["offset_ms"]} for it in items]
     )
+    refit_js = build_post_font_refit_js(
+        "refitStickyText",
+        "    const titleEl = document.getElementById('chalk-title');\n"
+        "    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 56, 30);\n"
+        "    for (const rowTxt of document.querySelectorAll('.chalk-row-text')) {\n"
+        "      window.StoryRough.shrinkToFit(rowTxt, 38, 22);\n"
+        "    }",
+    )
     script_js = f"""
     const CHALK_ITEMS = {items_js};
-    const titleEl = document.getElementById('chalk-title');
-    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 56, 30);
-    for (const rowTxt of document.querySelectorAll('.chalk-row-text')) {{
-      window.StoryRough.shrinkToFit(rowTxt, 38, 22);
-    }}
+    {refit_js}
     const underlineEl = document.getElementById('chalk-underline');
     const rowEls = CHALK_ITEMS.map((it) => document.getElementById(it.id));
 
@@ -711,7 +724,9 @@ def _build_numbered_list_stage_html(
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
     payload = scene.layout_payload
-    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(scene, cfg, colors)
+    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
+        episode, scene, cfg, colors
+    )
     ev_offsets_ms = _effective_offsets_ms(scene, layer_offsets_sec)
     title_text = _resolve_heading_text(scene, payload, "KEY STEPS")
     items = _resolve_list_items(scene, payload, ev_offsets_ms, duration_sec)
@@ -730,7 +745,6 @@ def _build_numbered_list_stage_html(
             cfg,
             colors,
             payload.character if payload is not None else None,
-            default_style="bobble",
             default_pose="standing_explain",
         )
         flip = bool(
@@ -766,9 +780,11 @@ def _build_numbered_list_stage_html(
             if item["subtext"]
             else ""
         )
+        tone_bg = _tone_css_var(item["tone"])
+        tone_fg = resolve_tone_foreground(item["tone"], colors)
         items_html.append(
             f'<div class="list-item" id="list-item-{idx}" data-item-index="{idx}">'
-            f'<div class="list-num" style="background: {_tone_css_var(item["tone"])};">'
+            f'<div class="list-num" style="background: {tone_bg}; color: {tone_fg};">'
             f'{item["number"]}</div>'
             f'<div class="list-copy">'
             f'<div class="list-item-text">{html.escape(item["text"])}</div>{sub_html}'
@@ -848,13 +864,17 @@ def _build_numbered_list_stage_html(
     items_js = json.dumps(
         [{"id": f"list-item-{it['index']}", "offset_ms": it["offset_ms"]} for it in items]
     )
+    refit_js = build_post_font_refit_js(
+        "refitStickyText",
+        "    const titleEl = document.getElementById('list-title');\n"
+        "    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 56, 30);\n"
+        "    for (const el of document.querySelectorAll('.list-item-text')) {\n"
+        "      window.StoryRough.shrinkToFit(el, 36, 20);\n"
+        "    }",
+    )
     script_js = f"""
     const LIST_ITEMS = {items_js};
-    const titleEl = document.getElementById('list-title');
-    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 56, 30);
-    for (const el of document.querySelectorAll('.list-item-text')) {{
-      window.StoryRough.shrinkToFit(el, 36, 20);
-    }}
+    {refit_js}
     const underlineEl = document.getElementById('list-underline');
     const itemEls = LIST_ITEMS.map((it) => document.getElementById(it.id));
 
@@ -925,7 +945,9 @@ def _build_split_divider_stage_html(
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
     payload = scene.layout_payload
-    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(scene, cfg, colors)
+    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
+        episode, scene, cfg, colors
+    )
     ev_offsets_ms = _effective_offsets_ms(scene, layer_offsets_sec)
 
     has_header = bool(
@@ -977,22 +999,27 @@ def _build_split_divider_stage_html(
     col_w = (inner_w - divider_w) // 2
     col_inner_w = max(200, col_w - 48)
 
-    left_start_ms = _pick_beat_ms(left_col.offset_sec, 0, ev_offsets_ms, [120.0])
+    left_start_ms = _pick_beat_ms(
+        left_col.offset_sec, 0, ev_offsets_ms, [120.0], duration_sec=duration_sec
+    )
     right_start_ms = _pick_beat_ms(
         right_col.offset_sec,
         1,
         ev_offsets_ms,
         [round(max(450.0, duration_sec * 360.0), 2)],
+        duration_sec=duration_sec,
     )
 
     grid_anims: list[dict[str, Any]] = []
 
     def _render_side(side_name: str, col: SplitColumnSpec, start_ms: float) -> str:
         tone_var = _tone_css_var(col.tone)
+        tone_fg = resolve_tone_foreground(col.tone, colors)
+        col_title_color = "var(--ink)" if tone_fg == "var(--ink)" else tone_var
         parts: list[str] = []
         if col.title:
             parts.append(
-                f'<h2 class="split-col-title" style="color: {tone_var};">'
+                f'<h2 class="split-col-title" style="color: {col_title_color};">'
                 f"{html.escape(col.title)}</h2>"
             )
         if col.subtitle:
@@ -1012,7 +1039,8 @@ def _build_split_divider_stage_html(
             geom = compute_quantity_grid_geometry(qg.count, col_inner_w, grid_avail_h)
             prop_svg = pw._load_prop_svg(cfg, qg.prop_id, face_overlay=qg.face_overlay)
             items_html: list[str] = []
-            span_ms = min(1400.0, max(350.0, (duration_sec * 420.0)))
+            avail_span_ms = max(120.0, duration_sec * 1000.0 - start_ms - 340.0)
+            span_ms = min(1400.0, max(120.0, min(duration_sec * 420.0, avail_span_ms)))
             step_ms = span_ms / float(max(1, qg.count))
             for gi in range(qg.count):
                 el_id = f"qty-{side_name}-{gi}"
@@ -1043,7 +1071,7 @@ def _build_split_divider_stage_html(
         if col.metric:
             parts.append(
                 f'<div class="split-metric" style="border-color: var(--ink); '
-                f'background: {tone_var};">{html.escape(col.metric)}</div>'
+                f'background: {tone_var}; color: {tone_fg};">{html.escape(col.metric)}</div>'
             )
         if col.points:
             pts_li = "".join(f"<li>{html.escape(p)}</li>" for p in col.points[:4])
@@ -1156,18 +1184,22 @@ def _build_split_divider_stage_html(
       {right_html}
     </div>
 """
+    refit_js = build_post_font_refit_js(
+        "refitStickyText",
+        "    const titleEl = document.getElementById('split-title');\n"
+        "    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 48, 28);\n"
+        "    for (const el of document.querySelectorAll('.split-col-title')) {\n"
+        "      window.StoryRough.shrinkToFit(el, 40, 24);\n"
+        "    }\n"
+        "    for (const el of document.querySelectorAll('.qty-grid-label')) {\n"
+        "      window.StoryRough.shrinkToFit(el, 28, 18);\n"
+        "    }",
+    )
     script_js = f"""
     const LEFT_MS = {left_start_ms:.2f};
     const RIGHT_MS = {right_start_ms:.2f};
     const GRID_ANIMS = {json.dumps(grid_anims)};
-    const titleEl = document.getElementById('split-title');
-    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 48, 28);
-    for (const el of document.querySelectorAll('.split-col-title')) {{
-      window.StoryRough.shrinkToFit(el, 40, 24);
-    }}
-    for (const el of document.querySelectorAll('.qty-grid-label')) {{
-      window.StoryRough.shrinkToFit(el, 28, 18);
-    }}
+    {refit_js}
     const leftEl = document.getElementById('split-left');
     const rightEl = document.getElementById('split-right');
     const lineEl = document.getElementById('split-divider-line');
@@ -1229,7 +1261,9 @@ def _build_flow_diagram_stage_html(
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
     payload = scene.layout_payload
-    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(scene, cfg, colors)
+    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
+        episode, scene, cfg, colors
+    )
     ev_offsets_ms = _effective_offsets_ms(scene, layer_offsets_sec)
     title_text = _resolve_heading_text(scene, payload, "HOW IT WORKS")
 
@@ -1240,13 +1274,14 @@ def _build_flow_diagram_stage_html(
             if not label and idx < len(scene.kinetic_callouts):
                 label = scene.kinetic_callouts[idx].strip()
             if label:
+                eff_sec = ev_offsets_ms[idx] / 1000.0 if idx < len(ev_offsets_ms) else ev.offset_sec
                 nodes.append(
                     FlowNodeSpec(
                         id=f"step_{idx + 1}",
                         label=label,
                         prop_id=ev.prop_id if ev.prop_id in pw.VALID_PROPS else None,
                         stamp_id=ev.stamp_id if ev.stamp_id in pw.VALID_STAMPS else None,
-                        offset_sec=ev.offset_sec,
+                        offset_sec=eff_sec,
                     )
                 )
         if not nodes:
@@ -1261,7 +1296,7 @@ def _build_flow_diagram_stage_html(
     n_count = len(nodes)
     even_ms = _even_step_ms(duration_sec, n_count, start_sec=0.20)
     node_timings = [
-        _pick_beat_ms(node.offset_sec, idx, ev_offsets_ms, even_ms)
+        _pick_beat_ms(node.offset_sec, idx, ev_offsets_ms, even_ms, duration_sec=duration_sec)
         for idx, node in enumerate(nodes)
     ]
     id_to_idx = {node.id: idx for idx, node in enumerate(nodes) if node.id}
@@ -1310,12 +1345,14 @@ def _build_flow_diagram_stage_html(
             if (node.prop_id and node.stamp_id and node.stamp_id in pw.VALID_STAMPS)
             else ""
         )
+        node_bg = _tone_css_var(node.tone)
+        node_fg = resolve_tone_foreground(node.tone, colors)
         nodes_html.append(
             f'<div class="flow-node" id="flow-node-{idx}" data-node-index="{idx}" '
             f'style="left: {rect["x"]}px; top: {rect["y"]}px; '
             f'width: {rect["w"]}px; height: {rect["h"]}px; '
             f'border-color: var(--ink);">'
-            f'<div class="flow-step-badge" style="background: {_tone_css_var(node.tone)};">'
+            f'<div class="flow-step-badge" style="background: {node_bg}; color: {node_fg};">'
             f'{idx + 1}</div>'
             f'{stamp_corner}{icon_html}'
             f'<div class="flow-node-label">{html.escape(node.label)}</div>'
@@ -1325,6 +1362,7 @@ def _build_flow_diagram_stage_html(
     defs_parts: list[str] = []
     arrows_parts: list[str] = []
     edge_anims: list[dict[str, Any]] = []
+    max_edge_ms = max(0.0, (float(duration_sec) - 0.35) * 1000.0)
     for ei, edge in enumerate(edges):
         src = (
             id_to_idx.get(edge.from_id, ei)
@@ -1363,11 +1401,12 @@ def _build_flow_diagram_stage_html(
                 head_d = f"M {x2 - 10} {y2 + 16} L {x2} {y2} L {x2 + 10} {y2 + 16}"
             lx, ly = (x1 + x2) // 2, (arc_y - 12 if go_top else arc_y + 22)
 
-        t_ms = (
-            round(max(0.0, edge.offset_sec * 1000.0), 2)
+        raw_t_ms = (
+            max(0.0, edge.offset_sec * 1000.0)
             if edge.offset_sec is not None
-            else round(max(0.0, node_timings[dst] - 120.0), 2)
+            else max(0.0, node_timings[dst] - 120.0)
         )
+        t_ms = round(min(max_edge_ms, raw_t_ms), 2)
         shaft_id = f"flow-edge-shaft-{ei}"
         head_id = f"flow-edge-head-{ei}"
         lbl_id = f"flow-edge-lbl-{ei}"
@@ -1478,14 +1517,18 @@ def _build_flow_diagram_stage_html(
     nodes_js = json.dumps(
         [{"id": f"flow-node-{idx}", "offset_ms": ms} for idx, ms in enumerate(node_timings)]
     )
+    refit_js = build_post_font_refit_js(
+        "refitStickyText",
+        "    const titleEl = document.getElementById('flow-title');\n"
+        "    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 54, 28);\n"
+        "    for (const lbl of document.querySelectorAll('.flow-node-label')) {\n"
+        "      window.StoryRough.shrinkToFit(lbl, 32, 18);\n"
+        "    }",
+    )
     script_js = f"""
     const FLOW_NODES = {nodes_js};
     const FLOW_EDGES = {json.dumps(edge_anims)};
-    const titleEl = document.getElementById('flow-title');
-    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 54, 28);
-    for (const lbl of document.querySelectorAll('.flow-node-label')) {{
-      window.StoryRough.shrinkToFit(lbl, 32, 18);
-    }}
+    {refit_js}
     const underlineEl = document.getElementById('flow-underline');
     const nodeEls = FLOW_NODES.map((n) => document.getElementById(n.id));
     const edgeObjs = FLOW_EDGES.map((e) => {{
@@ -1550,7 +1593,9 @@ def _build_hub_spoke_stage_html(
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
     payload = scene.layout_payload
-    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(scene, cfg, colors)
+    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
+        episode, scene, cfg, colors
+    )
     ev_offsets_ms = _effective_offsets_ms(scene, layer_offsets_sec)
     title_text = _resolve_heading_text(scene, payload, "CORE DRIVERS")
 
@@ -1568,12 +1613,13 @@ def _build_hub_spoke_stage_html(
         for idx, ev in enumerate(scene.incremental_layers):
             lbl = ev.label.strip() if (ev.label and ev.label.strip()) else ""
             if lbl:
+                eff_sec = ev_offsets_ms[idx] / 1000.0 if idx < len(ev_offsets_ms) else ev.offset_sec
                 spokes.append(
                     HubSpokeSpec(
                         label=lbl,
                         prop_id=ev.prop_id if ev.prop_id in pw.VALID_PROPS else None,
                         stamp_id=ev.stamp_id if ev.stamp_id in pw.VALID_STAMPS else None,
-                        offset_sec=ev.offset_sec,
+                        offset_sec=eff_sec,
                     )
                 )
         if not spokes:
@@ -1606,7 +1652,6 @@ def _build_hub_spoke_stage_html(
             cfg,
             colors,
             center.character,
-            default_style="bobble",
             default_pose="standing_explain",
         )
         hub_inner_parts.append(f'<div class="char-box hub-char">{char_svg}</div>')
@@ -1714,7 +1759,9 @@ def _build_hub_spoke_stage_html(
             f'<div class="spoke-copy"><div class="spoke-label">{html.escape(spoke.label)}</div>'
             f'{sub_html}</div></div>'
         )
-        t_ms = _pick_beat_ms(spoke.offset_sec, idx, ev_offsets_ms, even_ms)
+        t_ms = _pick_beat_ms(
+            spoke.offset_sec, idx, ev_offsets_ms, even_ms, duration_sec=duration_sec
+        )
         spoke_anims.append(
             {
                 "chip_id": f"spoke-chip-{idx}",
@@ -1791,15 +1838,19 @@ def _build_hub_spoke_stage_html(
       {"".join(chips_parts)}
     </div>
 """
+    refit_js = build_post_font_refit_js(
+        "refitStickyText",
+        "    const titleEl = document.getElementById('hub-title');\n"
+        "    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 52, 28);\n"
+        "    const hubLbl = document.querySelector('.hub-label');\n"
+        "    if (hubLbl) window.StoryRough.shrinkToFit(hubLbl, 32, 18);\n"
+        "    for (const sl of document.querySelectorAll('.spoke-label')) {\n"
+        "      window.StoryRough.shrinkToFit(sl, 29, 17);\n"
+        "    }",
+    )
     script_js = f"""
     const SPOKES = {json.dumps(spoke_anims)};
-    const titleEl = document.getElementById('hub-title');
-    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 52, 28);
-    const hubLbl = document.querySelector('.hub-label');
-    if (hubLbl) window.StoryRough.shrinkToFit(hubLbl, 32, 18);
-    for (const sl of document.querySelectorAll('.spoke-label')) {{
-      window.StoryRough.shrinkToFit(sl, 29, 17);
-    }}
+    {refit_js}
     const underlineEl = document.getElementById('hub-underline');
     const centerEl = document.getElementById('hub-center');
     const spokeObjs = SPOKES.map((s) => {{
@@ -1860,7 +1911,9 @@ def _build_equation_stage_html(
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
     payload = scene.layout_payload
-    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(scene, cfg, colors)
+    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
+        episode, scene, cfg, colors
+    )
     ev_offsets_ms = _effective_offsets_ms(scene, layer_offsets_sec)
     title_text = (
         payload.title.strip()
@@ -1890,13 +1943,14 @@ def _build_equation_stage_html(
     op = (payload.operator if (payload and payload.operator) else "=").strip()
     stamps: list[StampBadgeSpec] = list(payload.stamps) if (payload and payload.stamps) else []
     if not stamps:
-        for ev in scene.incremental_layers:
+        for idx, ev in enumerate(scene.incremental_layers):
             if ev.layer_type == "stamp" and ev.stamp_id in pw.VALID_STAMPS:
+                eff_sec = ev_offsets_ms[idx] / 1000.0 if idx < len(ev_offsets_ms) else ev.offset_sec
                 stamps.append(
                     StampBadgeSpec(
                         stamp_id=ev.stamp_id,
                         label=ev.label,
-                        offset_sec=ev.offset_sec,
+                        offset_sec=eff_sec,
                     )
                 )
 
@@ -1916,7 +1970,9 @@ def _build_equation_stage_html(
         sub_html = (
             f'<div class="eq-sub">{html.escape(term.sublabel)}</div>' if term.sublabel else ""
         )
-        t_ms = _pick_beat_ms(term.offset_sec, idx, ev_offsets_ms, even_ms)
+        t_ms = _pick_beat_ms(
+            term.offset_sec, idx, ev_offsets_ms, even_ms, duration_sec=duration_sec
+        )
         anim_items.append({"id": dom_id, "offset_ms": t_ms})
         tone_var = _tone_css_var(term.tone or default_tone)
         return (
@@ -1927,7 +1983,9 @@ def _build_equation_stage_html(
     eq_parts: list[str] = []
     eq_parts.append(_render_term(lhs_terms[0], "eq-term-0", 0, "primary"))
     if len(lhs_terms) == 2:
-        t1_ms = _pick_beat_ms(lhs_terms[1].offset_sec, 1, ev_offsets_ms, even_ms)
+        t1_ms = _pick_beat_ms(
+            lhs_terms[1].offset_sec, 1, ev_offsets_ms, even_ms, duration_sec=duration_sec
+        )
         anim_items.append({"id": "eq-op-lhs", "offset_ms": max(0.0, t1_ms - 100.0)})
         eq_parts.append(f'<div class="eq-operator" id="eq-op-lhs">{html.escape(lhs_op)}</div>')
         eq_parts.append(_render_term(lhs_terms[1], "eq-term-1", 1, "accent"))
@@ -1935,7 +1993,9 @@ def _build_equation_stage_html(
     else:
         rhs_idx = 1
 
-    rhs_ms = _pick_beat_ms(rhs_term.offset_sec, rhs_idx, ev_offsets_ms, even_ms)
+    rhs_ms = _pick_beat_ms(
+        rhs_term.offset_sec, rhs_idx, ev_offsets_ms, even_ms, duration_sec=duration_sec
+    )
     anim_items.append({"id": "eq-op-main", "offset_ms": max(0.0, rhs_ms - 100.0)})
     eq_parts.append(
         f'<div class="eq-operator eq-operator-main" id="eq-op-main">{html.escape(op)}</div>'
@@ -1944,16 +2004,20 @@ def _build_equation_stage_html(
 
     stamps_html = ""
     if stamps:
-        stamp_base_ms = _pick_beat_ms(None, rhs_idx + 1, ev_offsets_ms, even_ms)
+        stamp_base_ms = _pick_beat_ms(
+            None, rhs_idx + 1, ev_offsets_ms, even_ms, duration_sec=duration_sec
+        )
+        max_stamp_ms = max(0.0, (float(duration_sec) - 0.35) * 1000.0)
         badge_parts: list[str] = []
         for si, st in enumerate(stamps[:4]):
             sid = st.stamp_id if st.stamp_id in pw.VALID_STAMPS else "check"
             dom_id = f"eq-stamp-{si}"
-            st_ms = (
-                round(max(0.0, st.offset_sec * 1000.0), 2)
+            raw_st_ms = (
+                max(0.0, st.offset_sec * 1000.0)
                 if st.offset_sec is not None
-                else round(stamp_base_ms + si * 220.0, 2)
+                else (stamp_base_ms + si * 220.0)
             )
+            st_ms = round(min(max_stamp_ms, raw_st_ms), 2)
             anim_items.append({"id": dom_id, "offset_ms": st_ms})
             lbl_html = (
                 f'<span class="eq-stamp-lbl">{html.escape(st.label)}</span>' if st.label else ""
@@ -2040,13 +2104,17 @@ def _build_equation_stage_html(
       {stamps_html}
     </div>
 """
+    refit_js = build_post_font_refit_js(
+        "refitStickyText",
+        "    const titleEl = document.getElementById('eq-title');\n"
+        "    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 52, 28);\n"
+        "    for (const lbl of document.querySelectorAll('.eq-label')) {\n"
+        "      window.StoryRough.shrinkToFit(lbl, 38, 22);\n"
+        "    }",
+    )
     script_js = f"""
     const EQ_ITEMS = {json.dumps(anim_items)};
-    const titleEl = document.getElementById('eq-title');
-    if (titleEl) window.StoryRough.shrinkToFit(titleEl, 52, 28);
-    for (const lbl of document.querySelectorAll('.eq-label')) {{
-      window.StoryRough.shrinkToFit(lbl, 38, 22);
-    }}
+    {refit_js}
     const underlineEl = document.getElementById('eq-underline');
     const eqEls = EQ_ITEMS.map((item) => document.getElementById(item.id));
 
@@ -2302,7 +2370,9 @@ def _build_evidence_card_html(
     pw = _pw()
     safe = compute_sticky_safe_rect(cfg)
     payload = scene.layout_payload
-    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(scene, cfg, colors)
+    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
+        episode, scene, cfg, colors
+    )
     ev_offsets_ms = _effective_offsets_ms(scene, layer_offsets_sec)
 
     source_text = (
@@ -2513,17 +2583,21 @@ def _build_evidence_card_html(
       {main_content}
     </article>
 """
+    refit_js = build_post_font_refit_js(
+        "refitStickyText",
+        "    const headlineEl = document.getElementById('ev-headline');\n"
+        "    if (headlineEl) {\n"
+        "      const startSize = EV_MODE === 'chart' ? 38 : (EV_MODE === 'combined' ? 42 : 58);\n"
+        "      window.StoryRough.shrinkToFit(headlineEl, startSize, 24);\n"
+        "    }",
+    )
     script_js = f"""
     const EV_MODE = {json.dumps(mode)};
     const CHART_META = {json.dumps(chart_meta)};
     const HIGHLIGHT_MS = {highlight_ms:.2f};
     const TREND_MS = {trend_ms:.2f};
     const cardEl = document.getElementById('ev-card');
-    const headlineEl = document.getElementById('ev-headline');
-    if (headlineEl) {{
-      const startSize = EV_MODE === 'chart' ? 38 : (EV_MODE === 'combined' ? 42 : 58);
-      window.StoryRough.shrinkToFit(headlineEl, startSize, 24);
-    }}
+    {refit_js}
     const markerEl = document.getElementById('ev-marker');
     const lineEl = document.getElementById('ev-line-path');
     const lineLen = sfInitDashLen(lineEl);
@@ -2608,23 +2682,10 @@ def compute_sticky_layout_active_windows(
     windows: list[tuple[float, float]] = [(0.0, 950.0 + step_ms)]
     for t_ms in _effective_offsets_ms(scene, layer_offsets_sec):
         windows.append((t_ms, t_ms + 720.0 + step_ms))
-    payload = scene.layout_payload
-    if payload is not None:
-        for collection in (
-            payload.items,
-            payload.nodes,
-            payload.edges,
-            payload.spokes,
-            payload.stamps,
-        ):
-            for entry in collection:
-                if entry.offset_sec is not None:
-                    t_ms = max(0.0, entry.offset_sec * 1000.0)
-                    windows.append((t_ms, t_ms + 580.0 + step_ms))
-        for col in (payload.left, payload.right):
-            if col is not None and col.offset_sec is not None:
-                t_ms = max(0.0, col.offset_sec * 1000.0)
-                windows.append((t_ms, t_ms + 1600.0 + step_ms))
+    for field_path, off_sec in iter_layout_payload_offsets(scene):
+        t_ms = max(0.0, off_sec * 1000.0)
+        win_ms = 1600.0 if field_path in {"layout_payload.left", "layout_payload.right"} else 580.0
+        windows.append((t_ms, t_ms + win_ms + step_ms))
     if scene.layout_template in {
         "split_divider_stage",
         "flow_diagram_stage",
