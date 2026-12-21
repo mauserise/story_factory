@@ -1529,6 +1529,9 @@ class VisualInvariants:
     require_zero_slot_overlap: bool
     bracing_pull_requires_left_char: bool
     max_consecutive_same_layout: int = 2
+    max_rapid_word_flash_sec: float = 3.2
+    max_rendered_hold_sec: float = 3.5
+    max_semantic_overlap_ratio: float = 0.55
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> VisualInvariants:
@@ -1563,6 +1566,37 @@ class VisualInvariants:
             max_consecutive_same_layout = 2
         else:
             max_consecutive_same_layout = raw_max_layout
+
+        raw_rwf_sec = data.get("max_rapid_word_flash_sec", 3.2)
+        if isinstance(raw_rwf_sec, bool) or not isinstance(raw_rwf_sec, (int, float)):
+            errors.append("max_rapid_word_flash_sec must be a positive number")
+            max_rapid_word_flash_sec = 3.2
+        elif float(raw_rwf_sec) <= 0.0:
+            errors.append(f"max_rapid_word_flash_sec ({raw_rwf_sec}) must be > 0")
+            max_rapid_word_flash_sec = 3.2
+        else:
+            max_rapid_word_flash_sec = float(raw_rwf_sec)
+
+        raw_hold_sec = data.get("max_rendered_hold_sec", 3.5)
+        if isinstance(raw_hold_sec, bool) or not isinstance(raw_hold_sec, (int, float)):
+            errors.append("max_rendered_hold_sec must be a positive number")
+            max_rendered_hold_sec = 3.5
+        elif float(raw_hold_sec) <= 0.0:
+            errors.append(f"max_rendered_hold_sec ({raw_hold_sec}) must be > 0")
+            max_rendered_hold_sec = 3.5
+        else:
+            max_rendered_hold_sec = float(raw_hold_sec)
+
+        raw_overlap = data.get("max_semantic_overlap_ratio", 0.55)
+        if isinstance(raw_overlap, bool) or not isinstance(raw_overlap, (int, float)):
+            errors.append("max_semantic_overlap_ratio must be a number in [0.0, 1.0]")
+            max_semantic_overlap_ratio = 0.55
+        elif not (0.0 <= float(raw_overlap) <= 1.0):
+            errors.append(f"max_semantic_overlap_ratio ({raw_overlap}) must be between 0.0 and 1.0")
+            max_semantic_overlap_ratio = 0.55
+        else:
+            max_semantic_overlap_ratio = float(raw_overlap)
+
         if errors:
             raise ValueError("; ".join(errors))
         return cls(
@@ -1574,6 +1608,9 @@ class VisualInvariants:
             require_zero_slot_overlap=data["require_zero_slot_overlap"],
             bracing_pull_requires_left_char=data["bracing_pull_requires_left_char"],
             max_consecutive_same_layout=max_consecutive_same_layout,
+            max_rapid_word_flash_sec=max_rapid_word_flash_sec,
+            max_rendered_hold_sec=max_rendered_hold_sec,
+            max_semantic_overlap_ratio=max_semantic_overlap_ratio,
         )
 
 

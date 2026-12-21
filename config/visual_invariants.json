@@ -6,5 +6,8 @@
   "max_typography_card_ratio": 0.25,
   "require_zero_slot_overlap": true,
   "bracing_pull_requires_left_char": true,
-  "max_consecutive_same_layout": 2
+  "max_consecutive_same_layout": 2,
+  "max_rapid_word_flash_sec": 3.2,
+  "max_rendered_hold_sec": 3.5,
+  "max_semantic_overlap_ratio": 0.55
 }

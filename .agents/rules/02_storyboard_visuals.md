@@ -20,7 +20,7 @@ Read canvas geometry, FPS, pixel format, palette tokens, typography, and motion 
 
 ## 2. Sticky Academy Preset, Pacing & Layout-Rhythm Guard
 
-- **Visual Preset (`visual_preset: "sticky_academy"`):** Activates clean white canvas surfaces (`canvas_style: "clean_white"`), rounded typography (`font_style: "rounded"`), and enforces `max_consecutive_same_layout` from `@config/visual_invariants.json`. Default `"classic_stick"` remains fully supported for backward compatibility.
+- **Visual Preset (`visual_preset: "sticky_academy"` / `"sticky_academy_v2"`):** Auto-inherits clean white canvas surfaces (`canvas_style: "clean_white"`), rounded typography (`font_style: "rounded"`), and `character_style: "bobble"` via `@scripts/render/theme_and_assets.py` whenever scene-level fields are omitted (explicit scene overrides still win). Enforces `max_consecutive_same_layout` from `@config/visual_invariants.json`; `"sticky_academy_v2"` additionally promotes the 4 retention invariants (`VIS-RAPID-FLASH-DURATION`, `VIS-RENDERED-HOLD`, `VIS-DUP-CALLOUT-TEXT`, `VIS-SPEECH-NOTE-ECHO`) to hard errors. Default `"classic_stick"` remains supported for backward compatibility.
 - **Static Backgrounds + Incremental Micro-Updates:** Calm static canvases may remain on screen for `6–15+s`, updated incrementally with callouts, icons, Rough.js marks, stamps, notes, prop additions, or pose swaps:
   - Opening `0:00–0:20`: micro-update every **`1.5–3.0s`** (see `@config/visual_style.json`).
   - Body (`0:20` to outro): micro-update every **`3.0–6.0s`**.
@@ -32,13 +32,13 @@ Read canvas geometry, FPS, pixel format, palette tokens, typography, and motion 
 
 - **Dual Character Styles:** Keep `1–2` recurring core characters with **1 unmistakable visual trait** each; up to `4` characters per scene via `character_cast` (`multi_character` layout uses non-overlapping ground-aligned slots).
   - `classic_stick`: minimalist stick rig with 7 poses and 6 expressions.
-  - `bobble` (`character_style: "bobble"`): modular `round_base` head, 7 bodies, shirt palette tokens from `@config/visual_style.json`, and 5 `character_micro_emotions` (`brows_furrowed`, `brows_raised`, `sweat_drop`, `tear`, `shock_lines`).
-  - **Deterministic Bobble Micro-Life:** Automatic staggered eye-blink + speech-bounded 2-frame mouth (stops during trailing silent pauses; `classic_stick` untouched; disabled on contact-sheet freeze frames).
+  - `bobble` (`character_style: "bobble"`): modular `round_base` head, 7 bodies, shirt palette tokens from `@config/visual_style.json`, and 5 `character_micro_emotions` (`brows_furrowed`, `brows_raised`, `sweat_drop`, `tear`, `shock_lines`; base expression brows are automatically suppressed when brow micro-emotions are active to prevent 4-brow stacking).
+  - **Deterministic Bobble Micro-Life:** Automatic staggered eye-blink + speech-bounded 2-frame mouth (stops during trailing silent pauses; active across stage, structured, and `type_C` scenes; `classic_stick` untouched; disabled on contact-sheet freeze frames).
 - **Anthropomorphic Prop Overlays (`prop_face_overlays` / `face_overlay`):** Compose 5 expressive moods (`smirk`, `crying`, `shocked`, `happy`, `determined`) onto props using tuned anchors in `scripts/render/playwright_stage.py`.
 - **Semantic Stamps (6):** `check`, `cross`, `prohibition`, `double_question`, `sweat_drop`, `tear` (used via `layer_type: "stamp"` with `stamp_id` or inside `layout_payload`).
-- **Speech Notes (`speech_notes` / `layer_type: "speech_note"`):** Compact callout annotations placed inside non-overlapping named slots (`character`, `prop_primary`, `prop_secondary`, `top_left`, `top_right`, `center`) with tones (`ink`, `warning`, `positive`, `primary`).
-- **Word-by-Word Titles (`word_by_word_title`):** Optional top title (string or typed spec) progressively revealed in bundled `Fredoka` strictly inside subtitle-safe bounds without overlapping `speech_note`, callouts, or characters.
-- **Typography Cards:** `section_card`, `impact_text`, and `rapid_word_flash` (paced word sequence via `flash_words`, synced to TTS/anchor word timestamps when available). Cap total typography-card ratio per `@config/visual_invariants.json`.
+- **Speech Notes (`speech_notes` / `layer_type: "speech_note"`):** Compact callout annotations placed inside non-overlapping named slots (`character`, `prop_primary`, `prop_secondary`, `top_left`, `top_right`, `center`) with tones (`ink`, `warning`, `positive`, `primary`). Keep notes reactive/contrasting — do not echo narration or `word_by_word_title`.
+- **Word-by-Word Titles (`word_by_word_title`):** Optional top title (string or typed spec) progressively revealed in bundled `Fredoka` inside subtitle-safe bounds; caps inter-word gaps cleanly and routes into the open left/right margin lane on `multi_character` layouts so overlap with props, `speech_note`, callouts, and characters is `0 px^2`.
+- **Typography Cards:** `section_card`, `impact_text`, and `rapid_word_flash` (Beat 0 starts at `opacity: 1`; keep rapid flashes concise per `max_rapid_word_flash_sec` in `@config/visual_invariants.json`). Cap total typography-card ratio per `@config/visual_invariants.json`.
 - **DOAC Visual Adapters (Script-Triggered Only):** Secondary skeptic objection shot, tonal whiplash frame (`0:12–0:20`), blurred/silhouetted diagram tease (`0:15–0:24`), and visual-only guillotine hard-cut (`0.3s`, zero SFX sting).
 
 ---
@@ -71,7 +71,7 @@ Use `layout_template` + `layout_payload` (exact schema in `@config/schemas/episo
 ## 6. Audio-First Sync & Four-Tier $0 Motion System
 
 - **Audio-First Sync:** Lock Chatterbox voiceover + word timestamps first; land visual beats just before narration explains them. Ban burned-in full subtitles on 16:9 long-form (flash only `1–3 word` kinetic callouts, metrics, dates, and sources; ship `.srt`/`.vtt` externally).
-- **Approved Stack:** Headless Playwright (`channel="chromium"`) + `Rough.js` / `Rough Notation` / `Vivus` + OpenCV `cv2.warpAffine` + FFmpeg + Pillow. **Banned:** Remotion, Manim CE, Pixlr.com, paid templates, desktop GUI editors, Jitter, Lottielab, Rive, `excalidraw-animate`, stock FFmpeg `zoompan`, transition/pop SFX, camera wobble, and AI-generated photos.
+- **Approved Stack & Banned Tools:** Follow the canonical stack and banned-tools list in `@.agents/rules/00_repo_engineering_guardrails.md` (zero transition/pop SFX, camera wobble, or AI-generated photos).
 
 | Tier | Share | Implementation | Guardrail |
 | :--- | :--- | :--- | :--- |
@@ -85,18 +85,22 @@ Use `layout_template` + `layout_payload` (exact schema in `@config/schemas/episo
 
 ---
 
-## 7. Automated Pre-Render Visual QA & Contact Sheet Preview
+## 7. Automated Pre-Render Visual QA, DOM Audit & Contact Sheet Preview
 
-1. **Zero-Chromium Invariant Audit:** Run before dispatching renders (also invoked by `scripts/validate_build.py`):
+1. **Layer-1 Zero-Chromium Invariant Audit:** Run before dispatching renders (also invoked by `scripts/validate_build.py`; add `--strict-v2` to enforce retention invariants on legacy presets):
    ```bash
-   python3 scripts/audit_visuals.py --episode <path>
+   python3 scripts/audit_visuals.py --episode <path> [--strict-v2]
    ```
-   Checks slot bounds/zero overlap, `prop_add` deduplication, SVG presence, arrow/prop/typography ratios, and Sticky Academy layout-rhythm caps (see `.agents/skills/visual-qa/SKILL.md`).
-2. **Offline Visual Contact Sheet (Zero TTS / GPU / FFmpeg):** Generate a single self-contained `contact_sheet.html` showing 1 representative peak-beat thumbnail per scene with `S##` badge, `layout_template` filter bar, `block_role`, `duration_sec`, `speech_note`/callouts, narration snippet, and click-to-zoom lightbox:
+   See `@.agents/skills/visual-qa/SKILL.md` for all `VIS-*` codes and repair rules.
+2. **Layer-2 Headless Chromium DOM Audit:** Run on Ubuntu CI / Cloud VM / Kaggle via `@scripts/audit_dom.py` to assert font loading, zero overflow/overlap, safe zones, clean white surfaces, WCAG contrast, halo centering, frame-0 rapid flash opacity, bobble mouth toggle, and `<= 2` brows/head:
+   ```bash
+   python3 scripts/audit_dom.py --matrix
+   python3 scripts/audit_dom.py --episode <path> [--scenes 1,2,4,5,6,47]
+   ```
+   Route any engine-level regression through `@.agents/skills/bug-to-invariant/SKILL.md` (`/bug-to-invariant`).
+3. **Offline Visual Contact Sheet (Zero TTS / GPU / FFmpeg):** Generate a single self-contained `contact_sheet.html` showing 1 representative peak-beat thumbnail per scene:
    ```bash
    python3 -m scripts.cli contact-sheet --episode <path> --out /tmp/contact_sheet.html
-   # Equivalent flag form:
-   python3 -m scripts.cli --contact-sheet --episode <path> --out-dir /tmp/preview
    # Fast Chromium-free structure check (or slice with --scenes 1-3 / --max-scenes 6):
    python3 -m scripts.cli contact-sheet --episode <path> --out /tmp/contact_sheet.html --dry-run
    ```

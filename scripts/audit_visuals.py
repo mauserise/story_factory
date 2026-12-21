@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -33,8 +34,12 @@ from scripts.render.playwright_stage import (  # noqa: E402
     VALID_PROPS,
     _assets_root,
     _resolve_expression,
+    _resolve_impact_text_beats,
     _resolve_layer_prop,
     _resolve_pose,
+    _resolve_rapid_word_flash_beats,
+    _resolve_section_card_beats,
+    _resolve_word_by_word_title_beats,
     compute_multi_character_slots,
     compute_speech_note_rect,
     compute_stage_slots,
@@ -43,10 +48,78 @@ from scripts.render.playwright_stage import (  # noqa: E402
 )
 from scripts.render.theme_and_assets import (  # noqa: E402
     STICKY_STRUCTURED_LAYOUTS,
+    STICKY_VISUAL_PRESETS,
     TYPOGRAPHY_CARD_LAYOUTS,
     iter_layout_payload_offsets,
     iter_layout_payload_refs,
     resolve_scene_theme,
+)
+
+RETENTION_V2_CODES = frozenset(
+    {
+        "VIS-RAPID-FLASH-DURATION",
+        "VIS-RENDERED-HOLD",
+        "VIS-DUP-CALLOUT-TEXT",
+        "VIS-SPEECH-NOTE-ECHO",
+    }
+)
+_SEMANTIC_TOKEN_RE = re.compile(r"[a-z0-9]+")
+_ECHO_STOP_WORDS = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "but",
+        "by",
+        "for",
+        "from",
+        "had",
+        "has",
+        "have",
+        "he",
+        "her",
+        "his",
+        "in",
+        "is",
+        "it",
+        "its",
+        "just",
+        "me",
+        "my",
+        "not",
+        "of",
+        "on",
+        "or",
+        "our",
+        "out",
+        "she",
+        "so",
+        "that",
+        "the",
+        "their",
+        "them",
+        "then",
+        "they",
+        "this",
+        "to",
+        "up",
+        "us",
+        "was",
+        "we",
+        "were",
+        "what",
+        "when",
+        "who",
+        "why",
+        "will",
+        "with",
+        "you",
+        "your",
+    }
 )
 
 
@@ -55,6 +128,7 @@ class VisualAuditViolation:
     code: str
     location: str
     message: str
+    severity: str = "error"
 
     def format(self) -> str:
         return f"[{self.code}] {self.location}: {self.message}"
@@ -200,7 +274,7 @@ def _check_slot_geometry(
 
 
 def _episode_uses_sticky_preset(episode: EpisodeScript) -> bool:
-    if episode.visual_preset == "sticky_academy":
+    if episode.visual_preset in STICKY_VISUAL_PRESETS:
         return True
     if episode.visual_preset == "classic_stick":
         return False
@@ -399,14 +473,408 @@ def _check_scene_beat_offsets(scene: Scene, loc: str) -> list[VisualAuditViolati
     return violations
 
 
+def _normalize_semantic(text: str) -> str:
+    return " ".join(_SEMANTIC_TOKEN_RE.findall(text.lower()))
+
+
+def _semantic_tokens(text: str, *, drop_stopwords: bool = False) -> set[str]:
+    tokens = _SEMANTIC_TOKEN_RE.findall(text.lower())
+    if drop_stopwords:
+        return {t for t in tokens if t not in _ECHO_STOP_WORDS}
+    return set(tokens)
+
+
+def _jaccard_ratio(a: set[str], b: set[str]) -> float:
+    if not a or not b:
+        return 0.0
+    union = a | b
+    return len(a & b) / float(len(union)) if union else 0.0
+
+
+def _even_step_sec(duration_sec: float, count: int, *, start_sec: float = 0.25) -> list[float]:
+    if count <= 0:
+        return []
+    usable = max(0.6, duration_sec - start_sec - 0.55)
+    step = usable / float(max(1, count))
+    return [start_sec + idx * step for idx in range(count)]
+
+
+def _pick_rendered_sec(
+    explicit_sec: float | None,
+    idx: int,
+    ev_offsets: list[float],
+    even_secs: list[float],
+    duration_sec: float,
+) -> float:
+    if explicit_sec is not None:
+        val = max(0.0, float(explicit_sec))
+    elif idx < len(ev_offsets):
+        val = ev_offsets[idx]
+    elif idx < len(even_secs):
+        val = even_secs[idx]
+    else:
+        val = idx * 0.55
+    return min(max(0.0, duration_sec - 0.35), max(0.0, val))
+
+
+def compute_rendered_beat_offsets_sec(
+    episode: EpisodeScript,
+    scene: Scene,
+    cfg: ChannelConfig,
+) -> list[float]:
+    """Compute actual rendered visual beat timestamps in [0, scene.duration_sec].
+
+    Structured layouts use payload beat schedules (NOT unrendered incremental_layers),
+    falling back to incremental_layers only when the renderer itself falls back.
+    Stage layouts ignore no-op kinetic_callout events whose label repeats the active callout.
+    """
+    _ = episode
+    dur = max(0.0, float(scene.duration_sec))
+    beats: list[float] = [0.0]
+    ev_offsets = [max(0.0, float(ev.offset_sec)) for ev in scene.incremental_layers]
+    layout = scene.layout_template
+
+    if layout == "rapid_word_flash":
+        for b in _resolve_rapid_word_flash_beats(scene, duration_sec=dur):
+            beats.append(max(0.0, min(dur, b["offset_ms"] / 1000.0)))
+        return sorted(set(round(t, 4) for t in beats))
+
+    if layout == "section_card":
+        _, sec_beats = _resolve_section_card_beats(scene)
+        for b in sec_beats:
+            beats.append(max(0.0, min(dur, b["offset_ms"] / 1000.0)))
+        return sorted(set(round(t, 4) for t in beats))
+
+    if layout == "impact_text":
+        for b in _resolve_impact_text_beats(scene):
+            beats.append(max(0.0, min(dur, b["offset_ms"] / 1000.0)))
+        return sorted(set(round(t, 4) for t in beats))
+
+    if layout in STICKY_STRUCTURED_LAYOUTS:
+        payload = scene.layout_payload
+        if layout in {"chalkboard_stage", "numbered_list_stage"}:
+            if payload is not None and payload.items:
+                even_secs = _even_step_sec(dur, len(payload.items[:6]), start_sec=0.35)
+                for idx, item in enumerate(payload.items[:6]):
+                    beats.append(
+                        _pick_rendered_sec(item.offset_sec, idx, ev_offsets, even_secs, dur)
+                    )
+            else:
+                beats.extend(min(dur, t) for t in ev_offsets)
+        elif layout == "split_divider_stage":
+            left_explicit = payload.left.offset_sec if (payload and payload.left) else None
+            right_explicit = payload.right.offset_sec if (payload and payload.right) else None
+            left_s = _pick_rendered_sec(left_explicit, 0, ev_offsets, [0.12], dur)
+            right_s = _pick_rendered_sec(
+                right_explicit, 1, ev_offsets, [max(0.45, dur * 0.36)], dur
+            )
+            beats.extend([left_s, right_s])
+            for side_start, col in (
+                (left_s, payload.left if payload else None),
+                (right_s, payload.right if payload else None),
+            ):
+                if col is not None and col.quantity_grid is not None:
+                    count = max(1, col.quantity_grid.count)
+                    avail_span = max(0.12, dur - side_start - 0.34)
+                    span = min(1.4, max(0.12, min(dur * 0.42, avail_span)))
+                    step = span / float(count)
+                    for gi in range(count):
+                        beats.append(min(dur, side_start + 0.12 + gi * step))
+        elif layout == "flow_diagram_stage":
+            if payload is not None and payload.nodes:
+                nodes = list(payload.nodes[:4])
+                even_secs = _even_step_sec(dur, len(nodes), start_sec=0.20)
+                node_secs = [
+                    _pick_rendered_sec(n.offset_sec, idx, ev_offsets, even_secs, dur)
+                    for idx, n in enumerate(nodes)
+                ]
+                beats.extend(node_secs)
+                for ei, edge in enumerate(payload.edges):
+                    if edge.offset_sec is not None:
+                        beats.append(min(max(0.0, dur - 0.35), max(0.0, float(edge.offset_sec))))
+                    elif ei + 1 < len(node_secs):
+                        beats.append(max(0.0, node_secs[ei + 1] - 0.12))
+            else:
+                beats.extend(min(dur, t) for t in ev_offsets)
+        elif layout == "hub_spoke_stage":
+            if payload is not None and payload.spokes:
+                spokes = list(payload.spokes[:6])
+                even_secs = _even_step_sec(dur, len(spokes), start_sec=0.35)
+                for idx, sp in enumerate(spokes):
+                    beats.append(_pick_rendered_sec(sp.offset_sec, idx, ev_offsets, even_secs, dur))
+            else:
+                beats.extend(min(dur, t) for t in ev_offsets)
+        elif layout == "equation_stage":
+            if payload is not None and (payload.lhs or payload.rhs is not None or payload.stamps):
+                lhs_terms = list(payload.lhs[:2])
+                total_slots = len(lhs_terms) + 1 + (1 if payload.stamps else 0)
+                even_secs = _even_step_sec(dur, total_slots, start_sec=0.20)
+                for idx, term in enumerate(lhs_terms):
+                    t_s = _pick_rendered_sec(term.offset_sec, idx, ev_offsets, even_secs, dur)
+                    beats.append(t_s)
+                if payload.rhs is not None:
+                    rhs_idx = len(lhs_terms)
+                    rhs_s = _pick_rendered_sec(
+                        payload.rhs.offset_sec, rhs_idx, ev_offsets, even_secs, dur
+                    )
+                    beats.append(rhs_s)
+                for st in payload.stamps[:4]:
+                    if st.offset_sec is not None:
+                        beats.append(min(max(0.0, dur - 0.35), max(0.0, float(st.offset_sec))))
+            else:
+                beats.extend(min(dur, t) for t in ev_offsets)
+        elif layout == "evidence_card":
+            highlight_s = ev_offsets[0] if ev_offsets else min(0.65, dur * 0.18)
+            trend_s = ev_offsets[-1] if len(ev_offsets) >= 2 else min(1.2, dur * 0.35)
+            beats.extend([min(dur, highlight_s), min(dur, trend_s)])
+            if payload is not None and (
+                payload.chart_points or payload.mode in {"chart", "combined"}
+            ):
+                pts = payload.chart_points[:8]
+                for idx in range(len(pts)):
+                    beats.append(min(dur, 0.18 + idx * 0.09))
+                beats.append(min(dur, trend_s + 0.22))
+        return sorted(set(round(t, 4) for t in beats))
+
+    if scene.motion_tier == "type_C":
+        hold_sec = float(cfg.visual_style.motion_tiers.type_C_min_hold_sec)
+        draw_sec = max(0.4, dur - hold_sec)
+        t_cur = 0.0
+        while t_cur < draw_sec:
+            beats.append(min(dur, t_cur))
+            t_cur += 1.0
+        beats.append(min(dur, draw_sec))
+        return sorted(set(round(t, 4) for t in beats))
+
+    if scene.motion_tier == "type_D":
+        beats.extend([min(dur, 0.22), min(dur, 0.54)])
+        return sorted(set(round(t, 4) for t in beats))
+
+    # Stage layouts: ignore no-op kinetic_callout duplicating already displayed callout
+    active_callout_norm = (
+        _normalize_semantic(scene.kinetic_callouts[0]) if scene.kinetic_callouts else ""
+    )
+    for ev in scene.incremental_layers:
+        t_ev = max(0.0, min(dur, float(ev.offset_sec)))
+        if ev.layer_type == "kinetic_callout":
+            lbl_norm = _normalize_semantic(ev.label or "")
+            if not lbl_norm or lbl_norm == active_callout_norm:
+                continue
+            active_callout_norm = lbl_norm
+            beats.append(t_ev)
+        else:
+            beats.append(t_ev)
+    for note in scene.speech_notes:
+        if note.text.strip():
+            beats.append(max(0.0, min(dur, float(note.offset_sec))))
+    if scene.word_by_word_title is not None:
+        wbw_beats = _resolve_word_by_word_title_beats(
+            scene, scene.word_by_word_title, duration_sec=dur
+        )
+        for wb in wbw_beats:
+            beats.append(max(0.0, min(dur, wb["offset_ms"] / 1000.0)))
+    return sorted(set(round(t, 4) for t in beats))
+
+
+def _check_retention_invariants(
+    episode: EpisodeScript,
+    scene: Scene,
+    cfg: ChannelConfig,
+    inv: VisualInvariants,
+    *,
+    severity: str,
+) -> list[VisualAuditViolation]:
+    findings: list[VisualAuditViolation] = []
+    loc = f"scene_{scene.scene_number}"
+
+    # 1. VIS-RAPID-FLASH-DURATION
+    if (
+        scene.layout_template == "rapid_word_flash"
+        and scene.duration_sec > inv.max_rapid_word_flash_sec + 1e-9
+    ):
+        findings.append(
+            VisualAuditViolation(
+                "VIS-RAPID-FLASH-DURATION",
+                loc,
+                (
+                    f"rapid_word_flash duration {scene.duration_sec:.2f}s exceeds "
+                    f"max {inv.max_rapid_word_flash_sec:.2f}s"
+                ),
+                severity=severity,
+            )
+        )
+
+    # 2. VIS-RENDERED-HOLD
+    rendered_beats = compute_rendered_beat_offsets_sec(episode, scene, cfg)
+    timeline = sorted(set([0.0, *rendered_beats, float(scene.duration_sec)]))
+    if len(timeline) >= 2:
+        max_gap = max(b - a for a, b in zip(timeline, timeline[1:]))
+        if max_gap > inv.max_rendered_hold_sec + 1e-9:
+            findings.append(
+                VisualAuditViolation(
+                    "VIS-RENDERED-HOLD",
+                    loc,
+                    (
+                        f"Max rendered static hold {max_gap:.2f}s exceeds "
+                        f"max {inv.max_rendered_hold_sec:.2f}s "
+                        f"(rendered_beats={rendered_beats})"
+                    ),
+                    severity=severity,
+                )
+            )
+
+    # 3. VIS-DUP-CALLOUT-TEXT
+    emitted_dup_pairs: set[tuple[str, str]] = set()
+    if scene.incremental_layers and scene.kinetic_callouts:
+        l0 = scene.incremental_layers[0]
+        if l0.label and _normalize_semantic(l0.label) == _normalize_semantic(
+            scene.kinetic_callouts[0]
+        ):
+            findings.append(
+                VisualAuditViolation(
+                    "VIS-DUP-CALLOUT-TEXT",
+                    f"{loc}:layer_0",
+                    (
+                        f"incremental_layers[0].label {l0.label!r} duplicates "
+                        f"kinetic_callouts[0] {scene.kinetic_callouts[0]!r} (no-op first beat)"
+                    ),
+                    severity=severity,
+                )
+            )
+            emitted_dup_pairs.add(("layer0", "callout0"))
+
+    channels: list[tuple[str, str, set[str]]] = []
+    if scene.word_by_word_title is not None and scene.word_by_word_title.text.strip():
+        wbw_txt = scene.word_by_word_title.text.strip()
+        channels.append(("word_by_word_title", wbw_txt, _semantic_tokens(wbw_txt)))
+    for n_idx, note in enumerate(scene.speech_notes):
+        if note.text.strip():
+            nt = note.text.strip()
+            channels.append((f"speech_note_{n_idx}", nt, _semantic_tokens(nt)))
+    for ev_idx, ev in enumerate(scene.incremental_layers):
+        if ev.layer_type == "speech_note" and ev.label and ev.label.strip():
+            nt = ev.label.strip()
+            channels.append((f"layer_speech_note_{ev_idx}", nt, _semantic_tokens(nt)))
+        if ev.layer_type == "prop_add" and ev.label and ev.label.strip():
+            pl = ev.label.strip()
+            channels.append((f"prop_label_{ev_idx}", pl, _semantic_tokens(pl)))
+    for c_idx, callout in enumerate(scene.kinetic_callouts):
+        if callout.strip():
+            ct = callout.strip()
+            channels.append((f"callout_{c_idx}", ct, _semantic_tokens(ct)))
+
+    for i in range(len(channels)):
+        name_a, txt_a, tok_a = channels[i]
+        base_a = name_a.rsplit("_", 1)[0]
+        for j in range(i + 1, len(channels)):
+            name_b, txt_b, tok_b = channels[j]
+            base_b = name_b.rsplit("_", 1)[0]
+            if base_a == base_b:
+                continue
+            pair_key = tuple(sorted((name_a, name_b)))
+            if pair_key in emitted_dup_pairs:
+                continue
+            ratio = _jaccard_ratio(tok_a, tok_b)
+            if ratio > inv.max_semantic_overlap_ratio + 1e-9:
+                emitted_dup_pairs.add(pair_key)
+                findings.append(
+                    VisualAuditViolation(
+                        "VIS-DUP-CALLOUT-TEXT",
+                        f"{loc}:{name_a}+{name_b}",
+                        (
+                            f"Semantic overlap {ratio:.2f} > {inv.max_semantic_overlap_ratio:.2f} "
+                            f"between {name_a} ({txt_a!r}) and {name_b} ({txt_b!r})"
+                        ),
+                        severity=severity,
+                    )
+                )
+
+    # 4. VIS-SPEECH-NOTE-ECHO
+    narr_norm = _normalize_semantic(scene.narration)
+    narr_content = _semantic_tokens(scene.narration, drop_stopwords=True)
+    wbw_tokens = (
+        _semantic_tokens(scene.word_by_word_title.text)
+        if (scene.word_by_word_title is not None and scene.word_by_word_title.text.strip())
+        else set()
+    )
+    notes_to_check: list[tuple[str, str]] = [
+        (f"speech_note_{idx}", note.text.strip())
+        for idx, note in enumerate(scene.speech_notes)
+        if note.text.strip()
+    ]
+    for ev_idx, ev in enumerate(scene.incremental_layers):
+        if ev.layer_type == "speech_note" and ev.label and ev.label.strip():
+            notes_to_check.append((f"layer_speech_note_{ev_idx}", ev.label.strip()))
+
+    for n_name, n_text in notes_to_check:
+        n_norm = _normalize_semantic(n_text)
+        n_tokens = _semantic_tokens(n_text)
+        n_content = _semantic_tokens(n_text, drop_stopwords=True)
+        wbw_ov = _jaccard_ratio(n_tokens, wbw_tokens) if wbw_tokens else 0.0
+        narr_ov = (
+            len(n_content & narr_content) / float(len(n_content))
+            if len(n_content) >= 2 and narr_content
+            else 0.0
+        )
+        exact_sub = len(n_norm.split()) >= 3 and bool(n_norm) and n_norm in narr_norm
+        if (
+            exact_sub
+            or wbw_ov > inv.max_semantic_overlap_ratio + 1e-9
+            or narr_ov > inv.max_semantic_overlap_ratio + 1e-9
+        ):
+            reason = (
+                "matches narration verbatim"
+                if exact_sub
+                else (
+                    f"echoes word_by_word_title (overlap={wbw_ov:.2f})"
+                    if wbw_ov > inv.max_semantic_overlap_ratio + 1e-9
+                    else f"echoes narration content (overlap={narr_ov:.2f})"
+                )
+            )
+            findings.append(
+                VisualAuditViolation(
+                    "VIS-SPEECH-NOTE-ECHO",
+                    f"{loc}:{n_name}",
+                    f"speech_note {n_text!r} {reason}; add contrast/reaction/humor instead",
+                    severity=severity,
+                )
+            )
+
+    return findings
+
+
+def audit_episode_visuals_with_warnings(
+    episode: EpisodeScript,
+    cfg: ChannelConfig,
+    invariants: VisualInvariants | None = None,
+    *,
+    strict_v2: bool = False,
+) -> tuple[list[VisualAuditViolation], list[VisualAuditViolation]]:
+    """Audit an EpisodeScript and return (blocking_violations, advisory_warnings)."""
+    warnings: list[VisualAuditViolation] = []
+    violations = audit_episode_visuals(
+        episode,
+        cfg,
+        invariants=invariants,
+        strict_v2=strict_v2,
+        warnings_out=warnings,
+    )
+    return violations, warnings
+
+
 def audit_episode_visuals(
     episode: EpisodeScript,
     cfg: ChannelConfig,
     invariants: VisualInvariants | None = None,
+    *,
+    strict_v2: bool = False,
+    warnings_out: list[VisualAuditViolation] | None = None,
 ) -> list[VisualAuditViolation]:
     """Audit an EpisodeScript against single-source visual invariants and SVG asset presence."""
     inv = invariants if invariants is not None else load_visual_invariants(repo_root=cfg.repo_root)
     violations = _check_slot_geometry(cfg, inv)
+    enforce_retention_hard = strict_v2 or episode.visual_preset == "sticky_academy_v2"
+    retention_severity = "error" if enforce_retention_hard else "warning"
 
     assets = _assets_root(cfg)
     chars_dir = assets / "svg" / "characters"
@@ -425,6 +893,13 @@ def audit_episode_visuals(
         loc = f"scene_{scene.scene_number}"
         violations.extend(_check_duplicate_micro_emotion_stamps(scene, loc))
         violations.extend(_check_scene_beat_offsets(scene, loc))
+        retention_findings = _check_retention_invariants(
+            episode, scene, cfg, inv, severity=retention_severity
+        )
+        if enforce_retention_hard:
+            violations.extend(retention_findings)
+        elif warnings_out is not None:
+            warnings_out.extend(retention_findings)
         if scene.layout_payload is not None:
             violations.extend(
                 _audit_layout_payload_assets(
@@ -779,6 +1254,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional repository root override.",
     )
     parser.add_argument(
+        "--strict-v2",
+        action="store_true",
+        help=(
+            "Enforce v2 retention invariants (VIS-RAPID-FLASH-DURATION, VIS-RENDERED-HOLD, "
+            "VIS-DUP-CALLOUT-TEXT, VIS-SPEECH-NOTE-ECHO) as blocking errors on legacy presets."
+        ),
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Emit violations as a JSON array instead of plain text.",
@@ -801,13 +1284,31 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL [VIS-CONFIG] {exc}", file=sys.stderr)
         return 1
 
-    violations = audit_episode_visuals(episode, cfg, invariants)
+    violations, warnings = audit_episode_visuals_with_warnings(
+        episode, cfg, invariants, strict_v2=args.strict_v2
+    )
     if args.json:
         payload = [
-            {"code": v.code, "location": v.location, "message": v.message} for v in violations
+            {
+                "code": item.code,
+                "location": item.location,
+                "message": item.message,
+                "severity": item.severity,
+            }
+            for item in (*violations, *warnings)
         ]
         print(json.dumps(payload, indent=2))
         return 1 if violations else 0
+
+    for w_item in warnings:
+        print(f"WARN {w_item.format()}")
+    if warnings:
+        counts = Counter(w_item.code for w_item in warnings)
+        summary = ", ".join(f"{k}={counts[k]}" for k in sorted(counts))
+        print(
+            f"Advisory retention warnings for {episode.episode_id}: "
+            f"{len(warnings)} total ({summary})."
+        )
 
     if violations:
         for v in violations:
@@ -820,7 +1321,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(
         f"Visual audit PASSED for {episode.episode_id} "
-        f"({len(episode.scenes)} scenes, 0 violations)."
+        f"({len(episode.scenes)} scenes, 0 violations, {len(warnings)} advisory warning(s))."
     )
     return 0
 

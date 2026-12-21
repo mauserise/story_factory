@@ -64,6 +64,11 @@ jobs:
       - name: Run 10s integration smoke render test
         run: pytest tests/integration/test_smoke_pipeline.py -v
 
+      - name: Run Layer-2 headless Chromium DOM audits (matrix + smoke_ep000)
+        run: |
+          python3 scripts/audit_dom.py --matrix
+          python3 scripts/audit_dom.py --episode episodes/_fixtures/smoke_ep000
+
       - name: Upload diagnostic smoke log on failure (1-day cap)
         if: failure()
         uses: actions/upload-artifact@v4

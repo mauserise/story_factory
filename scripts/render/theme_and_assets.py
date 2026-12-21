@@ -21,6 +21,7 @@ STICKY_STRUCTURED_LAYOUTS = frozenset(
 )
 TYPOGRAPHY_CARD_LAYOUTS = frozenset({"section_card", "impact_text", "rapid_word_flash"})
 LAYOUT_INTRINSIC_STICKY_DEFAULTS = STICKY_STRUCTURED_LAYOUTS | frozenset({"rapid_word_flash"})
+STICKY_VISUAL_PRESETS = frozenset({"sticky_academy", "sticky_academy_v2"})
 
 VALID_CHARACTER_STYLES = frozenset({"stick", "bobble"})
 VALID_CANVAS_STYLES = frozenset({"paper", "clean_white"})
@@ -91,7 +92,7 @@ def resolve_scene_theme(
     ch = cfg.visual_style.characters
 
     preset = episode.visual_preset if episode is not None else None
-    is_sticky_preset = preset == "sticky_academy"
+    is_sticky_preset = preset in STICKY_VISUAL_PRESETS
     is_layout_sticky = (
         scene.layout_template in LAYOUT_INTRINSIC_STICKY_DEFAULTS
         and preset != "classic_stick"

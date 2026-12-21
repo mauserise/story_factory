@@ -35,7 +35,7 @@
     },
     "visual_preset": {
       "type": "string",
-      "enum": ["classic_stick", "sticky_academy"]
+      "enum": ["classic_stick", "sticky_academy", "sticky_academy_v2"]
     },
     "title": { "type": "string", "minLength": 10, "maxLength": 70 },
     "central_question": { "type": "string", "minLength": 10 },
