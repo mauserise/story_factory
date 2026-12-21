@@ -140,13 +140,18 @@ def _build_sticky_root_vars(colors: dict[str, str], trait_color: str) -> str:
 
 
 def _tone_css_var(tone: str | None) -> str:
+    key = (tone or "primary").strip().lower()
     return {
         "primary": "var(--cobalt)",
+        "cobalt": "var(--cobalt)",
         "warning": "var(--warning)",
         "positive": "var(--positive)",
         "accent": "var(--accent)",
+        "highlight": "var(--highlight)",
+        "yellow": "var(--thumb-yellow)",
+        "thumb_yellow": "var(--thumb-yellow)",
         "ink": "var(--ink)",
-    }.get(tone or "primary", "var(--cobalt)")
+    }.get(key, "var(--cobalt)")
 
 
 def _effective_offsets_ms(
@@ -2325,6 +2330,8 @@ def _build_evidence_chart_svg(
         colors["thumb_yellow"],
         colors["ink"],
     )
+    trend_fg_var = resolve_tone_foreground(colors["thumb_red"], colors)
+    trend_fg = colors["ink"] if trend_fg_var == "var(--ink)" else colors["thumb_white"]
     trend_pill = (
         _pill(
             "ev-trend-label",
@@ -2332,7 +2339,7 @@ def _build_evidence_chart_svg(
             (t_sx + t_ex) * 0.5,
             max(28.0, (t_sy + t_ey) * 0.5 - 30.0),
             colors["thumb_red"],
-            colors["thumb_white"],
+            trend_fg,
         )
         if trend_label
         else ""

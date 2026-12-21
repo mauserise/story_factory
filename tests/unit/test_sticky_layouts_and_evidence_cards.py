@@ -136,7 +136,7 @@ def test_constants_safe_rect_and_palette_tokens() -> None:
     assert tokens["chalkboard_surface"] == "#1E242B"
     assert tokens["chalkboard_wood_frame"] == "#8B5A2B"
     assert tokens["thumb_pair1_bright_yellow"] == "#FFD60A"
-    assert tokens["thumb_pair3_red_urgency"] == "#E63946"
+    assert tokens["thumb_pair3_red_urgency"] == "#C81E2B"
 
     inv = load_visual_invariants(repo_root=repo_root)
     assert inv.max_consecutive_same_layout == 2
@@ -424,7 +424,7 @@ def test_evidence_card_quote_chart_and_combined_modes() -> None:
     assert 'data-evidence-mode="chart"' in line_html
     assert 'data-chart-type="line"' in line_html
     assert 'data-trend-arrow="red"' in line_html
-    assert "#E63946" in line_html
+    assert "#C81E2B" in line_html
     assert "3.3 cans" in line_html
     assert "7.0 cans" in line_html
     assert "+112%" in line_html

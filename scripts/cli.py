@@ -37,6 +37,7 @@ from scripts.render.ffmpeg_muxer import (  # noqa: E402
     encode_png_sequence_to_mp4,
     master_audio_ebu_r128,
     mux_video_and_audio,
+    probe_audio_max_volume_db,
     probe_media,
     verify_rendered_media,
 )
@@ -94,7 +95,8 @@ def remap_scene_timeline(
     """Remap and clamp ALL timed scene beat sources to real TTS audio duration."""
     speech_plus_pad = timing.speech_duration_sec + timing.tail_pad_sec
     base_dur = max(0.05, scene.duration_sec)
-    scale = speech_plus_pad / base_dur if speech_plus_pad > 0 else 1.0
+    eff_target_dur = speech_plus_pad if speech_plus_pad > 0 else timing.total_duration_sec
+    scale = eff_target_dur / base_dur if eff_target_dur > 0 else 1.0
     max_offset = max(0.0, timing.total_duration_sec - margin)
 
     def _clamp(val: float) -> float:
@@ -108,11 +110,19 @@ def remap_scene_timeline(
         resolved: float | None = None
         if ev.anchor_word and scene_words:
             needle = ev.anchor_word.strip().lower()
-            for wt in scene_words:
-                cleaned = wt.word.strip(".,!?;:\"'()-").lower()
-                if needle and (cleaned == needle or needle in cleaned):
-                    resolved = max(0.0, (wt.start_sec - timing.start_sec) - 0.15)
-                    break
+            if needle:
+                # Pass 1: exact token match across all words before substring fallback
+                for wt in scene_words:
+                    cleaned = wt.word.strip(".,!?;:\"'()-").lower()
+                    if cleaned == needle:
+                        resolved = max(0.0, (wt.start_sec - timing.start_sec) - 0.15)
+                        break
+                if resolved is None:
+                    for wt in scene_words:
+                        cleaned = wt.word.strip(".,!?;:\"'()-").lower()
+                        if needle in cleaned:
+                            resolved = max(0.0, (wt.start_sec - timing.start_sec) - 0.15)
+                            break
         if resolved is None:
             resolved = ev.offset_sec * scale
         remapped_layers.append(dataclasses.replace(ev, offset_sec=_clamp(resolved)))
@@ -272,6 +282,8 @@ def run_tts_pipeline(
     use_bgm: bool = True,
 ) -> dict[str, Any]:
     """Synthesize voiceover, master via 2-pass EBU R128 (+ ducked BGM), and export subtitles."""
+    if max_duration_sec is not None and max_duration_sec <= 0:
+        raise ValueError(f"--preview-seconds must be > 0 (got {max_duration_sec})")
     audio_dir = output_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
     pause_overrides = compute_capped_scene_pauses(episode, cfg)
@@ -334,6 +346,8 @@ def run_compile_pipeline(
     cache_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Validate, synthesize audio, compile all 4 motion tiers, mux MP4, and polish thumbnails."""
+    if preview_seconds is not None and preview_seconds <= 0:
+        raise ValueError(f"--preview-seconds must be > 0 (got {preview_seconds})")
     script_path = _resolve_script_path(episode_path, cfg)
     violations = validate_repository_and_episodes(script_path.parent, repo_root=cfg.repo_root)
     if violations:
@@ -627,6 +641,7 @@ def run_compile_pipeline(
         srt_path,
         cfg,
         probe=probe,
+        audio_max_volume_db=probe_audio_max_volume_db(final_mp4),
     )
     # Strip large in-memory dataclass objects from JSON-serializable CLI return payload
     audio_summary = {
@@ -770,6 +785,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if getattr(args, "preview_seconds", None) is not None and args.preview_seconds <= 0:
+        raise ValueError(f"--preview-seconds must be > 0 (got {args.preview_seconds})")
     repo_root = find_repo_root()
     cfg = load_channel_config(repo_root=repo_root)
 

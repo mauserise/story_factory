@@ -199,6 +199,9 @@ ROPE_PROP_ATTACH: dict[str, tuple[float, float]] = {
     "default": (48.0, 120.0),
 }
 CALLOUT_BAND_LEFT_VARIANTS = frozenset({"mirrored", "end_screen_safe"})
+_SINGLE_PROP_HALO_VARIANTS = frozenset(
+    {"spotlight_card", "standard", "mirrored", "thumbnail_mirror", "end_screen_safe"}
+)
 PRICE_TAG_TEXT_CENTER = (132.0, 126.0)
 PRICE_TAG_SAFE_TEXT_W = 86.0
 SIGN_BOARD_TEXT_CENTER = (120.0, 92.0)
@@ -207,7 +210,7 @@ PROP_LABEL_MAX_CHARS = 12
 
 # Deterministic bobble character micro-life (eye-blink + speech-bounded 2-frame mouth).
 BOBBLE_BLINK_PERIOD_MS = 3200.0
-BOBBLE_BLINK_DURATION_MS = 140.0
+BOBBLE_BLINK_DURATION_MS = 180.0
 BOBBLE_BLINK_OFFSETS_MS = (1400.0, 2150.0, 2900.0, 1650.0)
 BOBBLE_MOUTH_CADENCE_MS = 180.0
 
@@ -794,6 +797,24 @@ def compute_word_by_word_title_rect(
         int(slots["end_screen_zone"]["x"]) - 16 if slots.get("end_screen_zone") else (w - safe_x)
     )
     avail_w = max(120, max_right - safe_x)
+
+    # When props sit inside the top band (multi_character), place the title cleanly in the
+    # open left-margin lane before prop_primary so overlap with both props is 0 px^2.
+    p1 = slots.get("prop_primary")
+    p2 = slots.get("prop_secondary")
+    top_props = [
+        p for p in (p1, p2) if isinstance(p, dict) and p["y"] < title_y + title_h
+    ]
+    if top_props:
+        leftmost_prop_x = min(int(p["x"]) for p in top_props)
+        left_lane_w = leftmost_prop_x - safe_x - 16
+        if left_lane_w >= 120:
+            return {"x": safe_x, "y": title_y, "w": left_lane_w, "h": title_h}
+        rightmost_prop_end = max(int(p["x"]) + int(p["w"]) for p in top_props)
+        right_lane_x = rightmost_prop_end + 16
+        right_lane_w = max(120, max_right - right_lane_x)
+        return {"x": right_lane_x, "y": title_y, "w": right_lane_w, "h": title_h}
+
     if has_callout_band:
         w_box = max(120, int(round(avail_w * 0.48)))
         if slots.get("callout_band_side") == "left":
@@ -1191,6 +1212,8 @@ def _build_bobble_character_svg(
     brows_svg, eyes_open_svg, eyes_closed_svg, mouth_closed_svg, mouth_open_svg = (
         _build_bobble_expression_markup(cfg, safe_expr)
     )
+    if any(me in {"brows_raised", "brows_furrowed"} for me in micro_emotions):
+        brows_svg = ""
     expr_grouped = (
         f'<g data-expression="{safe_expr}" class="bobble-expr" '
         f'data-bobble-microlife="true" data-character-index="{char_index}" '
@@ -2503,6 +2526,67 @@ def _resolve_rapid_word_flash_beats(
                 for i in range(n - 2, -1, -1):
                     if final_secs[i] > final_secs[i + 1] - min_sep:
                         final_secs[i] = max(0.0, final_secs[i + 1] - min_sep)
+
+                # Rebalance extreme lopsided skew so focal/late phrases stay readable (>= 1.0s
+                # when scene duration allows) and no single phrase monopolizes the scene.
+                if n >= 2 and eff_dur > min_sep * n:
+                    focal_flags = [bool(_NUMERIC_SIGN_RE.search(w)) for w in words]
+                    if not any(focal_flags):
+                        focal_flags[n // 2] = True
+                    avg_hold = eff_dur / float(n)
+                    base_min = min(0.75, max(min_sep, avg_hold * 0.55))
+                    min_holds: list[float] = []
+                    for i in range(n):
+                        if (focal_flags[i] or i == n - 1) and eff_dur >= 2.0:
+                            floor_i = min(1.05, max(base_min, avg_hold * 0.85))
+                            if eff_dur >= 1.05 + (n - 1) * base_min:
+                                floor_i = max(floor_i, 1.02)
+                            min_holds.append(floor_i)
+                        else:
+                            min_holds.append(base_min)
+                    sum_min = sum(min_holds)
+                    if sum_min > eff_dur * 0.96:
+                        shrink = (eff_dur * 0.96) / sum_min
+                        min_holds = [max(min_sep, m * shrink) for m in min_holds]
+
+                    max_share = (
+                        eff_dur * 0.65
+                        if n == 2
+                        else min(eff_dur * 0.56, max(2.2, avg_hold * 1.75))
+                    )
+                    max_holds = [max(m, max_share) for m in min_holds]
+                    if sum(max_holds) < eff_dur:
+                        max_holds = [eff_dur] * n
+
+                    holds = [
+                        (final_secs[i + 1] if i + 1 < n else eff_dur) - final_secs[i]
+                        for i in range(n)
+                    ]
+                    extreme_dominant = any(holds[i] > max_holds[i] + 1e-4 for i in range(n))
+                    unreadable_flash = eff_dur >= 2.0 and any(h < 0.55 - 1e-4 for h in holds)
+                    truncated_tail = eff_dur >= 2.5 and holds[-1] < 0.85 - 1e-4
+                    if extreme_dominant or unreadable_flash or truncated_tail:
+                        adj = [max(min_holds[i], min(max_holds[i], holds[i])) for i in range(n)]
+                        for _ in range(6):
+                            diff = eff_dur - sum(adj)
+                            if abs(diff) <= 1e-4:
+                                break
+                            if diff > 0:
+                                room = [max(0.0, max_holds[i] - adj[i]) for i in range(n)]
+                            else:
+                                room = [max(0.0, adj[i] - min_holds[i]) for i in range(n)]
+                            total_room = sum(room)
+                            if total_room <= 1e-6:
+                                break
+                            step_sign = 1.0 if diff > 0 else -1.0
+                            mag = min(abs(diff), total_room)
+                            for i in range(n):
+                                adj[i] += step_sign * mag * (room[i] / total_room)
+                        rebuilt = [0.0]
+                        for i in range(1, n):
+                            rebuilt.append(min(max_off, rebuilt[-1] + adj[i - 1]))
+                        final_secs = rebuilt
+
                 for sec, word in zip(final_secs, words):
                     raw_beats.append((round(sec * 1000.0, 2), word))
             elif len(scene.incremental_layers) == len(words):
@@ -2561,42 +2645,68 @@ def _resolve_word_by_word_title_beats(
     if not words:
         return []
     eff_dur = max(0.35, float(scene.duration_sec if duration_sec is None else duration_sec))
-    max_off = max(0.0, eff_dur - 0.25)
+    max_off = max(0.0, eff_dur - 0.40)
     start_sec = max(0.0, min(max_off, float(spec.start_offset_sec)))
     highlight_toks = _tokenize_sync_words(spec.highlight_word or "")
     highlight_tok = highlight_toks[0] if highlight_toks else ""
 
+    default_step = (
+        float(spec.word_step_sec)
+        if spec.word_step_sec is not None
+        else min(0.32, max(0.18, (eff_dur * 0.40) / float(max(1, len(words)))))
+    )
+    if len(words) > 1:
+        avail_span = max(0.0, max_off - start_sec)
+        burst_step = (
+            min(max(0.0, default_step), avail_span / float(len(words) - 1))
+            if avail_span > 0.0
+            else 0.0
+        )
+    else:
+        burst_step = 0.0
+
+    max_start_anchor = start_sec + 1.25
+    max_gap_sec = 0.50
     offsets: list[float | None] = [None] * len(words)
+    matched_count = 0
     if word_timestamps:
         cursor = 0
+        prev_matched_idx: int | None = None
+        prev_matched_sec = start_sec
         for idx, word in enumerate(words):
             wt_toks = _tokenize_sync_words(word)
             if not wt_toks:
                 continue
             m = _match_phrase_in_word_timestamps(wt_toks, word_timestamps, cursor)
-            if m is not None:
-                raw_rel = (word_timestamps[m[0]].start_sec - scene_start_sec) - 0.08
-                cand = max(start_sec, min(max_off, raw_rel))
-                offsets[idx] = cand
-                cursor = m[1]
+            if m is None:
+                continue
+            raw_rel = (word_timestamps[m[0]].start_sec - scene_start_sec) - 0.08
+            cand = max(start_sec, min(max_off, raw_rel))
+            if prev_matched_idx is None:
+                if cand > max_start_anchor + idx * max_gap_sec:
+                    continue
+            else:
+                if cand - prev_matched_sec > max_gap_sec * float(idx - prev_matched_idx) + 1e-4:
+                    continue
+            offsets[idx] = cand
+            prev_matched_idx = idx
+            prev_matched_sec = cand
+            cursor = m[1]
+            matched_count += 1
 
-    if offsets[0] is None:
-        offsets[0] = start_sec
-
-    if all(v is not None for v in offsets):
-        final_secs = [float(v or 0.0) for v in offsets]
+    min_needed = (len(words) + 1) // 2
+    if matched_count < min_needed:
+        final_secs = [min(max_off, start_sec + idx * burst_step) for idx in range(len(words))]
     else:
-        default_step = (
-            float(spec.word_step_sec)
-            if spec.word_step_sec is not None
-            else min(0.32, max(0.14, (eff_dur * 0.45) / float(max(1, len(words)))))
-        )
+        if offsets[0] is None:
+            offsets[0] = start_sec
         known_idxs = [i for i, val in enumerate(offsets) if val is not None]
         if len(known_idxs) == 1:
             final_secs = [
-                min(max_off, start_sec + idx * default_step) for idx in range(len(words))
+                min(max_off, float(offsets[0]) + idx * burst_step) for idx in range(len(words))
             ]
         else:
+            step_fill = min(max(0.0, default_step), 0.35)
             for k in range(len(known_idxs)):
                 li = known_idxs[k]
                 lv = float(offsets[li] or start_sec)
@@ -2608,12 +2718,18 @@ def _resolve_word_by_word_title_beats(
                         offsets[j] = lv + (rv - lv) * ((j - li) / float(gap))
                 else:
                     for j in range(li + 1, len(words)):
-                        offsets[j] = min(max_off, lv + (j - li) * default_step)
-            final_secs = [max(0.0, min(max_off, float(v or start_sec))) for v in offsets]
+                        offsets[j] = min(max_off, lv + (j - li) * step_fill)
+            final_secs = [max(start_sec, min(max_off, float(v or start_sec))) for v in offsets]
 
-    for i in range(1, len(final_secs)):
-        if final_secs[i] < final_secs[i - 1] + 0.06:
-            final_secs[i] = min(max_off, final_secs[i - 1] + 0.06)
+        for i in range(1, len(final_secs)):
+            if final_secs[i] - final_secs[i - 1] > max_gap_sec:
+                step_cap = min(max_gap_sec, max(0.18, default_step))
+                final_secs[i] = min(max_off, final_secs[i - 1] + step_cap)
+
+    if not (spec.word_step_sec is not None and spec.word_step_sec <= 0.0) and max_off > start_sec:
+        for i in range(1, len(final_secs)):
+            if final_secs[i] < final_secs[i - 1] + 0.06:
+                final_secs[i] = min(max_off, final_secs[i - 1] + 0.06)
 
     beats: list[dict[str, Any]] = []
     for idx, (word, sec) in enumerate(zip(words, final_secs)):
@@ -2709,8 +2825,8 @@ def _build_rapid_word_flash_html(
     color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
-    opacity: 0;
-    transform: scale(0.90);
+    opacity: 1;
+    transform: none;
   }}
   .rapid-flash-word.is-focal {{
     background: var(--thumb-yellow);
@@ -2776,10 +2892,18 @@ def _build_rapid_word_flash_html(
       const dt = Math.max(0, ms - beat.offset_ms);
       const p = Math.max(0, Math.min(1, dt / 120.0));
       const ease = 1 - Math.pow(1 - p, 3);
-      wordEl.style.opacity = ease.toFixed(3);
-      const sc = (0.90 + 0.10 * ease).toFixed(3);
-      wordEl.style.transform = ease >= 1 ? 'none' : `scale(${{sc}})`;
+      if (activeIdx === 0) {{
+        wordEl.style.opacity = '1';
+        const sc = (0.94 + 0.06 * ease).toFixed(3);
+        wordEl.style.transform = ease >= 1 ? 'none' : `scale(${{sc}})`;
+      }} else {{
+        const op = 0.85 + 0.15 * ease;
+        wordEl.style.opacity = ease >= 1 ? '1' : op.toFixed(3);
+        const sc = (0.92 + 0.08 * ease).toFixed(3);
+        wordEl.style.transform = ease >= 1 ? 'none' : `scale(${{sc}})`;
+      }}
     }};
+    window.__SF_ON_TICK(0);
   </script>
 </body>
 </html>
@@ -2940,7 +3064,7 @@ def _build_base_plate_html(
 
     center_halo_on_primary = (
         is_clean_white
-        and is_spotlight
+        and layout_variant in _SINGLE_PROP_HALO_VARIANTS
         and primary_prop_id is not None
         and secondary_prop_id is None
     )
@@ -2956,16 +3080,6 @@ def _build_base_plate_html(
         halo_left = full_halo_left
         halo_top = full_halo_top
         halo_mode = "stage_centered"
-
-    delayed_prop_add_ms: float | None = None
-    if center_halo_on_primary:
-        delayed = [
-            ev.offset_sec * 1000.0
-            for ev in scene.incremental_layers
-            if ev.layer_type == "prop_add" and ev.offset_sec > 0.05
-        ]
-        if delayed:
-            delayed_prop_add_ms = min(delayed)
 
     eff_speech_dur = (
         speech_duration_sec
@@ -3115,26 +3229,7 @@ def _build_base_plate_html(
     document.getElementById('ground-path').setAttribute('d', d1);
     document.getElementById('ground-path-2').setAttribute('d', d2);
 
-    const __SF_HALO_EL = document.getElementById('focal-halo');
-    const __SF_HALO_START = {json.dumps({"left": halo_left, "top": halo_top, "size": halo_size})};
-    const __SF_HALO_END = {json.dumps(
-        {"left": full_halo_left, "top": full_halo_top, "size": full_halo_size}
-    )};
-    const __SF_HALO_EXPAND_MS = {json.dumps(delayed_prop_add_ms)};
-
     window.__SF_ON_TICK = (ms) => {{
-      if (__SF_HALO_EL && __SF_HALO_EXPAND_MS !== null) {{
-        const p = Math.max(0, Math.min(1, (ms - __SF_HALO_EXPAND_MS) / 380.0));
-        const ease = 1 - Math.pow(1 - p, 3);
-        const l = __SF_HALO_START.left + (__SF_HALO_END.left - __SF_HALO_START.left) * ease;
-        const t = __SF_HALO_START.top + (__SF_HALO_END.top - __SF_HALO_START.top) * ease;
-        const s = __SF_HALO_START.size + (__SF_HALO_END.size - __SF_HALO_START.size) * ease;
-        __SF_HALO_EL.style.left = `${{l.toFixed(2)}}px`;
-        __SF_HALO_EL.style.top = `${{t.toFixed(2)}}px`;
-        __SF_HALO_EL.style.width = `${{s.toFixed(2)}}px`;
-        __SF_HALO_EL.style.height = `${{s.toFixed(2)}}px`;
-        __SF_HALO_EL.setAttribute('data-halo-mode', p > 0 ? 'stage_expanded' : 'primary_centered');
-      }}
       if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {{
         window.__SF_APPLY_BOBBLE_MICROLIFE(ms);
       }}
@@ -3474,6 +3569,19 @@ def _build_overlay_html(
         if scene.kinetic_callouts
         else ""
     )
+    base_prop_labels = {
+        lbl.strip().upper()
+        for pid in (stage_props["primary"], stage_props["secondary"])
+        if pid and (lbl := _resolve_prop_label(scene, pid))
+    }
+    for ev in scene.incremental_layers:
+        if ev.layer_type == "prop_add":
+            add_pid = ev.prop_id or _resolve_layer_prop(ev, stage_props["scene_props"])
+            lbl = _resolve_prop_label(scene, add_pid, ev)
+            if lbl:
+                base_prop_labels.add(lbl.strip().upper())
+    if initial_raw and initial_raw.strip().upper() in base_prop_labels:
+        initial_raw = ""
     initial_callout = html.escape(initial_raw)
     icon_labels = {e["label"] for e in events_spec if e["kind"] == "icon" and e["label"]}
     distinct_kinetic = any(
@@ -3539,7 +3647,7 @@ def _build_overlay_html(
     secondary_halo_html = ""
     if (
         is_clean_white
-        and layout_variant == "spotlight_card"
+        and layout_variant in _SINGLE_PROP_HALO_VARIANTS
         and stage_props["primary"]
         and not stage_props["secondary"]
         and stage_props["prop_add_ids"]
@@ -3602,6 +3710,11 @@ def _build_overlay_html(
         "    }\n"
         "    if (wbwEl && wbwEl.textContent.trim()) {\n"
         "      window.StoryRough.shrinkToFit(wbwEl, 46, 24);\n"
+        "    }\n"
+        "    for (const statEl of document.querySelectorAll('.stat-label')) {\n"
+        "      if (statEl.textContent.trim()) {\n"
+        f"        window.StoryRough.shrinkToFit(statEl, {int(tp.callout_size_px * 0.85)}, 18);\n"
+        "      }\n"
         "    }\n"
         "    for (const noteEl of document.querySelectorAll('.speech-note')) {\n"
         "      if (noteEl.textContent.trim()) {\n"
@@ -4023,10 +4136,15 @@ def _build_overlay_html(
       if (calloutEl && calloutEl.style.display !== 'none') {{
         if (calloutEl.textContent !== activeLabel) {{
           calloutEl.textContent = activeLabel;
-          window.StoryRough.shrinkToFit(calloutEl, {tp.callout_size_px}, 22);
+          if (activeLabel.trim()) {{
+            window.StoryRough.shrinkToFit(calloutEl, {tp.callout_size_px}, 22);
+          }}
         }}
         calloutEl.classList.toggle('beat-emphasis', beatActive);
-        if (forceShowCallout) {{
+        if (!activeLabel.trim()) {{
+          calloutEl.style.opacity = '0';
+          calloutEl.style.transform = 'translateY(-10px)';
+        }} else if (forceShowCallout) {{
           calloutEl.style.opacity = '1';
           calloutEl.style.transform = beatTransform || 'none';
         }} else {{
@@ -4087,6 +4205,8 @@ def _build_type_c_html(
     *,
     episode: EpisodeScript | None = None,
     duration_sec: float | None = None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
@@ -4102,8 +4222,15 @@ def _build_type_c_html(
     seed = cfg.visual_style.playwright.rough_js_seed
     max_words = cfg.voice_profile.subtitles.kinetic_callout_max_words
     hold_ms = cfg.visual_style.motion_tiers.type_C_min_hold_sec * 1000.0
-    total_ms = (scene.duration_sec if duration_sec is None else duration_sec) * 1000.0
+    eff_dur = scene.duration_sec if duration_sec is None else duration_sec
+    total_ms = eff_dur * 1000.0
     draw_ms = max(400.0, total_ms - hold_ms)
+    eff_speech_dur = (
+        speech_duration_sec
+        if speech_duration_sec is not None
+        else (eff_dur if scene.narration.strip() else 0.0)
+    )
+    speech_end_ms = max(0.0, float(eff_speech_dur) * 1000.0)
     rough_js = _load_rough_stage_js(cfg)
 
     title_text = (
@@ -4131,11 +4258,13 @@ def _build_type_c_html(
             style=theme.character_style,
             shirt_color=_resolve_shirt_color(None, 0, colors),
             micro_emotions=micro,
+            char_index=0,
         )
         char_html = (
             f'<div class="chart-char" data-character-style="{theme.character_style}">'
             f"{char_svg}</div>"
         )
+    has_bobble_char = bool(char_html and theme.character_style == "bobble")
 
     root_vars = _css_root_vars(colors, trait_color)
 
@@ -4322,6 +4451,7 @@ def _build_type_c_html(
   </div>
   <script>
     {rough_js}
+    {_build_bobble_microlife_js(speech_end_ms, enabled=enable_microlife and has_bobble_char)}
     const titleEl = document.getElementById('chart-title');
     {build_post_font_refit_js(
         "refitChartText",
@@ -4365,7 +4495,11 @@ def _build_type_c_html(
       if (gapCallout) {{
         gapCallout.style.opacity = String(Math.max(0, Math.min(1, (p - 0.65) / 0.35)));
       }}
+      if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {{
+        window.__SF_APPLY_BOBBLE_MICROLIFE(ms);
+      }}
     }};
+    window.__SF_ON_TICK(0);
   </script>
 </body>
 </html>
@@ -4440,11 +4574,31 @@ def _build_type_d_html(
     max_words = cfg.voice_profile.subtitles.kinetic_callout_max_words
     cards = _default_column_cards(scene, max_words)
     root_vars = _css_root_vars(colors, colors["primary"])
+    rough_js = _load_rough_stage_js(cfg)
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
     safe_y = int(round(h * sl.safe_margin_pct / 100.0))
 
     left_html = _render_column_side_html(cards.left, "col-l", cfg, is_dark=False)
     right_html = _render_column_side_html(cards.right, "col-r", cfg, is_dark=True)
+
+    type_d_refit_js = build_post_font_refit_js(
+        "refitTypeDText",
+        "    for (const h2El of document.querySelectorAll('.col h2')) {\n"
+        "      if (h2El.textContent.trim()) {\n"
+        f"        window.StoryRough.shrinkToFit(h2El, {tp.stat_size_px}, 26);\n"
+        "      }\n"
+        "    }\n"
+        "    for (const mEl of document.querySelectorAll('.col-metric')) {\n"
+        "      if (mEl.textContent.trim()) {\n"
+        f"        window.StoryRough.shrinkToFit(mEl, {tp.callout_size_px}, 22);\n"
+        "      }\n"
+        "    }\n"
+        "    for (const pEl of document.querySelectorAll('.col-point')) {\n"
+        "      if (pEl.textContent.trim()) {\n"
+        f"        window.StoryRough.shrinkToFit(pEl, {tp.chart_label_size_px + 4}, 18);\n"
+        "      }\n"
+        "    }",
+    )
 
     return f"""<!doctype html>
 <html>
@@ -4477,20 +4631,23 @@ def _build_type_d_html(
   }}
   .col h2 {{
     font-size: {tp.stat_size_px}px; font-weight: {callout_weight};
-    margin: 0; text-transform: uppercase;
+    margin: 0; text-transform: uppercase; max-width: 100%; overflow: hidden;
   }}
   .col-prop {{ width: {int(w * 0.14)}px; height: {int(w * 0.14)}px; }}
   .col-metric {{
     padding: 10px 26px; border-radius: 14px;
     background: var(--accent); color: {accent_fg};
     font-size: {tp.callout_size_px}px; font-weight: {callout_weight};
+    max-width: 100%; overflow: hidden;
   }}
   .col-list {{
     list-style: none; padding: 0; margin: 0;
     display: flex; flex-direction: column; gap: 12px;
+    max-width: 100%;
   }}
   .col-point {{
     font-size: {tp.chart_label_size_px + 4}px; font-weight: 700;
+    max-width: 100%; overflow: hidden;
   }}
 </style>
 </head>
@@ -4500,6 +4657,8 @@ def _build_type_d_html(
     {right_html}
   </div>
   <script>
+    {rough_js}
+    {type_d_refit_js}
     window.__SF_ON_TICK = (ms) => {{
       const p1 = Math.max(0, Math.min(1, ms / 320.0));
       const p2 = Math.max(0, Math.min(1, (ms - 220.0) / 320.0));
@@ -4771,10 +4930,10 @@ class PlaywrightStageRenderer:
                 return 1 if style == "bobble" else 0
             if scene.layout_template == "hub_spoke_stage":
                 center = payload.center if payload is not None else None
-                use_char = bool(
-                    center is not None
-                    and (center.use_character or center.character is not None)
-                )
+                if center is not None:
+                    use_char = bool(center.use_character or center.character is not None)
+                else:
+                    use_char = bool(not scene.prop_ids and scene.characters_in_scene)
                 if not use_char:
                     return 0
                 ref = center.character if center is not None else None
@@ -4793,6 +4952,8 @@ class PlaywrightStageRenderer:
             colors = resolve_palette_colors(episode, self.cfg)
             cast_specs = _resolve_scene_cast(episode, scene, self.cfg, colors)
             return sum(1 for m in cast_specs if m["style"] == "bobble")
+        if scene.motion_tier == "type_C":
+            return 1 if theme.character_style == "bobble" else 0
         return 0
 
     def render_scene_frames(
@@ -4948,6 +5109,8 @@ class PlaywrightStageRenderer:
                 colors,
                 episode=episode,
                 duration_sec=dur,
+                speech_duration_sec=eff_speech_dur,
+                enable_microlife=True,
             )
             hold_ms = self.cfg.visual_style.motion_tiers.type_C_min_hold_sec * 1000.0
             draw_ms = max(400.0, dur * 1000.0 - hold_ms)

@@ -141,8 +141,8 @@ def test_rapid_word_flash_scales_to_actual_7s_duration_with_focal_highlight() ->
 
     flash_html = _build_rapid_word_flash_html(ep, s5, cfg, colors, duration_sec=7.0)
     assert "font-size: 124px;" in flash_html
-    assert "scale(0.90)" in flash_html
-    assert "0.90 + 0.10 * ease" in flash_html
+    assert "opacity: 1;" in flash_html
+    assert "0.94 + 0.06 * ease" in flash_html
     assert ".rapid-flash-word.is-focal" in flash_html
     assert "background: var(--thumb-yellow);" in flash_html
     assert 'data-focal="false"' in flash_html
@@ -237,7 +237,7 @@ def test_speech_note_typography_colors_and_tighter_placement() -> None:
     tokens = cfg.visual_style.palette_tokens
     assert colors["speech_note_ink"] == tokens["speech_note_ink"] == "#111827"
     assert colors["speech_note_warning"] == tokens["speech_note_warning"] == "#DC2626"
-    assert colors["speech_note_positive"] == tokens["speech_note_positive"] == "#059669"
+    assert colors["speech_note_positive"] == tokens["speech_note_positive"] == "#047857"
 
     s1 = ep.scenes[0]
     s2 = ep.scenes[1]
