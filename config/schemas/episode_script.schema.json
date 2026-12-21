@@ -464,6 +464,12 @@
             "maxItems": 24,
             "items": { "type": "string", "minLength": 1, "maxLength": 24 }
           },
+          "word_by_word_title": {
+            "oneOf": [
+              { "type": "string", "minLength": 1, "maxLength": 72 },
+              { "$ref": "#/$defs/word_by_word_title_spec" }
+            ]
+          },
           "character_pose": {
             "type": "string",
             "enum": [
@@ -919,6 +925,19 @@
           "maxItems": 2
         }
       ]
+    },
+    "word_by_word_title_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 72 },
+        "start_offset_sec": { "type": "number", "minimum": 0 },
+        "word_step_sec": { "type": "number", "exclusiveMinimum": 0, "maximum": 3.0 },
+        "highlight_word": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "align": { "type": "string", "enum": ["left", "center", "right"] },
+        "tone": { "$ref": "#/$defs/tone_enum" }
+      }
     }
   }
 }

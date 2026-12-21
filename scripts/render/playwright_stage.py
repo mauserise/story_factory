@@ -8,10 +8,11 @@ import json
 import os
 import re
 import shutil
+import xml.etree.ElementTree as ET
 from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Iterator
+from typing import TYPE_CHECKING, Any, Iterator, Sequence
 
 from scripts.core.contracts import (
     ChannelConfig,
@@ -24,6 +25,8 @@ from scripts.core.contracts import (
     IncrementalLayerEvent,
     Scene,
     ThumbnailVariant,
+    WordByWordTitleSpec,
+    WordTimestamp,
 )
 from scripts.render.sticky_layouts import (
     STICKY_STRUCTURED_LAYOUTS,
@@ -208,6 +211,163 @@ PRICE_TAG_SAFE_TEXT_W = 86.0
 SIGN_BOARD_TEXT_CENTER = (120.0, 92.0)
 SIGN_BOARD_SAFE_TEXT_W = 146.0
 PROP_LABEL_MAX_CHARS = 12
+
+# Deterministic bobble character micro-life (eye-blink + speech-bounded 2-frame mouth).
+BOBBLE_BLINK_PERIOD_MS = 3200.0
+BOBBLE_BLINK_DURATION_MS = 140.0
+BOBBLE_BLINK_OFFSETS_MS = (1400.0, 2150.0, 2900.0, 1650.0)
+BOBBLE_MOUTH_CADENCE_MS = 180.0
+
+_NUMBER_WORD_MAP: dict[str, str] = {
+    "0": "zero",
+    "1": "one",
+    "2": "two",
+    "3": "three",
+    "4": "four",
+    "5": "five",
+    "6": "six",
+    "7": "seven",
+    "8": "eight",
+    "9": "nine",
+    "10": "ten",
+    "11": "eleven",
+    "12": "twelve",
+    "13": "thirteen",
+    "14": "fourteen",
+    "15": "fifteen",
+    "20": "twenty",
+}
+_WORD_TO_NUMBER_MAP: dict[str, str] = {v: k for k, v in _NUMBER_WORD_MAP.items()}
+_STOP_SYNC_WORDS = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "at",
+        "by",
+        "for",
+        "from",
+        "in",
+        "is",
+        "it",
+        "of",
+        "on",
+        "or",
+        "the",
+        "to",
+        "what",
+        "with",
+        "you",
+        "your",
+    }
+)
+
+
+def compute_bobble_microlife_state(
+    t_ms: float,
+    speech_end_ms: float,
+    char_count: int = 1,
+) -> tuple[tuple[bool, bool], ...]:
+    """Return deterministic (is_blinking, mouth_open) tuples per bobble character."""
+    states: list[tuple[bool, bool]] = []
+    num_offsets = len(BOBBLE_BLINK_OFFSETS_MS)
+    for char_idx in range(max(0, char_count)):
+        if t_ms <= 0.0:
+            is_blinking = False
+        else:
+            start = BOBBLE_BLINK_OFFSETS_MS[char_idx % num_offsets]
+            if t_ms < start:
+                is_blinking = False
+            else:
+                is_blinking = ((t_ms - start) % BOBBLE_BLINK_PERIOD_MS) < BOBBLE_BLINK_DURATION_MS
+        if char_idx > 0 or speech_end_ms <= 0.0 or t_ms <= 0.0 or t_ms > speech_end_ms:
+            mouth_open = False
+        else:
+            mouth_open = (int(t_ms // BOBBLE_MOUTH_CADENCE_MS) % 2) == 1
+        states.append((is_blinking, mouth_open))
+    return tuple(states)
+
+
+def _build_bobble_microlife_js(speech_end_ms: float, *, enabled: bool = True) -> str:
+    """Return deterministic JS function window.__SF_APPLY_BOBBLE_MICROLIFE(ms)."""
+    offsets_js = json.dumps(list(BOBBLE_BLINK_OFFSETS_MS))
+    enabled_js = "true" if enabled else "false"
+    end_ms = max(0.0, float(speech_end_ms))
+    return f"""
+    const __SF_ML_ENABLED = {enabled_js};
+    const __SF_ML_SPEECH_END_MS = {end_ms:.2f};
+    const __SF_ML_BLINK_PERIOD_MS = {BOBBLE_BLINK_PERIOD_MS:.1f};
+    const __SF_ML_BLINK_DUR_MS = {BOBBLE_BLINK_DURATION_MS:.1f};
+    const __SF_ML_BLINK_OFFSETS_MS = {offsets_js};
+    const __SF_ML_MOUTH_CADENCE_MS = {BOBBLE_MOUTH_CADENCE_MS:.1f};
+
+    window.__SF_APPLY_BOBBLE_MICROLIFE = (ms) => {{
+      const nodes = document.querySelectorAll('[data-bobble-microlife="true"]');
+      for (const el of nodes) {{
+        let blinking = false;
+        let mouthOpen = false;
+        if (__SF_ML_ENABLED) {{
+          const rawIdx = el.getAttribute('data-character-index') || '0';
+          const cIdx = Math.max(0, parseInt(rawIdx, 10) || 0);
+          if (ms > 0) {{
+            const start = __SF_ML_BLINK_OFFSETS_MS[cIdx % __SF_ML_BLINK_OFFSETS_MS.length];
+            if (ms >= start) {{
+              blinking = ((ms - start) % __SF_ML_BLINK_PERIOD_MS) < __SF_ML_BLINK_DUR_MS;
+            }}
+          }}
+          if (cIdx === 0 && __SF_ML_SPEECH_END_MS > 0 && ms > 0 && ms <= __SF_ML_SPEECH_END_MS) {{
+            mouthOpen = (Math.floor(ms / __SF_ML_MOUTH_CADENCE_MS) % 2) === 1;
+          }}
+        }}
+        el.setAttribute('data-blink-state', blinking ? 'closed' : 'open');
+        el.setAttribute('data-mouth-state', mouthOpen ? 'open' : 'closed');
+        for (const n of el.querySelectorAll('.bobble-eyes-open')) {{
+          n.style.display = blinking ? 'none' : '';
+        }}
+        for (const n of el.querySelectorAll('.bobble-eyes-closed')) {{
+          n.style.display = blinking ? '' : 'none';
+        }}
+        for (const n of el.querySelectorAll('.bobble-mouth-closed')) {{
+          n.style.display = mouthOpen ? 'none' : '';
+        }}
+        for (const n of el.querySelectorAll('.bobble-mouth-open')) {{
+          n.style.display = mouthOpen ? '' : 'none';
+        }}
+        for (const n of el.querySelectorAll('.bobble-eyes-closed-patch')) {{
+          n.style.display = blinking ? '' : 'none';
+        }}
+        for (const n of el.querySelectorAll('.bobble-mouth-open-patch')) {{
+          n.style.display = mouthOpen ? '' : 'none';
+        }}
+      }}
+    }};
+"""
+
+
+def _tokenize_sync_words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def _sync_tokens_match(a: str, b: str) -> bool:
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if _NUMBER_WORD_MAP.get(a) == b or _WORD_TO_NUMBER_MAP.get(a) == b:
+        return True
+    if len(a) >= 4 and len(b) >= 4 and (a.startswith(b) or b.startswith(a)):
+        return True
+    return False
+
+
+def _is_clean_white_surface(episode: EpisodeScript, scene: Scene, cfg: ChannelConfig) -> bool:
+    if scene.canvas_style == "clean_white":
+        return True
+    if scene.canvas_style == "paper":
+        return False
+    if episode.visual_preset == "sticky_academy":
+        return True
+    return _resolve_canvas_style(scene, cfg) == "clean_white"
 
 
 def quad_bezier_point(route: dict[str, int], t: float) -> tuple[float, float]:
@@ -635,6 +795,32 @@ def compute_stamp_rect(
     }
 
 
+def compute_word_by_word_title_rect(
+    w: int,
+    h: int,
+    slots: dict[str, Any],
+    safe_x: int,
+    safe_y: int,
+    *,
+    has_callout_band: bool = False,
+) -> dict[str, int]:
+    """Return subtitle-safe top rect for progressive word_by_word_title without overlap."""
+    title_y = max(safe_y + int(round(h * 0.015)), int(round(h * 0.078)))
+    title_h = int(round(h * 0.115))
+    max_right = (
+        int(slots["end_screen_zone"]["x"]) - 16 if slots.get("end_screen_zone") else (w - safe_x)
+    )
+    avail_w = max(120, max_right - safe_x)
+    if has_callout_band:
+        w_box = max(120, int(round(avail_w * 0.48)))
+        if slots.get("callout_band_side") == "left":
+            x = max(safe_x, max_right - w_box)
+        else:
+            x = safe_x
+        return {"x": x, "y": title_y, "w": w_box, "h": title_h}
+    return {"x": safe_x, "y": title_y, "w": avail_w, "h": title_h}
+
+
 def _assets_root(cfg: ChannelConfig) -> Path:
     candidate = cfg.repo_root / "assets"
     if candidate.is_dir():
@@ -803,6 +989,204 @@ def _load_prop_svg(
     return raw.replace("<svg ", '<svg width="100%" height="100%" ', 1)
 
 
+_BOBBLE_EYES_CLOSED_SVG: dict[str, str] = {
+    "calm": (
+        '<path d="M -22 -6 Q -16 -2 -10 -6" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+        '<path d="M 10 -6 Q 16 -2 22 -6" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+    ),
+    "confident": (
+        '<path d="M -22 -5 Q -16 -1 -10 -5" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+        '<path d="M 10 -5 Q 16 -1 22 -5" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+    ),
+    "curious": (
+        '<path d="M -22 -6 Q -16 -4 -10 -6" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+        '<path d="M 10 -6 Q 16 -4 22 -6" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+    ),
+    "realization": (
+        '<path d="M -22 -7 Q -16 -5 -10 -7" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+        '<path d="M 10 -7 Q 16 -5 22 -7" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+    ),
+    "shocked": (
+        '<path d="M -24 -7 Q -16 -4 -8 -7" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+        '<path d="M 8 -7 Q 16 -4 24 -7" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+    ),
+    "worried": (
+        '<path d="M -22 -6 Q -16 -4 -10 -6" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+        '<path d="M 10 -6 Q 16 -4 22 -6" fill="none" stroke="var(--ink)" '
+        'stroke-width="4.5" stroke-linecap="round"/>'
+    ),
+}
+
+_BOBBLE_MOUTH_OPEN_SVG: dict[str, str] = {
+    "calm": (
+        '<path d="M -13 15 Q 0 13 13 15 Q 10 29 0 29 Q -10 29 -13 15 Z" '
+        'fill="var(--ink)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>'
+    ),
+    "confident": (
+        '<path d="M -15 13 Q 0 11 16 12 Q 11 30 0 30 Q -12 29 -15 13 Z" '
+        'fill="var(--ink)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>'
+    ),
+    "curious": '<ellipse cx="2" cy="19" rx="8.5" ry="6.5" fill="var(--ink)"/>',
+    "worried": (
+        '<path d="M -14 23 Q 0 10 14 23 Q 0 27 -14 23 Z" '
+        'fill="var(--ink)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>'
+    ),
+    "realization": (
+        '<path d="M -15 13 Q 0 34 15 13 Z" '
+        'fill="var(--accent)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>'
+    ),
+    "shocked": '<ellipse cx="0" cy="21" rx="7.5" ry="7.5" fill="var(--ink)"/>',
+}
+
+_PATH_START_Y_RE = re.compile(r"M\s*-?\d+(?:\.\d+)?[\s,]+(-?\d+(?:\.\d+)?)")
+_HEAD_SLOT_TRANSFORM_RE = re.compile(r'<g\s+data-slot="head"\s+transform="([^"]+)"')
+
+
+def _serialize_svg_element(elem: ET.Element) -> str:
+    tag = elem.tag.rsplit("}", 1)[-1]
+    attrs = " ".join(
+        f'{k.rsplit("}", 1)[-1]}="{html.escape(v, quote=True)}"' for k, v in elem.attrib.items()
+    )
+    if attrs:
+        return f"<{tag} {attrs}/>"
+    return f"<{tag}/>"
+
+
+def _build_bobble_expression_markup(
+    cfg: ChannelConfig, safe_expr: str
+) -> tuple[str, str, str, str, str]:
+    """Partition an expression SVG into brows, eyes (open/closed), and mouth (closed/open)."""
+    expr_path = (
+        _assets_root(cfg) / "svg" / "characters" / "expressions" / f"{safe_expr}.svg"
+    )
+    expr_svg = _read_text_cached(str(expr_path.resolve()))
+    brows: list[str] = []
+    eyes_open: list[str] = []
+    mouth_closed: list[str] = []
+
+    root = ET.fromstring(expr_svg)
+    children: list[ET.Element] = []
+    for child in root:
+        tag = child.tag.rsplit("}", 1)[-1]
+        if tag == "g":
+            children.extend(list(child))
+        else:
+            children.append(child)
+
+    for elem in children:
+        tag = elem.tag.rsplit("}", 1)[-1]
+        markup = _serialize_svg_element(elem)
+        if tag == "circle":
+            eyes_open.append(markup)
+        elif tag == "ellipse":
+            mouth_closed.append(markup)
+        elif tag == "path":
+            d_attr = elem.attrib.get("d", "")
+            match = _PATH_START_Y_RE.search(d_attr)
+            if match and float(match.group(1)) < 0.0:
+                brows.append(markup)
+            else:
+                mouth_closed.append(markup)
+
+    eyes_closed_svg = _BOBBLE_EYES_CLOSED_SVG.get(safe_expr, _BOBBLE_EYES_CLOSED_SVG["calm"])
+    mouth_open_svg = _BOBBLE_MOUTH_OPEN_SVG.get(safe_expr, _BOBBLE_MOUTH_OPEN_SVG["calm"])
+    return (
+        "".join(brows),
+        "".join(eyes_open),
+        eyes_closed_svg,
+        "".join(mouth_closed),
+        mouth_open_svg,
+    )
+
+
+def _build_bobble_microlife_overlay_svg(
+    cfg: ChannelConfig,
+    pose: str,
+    expression: str,
+    trait_kind: str | None,
+    trait_color: str,
+    micro_emotions: tuple[str, ...] = (),
+    *,
+    char_index: int = 0,
+    clip_suffix: str = "ov",
+) -> str:
+    """Build transparent face-patch overlay SVG matching exact bobble head slot transform."""
+    safe_pose = pose if pose in VALID_POSES else "standing_explain"
+    safe_expr = expression if expression in VALID_EXPRESSIONS else "curious"
+    bobble_dir = _assets_root(cfg) / "svg" / "characters" / "bobble"
+    body_svg = _read_text_cached(str((bobble_dir / "bodies" / f"{safe_pose}.svg").resolve()))
+    t_match = _HEAD_SLOT_TRANSFORM_RE.search(body_svg)
+    head_transform = t_match.group(1) if t_match else "translate(160, 118)"
+
+    _, _, eyes_closed_svg, _, mouth_open_svg = _build_bobble_expression_markup(cfg, safe_expr)
+
+    if safe_expr == "shocked":
+        mask_x, mask_y, mask_w, mask_h, mask_rx = -26, -17, 52, 20.5, 8
+    else:
+        mask_x, mask_y, mask_w, mask_h, mask_rx = -24, -13.2, 48, 15.2, 7
+    mouth_x, mouth_y, mouth_w, mouth_h, mouth_rx = -22, 8, 44, 29, 10
+
+    eye_clip_id = f"sf-ml-eye-clip-{clip_suffix}-{char_index}"
+    mouth_clip_id = f"sf-ml-mouth-clip-{clip_suffix}-{char_index}"
+    defs_parts: list[str] = []
+    glasses_overlay = ""
+    if trait_kind == "glasses":
+        glasses_path = _assets_root(cfg) / "svg" / "traits" / "glasses.svg"
+        if glasses_path.is_file():
+            glasses_inner = _extract_svg_inner(_read_text_cached(str(glasses_path.resolve())))
+            defs_parts.append(
+                f'<clipPath id="{eye_clip_id}">'
+                f'<rect x="{mask_x}" y="{mask_y}" width="{mask_w}" height="{mask_h}" '
+                f'rx="{mask_rx}"/></clipPath>'
+            )
+            glasses_overlay = (
+                f'<g clip-path="url(#{eye_clip_id})" '
+                f'style="--trait-color: {html.escape(trait_color)};">{glasses_inner}</g>'
+            )
+
+    tear_overlay = ""
+    if "tear" in micro_emotions:
+        tear_path = bobble_dir / "micro_emotions" / "tear.svg"
+        if tear_path.is_file():
+            tear_inner = _extract_svg_inner(_read_text_cached(str(tear_path.resolve())))
+            defs_parts.append(
+                f'<clipPath id="{mouth_clip_id}">'
+                f'<rect x="{mouth_x}" y="{mouth_y}" width="{mouth_w}" height="{mouth_h}" '
+                f'rx="{mouth_rx}"/></clipPath>'
+            )
+            tear_overlay = f'<g clip-path="url(#{mouth_clip_id})">{tear_inner}</g>'
+
+    defs_markup = f"<defs>{''.join(defs_parts)}</defs>" if defs_parts else ""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" '
+        f'width="100%" height="100%" class="sf-bobble-microlife-svg" '
+        f'data-bobble-microlife="true" data-character-index="{char_index}" '
+        f'data-blink-state="open" data-mouth-state="closed">'
+        f"{defs_markup}"
+        f'<g transform="{html.escape(head_transform, quote=True)}">'
+        f'<g class="bobble-eyes-closed-patch" style="display:none">'
+        f'<rect x="{mask_x}" y="{mask_y}" width="{mask_w}" height="{mask_h}" '
+        f'rx="{mask_rx}" fill="var(--white)"/>'
+        f"{eyes_closed_svg}{glasses_overlay}</g>"
+        f'<g class="bobble-mouth-open-patch" style="display:none">'
+        f'<rect x="{mouth_x}" y="{mouth_y}" width="{mouth_w}" height="{mouth_h}" '
+        f'rx="{mouth_rx}" fill="var(--white)"/>'
+        f"{mouth_open_svg}{tear_overlay}</g>"
+        f"</g></svg>"
+    )
+
+
 def _build_bobble_character_svg(
     cfg: ChannelConfig,
     pose: str,
@@ -811,6 +1195,8 @@ def _build_bobble_character_svg(
     trait_color: str,
     shirt_color: str | None = None,
     micro_emotions: tuple[str, ...] = (),
+    *,
+    char_index: int = 0,
 ) -> str:
     safe_pose = pose if pose in VALID_POSES else "standing_explain"
     safe_expr = expression if expression in VALID_EXPRESSIONS else "curious"
@@ -819,14 +1205,23 @@ def _build_bobble_character_svg(
     head_svg = _read_text_cached(str((bobble_dir / "heads" / "round_base.svg").resolve()))
     head_inner = _extract_svg_inner(head_svg)
 
-    expr_path = (
-        _assets_root(cfg) / "svg" / "characters" / "expressions" / f"{safe_expr}.svg"
+    brows_svg, eyes_open_svg, eyes_closed_svg, mouth_closed_svg, mouth_open_svg = (
+        _build_bobble_expression_markup(cfg, safe_expr)
     )
-    expr_svg = _read_text_cached(str(expr_path.resolve()))
-    expr_inner = _extract_svg_inner(expr_svg)
+    expr_grouped = (
+        f'<g data-expression="{safe_expr}" class="bobble-expr" '
+        f'data-bobble-microlife="true" data-character-index="{char_index}" '
+        f'data-blink-state="open" data-mouth-state="closed">'
+        f'<g class="bobble-brows">{brows_svg}</g>'
+        f'<g class="bobble-eyes-open">{eyes_open_svg}</g>'
+        f'<g class="bobble-eyes-closed" style="display:none">{eyes_closed_svg}</g>'
+        f'<g class="bobble-mouth-closed">{mouth_closed_svg}</g>'
+        f'<g class="bobble-mouth-open" style="display:none">{mouth_open_svg}</g>'
+        f"</g>"
+    )
     head_inner = re.sub(
         r'(<g\s+data-slot="expression"[^>]*>)(.*?)(</g>)',
-        lambda m: f'{m.group(1)}<g data-expression="{safe_expr}">{expr_inner}</g>{m.group(3)}',
+        lambda m: f"{m.group(1)}{expr_grouped}{m.group(3)}",
         head_inner,
         flags=re.DOTALL,
     )
@@ -888,6 +1283,7 @@ def _build_character_svg(
     style: str = "stick",
     shirt_color: str | None = None,
     micro_emotions: tuple[str, ...] = (),
+    char_index: int = 0,
 ) -> str:
     if style == "bobble":
         return _build_bobble_character_svg(
@@ -898,6 +1294,7 @@ def _build_character_svg(
             trait_color,
             shirt_color=shirt_color,
             micro_emotions=micro_emotions,
+            char_index=char_index,
         )
     safe_pose = pose if pose in VALID_POSES else "standing_explain"
     safe_expr = expression if expression in VALID_EXPRESSIONS else "curious"
@@ -1562,10 +1959,13 @@ def _build_section_card_html(
     *,
     layer_offsets_sec: list[float] | None = None,
 ) -> str:
-    """Build full-canvas dark section divider card with top pill, animated underline, and beats."""
+    """Build full-canvas section divider card honoring clean_white vs dark navy surfaces."""
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
+    stroke_w = tp.stroke_width_px
+    is_clean_white = _is_clean_white_surface(episode, scene, cfg)
+    canvas_style = "clean_white" if is_clean_white else "paper"
     font_family = _resolve_font_family(scene, cfg)
     font_face_css = _build_font_face_css(cfg)
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
@@ -1590,6 +1990,29 @@ def _build_section_card_html(
         f'<span class="section-dot" data-dot-index="{bi}"></span>' for bi in range(len(beats))
     )
 
+    if is_clean_white:
+        body_bg = "var(--clean-white)"
+        body_color = "var(--ink)"
+        pill_color = "var(--ink)"
+        pill_border = f"border: {stroke_w + 1}px solid var(--ink); box-shadow: 0 5px 0 var(--ink);"
+        title_color = "var(--ink)"
+        track_bg = "var(--surface-card-border)"
+        subline_color = "var(--ink)"
+        dot_bg = "var(--surface-card-border)"
+        dot_active_bg = "var(--ink)"
+        grid_html = ""
+    else:
+        body_bg = "var(--thumb-navy)"
+        body_color = "var(--white)"
+        pill_color = "var(--thumb-navy)"
+        pill_border = ""
+        title_color = "var(--white)"
+        track_bg = "rgba(255, 255, 255, 0.18)"
+        subline_color = "var(--white)"
+        dot_bg = "rgba(255, 255, 255, 0.25)"
+        dot_active_bg = "var(--thumb-yellow)"
+        grid_html = '<div class="card-grid"></div>'
+
     return f"""<!doctype html>
 <html>
 <head>
@@ -1600,7 +2023,7 @@ def _build_section_card_html(
   * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
-    background: var(--thumb-navy); font-family: {font_family}; color: var(--white);
+    background: {body_bg}; font-family: {font_family}; color: {body_color};
   }}
   .card-grid {{
     position: absolute; inset: 0; pointer-events: none;
@@ -1617,7 +2040,8 @@ def _build_section_card_html(
   }}
   .section-pill {{
     padding: 12px 30px; border-radius: 999px;
-    background: var(--thumb-yellow); color: var(--thumb-navy);
+    background: var(--thumb-yellow); color: {pill_color};
+    {pill_border}
     font-size: 30px; font-weight: {tp.callout_weight};
     letter-spacing: 0.14em; text-transform: uppercase;
     opacity: 0; transform: translateY(-10px);
@@ -1629,13 +2053,13 @@ def _build_section_card_html(
     font-size: 94px; font-weight: {tp.callout_weight};
     line-height: 1.22; letter-spacing: -0.02em;
     text-align: center; text-transform: uppercase;
-    color: var(--white); overflow: hidden;
+    color: {title_color}; overflow: hidden;
     white-space: normal; overflow-wrap: break-word;
     opacity: 0; transform: translateY(16px);
   }}
   .section-underline-track {{
     width: {underline_w}px; height: 10px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.18); overflow: hidden;
+    background: {track_bg}; overflow: hidden;
   }}
   .section-underline-fill {{
     width: 100%; height: 100%;
@@ -1649,7 +2073,7 @@ def _build_section_card_html(
     font-size: 46px; font-weight: {tp.callout_weight};
     line-height: 1.26; letter-spacing: 0.04em;
     text-align: center; text-transform: uppercase;
-    color: var(--white); overflow: hidden;
+    color: {subline_color}; overflow: hidden;
     opacity: 0; transform: translateY(14px);
     white-space: normal; overflow-wrap: break-word;
   }}
@@ -1659,17 +2083,17 @@ def _build_section_card_html(
   }}
   .section-dot {{
     width: 12px; height: 12px; border-radius: 50%;
-    background: rgba(255, 255, 255, 0.25);
+    background: {dot_bg};
     transition: none;
   }}
   .section-dot.active {{
-    background: var(--thumb-yellow);
+    background: {dot_active_bg};
     transform: scale(1.25);
   }}
 </style>
 </head>
-<body data-layout-variant="section_card">
-  <div class="card-grid"></div>
+<body data-layout-variant="section_card" data-canvas-style="{canvas_style}">
+  {grid_html}
   <main class="section-stage">
     <div id="section-pill" class="section-pill">{html.escape(badge_text)}</div>
     <h1 id="section-title" class="section-title">{html.escape(title_text)}</h1>
@@ -1819,6 +2243,10 @@ def _build_impact_text_html(
     stage_h = safe_bottom - safe_top
 
     beats = _resolve_impact_text_beats(scene, layer_offsets_sec)
+    is_clean_white = _is_clean_white_surface(episode, scene, cfg)
+    canvas_style = "clean_white" if is_clean_white else "paper"
+    bg_css = "var(--clean-white)" if is_clean_white else "var(--paper)"
+    grain_html = "" if is_clean_white else '<div class="paper-grain"></div>'
     root_vars = _css_root_vars(colors, colors["primary"])
     dots_markup = "".join(
         f'<span class="impact-dot" data-dot-index="{bi}"></span>' for bi in range(len(beats))
@@ -1834,7 +2262,7 @@ def _build_impact_text_html(
   * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0; padding: 0; width: {w}px; height: {h}px; overflow: hidden;
-    background: var(--paper); font-family: {font_family}; color: var(--ink);
+    background: {bg_css}; font-family: {font_family}; color: var(--ink);
   }}
   .paper-grain {{
     position: absolute; inset: 0; pointer-events: none;
@@ -1888,8 +2316,8 @@ def _build_impact_text_html(
   }}
 </style>
 </head>
-<body data-layout-variant="impact_text">
-  <div class="paper-grain"></div>
+<body data-layout-variant="impact_text" data-canvas-style="{canvas_style}">
+  {grain_html}
   <main class="impact-stage">
     <div id="impact-phrase" class="impact-phrase" data-beat-index="-1" data-beat-text=""></div>
     <div class="impact-dots">{dots_markup}</div>
@@ -1965,13 +2393,40 @@ def _build_impact_text_html(
 """
 
 
+def _match_phrase_in_word_timestamps(
+    phrase_tokens: list[str],
+    word_timestamps: Sequence[WordTimestamp],
+    start_cursor: int,
+) -> tuple[int, int] | None:
+    """Return (match_start_idx, next_cursor) inside word_timestamps[start_cursor:], or None."""
+    if not phrase_tokens or start_cursor >= len(word_timestamps):
+        return None
+    norm_words = [_tokenize_sync_words(wt.word) for wt in word_timestamps]
+    flat_words = [toks[0] if toks else "" for toks in norm_words]
+
+    # 1. Exact/stem consecutive phrase match
+    span = len(phrase_tokens)
+    for i in range(start_cursor, len(flat_words) - span + 1):
+        if all(_sync_tokens_match(phrase_tokens[k], flat_words[i + k]) for k in range(span)):
+            return i, i + span
+
+    # 2. First matching content token (avoids matching filler words like 'of', 'the', 'per')
+    content_tokens = [t for t in phrase_tokens if t not in _STOP_SYNC_WORDS] or phrase_tokens
+    for i in range(start_cursor, len(flat_words)):
+        if any(_sync_tokens_match(ct, flat_words[i]) for ct in content_tokens):
+            return i, i + 1
+    return None
+
+
 def _resolve_rapid_word_flash_beats(
     scene: Scene,
     layer_offsets_sec: list[float] | None = None,
     *,
     duration_sec: float | None = None,
+    word_timestamps: Sequence[WordTimestamp] | None = None,
+    scene_start_sec: float = 0.0,
 ) -> list[dict[str, Any]]:
-    """Build rapid centered 1-2 word flash beats scaled to actual rendered duration."""
+    """Build rapid centered 1-2 word flash beats synced to TTS words or anchor offsets."""
     base_dur = max(0.05, float(scene.duration_sec))
     eff_dur = max(0.35, float(scene.duration_sec if duration_sec is None else duration_sec))
     dur_scale = (eff_dur / base_dur) if duration_sec is not None else 1.0
@@ -1987,9 +2442,102 @@ def _resolve_rapid_word_flash_beats(
     if scene.flash_words:
         words = [w.strip().upper() for w in scene.flash_words if w.strip()]
         if words:
-            if layer_offsets_sec is not None and len(layer_offsets_sec) == len(words):
-                for off, word in zip(layer_offsets_sec, words):
-                    raw_beats.append((_clamp_off(off), word))
+            use_sync = bool(word_timestamps) or (layer_offsets_sec is not None)
+            if use_sync:
+                resolved_secs: list[float | None] = [0.0] + [None] * (len(words) - 1)
+                cursor = 0
+                if word_timestamps:
+                    # Advance cursor past beat 0 if it appears near the opening
+                    p0 = _tokenize_sync_words(words[0])
+                    m0 = _match_phrase_in_word_timestamps(p0, word_timestamps, 0)
+                    if m0 is not None and m0[0] <= max(4, len(word_timestamps) // 3):
+                        cursor = m0[1]
+
+                last_known_sec = 0.0
+                for idx in range(1, len(words)):
+                    phrase = words[idx]
+                    p_tokens = _tokenize_sync_words(phrase)
+                    p_norm = " ".join(p_tokens)
+                    matched_sec: float | None = None
+
+                    if word_timestamps:
+                        m = _match_phrase_in_word_timestamps(p_tokens, word_timestamps, cursor)
+                        if m is not None:
+                            wt = word_timestamps[m[0]]
+                            cand = max(0.0, min(max_off, (wt.start_sec - scene_start_sec) - 0.10))
+                            if cand >= last_known_sec - 1e-4:
+                                matched_sec = cand
+                                cursor = m[1]
+
+                    if matched_sec is None and layer_offsets_sec is not None:
+                        content_tokens = {t for t in p_tokens if t not in _STOP_SYNC_WORDS}
+                        layer_match: float | None = None
+                        for li, ev in enumerate(scene.incremental_layers):
+                            if li >= len(layer_offsets_sec):
+                                continue
+                            cand = max(0.0, min(max_off, float(layer_offsets_sec[li])))
+                            if cand <= last_known_sec + 1e-4:
+                                continue
+                            lbl_tokens = _tokenize_sync_words(ev.label or "")
+                            lbl_norm = " ".join(lbl_tokens)
+                            anchor_toks = _tokenize_sync_words(ev.anchor_word or "")
+                            if lbl_norm and lbl_norm == p_norm:
+                                layer_match = cand
+                                break
+                            if anchor_toks and any(
+                                _sync_tokens_match(at, pt)
+                                for at in anchor_toks
+                                for pt in p_tokens
+                            ):
+                                layer_match = cand
+                                break
+                            lbl_content = {t for t in lbl_tokens if t not in _STOP_SYNC_WORDS}
+                            if content_tokens and any(
+                                _sync_tokens_match(pt, lt)
+                                for pt in content_tokens
+                                for lt in lbl_content
+                            ):
+                                layer_match = cand
+                        if layer_match is not None:
+                            matched_sec = layer_match
+
+                    if matched_sec is not None:
+                        resolved_secs[idx] = matched_sec
+                        last_known_sec = matched_sec
+
+                # Linearly interpolate any unmatched interior or trailing beats
+                n = len(resolved_secs)
+                known_idxs = [i for i, val in enumerate(resolved_secs) if val is not None]
+                for k in range(len(known_idxs)):
+                    left_i = known_idxs[k]
+                    left_v = float(resolved_secs[left_i] or 0.0)
+                    if k + 1 < len(known_idxs):
+                        right_i = known_idxs[k + 1]
+                        right_v = float(resolved_secs[right_i] or max_off)
+                        gap = right_i - left_i
+                        if gap > 1:
+                            for j in range(left_i + 1, right_i):
+                                frac = (j - left_i) / float(gap)
+                                resolved_secs[j] = left_v + (right_v - left_v) * frac
+                    elif left_i < n - 1:
+                        gap = n - left_i
+                        for j in range(left_i + 1, n):
+                            frac = (j - left_i) / float(gap)
+                            resolved_secs[j] = left_v + (max_off - left_v) * frac
+
+                # Enforce strict monotonicity with >= 0.18s separation while clamped to max_off
+                min_sep = 0.18
+                final_secs = [max(0.0, min(max_off, float(v or 0.0))) for v in resolved_secs]
+                for i in range(1, n):
+                    if final_secs[i] < final_secs[i - 1] + min_sep:
+                        final_secs[i] = min(max_off, final_secs[i - 1] + min_sep)
+                if n > 1 and final_secs[-1] > max_off:
+                    final_secs[-1] = max_off
+                for i in range(n - 2, -1, -1):
+                    if final_secs[i] > final_secs[i + 1] - min_sep:
+                        final_secs[i] = max(0.0, final_secs[i + 1] - min_sep)
+                for sec, word in zip(final_secs, words):
+                    raw_beats.append((round(sec * 1000.0, 2), word))
             elif len(scene.incremental_layers) == len(words):
                 for ev, word in zip(scene.incremental_layers, words):
                     raw_beats.append((_clamp_off(ev.offset_sec * dur_scale), word))
@@ -2033,6 +2581,90 @@ def _resolve_rapid_word_flash_beats(
     return beats
 
 
+def _resolve_word_by_word_title_beats(
+    scene: Scene,
+    spec: WordByWordTitleSpec,
+    *,
+    duration_sec: float | None = None,
+    word_timestamps: Sequence[WordTimestamp] | None = None,
+    scene_start_sec: float = 0.0,
+) -> list[dict[str, Any]]:
+    """Resolve progressive reveal offsets (ms) for an optional word_by_word_title."""
+    words = [w for w in spec.text.strip().split() if w]
+    if not words:
+        return []
+    eff_dur = max(0.35, float(scene.duration_sec if duration_sec is None else duration_sec))
+    max_off = max(0.0, eff_dur - 0.25)
+    start_sec = max(0.0, min(max_off, float(spec.start_offset_sec)))
+    highlight_toks = _tokenize_sync_words(spec.highlight_word or "")
+    highlight_tok = highlight_toks[0] if highlight_toks else ""
+
+    offsets: list[float | None] = [None] * len(words)
+    if word_timestamps:
+        cursor = 0
+        for idx, word in enumerate(words):
+            wt_toks = _tokenize_sync_words(word)
+            if not wt_toks:
+                continue
+            m = _match_phrase_in_word_timestamps(wt_toks, word_timestamps, cursor)
+            if m is not None:
+                raw_rel = (word_timestamps[m[0]].start_sec - scene_start_sec) - 0.08
+                cand = max(start_sec, min(max_off, raw_rel))
+                offsets[idx] = cand
+                cursor = m[1]
+
+    if offsets[0] is None:
+        offsets[0] = start_sec
+
+    if all(v is not None for v in offsets):
+        final_secs = [float(v or 0.0) for v in offsets]
+    else:
+        default_step = (
+            float(spec.word_step_sec)
+            if spec.word_step_sec is not None
+            else min(0.32, max(0.14, (eff_dur * 0.45) / float(max(1, len(words)))))
+        )
+        known_idxs = [i for i, val in enumerate(offsets) if val is not None]
+        if len(known_idxs) == 1:
+            final_secs = [
+                min(max_off, start_sec + idx * default_step) for idx in range(len(words))
+            ]
+        else:
+            for k in range(len(known_idxs)):
+                li = known_idxs[k]
+                lv = float(offsets[li] or start_sec)
+                if k + 1 < len(known_idxs):
+                    ri = known_idxs[k + 1]
+                    rv = float(offsets[ri] or max_off)
+                    gap = ri - li
+                    for j in range(li + 1, ri):
+                        offsets[j] = lv + (rv - lv) * ((j - li) / float(gap))
+                else:
+                    for j in range(li + 1, len(words)):
+                        offsets[j] = min(max_off, lv + (j - li) * default_step)
+            final_secs = [max(0.0, min(max_off, float(v or start_sec))) for v in offsets]
+
+    for i in range(1, len(final_secs)):
+        if final_secs[i] < final_secs[i - 1] + 0.06:
+            final_secs[i] = min(max_off, final_secs[i - 1] + 0.06)
+
+    beats: list[dict[str, Any]] = []
+    for idx, (word, sec) in enumerate(zip(words, final_secs)):
+        w_toks = _tokenize_sync_words(word)
+        is_hl = bool(
+            highlight_tok and any(_sync_tokens_match(highlight_tok, wt) for wt in w_toks)
+        )
+        beats.append(
+            {
+                "index": idx,
+                "word": word,
+                "offset_ms": round(sec * 1000.0, 2),
+                "is_highlight": is_hl,
+            }
+        )
+    return beats
+
+
 def _build_rapid_word_flash_html(
     episode: EpisodeScript,
     scene: Scene,
@@ -2041,6 +2673,8 @@ def _build_rapid_word_flash_html(
     *,
     layer_offsets_sec: list[float] | None = None,
     duration_sec: float | None = None,
+    word_timestamps: Sequence[WordTimestamp] | None = None,
+    scene_start_sec: float = 0.0,
 ) -> str:
     """Build centered rapid_word_flash typography card defaulting to clean white + rounded sans."""
     w, h = cfg.width, cfg.height
@@ -2059,7 +2693,11 @@ def _build_rapid_word_flash_html(
     bg_css = colors["clean_white"] if canvas_style == "clean_white" else colors["bg"]
     grain_html = "" if canvas_style == "clean_white" else '<div class="paper-grain"></div>'
     beats = _resolve_rapid_word_flash_beats(
-        scene, layer_offsets_sec, duration_sec=duration_sec
+        scene,
+        layer_offsets_sec,
+        duration_sec=duration_sec,
+        word_timestamps=word_timestamps,
+        scene_start_sec=scene_start_sec,
     )
     root_vars = _css_root_vars(colors, colors["primary"])
 
@@ -2180,6 +2818,9 @@ def _build_base_plate_html(
     scene: Scene,
     cfg: ChannelConfig,
     colors: dict[str, str],
+    *,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
 ) -> str:
     if scene.layout_template == "section_card":
         return _build_section_card_html(episode, scene, cfg, colors)
@@ -2188,7 +2829,14 @@ def _build_base_plate_html(
     if scene.layout_template == "rapid_word_flash":
         return _build_rapid_word_flash_html(episode, scene, cfg, colors)
     if scene.layout_template in STICKY_STRUCTURED_LAYOUTS:
-        return build_sticky_layout_html(episode, scene, cfg, colors)
+        return build_sticky_layout_html(
+            episode,
+            scene,
+            cfg,
+            colors,
+            speech_duration_sec=speech_duration_sec,
+            enable_microlife=enable_microlife,
+        )
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
@@ -2237,6 +2885,7 @@ def _build_base_plate_html(
             style=member["style"],
             shirt_color=member["shirt_color"],
             micro_emotions=member["micro_emotions"],
+            char_index=idx,
         )
         char_divs.append(
             f'<div class="{cls}" {on_dark_attr}data-character-index="{idx}" '
@@ -2311,9 +2960,45 @@ def _build_base_plate_html(
         card_border = "border: none;"
         card_shadow = "box-shadow: none;"
 
-    halo_size = int(round(min(card_rect["w"], card_rect["h"]) * 0.88))
-    halo_left = card_rect["x"] + (card_rect["w"] - halo_size) // 2
-    halo_top = card_rect["y"] + (card_rect["h"] - halo_size) // 2
+    full_halo_size = int(round(min(card_rect["w"], card_rect["h"]) * 0.88))
+    full_halo_left = card_rect["x"] + (card_rect["w"] - full_halo_size) // 2
+    full_halo_top = card_rect["y"] + (card_rect["h"] - full_halo_size) // 2
+
+    center_halo_on_primary = (
+        is_clean_white
+        and is_spotlight
+        and primary_prop_id is not None
+        and secondary_prop_id is None
+    )
+    if center_halo_on_primary:
+        p1_cx = p1_rect["x"] + p1_rect["w"] * 0.5
+        p1_cy = p1_rect["y"] + p1_rect["h"] * 0.5
+        halo_size = int(round(max(p1_rect["w"], p1_rect["h"]) * 1.12))
+        halo_left = int(round(p1_cx - halo_size * 0.5))
+        halo_top = int(round(p1_cy - halo_size * 0.5))
+        halo_mode = "primary_centered"
+    else:
+        halo_size = full_halo_size
+        halo_left = full_halo_left
+        halo_top = full_halo_top
+        halo_mode = "stage_centered"
+
+    delayed_prop_add_ms: float | None = None
+    if center_halo_on_primary:
+        delayed = [
+            ev.offset_sec * 1000.0
+            for ev in scene.incremental_layers
+            if ev.layer_type == "prop_add" and ev.offset_sec > 0.05
+        ]
+        if delayed:
+            delayed_prop_add_ms = min(delayed)
+
+    eff_speech_dur = (
+        speech_duration_sec
+        if speech_duration_sec is not None
+        else (scene.duration_sec if scene.narration.strip() else 0.0)
+    )
+    speech_end_ms = max(0.0, float(eff_speech_dur) * 1000.0)
 
     grain_html = "" if is_clean_white else '<div class="paper-grain"></div>'
     primary_html = (
@@ -2440,13 +3125,14 @@ def _build_base_plate_html(
           stroke-width="{stroke_w}" stroke-linecap="round" opacity="0.32" />
   </svg>
   <div class="prop-stage-card"></div>
-  <div class="focal-halo"></div>
+  <div id="focal-halo" class="focal-halo" data-halo-mode="{halo_mode}"></div>
   {characters_html}
   {primary_html}
   {secondary_html}
   {rope_svg_html}
   <script>
     {rough_js}
+    {_build_bobble_microlife_js(speech_end_ms, enabled=enable_microlife)}
     const pts = [[{safe_x}, {ground_y}], [{int(w * 0.35)}, {ground_y - 3}],
                  [{int(w * 0.68)}, {ground_y + 2}], [{w - safe_x}, {ground_y}]];
     const [d1, d2] = window.StoryRough.roughDoublePaths(
@@ -2454,6 +3140,32 @@ def _build_base_plate_html(
     );
     document.getElementById('ground-path').setAttribute('d', d1);
     document.getElementById('ground-path-2').setAttribute('d', d2);
+
+    const __SF_HALO_EL = document.getElementById('focal-halo');
+    const __SF_HALO_START = {json.dumps({"left": halo_left, "top": halo_top, "size": halo_size})};
+    const __SF_HALO_END = {json.dumps(
+        {"left": full_halo_left, "top": full_halo_top, "size": full_halo_size}
+    )};
+    const __SF_HALO_EXPAND_MS = {json.dumps(delayed_prop_add_ms)};
+
+    window.__SF_ON_TICK = (ms) => {{
+      if (__SF_HALO_EL && __SF_HALO_EXPAND_MS !== null) {{
+        const p = Math.max(0, Math.min(1, (ms - __SF_HALO_EXPAND_MS) / 380.0));
+        const ease = 1 - Math.pow(1 - p, 3);
+        const l = __SF_HALO_START.left + (__SF_HALO_END.left - __SF_HALO_START.left) * ease;
+        const t = __SF_HALO_START.top + (__SF_HALO_END.top - __SF_HALO_START.top) * ease;
+        const s = __SF_HALO_START.size + (__SF_HALO_END.size - __SF_HALO_START.size) * ease;
+        __SF_HALO_EL.style.left = `${{l.toFixed(2)}}px`;
+        __SF_HALO_EL.style.top = `${{t.toFixed(2)}}px`;
+        __SF_HALO_EL.style.width = `${{s.toFixed(2)}}px`;
+        __SF_HALO_EL.style.height = `${{s.toFixed(2)}}px`;
+        __SF_HALO_EL.setAttribute('data-halo-mode', p > 0 ? 'stage_expanded' : 'primary_centered');
+      }}
+      if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {{
+        window.__SF_APPLY_BOBBLE_MICROLIFE(ms);
+      }}
+    }};
+    window.__SF_ON_TICK(0);
   </script>
 </body>
 </html>
@@ -2486,6 +3198,11 @@ def _build_overlay_html(
     colors: dict[str, str],
     *,
     layer_offsets_sec: list[float] | None = None,
+    duration_sec: float | None = None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
+    word_timestamps: Sequence[WordTimestamp] | None = None,
+    scene_start_sec: float = 0.0,
 ) -> str:
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
@@ -2701,6 +3418,7 @@ def _build_overlay_html(
                     style=lead["style"],
                     shirt_color=lead["shirt_color"],
                     micro_emotions=lead["micro_emotions"],
+                    char_index=0,
                 )
                 cx, cy, cw, ch = (
                     char_rect["x"],
@@ -2810,6 +3528,97 @@ def _build_overlay_html(
         f'stroke-width="{stroke_w + 4}" stroke-linecap="round" stroke-linejoin="round" />'
         for a in arrow_specs
     )
+
+    eff_speech_dur = (
+        speech_duration_sec
+        if speech_duration_sec is not None
+        else (scene.duration_sec if scene.narration.strip() else 0.0)
+    )
+    speech_end_ms = max(0.0, float(eff_speech_dur) * 1000.0)
+
+    microlife_overlays_html: list[str] = []
+    if enable_microlife and scene.motion_tier != "type_B":
+        char_slots = slots["character_slots"]
+        for c_idx, member in enumerate(cast_specs):
+            if member["style"] != "bobble":
+                continue
+            rect = char_slots[c_idx]
+            eff_flip = slots["char_flip_x"] if member["flip_x"] is None else bool(member["flip_x"])
+            ml_cls = "ov-char-microlife flipped" if eff_flip else "ov-char-microlife"
+            ml_svg = _build_bobble_microlife_overlay_svg(
+                cfg,
+                member["pose"],
+                member["expression"],
+                member["trait_kind"],
+                member["trait_color"],
+                member["micro_emotions"],
+                char_index=c_idx,
+                clip_suffix=f"s{scene.scene_number}",
+            )
+            microlife_overlays_html.append(
+                f'<div id="ov-microlife-{c_idx}" class="{ml_cls}" '
+                f'style="left: {rect["x"]}px; top: {rect["y"]}px; '
+                f'width: {rect["w"]}px; height: {rect["h"]}px;">{ml_svg}</div>'
+            )
+
+    secondary_halo_html = ""
+    if (
+        is_clean_white
+        and layout_variant == "spotlight_card"
+        and stage_props["primary"]
+        and not stage_props["secondary"]
+        and stage_props["prop_add_ids"]
+    ):
+        sec_halo_size = int(round(max(p2_rect["w"], p2_rect["h"]) * 1.12))
+        sec_halo_left = int(round(p2_rect["x"] + p2_rect["w"] * 0.5 - sec_halo_size * 0.5))
+        sec_halo_top = int(round(p2_rect["y"] + p2_rect["h"] * 0.5 - sec_halo_size * 0.5))
+        secondary_halo_html = (
+            f'<div id="ov-secondary-halo" class="ov-secondary-halo" '
+            f'style="left: {sec_halo_left}px; top: {sec_halo_top}px; '
+            f'width: {sec_halo_size}px; height: {sec_halo_size}px;"></div>'
+        )
+
+    wbw_title_html = ""
+    wbw_beats: list[dict[str, Any]] = []
+    if scene.word_by_word_title is not None:
+        wbw_spec = scene.word_by_word_title
+        wbw_beats = _resolve_word_by_word_title_beats(
+            scene,
+            wbw_spec,
+            duration_sec=duration_sec,
+            word_timestamps=word_timestamps,
+            scene_start_sec=scene_start_sec,
+        )
+        if wbw_beats:
+            wbw_rect = compute_word_by_word_title_rect(
+                w,
+                h,
+                slots,
+                safe_x,
+                safe_y,
+                has_callout_band=has_callout or bool(stat_badges_html),
+            )
+            wbw_color = _resolve_speech_note_color(
+                wbw_spec.tone, is_night, is_thumb_mirror, wbw_rect, w, colors
+            )
+            wbw_justify = {
+                "left": "flex-start",
+                "right": "flex-end",
+            }.get(wbw_spec.align, "center")
+            wbw_spans = "".join(
+                f'<span class="wbw-word{" wbw-highlight" if b["is_highlight"] else ""}" '
+                f'data-wbw-index="{b["index"]}">{html.escape(b["word"])}</span>'
+                for b in wbw_beats
+            )
+            wbw_title_html = (
+                f'<div id="wbw-title" class="wbw-title" '
+                f'data-wbw-bounds="{wbw_rect["x"]},{wbw_rect["y"]},'
+                f'{wbw_rect["x"] + wbw_rect["w"]},{wbw_rect["y"] + wbw_rect["h"]}" '
+                f'style="left: {wbw_rect["x"]}px; top: {wbw_rect["y"]}px; '
+                f'width: {wbw_rect["w"]}px; height: {wbw_rect["h"]}px; '
+                f'justify-content: {wbw_justify}; color: {wbw_color};">'
+                f"{wbw_spans}</div>"
+            )
 
     return f"""<!doctype html>
 <html>
@@ -2935,16 +3744,61 @@ def _build_overlay_html(
     pointer-events: none;
     z-index: 4;
   }}
+  .ov-char-microlife {{
+    position: absolute;
+    display: flex; align-items: flex-end; justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+  }}
+  .ov-char-microlife.flipped svg {{ transform: scaleX(-1); }}
+  .ov-secondary-halo {{
+    position: absolute;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+  }}
+  .wbw-title {{
+    position: absolute;
+    display: flex; flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.26em;
+    font-family: {rounded_font};
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    white-space: normal;
+    word-break: keep-all;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 3;
+  }}
+  .wbw-word {{
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(10px);
+  }}
+  .wbw-word.wbw-highlight {{
+    background: var(--thumb-yellow);
+    color: var(--ink);
+    padding: 0 10px;
+    border-radius: 10px;
+  }}
 </style>
 </head>
 <body data-layout-variant="{layout_variant}" data-canvas-style="{canvas_style}">
+  {"".join(microlife_overlays_html)}
   {"".join(char_swaps_html)}
+  {secondary_halo_html}
   <svg class="rough-overlay" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
     {arrow_paths_markup}
   </svg>
   <div class="top-callout-band">
     {callout_band_inner}
   </div>
+  {wbw_title_html}
   <div class="ov-prop-stage">
     {"".join(prop_svgs_html)}
   </div>
@@ -2952,19 +3806,28 @@ def _build_overlay_html(
   {"".join(speech_notes_html)}
   <script>
     {rough_js}
+    {_build_bobble_microlife_js(speech_end_ms, enabled=enable_microlife)}
     const EVENTS = {json.dumps(events_spec)};
     const ARROWS = {json.dumps(arrow_specs)};
     const INITIAL_CALLOUT = {json.dumps(initial_raw)};
     const GROUND_PTS = {json.dumps(ground_pts)};
+    const WBW_BEATS = {json.dumps(wbw_beats)};
     const PROP_ADD_EVENTS = EVENTS
       .filter((e) => e.kind === 'prop_add')
       .slice()
       .sort((a, b) => a.offset_ms - b.offset_ms);
     const calloutEl = document.getElementById('callout-banner');
+    const wbwEl = document.getElementById('wbw-title');
+    const wbwWordEls = wbwEl ? Array.from(wbwEl.querySelectorAll('.wbw-word')) : [];
+    const secHaloEl = document.getElementById('ov-secondary-halo');
+    const mlLeadEl = document.getElementById('ov-microlife-0');
 
     function refitOverlayText() {{
       if (calloutEl && calloutEl.textContent.trim()) {{
         window.StoryRough.shrinkToFit(calloutEl, {tp.callout_size_px}, 22);
+      }}
+      if (wbwEl && wbwEl.textContent.trim()) {{
+        window.StoryRough.shrinkToFit(wbwEl, 46, 24);
       }}
       for (const noteEl of document.querySelectorAll('.speech-note')) {{
         if (noteEl.textContent.trim()) {{
@@ -3050,6 +3913,7 @@ def _build_overlay_html(
       let beatActive = false;
       let beatTransform = '';
       let forceShowCallout = false;
+      let anySwapActive = false;
       const activeNoteBySlot = {{}};
 
       for (const ev of EVENTS) {{
@@ -3076,6 +3940,9 @@ def _build_overlay_html(
         }}
         const alpha = pIn * pOut;
         el.style.opacity = alpha.toFixed(3);
+        if (pi === 0 && secHaloEl) {{
+          secHaloEl.style.opacity = (0.18 * pIn).toFixed(3);
+        }}
         if (ev.offset_ms <= 1.0) {{
           const p = Math.max(0, Math.min(1, ms / 380.0));
           el.style.transform = p >= 1 ? 'none' : `translateY(${{(-18 * (1 - p)).toFixed(2)}}px)`;
@@ -3138,6 +4005,9 @@ def _build_overlay_html(
           if (el) {{
             el.style.opacity = dt >= 0 ? '1' : '0';
           }}
+          if (dt >= 0) {{
+            anySwapActive = true;
+          }}
           if (dt >= 0 && ev.label) {{
             activeLabel = ev.label;
             forceShowCallout = true;
@@ -3161,6 +4031,21 @@ def _build_overlay_html(
         }}
       }}
 
+      if (mlLeadEl) {{
+        mlLeadEl.style.display = anySwapActive ? 'none' : '';
+      }}
+
+      for (let wi = 0; wi < wbwWordEls.length; wi++) {{
+        const beat = WBW_BEATS[wi];
+        const wEl = wbwWordEls[wi];
+        if (!beat || !wEl) continue;
+        const p = Math.max(0, Math.min(1, (ms - beat.offset_ms) / 180.0));
+        const ease = 1 - Math.pow(1 - p, 3);
+        wEl.style.opacity = ease.toFixed(3);
+        const wy = (10 * (1 - ease)).toFixed(2);
+        wEl.style.transform = ease >= 1 ? 'none' : `translateY(${{wy}}px)`;
+      }}
+
       if (calloutEl && calloutEl.style.display !== 'none') {{
         if (calloutEl.textContent !== activeLabel) {{
           calloutEl.textContent = activeLabel;
@@ -3176,7 +4061,12 @@ def _build_overlay_html(
           calloutEl.style.transform = introP >= 1 ? 'none' : `translateY(${{yOff}}px)`;
         }}
       }}
+
+      if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {{
+        window.__SF_APPLY_BOBBLE_MICROLIFE(ms);
+      }}
     }};
+    window.__SF_ON_TICK(0);
   </script>
 </body>
 </html>
@@ -3844,6 +4734,68 @@ class PlaywrightStageRenderer:
                 html_file.unlink()
         return output_png
 
+    def _count_live_bobble_characters(
+        self,
+        episode: EpisodeScript,
+        scene: Scene,
+        *,
+        force_overlay: bool = False,
+    ) -> int:
+        if scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS and not force_overlay:
+            return 0
+        if scene.layout_template in STICKY_STRUCTURED_LAYOUTS and not force_overlay:
+            payload = scene.layout_payload
+            if scene.layout_template in {"chalkboard_stage", "numbered_list_stage"}:
+                show_char = (
+                    bool(payload.show_character)
+                    if (payload is not None and payload.show_character is not None)
+                    else bool(scene.characters_in_scene or scene.character_cast)
+                )
+                if not show_char:
+                    return 0
+                ref = payload.character if payload is not None else None
+                if ref is None and scene.character_cast:
+                    ref = scene.character_cast[0]
+                style = (
+                    ref.style
+                    if (ref is not None and ref.style in VALID_CHARACTER_STYLES)
+                    else (
+                        scene.character_style
+                        if scene.character_style in VALID_CHARACTER_STYLES
+                        else "bobble"
+                    )
+                )
+                return 1 if style == "bobble" else 0
+            if scene.layout_template == "hub_spoke_stage":
+                center = payload.center if payload is not None else None
+                use_char = bool(
+                    center is not None
+                    and (center.use_character or center.character is not None)
+                )
+                if not use_char:
+                    return 0
+                ref = center.character if center is not None else None
+                if ref is None and scene.character_cast:
+                    ref = scene.character_cast[0]
+                style = (
+                    ref.style
+                    if (ref is not None and ref.style in VALID_CHARACTER_STYLES)
+                    else (
+                        scene.character_style
+                        if scene.character_style in VALID_CHARACTER_STYLES
+                        else "bobble"
+                    )
+                )
+                return 1 if style == "bobble" else 0
+            return 0
+        if scene.motion_tier == "type_B":
+            return 0
+        if force_overlay or scene.motion_tier in {"type_A", "static_layered"}:
+            colors = resolve_palette_colors(episode, self.cfg)
+            cast_specs = _resolve_scene_cast(episode, scene, self.cfg, colors)
+            return sum(1 for m in cast_specs if m["style"] == "bobble")
+        return 0
+
     def render_scene_frames(
         self,
         browser: Browser,
@@ -3855,12 +4807,21 @@ class PlaywrightStageRenderer:
         num_frames: int | None = None,
         force_overlay: bool = False,
         layer_offsets_sec: list[float] | None = None,
+        speech_duration_sec: float | None = None,
+        word_timestamps: Sequence[WordTimestamp] | None = None,
+        scene_start_sec: float = 0.0,
     ) -> tuple[Path, int]:
         """Render deterministic PNG frame sequence via virtual JS clock."""
         frames_dir.mkdir(parents=True, exist_ok=True)
         colors = resolve_palette_colors(episode, self.cfg)
         pw_cfg = self.cfg.visual_style.playwright
         dur = scene.duration_sec if duration_sec is None else duration_sec
+        eff_speech_dur = (
+            speech_duration_sec
+            if speech_duration_sec is not None
+            else (dur if scene.narration.strip() else 0.0)
+        )
+        eff_speech_end_ms = max(0.0, float(eff_speech_dur) * 1000.0)
         frame_total = (
             num_frames if num_frames is not None else max(1, int(round(dur * self.cfg.fps)))
         )
@@ -3911,9 +4872,15 @@ class PlaywrightStageRenderer:
                 colors,
                 layer_offsets_sec=layer_offsets_sec,
                 duration_sec=dur,
+                word_timestamps=word_timestamps,
+                scene_start_sec=scene_start_sec,
             )
             beats = _resolve_rapid_word_flash_beats(
-                scene, layer_offsets_sec, duration_sec=dur
+                scene,
+                layer_offsets_sec,
+                duration_sec=dur,
+                word_timestamps=word_timestamps,
+                scene_start_sec=scene_start_sec,
             )
             active_windows = [(0.0, 220.0 + step_ms)]
             for beat in beats:
@@ -3928,6 +4895,8 @@ class PlaywrightStageRenderer:
                 colors,
                 duration_sec=dur,
                 layer_offsets_sec=layer_offsets_sec,
+                speech_duration_sec=eff_speech_dur,
+                enable_microlife=True,
             )
             active_windows = compute_sticky_layout_active_windows(
                 scene,
@@ -3943,6 +4912,11 @@ class PlaywrightStageRenderer:
                 self.cfg,
                 colors,
                 layer_offsets_sec=layer_offsets_sec,
+                duration_sec=dur,
+                speech_duration_sec=eff_speech_dur,
+                enable_microlife=True,
+                word_timestamps=word_timestamps,
+                scene_start_sec=scene_start_sec,
             )
             active_windows = [(0.0, 440.0 + step_ms)]
             for idx, ev in enumerate(scene.incremental_layers):
@@ -3956,6 +4930,17 @@ class PlaywrightStageRenderer:
             for note in scene.speech_notes:
                 t_ms = max(0.0, note.offset_sec * 1000.0)
                 active_windows.append((t_ms, t_ms + 320.0 + step_ms))
+            if scene.word_by_word_title is not None:
+                wbw_beats = _resolve_word_by_word_title_beats(
+                    scene,
+                    scene.word_by_word_title,
+                    duration_sec=dur,
+                    word_timestamps=word_timestamps,
+                    scene_start_sec=scene_start_sec,
+                )
+                for beat in wbw_beats:
+                    t_ms = max(0.0, float(beat["offset_ms"]))
+                    active_windows.append((t_ms, t_ms + 260.0 + step_ms))
         elif scene.motion_tier == "type_C":
             transparent = False
             html_doc = _build_type_c_html(
@@ -3973,18 +4958,29 @@ class PlaywrightStageRenderer:
             html_doc = _build_type_d_html(scene, self.cfg, colors)
             active_windows = [(0.0, 620.0 + step_ms)]
 
+        bobble_count = self._count_live_bobble_characters(
+            episode, scene, force_overlay=force_overlay
+        )
         html_file = frames_dir / "_stage.html"
         ctx, page = self._new_page(browser, self.cfg.width, self.cfg.height)
         try:
             self._load_html(page, html_file, html_doc)
             last_captured: Path | None = None
+            prev_ml_state: tuple[tuple[bool, bool], ...] | None = None
             for idx in range(frame_total):
                 t_ms = idx * step_ms
                 page.evaluate(f"window.__SF_STEP_TO({t_ms:.4f})")
                 frame_path = frames_dir / f"frame_{idx:06d}.png"
+                ml_state = (
+                    compute_bobble_microlife_state(t_ms, eff_speech_end_ms, bobble_count)
+                    if bobble_count > 0
+                    else ()
+                )
+                ml_changed = bobble_count > 0 and ml_state != prev_ml_state
                 is_active = (
                     idx == 0
                     or idx == (frame_total - 1)
+                    or ml_changed
                     or any(a <= t_ms <= b for a, b in active_windows)
                 )
                 if is_active or last_captured is None:
@@ -3999,6 +4995,7 @@ class PlaywrightStageRenderer:
                         os.link(last_captured, frame_path)
                     except OSError:
                         shutil.copy2(last_captured, frame_path)
+                prev_ml_state = ml_state
         finally:
             ctx.close()
             if html_file.exists():

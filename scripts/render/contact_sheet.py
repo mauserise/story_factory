@@ -400,6 +400,7 @@ def _build_full_canvas_scene_html(
             cfg,
             colors,
             duration_sec=scene.duration_sec,
+            enable_microlife=False,
         )
     if scene.motion_tier == "type_C":
         return _build_type_c_html(
@@ -482,9 +483,16 @@ def _capture_scene_thumbnails_chromium(
                             scene.incremental_layers
                             or scene.kinetic_callouts
                             or scene.speech_notes
+                            or scene.word_by_word_title is not None
                         )
                         if needs_overlay:
-                            ov_html = _build_overlay_html(episode, scene, cfg, colors)
+                            ov_html = _build_overlay_html(
+                                episode,
+                                scene,
+                                cfg,
+                                colors,
+                                enable_microlife=False,
+                            )
                             ov_path = tmp_dir / f"s{scene.scene_number:03d}_ov.html"
                             ctx_o, page_o = renderer._new_page(browser, cfg.width, cfg.height)
                             try:

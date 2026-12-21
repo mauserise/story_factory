@@ -41,6 +41,7 @@ from scripts.render.playwright_stage import (  # noqa: E402
     compute_multi_character_slots,
     compute_speech_note_rect,
     compute_stage_slots,
+    compute_word_by_word_title_rect,
     resolve_layout_variant,
 )
 
@@ -155,6 +156,47 @@ def _check_slot_geometry(
                         f"Rect {nr} falls outside canvas {w}x{h}",
                     )
                 )
+        char_note_rect = compute_speech_note_rect(w, h, slots, "character", safe_x, safe_y)
+        top_min_y = int(round(h * 0.074))
+        bot_max_y = int(round(h * 0.778))
+        for has_callout_band in (False, True):
+            tr = compute_word_by_word_title_rect(
+                w, h, slots, safe_x, safe_y, has_callout_band=has_callout_band
+            )
+            if (
+                tr["x"] < safe_x
+                or tr["x"] + tr["w"] > w - safe_x
+                or tr["y"] < top_min_y
+                or tr["y"] + tr["h"] > bot_max_y
+            ):
+                violations.append(
+                    VisualAuditViolation(
+                        "VIS-SLOT-BOUNDS",
+                        f"layout:{variant}:word_by_word_title:band_{has_callout_band}",
+                        f"Rect {tr} falls outside subtitle-safe top band",
+                    )
+                )
+            overlap_targets: list[tuple[str, dict[str, int]]] = [
+                ("character", slots["character"]),
+                ("speech_note:character", char_note_rect),
+            ]
+            if variant != "multi_character":
+                overlap_targets.extend(
+                    [
+                        ("prop_primary", slots["prop_primary"]),
+                        ("prop_secondary", slots["prop_secondary"]),
+                    ]
+                )
+            for t_name, t_rect in overlap_targets:
+                area = rects_overlap_area(tr, t_rect)
+                if area > 0:
+                    violations.append(
+                        VisualAuditViolation(
+                            "VIS-SLOT-OVERLAP",
+                            f"layout:{variant}:word_by_word_title:band_{has_callout_band}",
+                            f"Title rect {tr} overlaps {t_name} {t_rect} by {area}px^2",
+                        )
+                    )
     return violations
 
 
@@ -459,6 +501,20 @@ def audit_episode_visuals(
                         f"{loc}:speech_note_{n_idx}",
                         (
                             f"speech_note offset {note.offset_sec}s outside "
+                            f"[0, {scene.duration_sec}s]"
+                        ),
+                    )
+                )
+
+        if scene.word_by_word_title is not None:
+            wbw_off = scene.word_by_word_title.start_offset_sec
+            if wbw_off < 0 or wbw_off > scene.duration_sec:
+                violations.append(
+                    VisualAuditViolation(
+                        "VIS-WBW-TITLE-OFFSET",
+                        f"{loc}:word_by_word_title",
+                        (
+                            f"word_by_word_title start_offset_sec {wbw_off}s outside "
                             f"[0, {scene.duration_sec}s]"
                         ),
                     )

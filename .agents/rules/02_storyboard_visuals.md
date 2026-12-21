@@ -33,10 +33,12 @@ Read canvas geometry, FPS, pixel format, palette tokens, typography, and motion 
 - **Dual Character Styles:** Keep `1–2` recurring core characters with **1 unmistakable visual trait** each; up to `4` characters per scene via `character_cast` (`multi_character` layout uses non-overlapping ground-aligned slots).
   - `classic_stick`: minimalist stick rig with 7 poses and 6 expressions.
   - `bobble` (`character_style: "bobble"`): modular `round_base` head, 7 bodies, shirt palette tokens from `@config/visual_style.json`, and 5 `character_micro_emotions` (`brows_furrowed`, `brows_raised`, `sweat_drop`, `tear`, `shock_lines`).
+  - **Deterministic Bobble Micro-Life:** Automatic staggered eye-blink + speech-bounded 2-frame mouth (stops during trailing silent pauses; `classic_stick` untouched; disabled on contact-sheet freeze frames).
 - **Anthropomorphic Prop Overlays (`prop_face_overlays` / `face_overlay`):** Compose 5 expressive moods (`smirk`, `crying`, `shocked`, `happy`, `determined`) onto props using tuned anchors in `scripts/render/playwright_stage.py`.
 - **Semantic Stamps (6):** `check`, `cross`, `prohibition`, `double_question`, `sweat_drop`, `tear` (used via `layer_type: "stamp"` with `stamp_id` or inside `layout_payload`).
 - **Speech Notes (`speech_notes` / `layer_type: "speech_note"`):** Compact callout annotations placed inside non-overlapping named slots (`character`, `prop_primary`, `prop_secondary`, `top_left`, `top_right`, `center`) with tones (`ink`, `warning`, `positive`, `primary`).
-- **Typography Cards:** `section_card`, `impact_text`, and `rapid_word_flash` (paced word sequence via `flash_words`). Cap total typography-card ratio per `@config/visual_invariants.json`.
+- **Word-by-Word Titles (`word_by_word_title`):** Optional top title (string or typed spec) progressively revealed in bundled `Fredoka` strictly inside subtitle-safe bounds without overlapping `speech_note`, callouts, or characters.
+- **Typography Cards:** `section_card`, `impact_text`, and `rapid_word_flash` (paced word sequence via `flash_words`, synced to TTS/anchor word timestamps when available). Cap total typography-card ratio per `@config/visual_invariants.json`.
 - **DOAC Visual Adapters (Script-Triggered Only):** Secondary skeptic objection shot, tonal whiplash frame (`0:12–0:20`), blurred/silhouetted diagram tease (`0:15–0:24`), and visual-only guillotine hard-cut (`0.3s`, zero SFX sting).
 
 ---

@@ -816,6 +816,16 @@ class SpeechNoteSpec:
 
 
 @dataclass(frozen=True)
+class WordByWordTitleSpec:
+    text: str
+    start_offset_sec: float = 0.0
+    word_step_sec: float | None = None
+    highlight_word: str | None = None
+    align: str = "center"
+    tone: str = "ink"
+
+
+@dataclass(frozen=True)
 class IncrementalLayerEvent:
     offset_sec: float
     layer_type: str
@@ -988,6 +998,24 @@ class Scene:
     speech_notes: tuple[SpeechNoteSpec, ...] = ()
     flash_words: tuple[str, ...] = ()
     layout_payload: LayoutPayload | None = None
+    word_by_word_title: WordByWordTitleSpec | None = None
+
+
+def _parse_word_by_word_title(raw: str | dict[str, Any] | None) -> WordByWordTitleSpec | None:
+    if raw is None:
+        return None
+    if isinstance(raw, str):
+        return WordByWordTitleSpec(text=raw)
+    return WordByWordTitleSpec(
+        text=str(raw["text"]),
+        start_offset_sec=float(raw.get("start_offset_sec", 0.0)),
+        word_step_sec=float(raw["word_step_sec"])
+        if raw.get("word_step_sec") is not None
+        else None,
+        highlight_word=raw.get("highlight_word"),
+        align=str(raw.get("align", "center")),
+        tone=str(raw.get("tone", "ink")),
+    )
 
 
 def _parse_chart_spec(raw: dict[str, Any] | None) -> ChartSpec | None:
@@ -1419,6 +1447,7 @@ class EpisodeScript:
                     ),
                     flash_words=tuple(s.get("flash_words", ())),
                     layout_payload=_parse_layout_payload(s.get("layout_payload")),
+                    word_by_word_title=_parse_word_by_word_title(s.get("word_by_word_title")),
                 )
                 for s in data["scenes"]
             ),
