@@ -29,12 +29,9 @@ from scripts.core.contracts import (  # noqa: E402
 )
 from scripts.render.playwright_stage import (  # noqa: E402
     STAGE_LAYOUT_VARIANTS,
-    STICKY_STRUCTURED_LAYOUTS,
-    TYPOGRAPHY_CARD_LAYOUTS,
     VALID_NOTE_SLOTS,
     VALID_PROPS,
     _assets_root,
-    _effective_character_style,
     _resolve_expression,
     _resolve_layer_prop,
     _resolve_pose,
@@ -43,6 +40,13 @@ from scripts.render.playwright_stage import (  # noqa: E402
     compute_stage_slots,
     compute_word_by_word_title_rect,
     resolve_layout_variant,
+)
+from scripts.render.theme_and_assets import (  # noqa: E402
+    STICKY_STRUCTURED_LAYOUTS,
+    TYPOGRAPHY_CARD_LAYOUTS,
+    iter_layout_payload_offsets,
+    iter_layout_payload_refs,
+    resolve_scene_theme,
 )
 
 
@@ -209,53 +213,32 @@ def _episode_uses_sticky_preset(episode: EpisodeScript) -> bool:
 
 
 def _audit_layout_payload_assets(
+    episode: EpisodeScript,
     scene: Scene,
     cfg: ChannelConfig,
     props_dir: Path,
     stamps_dir: Path,
     bobble_dir: Path,
+    overlays_dir: Path,
 ) -> list[VisualAuditViolation]:
     violations: list[VisualAuditViolation] = []
-    payload = scene.layout_payload
-    if payload is None:
+    if scene.layout_payload is None:
         return violations
     loc = f"scene_{scene.scene_number}"
 
     prop_refs: set[str] = set()
     stamp_refs: set[str] = set()
-    for item in payload.items:
-        if item.prop_id:
-            prop_refs.add(item.prop_id)
-        if item.stamp_id:
-            stamp_refs.add(item.stamp_id)
-    for col in (payload.left, payload.right):
-        if col is None:
-            continue
-        if col.prop_id:
-            prop_refs.add(col.prop_id)
-        if col.stamp_id:
-            stamp_refs.add(col.stamp_id)
-        if col.quantity_grid is not None and col.quantity_grid.prop_id:
-            prop_refs.add(col.quantity_grid.prop_id)
-    for node in payload.nodes:
-        if node.prop_id:
-            prop_refs.add(node.prop_id)
-        if node.stamp_id:
-            stamp_refs.add(node.stamp_id)
-    if payload.center is not None and payload.center.prop_id:
-        prop_refs.add(payload.center.prop_id)
-    for spoke in payload.spokes:
-        if spoke.prop_id:
-            prop_refs.add(spoke.prop_id)
-        if spoke.stamp_id:
-            stamp_refs.add(spoke.stamp_id)
-    for term in (*payload.lhs, *( (payload.rhs,) if payload.rhs is not None else () )):
-        if term.prop_id:
-            prop_refs.add(term.prop_id)
-        if term.stamp_id:
-            stamp_refs.add(term.stamp_id)
-    for st in payload.stamps:
-        stamp_refs.add(st.stamp_id)
+    face_moods: set[str] = set()
+    char_refs = []
+    for kind, val in iter_layout_payload_refs(scene):
+        if kind == "prop":
+            prop_refs.add(val)
+        elif kind == "stamp":
+            stamp_refs.add(val)
+        elif kind == "face_overlay":
+            face_moods.add(val)
+        elif kind == "character":
+            char_refs.append(val)
 
     for prop_id in sorted(prop_refs):
         prop_svg = props_dir / f"{prop_id}.svg"
@@ -273,13 +256,28 @@ def _audit_layout_payload_assets(
                     "VIS-MISSING-SVG", loc, f"Missing stamp SVG: {stamp_svg.name}"
                 )
             )
+    if face_moods:
+        wrapper_svg = overlays_dir / "face_overlay.svg"
+        if not wrapper_svg.is_file():
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-MISSING-SVG",
+                    loc,
+                    f"Missing face overlay wrapper SVG: {wrapper_svg.name}",
+                )
+            )
+        for mood in sorted(face_moods):
+            mood_svg = overlays_dir / f"face_{mood}.svg"
+            if not mood_svg.is_file():
+                violations.append(
+                    VisualAuditViolation(
+                        "VIS-MISSING-SVG",
+                        loc,
+                        f"Missing face overlay mood SVG: {mood_svg.name}",
+                    )
+                )
 
-    char_refs = []
-    if payload.character is not None:
-        char_refs.append(payload.character)
-    if payload.center is not None and payload.center.character is not None:
-        char_refs.append(payload.center.character)
-    scene_style = _effective_character_style(scene, cfg)
+    scene_style = resolve_scene_theme(episode, scene, cfg).character_style
     pose_fallback = _resolve_pose(scene)
     for ref in char_refs:
         if (ref.style or scene_style) == "bobble":
@@ -324,30 +322,11 @@ def _check_duplicate_micro_emotion_stamps(scene: Scene, loc: str) -> list[Visual
         if ev.layer_type == "stamp" and ev.stamp_id
     }
 
-    payload = scene.layout_payload
-    if payload is not None:
-        if payload.character is not None:
-            active_micros.update(payload.character.micro_emotions)
-        if payload.center is not None and payload.center.character is not None:
-            active_micros.update(payload.center.character.micro_emotions)
-        for item in payload.items:
-            if item.stamp_id:
-                active_stamps.add(item.stamp_id)
-        for col in (payload.left, payload.right):
-            if col is not None and col.stamp_id:
-                active_stamps.add(col.stamp_id)
-        for node in payload.nodes:
-            if node.stamp_id:
-                active_stamps.add(node.stamp_id)
-        for spoke in payload.spokes:
-            if spoke.stamp_id:
-                active_stamps.add(spoke.stamp_id)
-        for term in (*payload.lhs, *((payload.rhs,) if payload.rhs is not None else ())):
-            if term.stamp_id:
-                active_stamps.add(term.stamp_id)
-        for st in payload.stamps:
-            if st.stamp_id:
-                active_stamps.add(st.stamp_id)
+    for kind, val in iter_layout_payload_refs(scene):
+        if kind == "character":
+            active_micros.update(val.micro_emotions)
+        elif kind == "stamp":
+            active_stamps.add(val)
 
     duplicates = sorted((active_micros & active_stamps) & DUPLICATE_MICRO_EMOTION_STAMPS)
     return [
@@ -358,6 +337,51 @@ def _check_duplicate_micro_emotion_stamps(scene: Scene, loc: str) -> list[Visual
         )
         for dup in duplicates
     ]
+
+
+def _check_scene_beat_offsets(scene: Scene, loc: str) -> list[VisualAuditViolation]:
+    """Validate speech_notes, word_by_word_title, and layout_payload offsets on EVERY layout."""
+    violations: list[VisualAuditViolation] = []
+    for n_idx, note in enumerate(scene.speech_notes):
+        if note.offset_sec < 0 or note.offset_sec > scene.duration_sec:
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-SPEECH-NOTE-OFFSET",
+                    f"{loc}:speech_note_{n_idx}",
+                    (
+                        f"speech_note offset {note.offset_sec}s outside "
+                        f"[0, {scene.duration_sec}s]"
+                    ),
+                )
+            )
+
+    if scene.word_by_word_title is not None:
+        wbw_off = scene.word_by_word_title.start_offset_sec
+        if wbw_off < 0 or wbw_off > scene.duration_sec:
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-WBW-TITLE-OFFSET",
+                    f"{loc}:word_by_word_title",
+                    (
+                        f"word_by_word_title start_offset_sec {wbw_off}s outside "
+                        f"[0, {scene.duration_sec}s]"
+                    ),
+                )
+            )
+
+    for field_path, off_sec in iter_layout_payload_offsets(scene):
+        if off_sec < 0 or off_sec > scene.duration_sec:
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-LAYOUT-OFFSET",
+                    f"{loc}:{field_path}",
+                    (
+                        f"{field_path} offset_sec {off_sec}s outside "
+                        f"[0, {scene.duration_sec}s]"
+                    ),
+                )
+            )
+    return violations
 
 
 def audit_episode_visuals(
@@ -385,249 +409,226 @@ def audit_episode_visuals(
     for scene in episode.scenes:
         loc = f"scene_{scene.scene_number}"
         violations.extend(_check_duplicate_micro_emotion_stamps(scene, loc))
-        if scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS:
-            typography_card_scenes.append(scene.scene_number)
-            if any(ev.layer_type == "arrow_rough" for ev in scene.incremental_layers):
-                arrow_scenes.append(scene.scene_number)
-            continue
-        if scene.layout_template in STICKY_STRUCTURED_LAYOUTS:
-            if any(ev.layer_type == "arrow_rough" for ev in scene.incremental_layers):
-                arrow_scenes.append(scene.scene_number)
+        violations.extend(_check_scene_beat_offsets(scene, loc))
+        if scene.layout_payload is not None:
             violations.extend(
-                _audit_layout_payload_assets(scene, cfg, props_dir, stamps_dir, bobble_dir)
+                _audit_layout_payload_assets(
+                    episode, scene, cfg, props_dir, stamps_dir, bobble_dir, overlays_dir
+                )
             )
-            continue
 
-        pose = _resolve_pose(scene)
-        expr = _resolve_expression(scene)
-        variant = resolve_layout_variant(scene, pose)
-        slots = compute_stage_slots(cfg.width, cfg.height, variant)
+        is_typo_card = scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS
+        is_sticky_structured = scene.layout_template in STICKY_STRUCTURED_LAYOUTS
+        if is_typo_card:
+            typography_card_scenes.append(scene.scene_number)
+        if is_typo_card or is_sticky_structured:
+            if any(ev.layer_type == "arrow_rough" for ev in scene.incremental_layers):
+                arrow_scenes.append(scene.scene_number)
+        else:
+            pose = _resolve_pose(scene)
+            expr = _resolve_expression(scene)
+            variant = resolve_layout_variant(scene, pose)
+            slots = compute_stage_slots(cfg.width, cfg.height, variant)
 
-        # bracing_pull left-character enforcement
-        if inv.bracing_pull_requires_left_char and pose == "bracing_pull":
-            if slots["character"]["x"] >= slots["prop_primary"]["x"]:
-                violations.append(
-                    VisualAuditViolation(
-                        "VIS-BRACING-PULL-SIDE",
-                        loc,
-                        f"bracing_pull requires character left of prop_primary in {variant!r}",
+            # bracing_pull left-character enforcement
+            if inv.bracing_pull_requires_left_char and pose == "bracing_pull":
+                if slots["character"]["x"] >= slots["prop_primary"]["x"]:
+                    violations.append(
+                        VisualAuditViolation(
+                            "VIS-BRACING-PULL-SIDE",
+                            loc,
+                            f"bracing_pull requires character left of prop_primary in {variant!r}",
+                        )
                     )
-                )
 
-        # SVG existence checks (classic stick + optional bobble kit)
-        pose_svg = chars_dir / f"{pose}.svg"
-        if not pose_svg.is_file():
-            violations.append(
-                VisualAuditViolation(
-                    "VIS-MISSING-SVG",
-                    loc,
-                    f"Missing character pose SVG: {pose_svg.name}",
-                )
-            )
-        expr_svg = exprs_dir / f"{expr}.svg"
-        if not expr_svg.is_file():
-            violations.append(
-                VisualAuditViolation(
-                    "VIS-MISSING-SVG",
-                    loc,
-                    f"Missing character expression SVG: {expr_svg.name}",
-                )
-            )
-
-        scene_style = _effective_character_style(scene, cfg)
-        bobble_poses: set[str] = set()
-        bobble_micros: set[str] = set()
-        if scene_style == "bobble":
-            bobble_poses.add(pose)
-            bobble_micros.update(scene.character_micro_emotions)
-        for member in scene.character_cast:
-            m_style = member.style or scene_style
-            if m_style == "bobble":
-                bobble_poses.add(member.pose or pose)
-                bobble_micros.update(member.micro_emotions or scene.character_micro_emotions)
-        if bobble_poses:
-            head_svg = bobble_dir / "heads" / "round_base.svg"
-            if not head_svg.is_file():
+            # SVG existence checks (classic stick + optional bobble kit)
+            pose_svg = chars_dir / f"{pose}.svg"
+            if not pose_svg.is_file():
                 violations.append(
                     VisualAuditViolation(
                         "VIS-MISSING-SVG",
                         loc,
-                        f"Missing bobble head SVG: {head_svg.name}",
+                        f"Missing character pose SVG: {pose_svg.name}",
                     )
                 )
-            for b_pose in sorted(bobble_poses):
-                b_pose_svg = bobble_dir / "bodies" / f"{b_pose}.svg"
-                if not b_pose_svg.is_file():
-                    violations.append(
-                        VisualAuditViolation(
-                            "VIS-MISSING-SVG",
-                            loc,
-                            f"Missing bobble body SVG: {b_pose_svg.name}",
-                        )
-                    )
-            for b_me in sorted(bobble_micros):
-                b_me_svg = bobble_dir / "micro_emotions" / f"{b_me}.svg"
-                if not b_me_svg.is_file():
-                    violations.append(
-                        VisualAuditViolation(
-                            "VIS-MISSING-SVG",
-                            loc,
-                            f"Missing bobble micro-emotion SVG: {b_me_svg.name}",
-                        )
-                    )
-
-        # Face overlay targets & SVG checks
-        face_moods_used: set[str] = set()
-        for target_key, mood in scene.prop_face_overlays.items():
-            if target_key not in {"primary", "secondary"} and target_key not in VALID_PROPS:
+            expr_svg = exprs_dir / f"{expr}.svg"
+            if not expr_svg.is_file():
                 violations.append(
                     VisualAuditViolation(
-                        "VIS-INVALID-FACE-TARGET",
+                        "VIS-MISSING-SVG",
                         loc,
-                        (
-                            f"Invalid prop_face_overlays target {target_key!r}; "
-                            "must be 'primary', 'secondary', or a valid prop_id"
-                        ),
-                    )
-                )
-            face_moods_used.add(mood)
-
-        # Speech note offset checks
-        for n_idx, note in enumerate(scene.speech_notes):
-            if note.offset_sec < 0 or note.offset_sec > scene.duration_sec:
-                violations.append(
-                    VisualAuditViolation(
-                        "VIS-SPEECH-NOTE-OFFSET",
-                        f"{loc}:speech_note_{n_idx}",
-                        (
-                            f"speech_note offset {note.offset_sec}s outside "
-                            f"[0, {scene.duration_sec}s]"
-                        ),
+                        f"Missing character expression SVG: {expr_svg.name}",
                     )
                 )
 
-        if scene.word_by_word_title is not None:
-            wbw_off = scene.word_by_word_title.start_offset_sec
-            if wbw_off < 0 or wbw_off > scene.duration_sec:
-                violations.append(
-                    VisualAuditViolation(
-                        "VIS-WBW-TITLE-OFFSET",
-                        f"{loc}:word_by_word_title",
-                        (
-                            f"word_by_word_title start_offset_sec {wbw_off}s outside "
-                            f"[0, {scene.duration_sec}s]"
-                        ),
-                    )
-                )
-
-        explicit_props = list(scene.prop_ids)
-        base_props = set(explicit_props)
-        scene_stage_props = set(base_props)
-        referenced_props = set(base_props)
-        prop_add_events: list[tuple[int, str]] = []
-
-        has_arrow = False
-        for ev_idx, ev in enumerate(scene.incremental_layers):
-            if ev.layer_type == "arrow_rough":
-                has_arrow = True
-            if ev.face_overlay:
-                face_moods_used.add(ev.face_overlay)
-            if ev.layer_type == "stamp":
-                if not ev.stamp_id:
+            scene_style = resolve_scene_theme(episode, scene, cfg).character_style
+            bobble_poses: set[str] = set()
+            bobble_micros: set[str] = set()
+            if scene_style == "bobble":
+                bobble_poses.add(pose)
+                bobble_micros.update(scene.character_micro_emotions)
+            for member in scene.character_cast:
+                m_style = member.style or scene_style
+                if m_style == "bobble":
+                    bobble_poses.add(member.pose or pose)
+                    bobble_micros.update(member.micro_emotions or scene.character_micro_emotions)
+            if bobble_poses:
+                head_svg = bobble_dir / "heads" / "round_base.svg"
+                if not head_svg.is_file():
                     violations.append(
                         VisualAuditViolation(
-                            "VIS-MISSING-STAMP-ID",
-                            f"{loc}:layer_{ev_idx}",
-                            "stamp layer requires explicit stamp_id",
+                            "VIS-MISSING-SVG",
+                            loc,
+                            f"Missing bobble head SVG: {head_svg.name}",
                         )
                     )
-                else:
-                    stamp_svg = stamps_dir / f"{ev.stamp_id}.svg"
-                    if not stamp_svg.is_file():
+                for b_pose in sorted(bobble_poses):
+                    b_pose_svg = bobble_dir / "bodies" / f"{b_pose}.svg"
+                    if not b_pose_svg.is_file():
                         violations.append(
                             VisualAuditViolation(
                                 "VIS-MISSING-SVG",
-                                f"{loc}:layer_{ev_idx}",
-                                f"Missing stamp SVG: {stamp_svg.name}",
+                                loc,
+                                f"Missing bobble body SVG: {b_pose_svg.name}",
                             )
                         )
-            if ev.prop_id:
-                referenced_props.add(ev.prop_id)
-            if ev.layer_type == "prop_add":
-                resolved_pid = ev.prop_id if ev.prop_id else _resolve_layer_prop(ev, explicit_props)
-                prop_add_events.append((ev_idx, resolved_pid))
-                if ev.prop_id or explicit_props:
-                    scene_stage_props.add(resolved_pid)
-                    referenced_props.add(resolved_pid)
-                if inv.forbid_duplicate_prop_add and resolved_pid in base_props:
+                for b_me in sorted(bobble_micros):
+                    b_me_svg = bobble_dir / "micro_emotions" / f"{b_me}.svg"
+                    if not b_me_svg.is_file():
+                        violations.append(
+                            VisualAuditViolation(
+                                "VIS-MISSING-SVG",
+                                loc,
+                                f"Missing bobble micro-emotion SVG: {b_me}.svg",
+                            )
+                        )
+
+            # Face overlay targets & SVG checks
+            face_moods_used: set[str] = set()
+            for target_key, mood in scene.prop_face_overlays.items():
+                if target_key not in {"primary", "secondary"} and target_key not in VALID_PROPS:
                     violations.append(
                         VisualAuditViolation(
-                            "VIS-DUP-PROP-ADD",
-                            f"{loc}:layer_{ev_idx}",
+                            "VIS-INVALID-FACE-TARGET",
+                            loc,
                             (
-                                f"prop_add duplicates base prop_id {resolved_pid!r} "
-                                f"already in scene.prop_ids"
+                                f"Invalid prop_face_overlays target {target_key!r}; "
+                                "must be 'primary', 'secondary', or a valid prop_id"
+                            ),
+                        )
+                    )
+                face_moods_used.add(mood)
+
+            explicit_props = list(scene.prop_ids)
+            base_props = set(explicit_props)
+            scene_stage_props = set(base_props)
+            referenced_props = set(base_props)
+            prop_add_events: list[tuple[int, str]] = []
+
+            has_arrow = False
+            for ev_idx, ev in enumerate(scene.incremental_layers):
+                if ev.layer_type == "arrow_rough":
+                    has_arrow = True
+                if ev.face_overlay:
+                    face_moods_used.add(ev.face_overlay)
+                if ev.layer_type == "stamp":
+                    if not ev.stamp_id:
+                        violations.append(
+                            VisualAuditViolation(
+                                "VIS-MISSING-STAMP-ID",
+                                f"{loc}:layer_{ev_idx}",
+                                "stamp layer requires explicit stamp_id",
+                            )
+                        )
+                    else:
+                        stamp_svg = stamps_dir / f"{ev.stamp_id}.svg"
+                        if not stamp_svg.is_file():
+                            violations.append(
+                                VisualAuditViolation(
+                                    "VIS-MISSING-SVG",
+                                    f"{loc}:layer_{ev_idx}",
+                                    f"Missing stamp SVG: {stamp_svg.name}",
+                                )
+                            )
+                if ev.prop_id:
+                    referenced_props.add(ev.prop_id)
+                if ev.layer_type == "prop_add":
+                    resolved_pid = (
+                        ev.prop_id if ev.prop_id else _resolve_layer_prop(ev, explicit_props)
+                    )
+                    prop_add_events.append((ev_idx, resolved_pid))
+                    if ev.prop_id or explicit_props:
+                        scene_stage_props.add(resolved_pid)
+                        referenced_props.add(resolved_pid)
+                    if inv.forbid_duplicate_prop_add and resolved_pid in base_props:
+                        violations.append(
+                            VisualAuditViolation(
+                                "VIS-DUP-PROP-ADD",
+                                f"{loc}:layer_{ev_idx}",
+                                (
+                                    f"prop_add duplicates base prop_id {resolved_pid!r} "
+                                    f"already in scene.prop_ids"
+                                ),
+                            )
+                        )
+
+            if face_moods_used:
+                wrapper_svg = overlays_dir / "face_overlay.svg"
+                if not wrapper_svg.is_file():
+                    violations.append(
+                        VisualAuditViolation(
+                            "VIS-MISSING-SVG",
+                            loc,
+                            f"Missing face overlay wrapper SVG: {wrapper_svg.name}",
+                        )
+                    )
+                for mood in sorted(face_moods_used):
+                    mood_svg = overlays_dir / f"face_{mood}.svg"
+                    if not mood_svg.is_file():
+                        violations.append(
+                            VisualAuditViolation(
+                                "VIS-MISSING-SVG",
+                                loc,
+                                f"Missing face overlay mood SVG: {mood_svg.name}",
+                            )
+                        )
+
+            if prop_add_events:
+                added_ids = {pid for _, pid in prop_add_events}
+                remaining_base_props = [p for p in explicit_props if p not in added_ids]
+                if len(remaining_base_props) > 1:
+                    violations.append(
+                        VisualAuditViolation(
+                            "VIS-DROPPED-BASE-PROP",
+                            loc,
+                            (
+                                f"prop_add occupies prop_secondary, silently dropping base prop(s) "
+                                f"{remaining_base_props[1:]!r} from scene.prop_ids"
                             ),
                         )
                     )
 
-        if face_moods_used:
-            wrapper_svg = overlays_dir / "face_overlay.svg"
-            if not wrapper_svg.is_file():
-                violations.append(
-                    VisualAuditViolation(
-                        "VIS-MISSING-SVG",
-                        loc,
-                        f"Missing face overlay wrapper SVG: {wrapper_svg.name}",
-                    )
-                )
-            for mood in sorted(face_moods_used):
-                mood_svg = overlays_dir / f"face_{mood}.svg"
-                if not mood_svg.is_file():
+            if scene.column_cards is not None:
+                for side in (scene.column_cards.left, scene.column_cards.right):
+                    if side.prop_id:
+                        referenced_props.add(side.prop_id)
+                        scene_stage_props.add(side.prop_id)
+
+            for prop_id in sorted(referenced_props):
+                prop_svg = props_dir / f"{prop_id}.svg"
+                if not prop_svg.is_file():
                     violations.append(
                         VisualAuditViolation(
                             "VIS-MISSING-SVG",
                             loc,
-                            f"Missing face overlay mood SVG: {mood_svg.name}",
+                            f"Missing prop SVG: {prop_svg.name}",
                         )
                     )
 
-        if prop_add_events:
-            added_ids = {pid for _, pid in prop_add_events}
-            remaining_base_props = [p for p in explicit_props if p not in added_ids]
-            if len(remaining_base_props) > 1:
-                violations.append(
-                    VisualAuditViolation(
-                        "VIS-DROPPED-BASE-PROP",
-                        loc,
-                        (
-                            f"prop_add occupies prop_secondary, silently dropping base prop(s) "
-                            f"{remaining_base_props[1:]!r} from scene.prop_ids"
-                        ),
-                    )
-                )
-
-        if scene.column_cards is not None:
-            for side in (scene.column_cards.left, scene.column_cards.right):
-                if side.prop_id:
-                    referenced_props.add(side.prop_id)
-                    scene_stage_props.add(side.prop_id)
-
-        for prop_id in sorted(referenced_props):
-            prop_svg = props_dir / f"{prop_id}.svg"
-            if not prop_svg.is_file():
-                violations.append(
-                    VisualAuditViolation(
-                        "VIS-MISSING-SVG",
-                        loc,
-                        f"Missing prop SVG: {prop_svg.name}",
-                    )
-                )
-
-        if has_arrow:
-            arrow_scenes.append(scene.scene_number)
-        for pid in scene_stage_props:
-            prop_scene_counts[pid] += 1
+            if has_arrow:
+                arrow_scenes.append(scene.scene_number)
+            for pid in scene_stage_props:
+                prop_scene_counts[pid] += 1
 
     # Skip ratio thresholds only on the tiny 3-scene CI smoke fixture
     if total_scenes > 0 and not episode.is_smoke_fixture:

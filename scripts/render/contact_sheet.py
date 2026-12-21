@@ -27,7 +27,6 @@ from scripts.core.config_loader import (  # noqa: E402
 )
 from scripts.core.contracts import ChannelConfig, EpisodeScript, Scene  # noqa: E402
 from scripts.render.playwright_stage import (  # noqa: E402
-    STICKY_STRUCTURED_LAYOUTS,
     PlaywrightStageRenderer,
     _build_base_plate_html,
     _build_font_face_css,
@@ -37,13 +36,19 @@ from scripts.render.playwright_stage import (  # noqa: E402
     _build_section_card_html,
     _build_type_c_html,
     _build_type_d_html,
-    _format_css_font_family,
     _resolve_rapid_word_flash_beats,
     launch_stage_browser,
     resolve_layout_variant,
     resolve_palette_colors,
 )
 from scripts.render.sticky_layouts import build_sticky_layout_html  # noqa: E402
+from scripts.render.theme_and_assets import (  # noqa: E402
+    STICKY_STRUCTURED_LAYOUTS,
+    format_css_font_family,
+    iter_layout_payload_offsets,
+    iter_layout_payload_refs,
+    resolve_scene_theme,
+)
 
 DEFAULT_THUMB_WIDTH = 480
 DEFAULT_JPEG_QUALITY = 82
@@ -170,6 +175,8 @@ def compute_representative_timestamp_ms(
         max_offset_ms = max(max_offset_ms, ev.offset_sec * 1000.0)
     for note in scene.speech_notes:
         max_offset_ms = max(max_offset_ms, note.offset_sec * 1000.0)
+    for _, off_sec in iter_layout_payload_offsets(scene):
+        max_offset_ms = max(max_offset_ms, off_sec * 1000.0)
     if scene.layout_template == "rapid_word_flash":
         for beat in _resolve_rapid_word_flash_beats(scene, duration_sec=scene.duration_sec):
             max_offset_ms = max(max_offset_ms, float(beat["offset_ms"]))
@@ -190,29 +197,9 @@ def _collect_scene_props(scene: Scene) -> tuple[str, ...]:
             props.append(scene.column_cards.left.prop_id)
         if scene.column_cards.right.prop_id:
             props.append(scene.column_cards.right.prop_id)
-    if scene.layout_payload is not None:
-        lp = scene.layout_payload
-        for item in lp.items:
-            if item.prop_id:
-                props.append(item.prop_id)
-        for col in (lp.left, lp.right):
-            if col is None:
-                continue
-            if col.prop_id:
-                props.append(col.prop_id)
-            if col.quantity_grid is not None and col.quantity_grid.prop_id:
-                props.append(col.quantity_grid.prop_id)
-        for node in lp.nodes:
-            if node.prop_id:
-                props.append(node.prop_id)
-        if lp.center is not None and lp.center.prop_id:
-            props.append(lp.center.prop_id)
-        for spoke in lp.spokes:
-            if spoke.prop_id:
-                props.append(spoke.prop_id)
-        for term in (*lp.lhs, *((lp.rhs,) if lp.rhs is not None else ())):
-            if term.prop_id:
-                props.append(term.prop_id)
+    for kind, val in iter_layout_payload_refs(scene):
+        if kind == "prop":
+            props.append(val)
     return _dedupe_keep_order(props)
 
 
@@ -243,9 +230,12 @@ def build_placeholder_thumbnail_uri(
     colors: dict[str, str],
     width: int,
     height: int,
+    *,
+    canvas_bg: str | None = None,
 ) -> str:
     """Build a crisp offline SVG data URI placeholder for Chromium-free dry-run previews."""
     bg = colors["bg"]
+    card_bg = canvas_bg or colors["clean_white"]
     ink = colors["ink"]
     primary = colors["primary"]
     accent = colors["accent"]
@@ -262,7 +252,7 @@ def build_placeholder_thumbnail_uri(
         f'viewBox="0 0 {width} {height}">'
         f'<rect width="{width}" height="{height}" fill="{bg}"/>'
         f'<rect x="12" y="12" width="{width - 24}" height="{height - 24}" rx="14" '
-        f'fill="{colors["clean_white"]}" stroke="{card_border}" stroke-width="3"/>'
+        f'fill="{card_bg}" stroke="{card_border}" stroke-width="3"/>'
         f'<rect x="28" y="28" width="76" height="32" rx="8" fill="{ink}"/>'
         f'<text x="66" y="49" text-anchor="middle" font-family="sans-serif" font-size="16" '
         f'font-weight="800" fill="{colors["thumb_white"]}">{html.escape(card.badge)}</text>'
@@ -309,6 +299,10 @@ def extract_scene_cards(
             continue
         layout_name = scene.layout_template or resolve_layout_variant(scene)
         sample_ms = compute_representative_timestamp_ms(scene, cfg, beat_mode=beat_mode)
+        theme = resolve_scene_theme(episode, scene, cfg)
+        scene_canvas_bg = (
+            colors["clean_white"] if theme.canvas_style == "clean_white" else colors["bg"]
+        )
         draft = ContactSheetCard(
             scene_number=scene.scene_number,
             badge=f"S{scene.scene_number:02d}",
@@ -328,7 +322,9 @@ def extract_scene_cards(
         uri = (
             thumb_uris[scene.scene_number]
             if (thumb_uris is not None and scene.scene_number in thumb_uris)
-            else build_placeholder_thumbnail_uri(draft, colors, thumb_width, thumb_height)
+            else build_placeholder_thumbnail_uri(
+                draft, colors, thumb_width, thumb_height, canvas_bg=scene_canvas_bg
+            )
         )
         cards.append(
             ContactSheetCard(
@@ -410,7 +406,7 @@ def _build_full_canvas_scene_html(
             episode=episode,
             duration_sec=scene.duration_sec,
         )
-    return _build_type_d_html(scene, cfg, colors)
+    return _build_type_d_html(scene, cfg, colors, episode=episode)
 
 
 def _capture_scene_thumbnails_chromium(
@@ -557,7 +553,7 @@ def build_contact_sheet_html(
     """Assemble a self-contained offline contact_sheet.html string (zero external resources)."""
     colors = resolve_palette_colors(episode, cfg)
     root_vars = _build_contact_sheet_root_vars(colors)
-    font_family = _format_css_font_family(cfg.visual_style.typography.primary_font)
+    font_family = format_css_font_family(cfg.visual_style.typography.primary_font)
     font_face_css = _build_font_face_css(cfg)
     preset = html.escape(episode.visual_preset or "default")
     mode_label = "DRY-RUN" if dry_run else "CHROMIUM PREVIEW"

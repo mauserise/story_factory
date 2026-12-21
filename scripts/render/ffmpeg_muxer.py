@@ -9,12 +9,16 @@ import shutil
 import subprocess
 import wave
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 from scripts.core.config_loader import load_audio_mastering_config
-from scripts.core.contracts import AudioMasteringConfig, ChannelConfig
+from scripts.core.contracts import AudioMasteringConfig, ChannelConfig, SceneAudioTiming
 
 LOGGER = logging.getLogger(__name__)
+
+
+class MediaVerificationError(RuntimeError):
+    """Raised when post-mux ffprobe, A-V sync, or subtitle verification fails."""
 
 
 def run_subprocess(cmd: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
@@ -571,3 +575,196 @@ def probe_media(media_path: Path) -> dict[str, Any]:
         ]
     )
     return json.loads(proc.stdout)
+
+
+_SRT_CUE_END_RE = re.compile(
+    r"\d{2}:\d{2}:\d{2}[,\.]\d{3}\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,\.](\d{3})"
+)
+
+
+def _parse_ffprobe_rate(rate_str: Any) -> float:
+    if rate_str is None:
+        return 0.0
+    text = str(rate_str).strip()
+    if not text or text.upper() == "N/A":
+        return 0.0
+    if "/" in text:
+        num_s, den_s = text.split("/", 1)
+        try:
+            num = float(num_s)
+            den = float(den_s)
+        except ValueError:
+            return 0.0
+        return (num / den) if den > 0.0 else 0.0
+    try:
+        return float(text)
+    except ValueError:
+        return 0.0
+
+
+def _parse_opt_float(val: Any) -> float | None:
+    if val is None:
+        return None
+    text = str(val).strip()
+    if not text or text.upper() == "N/A":
+        return None
+    try:
+        parsed = float(text)
+    except ValueError:
+        return None
+    return parsed
+
+
+def _parse_srt_final_end_sec(srt_path: Path) -> float | None:
+    content = srt_path.read_text(encoding="utf-8")
+    end_secs = [
+        int(h) * 3600.0 + int(m) * 60.0 + int(s) + int(ms) / 1000.0
+        for h, m, s, ms in _SRT_CUE_END_RE.findall(content)
+    ]
+    return max(end_secs) if end_secs else None
+
+
+def verify_rendered_media(
+    mp4_path: Path,
+    scene_timings: Sequence[SceneAudioTiming | float],
+    srt_path: Path | None,
+    cfg: ChannelConfig,
+    probe: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Verify rendered MP4 streams, codec/fps/sample rate, A-V sync, and subtitle bounds."""
+    if probe is None:
+        if not mp4_path.is_file() or mp4_path.stat().st_size <= 0:
+            raise MediaVerificationError(
+                f"Post-mux verification failed for {mp4_path}: output file missing or empty"
+            )
+        media_probe = probe_media(mp4_path)
+    else:
+        media_probe = probe
+
+    streams = media_probe.get("streams", []) or []
+    fmt_dur = _parse_opt_float((media_probe.get("format") or {}).get("duration"))
+    v_streams = [s for s in streams if s.get("codec_type") == "video"]
+    a_streams = [s for s in streams if s.get("codec_type") == "audio"]
+
+    errors: list[str] = []
+    video_codec: str | None = None
+    width: int | None = None
+    height: int | None = None
+    pix_fmt: str | None = None
+    fps: float | None = None
+    v_dur: float | None = None
+
+    if not v_streams:
+        errors.append("missing video stream")
+    else:
+        vs = v_streams[0]
+        video_codec = str(vs.get("codec_name") or "").strip() or None
+        if not video_codec or video_codec.lower() in {"none", "unknown"}:
+            errors.append(f"invalid video codec {video_codec!r}")
+
+        try:
+            width = int(vs["width"]) if vs.get("width") is not None else None
+            height = int(vs["height"]) if vs.get("height") is not None else None
+        except (TypeError, ValueError):
+            width, height = None, None
+        if width != cfg.width or height != cfg.height:
+            errors.append(
+                f"unexpected video resolution {width}x{height} (expected {cfg.width}x{cfg.height})"
+            )
+
+        pix_fmt = str(vs.get("pix_fmt") or "").strip() or None
+        if pix_fmt != cfg.pixel_format:
+            errors.append(f"unexpected pix_fmt {pix_fmt!r} (expected {cfg.pixel_format!r})")
+
+        fps = _parse_ffprobe_rate(vs.get("r_frame_rate")) or _parse_ffprobe_rate(
+            vs.get("avg_frame_rate")
+        )
+        if fps <= 0.0:
+            errors.append(f"video fps must be > 0 (got {vs.get('r_frame_rate')!r})")
+
+        v_dur = _parse_opt_float(vs.get("duration"))
+        if v_dur is None:
+            v_dur = fmt_dur
+        if v_dur is None or v_dur <= 0.0:
+            errors.append(f"video duration must be > 0 (got {v_dur!r})")
+
+    audio_codec: str | None = None
+    audio_sr: int | None = None
+    a_dur: float | None = None
+    expected_sr = cfg.voice_profile.mastering.sample_rate_hz
+
+    if not a_streams:
+        errors.append("missing audio stream")
+    else:
+        aus = a_streams[0]
+        audio_codec = str(aus.get("codec_name") or "").strip() or None
+        if not audio_codec or audio_codec.lower() in {"none", "unknown"}:
+            errors.append(f"invalid audio codec {audio_codec!r}")
+
+        try:
+            audio_sr = int(aus["sample_rate"]) if aus.get("sample_rate") is not None else None
+        except (TypeError, ValueError):
+            audio_sr = None
+        if audio_sr != expected_sr:
+            errors.append(
+                f"unexpected audio sample_rate {audio_sr} (expected {expected_sr})"
+            )
+
+        a_dur = _parse_opt_float(aus.get("duration"))
+        if a_dur is None:
+            a_dur = fmt_dur
+        if a_dur is None or a_dur <= 0.0:
+            errors.append(f"audio duration must be > 0 (got {a_dur!r})")
+
+    av_drift_sec: float | None = None
+    if v_dur is not None and a_dur is not None:
+        av_drift_sec = round(abs(v_dur - a_dur), 6)
+        if av_drift_sec > 0.15:
+            errors.append(
+                f"A-V duration drift {av_drift_sec:.4f}s exceeds 0.15s "
+                f"(video={v_dur:.4f}s, audio={a_dur:.4f}s)"
+            )
+
+    expected_total_dur = sum(
+        float(st.total_duration_sec) if hasattr(st, "total_duration_sec") else float(st)
+        for st in scene_timings
+    )
+    timeline_drift_sec: float | None = None
+    if scene_timings and v_dur is not None:
+        timeline_drift_sec = round(abs(v_dur - expected_total_dur), 6)
+        if timeline_drift_sec > 0.25:
+            errors.append(
+                f"timeline duration drift {timeline_drift_sec:.4f}s exceeds 0.25s "
+                f"(video={v_dur:.4f}s, expected={expected_total_dur:.4f}s)"
+            )
+
+    srt_final_end_sec: float | None = None
+    if srt_path is not None and srt_path.is_file() and a_dur is not None:
+        srt_final_end_sec = _parse_srt_final_end_sec(srt_path)
+        if srt_final_end_sec is not None and srt_final_end_sec > a_dur + 0.15:
+            errors.append(
+                f"SRT final cue end {srt_final_end_sec:.4f}s exceeds audio duration "
+                f"{a_dur:.4f}s + 0.15s"
+            )
+
+    if errors:
+        raise MediaVerificationError(
+            f"Post-mux verification failed for {mp4_path}: " + "; ".join(errors)
+        )
+
+    return {
+        "ok": True,
+        "video_codec": video_codec,
+        "width": width,
+        "height": height,
+        "pix_fmt": pix_fmt,
+        "fps": round(fps, 4) if fps is not None else None,
+        "video_duration_sec": round(v_dur, 6) if v_dur is not None else None,
+        "audio_codec": audio_codec,
+        "audio_sample_rate_hz": audio_sr,
+        "audio_duration_sec": round(a_dur, 6) if a_dur is not None else None,
+        "expected_duration_sec": round(expected_total_dur, 6),
+        "av_drift_sec": av_drift_sec,
+        "timeline_drift_sec": timeline_drift_sec,
+        "srt_final_end_sec": round(srt_final_end_sec, 6) if srt_final_end_sec is not None else None,
+    }
