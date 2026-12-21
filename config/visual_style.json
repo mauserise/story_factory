@@ -33,14 +33,14 @@
     "background_muted_night": "#1C2331",
     "ink_primary": "#1A1D24",
     "accent_primary": "#2B59C3",
-    "accent_warning": "#D64545",
-    "accent_positive": "#2E8B57",
+    "accent_warning": "#C53030",
+    "accent_positive": "#1F7A4A",
     "accent_highlight": "#F4C430",
     "thumb_pair1_bright_yellow": "#FFD60A",
     "thumb_pair1_deep_navy_black": "#0B132B",
     "thumb_pair2_white": "#FFFFFF",
     "thumb_pair2_forest_green": "#1B4332",
-    "thumb_pair3_red_urgency": "#E63946",
+    "thumb_pair3_red_urgency": "#C81E2B",
     "thumb_pair3_crisp_white": "#FFFFFF",
     "thumb_pair3_crisp_black": "#0A0A0A",
     "background_clean_white": "#FFFFFF",
@@ -59,7 +59,7 @@
     "highlight_soft_yellow": "#FEF3C7",
     "speech_note_ink": "#111827",
     "speech_note_warning": "#DC2626",
-    "speech_note_positive": "#059669"
+    "speech_note_positive": "#047857"
   },
   "typography": {
     "primary_font": "\"Inter\", \"DejaVu Sans\", \"Liberation Sans\", Arial, sans-serif",

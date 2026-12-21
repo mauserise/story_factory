@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 import shutil
 import subprocess
@@ -577,9 +578,41 @@ def probe_media(media_path: Path) -> dict[str, Any]:
     return json.loads(proc.stdout)
 
 
-_SRT_CUE_END_RE = re.compile(
-    r"\d{2}:\d{2}:\d{2}[,\.]\d{3}\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,\.](\d{3})"
+_SRT_CUE_RANGE_RE = re.compile(
+    r"(\d{1,2}):(\d{2}):(\d{2})[,\.](\d{3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,\.](\d{3})"
 )
+_VOLUMEDETECT_MAX_RE = re.compile(r"max_volume:\s*(-?\d+(?:\.\d+)?|-inf)\s*dB", re.IGNORECASE)
+
+
+def probe_audio_max_volume_db(media_path: Path) -> float | None:
+    """Measure peak audio volume (dB) via ffmpeg volumedetect; returns -inf on digital silence."""
+    proc = subprocess.run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-nostats",
+            "-i",
+            str(media_path),
+            "-af",
+            "volumedetect",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    match = _VOLUMEDETECT_MAX_RE.search(proc.stderr or "")
+    if not match:
+        return None
+    raw = match.group(1).strip().lower()
+    if raw == "-inf":
+        return float("-inf")
+    try:
+        return float(raw)
+    except ValueError:
+        return None
 
 
 def _parse_ffprobe_rate(rate_str: Any) -> float:
@@ -615,13 +648,19 @@ def _parse_opt_float(val: Any) -> float | None:
     return parsed
 
 
-def _parse_srt_final_end_sec(srt_path: Path) -> float | None:
+def _parse_srt_cues(srt_path: Path) -> list[tuple[float, float]]:
     content = srt_path.read_text(encoding="utf-8")
-    end_secs = [
-        int(h) * 3600.0 + int(m) * 60.0 + int(s) + int(ms) / 1000.0
-        for h, m, s, ms in _SRT_CUE_END_RE.findall(content)
-    ]
-    return max(end_secs) if end_secs else None
+    cues: list[tuple[float, float]] = []
+    for sh, sm, ss, sms, eh, em, es, ems in _SRT_CUE_RANGE_RE.findall(content):
+        start_s = int(sh) * 3600.0 + int(sm) * 60.0 + int(ss) + int(sms) / 1000.0
+        end_s = int(eh) * 3600.0 + int(em) * 60.0 + int(es) + int(ems) / 1000.0
+        cues.append((start_s, end_s))
+    return cues
+
+
+def _parse_srt_final_end_sec(srt_path: Path) -> float | None:
+    cues = _parse_srt_cues(srt_path)
+    return max(end for _, end in cues) if cues else None
 
 
 def verify_rendered_media(
@@ -630,6 +669,8 @@ def verify_rendered_media(
     srt_path: Path | None,
     cfg: ChannelConfig,
     probe: dict[str, Any] | None = None,
+    *,
+    audio_max_volume_db: float | None = None,
 ) -> dict[str, Any]:
     """Verify rendered MP4 streams, codec/fps/sample rate, A-V sync, and subtitle bounds."""
     if probe is None:
@@ -676,11 +717,19 @@ def verify_rendered_media(
         if pix_fmt != cfg.pixel_format:
             errors.append(f"unexpected pix_fmt {pix_fmt!r} (expected {cfg.pixel_format!r})")
 
-        fps = _parse_ffprobe_rate(vs.get("r_frame_rate")) or _parse_ffprobe_rate(
-            vs.get("avg_frame_rate")
+        fps = _parse_ffprobe_rate(vs.get("avg_frame_rate")) or _parse_ffprobe_rate(
+            vs.get("r_frame_rate")
         )
+        min_fps_excl = cfg.visual_style.canvas.min_fps_exclusive
         if fps <= 0.0:
-            errors.append(f"video fps must be > 0 (got {vs.get('r_frame_rate')!r})")
+            errors.append(
+                f"video fps must be > 0 (got avg={vs.get('avg_frame_rate')!r}, "
+                f"r={vs.get('r_frame_rate')!r})"
+            )
+        elif fps <= float(min_fps_excl) or abs(fps - float(cfg.fps)) > 0.1:
+            errors.append(
+                f"unexpected video fps {fps:.4f} (expected {cfg.fps} +/- 0.1 and > {min_fps_excl})"
+            )
 
         v_dur = _parse_opt_float(vs.get("duration"))
         if v_dur is None:
@@ -716,6 +765,14 @@ def verify_rendered_media(
         if a_dur is None or a_dur <= 0.0:
             errors.append(f"audio duration must be > 0 (got {a_dur!r})")
 
+    eff_max_vol_db = audio_max_volume_db
+    if eff_max_vol_db is None and probe is None and a_streams:
+        eff_max_vol_db = probe_audio_max_volume_db(mp4_path)
+    if eff_max_vol_db is not None and (
+        (math.isinf(eff_max_vol_db) and eff_max_vol_db < 0) or eff_max_vol_db <= -80.0
+    ):
+        errors.append(f"audio stream is digitally silent (max_volume={eff_max_vol_db} dB)")
+
     av_drift_sec: float | None = None
     if v_dur is not None and a_dur is not None:
         av_drift_sec = round(abs(v_dur - a_dur), 6)
@@ -730,7 +787,9 @@ def verify_rendered_media(
         for st in scene_timings
     )
     timeline_drift_sec: float | None = None
-    if scene_timings and v_dur is not None:
+    if not scene_timings:
+        errors.append("scene_timings must be non-empty")
+    elif v_dur is not None:
         timeline_drift_sec = round(abs(v_dur - expected_total_dur), 6)
         if timeline_drift_sec > 0.25:
             errors.append(
@@ -739,13 +798,25 @@ def verify_rendered_media(
             )
 
     srt_final_end_sec: float | None = None
-    if srt_path is not None and srt_path.is_file() and a_dur is not None:
-        srt_final_end_sec = _parse_srt_final_end_sec(srt_path)
-        if srt_final_end_sec is not None and srt_final_end_sec > a_dur + 0.15:
-            errors.append(
-                f"SRT final cue end {srt_final_end_sec:.4f}s exceeds audio duration "
-                f"{a_dur:.4f}s + 0.15s"
-            )
+    if srt_path is not None:
+        if not srt_path.is_file():
+            errors.append(f"SRT file missing: {srt_path}")
+        else:
+            cues = _parse_srt_cues(srt_path)
+            if not cues:
+                errors.append(f"SRT file has no valid cues: {srt_path}")
+            else:
+                inverted = [(s, e) for s, e in cues if e < s]
+                if inverted:
+                    errors.append(
+                        f"SRT contains {len(inverted)} inverted cue(s) (end < start) in {srt_path}"
+                    )
+                srt_final_end_sec = max(e for _, e in cues)
+                if a_dur is not None and srt_final_end_sec > a_dur + 0.15:
+                    errors.append(
+                        f"SRT final cue end {srt_final_end_sec:.4f}s exceeds audio duration "
+                        f"{a_dur:.4f}s + 0.15s"
+                    )
 
     if errors:
         raise MediaVerificationError(
@@ -763,6 +834,13 @@ def verify_rendered_media(
         "audio_codec": audio_codec,
         "audio_sample_rate_hz": audio_sr,
         "audio_duration_sec": round(a_dur, 6) if a_dur is not None else None,
+        "audio_max_volume_db": (
+            None
+            if eff_max_vol_db is None
+            else (
+                round(eff_max_vol_db, 3) if math.isfinite(eff_max_vol_db) else str(eff_max_vol_db)
+            )
+        ),
         "expected_duration_sec": round(expected_total_dur, 6),
         "av_drift_sec": av_drift_sec,
         "timeline_drift_sec": timeline_drift_sec,

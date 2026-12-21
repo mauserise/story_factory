@@ -183,14 +183,9 @@ def _check_slot_geometry(
             overlap_targets: list[tuple[str, dict[str, int]]] = [
                 ("character", slots["character"]),
                 ("speech_note:character", char_note_rect),
+                ("prop_primary", slots["prop_primary"]),
+                ("prop_secondary", slots["prop_secondary"]),
             ]
-            if variant != "multi_character":
-                overlap_targets.extend(
-                    [
-                        ("prop_primary", slots["prop_primary"]),
-                        ("prop_secondary", slots["prop_secondary"]),
-                    ]
-                )
             for t_name, t_rect in overlap_targets:
                 area = rects_overlap_area(tr, t_rect)
                 if area > 0:
@@ -220,6 +215,8 @@ def _audit_layout_payload_assets(
     stamps_dir: Path,
     bobble_dir: Path,
     overlays_dir: Path,
+    chars_dir: Path,
+    exprs_dir: Path,
 ) -> list[VisualAuditViolation]:
     violations: list[VisualAuditViolation] = []
     if scene.layout_payload is None:
@@ -279,7 +276,17 @@ def _audit_layout_payload_assets(
 
     scene_style = resolve_scene_theme(episode, scene, cfg).character_style
     pose_fallback = _resolve_pose(scene)
+    expr_fallback = _resolve_expression(scene)
     for ref in char_refs:
+        ref_pose = ref.pose or pose_fallback
+        ref_expr = ref.expression or expr_fallback
+        expr_svg = exprs_dir / f"{ref_expr}.svg"
+        if not expr_svg.is_file():
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-MISSING-SVG", loc, f"Missing character expression SVG: {expr_svg.name}"
+                )
+            )
         if (ref.style or scene_style) == "bobble":
             head_svg = bobble_dir / "heads" / "round_base.svg"
             if not head_svg.is_file():
@@ -288,7 +295,7 @@ def _audit_layout_payload_assets(
                         "VIS-MISSING-SVG", loc, f"Missing bobble head SVG: {head_svg.name}"
                     )
                 )
-            body_name = f"{ref.pose or pose_fallback}.svg"
+            body_name = f"{ref_pose}.svg"
             body_svg = bobble_dir / "bodies" / body_name
             if not body_svg.is_file():
                 violations.append(
@@ -304,6 +311,14 @@ def _audit_layout_payload_assets(
                             "VIS-MISSING-SVG", loc, f"Missing bobble micro-emotion SVG: {me}.svg"
                         )
                     )
+        else:
+            pose_svg = chars_dir / f"{ref_pose}.svg"
+            if not pose_svg.is_file():
+                violations.append(
+                    VisualAuditViolation(
+                        "VIS-MISSING-SVG", loc, f"Missing character pose SVG: {pose_svg.name}"
+                    )
+                )
     return violations
 
 
@@ -413,7 +428,15 @@ def audit_episode_visuals(
         if scene.layout_payload is not None:
             violations.extend(
                 _audit_layout_payload_assets(
-                    episode, scene, cfg, props_dir, stamps_dir, bobble_dir, overlays_dir
+                    episode,
+                    scene,
+                    cfg,
+                    props_dir,
+                    stamps_dir,
+                    bobble_dir,
+                    overlays_dir,
+                    chars_dir,
+                    exprs_dir,
                 )
             )
 
@@ -424,6 +447,11 @@ def audit_episode_visuals(
         if is_typo_card or is_sticky_structured:
             if any(ev.layer_type == "arrow_rough" for ev in scene.incremental_layers):
                 arrow_scenes.append(scene.scene_number)
+            payload_props = {
+                val for kind, val in iter_layout_payload_refs(scene) if kind == "prop"
+            }
+            for pid in payload_props:
+                prop_scene_counts[pid] += 1
         else:
             pose = _resolve_pose(scene)
             expr = _resolve_expression(scene)
@@ -442,26 +470,9 @@ def audit_episode_visuals(
                     )
 
             # SVG existence checks (classic stick + optional bobble kit)
-            pose_svg = chars_dir / f"{pose}.svg"
-            if not pose_svg.is_file():
-                violations.append(
-                    VisualAuditViolation(
-                        "VIS-MISSING-SVG",
-                        loc,
-                        f"Missing character pose SVG: {pose_svg.name}",
-                    )
-                )
-            expr_svg = exprs_dir / f"{expr}.svg"
-            if not expr_svg.is_file():
-                violations.append(
-                    VisualAuditViolation(
-                        "VIS-MISSING-SVG",
-                        loc,
-                        f"Missing character expression SVG: {expr_svg.name}",
-                    )
-                )
-
             scene_style = resolve_scene_theme(episode, scene, cfg).character_style
+            stick_poses: set[str] = {pose}
+            checked_exprs: set[str] = {expr}
             bobble_poses: set[str] = set()
             bobble_micros: set[str] = set()
             if scene_style == "bobble":
@@ -469,9 +480,44 @@ def audit_episode_visuals(
                 bobble_micros.update(scene.character_micro_emotions)
             for member in scene.character_cast:
                 m_style = member.style or scene_style
+                m_pose = member.pose or pose
+                m_expr = member.expression or expr
+                checked_exprs.add(m_expr)
                 if m_style == "bobble":
-                    bobble_poses.add(member.pose or pose)
+                    bobble_poses.add(m_pose)
                     bobble_micros.update(member.micro_emotions or scene.character_micro_emotions)
+                else:
+                    stick_poses.add(m_pose)
+            for ev in scene.incremental_layers:
+                if ev.layer_type == "pose_expression_change":
+                    if ev.target_pose:
+                        if scene_style == "bobble":
+                            bobble_poses.add(ev.target_pose)
+                        else:
+                            stick_poses.add(ev.target_pose)
+                    if ev.target_expression:
+                        checked_exprs.add(ev.target_expression)
+
+            for s_pose in sorted(stick_poses):
+                pose_svg = chars_dir / f"{s_pose}.svg"
+                if not pose_svg.is_file():
+                    violations.append(
+                        VisualAuditViolation(
+                            "VIS-MISSING-SVG",
+                            loc,
+                            f"Missing character pose SVG: {pose_svg.name}",
+                        )
+                    )
+            for c_expr in sorted(checked_exprs):
+                expr_svg = exprs_dir / f"{c_expr}.svg"
+                if not expr_svg.is_file():
+                    violations.append(
+                        VisualAuditViolation(
+                            "VIS-MISSING-SVG",
+                            loc,
+                            f"Missing character expression SVG: {expr_svg.name}",
+                        )
+                    )
             if bobble_poses:
                 head_svg = bobble_dir / "heads" / "round_base.svg"
                 if not head_svg.is_file():

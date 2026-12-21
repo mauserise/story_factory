@@ -38,6 +38,8 @@ CORE_RENDERER_MODULES: tuple[str, ...] = (
     "sticky_layouts.py",
     "opencv_compositor.py",
     "scene_cache.py",
+    "ffmpeg_muxer.py",
+    "cli.py",
 )
 
 
@@ -93,7 +95,12 @@ def compute_renderer_source_hash(
         paths = [Path(p) for p in renderer_paths]
     else:
         base_dir = _render_dir(cfg) if cfg is not None else Path(__file__).resolve().parent
-        paths = [base_dir / name for name in CORE_RENDERER_MODULES]
+        paths = []
+        for name in CORE_RENDERER_MODULES:
+            candidate = base_dir / name
+            if not candidate.is_file() and name == "cli.py":
+                candidate = base_dir.parent / name
+            paths.append(candidate)
 
     sigs: list[tuple[str, int, int, int]] = []
     for path in sorted(paths, key=lambda p: p.name):
@@ -239,8 +246,19 @@ def collect_scene_asset_paths(
                 exprs_used.add(val.expression)
             micros_used.update(val.micro_emotions)
 
+    # Include layout-specific default_pose fallbacks used by sticky_layouts.py
+    if scene.layout_template == "chalkboard_list":
+        poses_used.add("pointing_callout")
+    elif scene.layout_template in {"numbered_list", "hub_spoke_stage"}:
+        poses_used.add("standing_explain")
+
     # Include default fallback prop assets for scenes without explicit prop_ids
-    if not prop_ids:
+    if scene.motion_tier == "type_D" and scene.column_cards is None:
+        if len(scene.prop_ids) == 0:
+            prop_ids.update({"credit_statement", "iron_anchor"})
+        elif len(scene.prop_ids) == 1:
+            prop_ids.add("iron_anchor")
+    elif not prop_ids:
         prop_ids.update({"credit_statement", "coin_stack"})
 
     for pid in sorted(prop_ids):
