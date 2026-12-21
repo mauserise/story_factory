@@ -62,7 +62,7 @@ Do **not** cram 3+ podcast levers into 50–70 words. Select **exactly 1 Primary
 - **Runtime & Word Budget:** Hard floor `>= 8:05` (`485s`); ideal **`12:00–16:00`** (`720–960s`) to unlock mid-roll ads and maximize YPP Tier 2 watch hours.
 - **Narration Speed & Breathing-Space Density:** Write for **`130–150 WPM`** at **`~80%` of maximum spoken word density** (`~105–120` effective spoken WPM, leaving room for incremental visual reveals and chapter pauses).
 - **Focus Discipline:** Strictly **1 idea per sentence** and **1 central behavioral economics question per video** (ban unfocused listicles or anthology episodes).
-- **Character Continuity:** Build around **1–2 recurring core characters** per episode (max 3 characters in an individual scene when needed).
+- **Character Continuity:** Build around **1–2 recurring core characters** per episode (max 4 characters in an individual scene when needed).
 - **But / Therefore Causal Engine:** Chain every section and beat with **"But"** (complication/contradiction) and **"Therefore"** (consequence) — NEVER `"and then"`.
 - **Attention Resets & Ad-Break Pauses:**
   - Insert a re-hook, contradiction, or fresh open loop every **`60–90 seconds`**.

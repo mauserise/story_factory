@@ -1,64 +1,44 @@
 # story_factory
 
-Automated production pipeline for **~9–10 minute 16:9 2D stick-figure Money Psychology explainers** (Google Flow standalone `16:9` scenes + offline `1920x1080` SVG `motion/*.html` + deterministic QA gates).
+Deterministic, code-rendered **2D Sticky Academy media compiler** for educational **Money Psychology & Behavioral Economics** long-form YouTube explainers (`16:9`, CEFR B1 English, global Tier-1 audience, hard mid-roll floor `>= 8:05`, ideal runtime `12:00–16:00`).
 
-## 8-Step Production Pipeline
-Executed strictly in order via `.agents/rules/00_orchestrator.md` (and reusable `/new-episode` skill `.agents/skills/new-episode/SKILL.md`):
+Every geometry token, color palette, typography stack, voice setting, pacing cap, and visual invariant lives declaratively under `config/*.json` and is read strictly through `ChannelConfig`. Episodes are unified JSON specifications (`episodes/epNNN_slug/script.json`) rendered by headless Chromium (Playwright), OpenCV subpixel compositing, Chatterbox TTS, and FFmpeg EBU R128 mastering.
 
-| Step | Stage | Primary Rule / Skill | Output(s) |
-| :---: | :--- | :--- | :--- |
-| 1 | Frame (Clarify First) | `00_orchestrator.md` | 3–5 clarifying answers |
-| 2 | Strategy & Outlier Gate | `00_channel_strategy_filter.md` (+ `00b_outlier_remix_protocol.md`) | `episodes/<ep>/01_brief.md` |
-| 3 | Packager Stage 1 (Lock) | `06_youtube_packager.md` | `episodes/<ep>/00_packaging_lock.json` |
-| 4 | Writer (~9 min / 1,250–1,450w) | `01_writer_hook.md` | `episodes/<ep>/02_story_draft.md` |
-| 5 | Critic & Refiner (`>=90` + Interest Gate) | `02_critic_refiner.md` | `episodes/<ep>/critique.json`, `02_story_final.md` |
-| 6 | Visual Director & Audio Spec | `03_visual_director.md` | `03_story_bible.json`, `04_scenes.csv`, `motion/*.html` |
-| 7 | Validation & Pre-Render QA | `scripts/validate_build.py`, `04_continuity_auditor.md` | `05_scene_prompts.md` |
-| 8 | Packager Stage 2 (Upload & Thumbs) | `06_youtube_packager.md` + `.agents/skills/thumbnail-prompt-architect/SKILL.md` | `youtube_upload_pack.md`, `06_thumbnail_prompt.md` |
+## Architecture at a Glance
 
-## Key CLI Commands
+- **`config/`** — Single source of truth: `channel_profile.json`, `visual_style.json`, `visual_invariants.json`, `voice_profile.json`, `audio_mastering.json`, `pacing_rules.json`, Draft 2020-12 `schemas/`, sharded `study_bank/`, and `topic_roadmap/`.
+- **`scripts/`** — Parameterized Python compiler engine:
+  - `cli.py` — Unified CLI (`--dry-run`, `--smoke`, `contact-sheet`, full render)
+  - `validate_build.py` — Canonical schema, engine hygiene, bank, editorial, and visual validator
+  - `audit_visuals.py` — Layer-1 zero-Chromium static visual & v2 retention invariant auditor (`--strict-v2`)
+  - `audit_dom.py` — Layer-2 headless Chromium DOM auditor (`--matrix` / `--episode [--scenes ...]`)
+  - `render/` — `theme_and_assets.py`, `playwright_stage.py`, `sticky_layouts.py`, `contact_sheet.py`, `scene_cache.py`, `opencv_compositor.py`, `ffmpeg_muxer.py`
+  - `tts/` — `TTSAdapter` interface + Chatterbox 500M / Multilingual adapter
+- **`.agents/`** — Scoped agent rules (`rules/*.md`, `< 16 KB` each) and progressive-disclosure skills (`scene-compiler`, `tts-adapter`, `ci-smoke-render`, `visual-qa`, `bug-to-invariant`).
+- **`episodes/`** — Lowercase `epNNN_slug/` specs (zero media binaries in Git) plus frozen 10-second CI fixture `episodes/_fixtures/smoke_ep000/script.json`.
+
+## Key Commands
 
 ```bash
-# 1. Validate episode & compile standalone 16:9 prompts (05_scene_prompts.md)
-python3 scripts/validate_build.py episodes/<ep>
+# Pure-Python checks (runs locally or on ubuntu-slim CI)
+python3 -m py_compile $(find scripts tests -name '*.py')
+ruff check scripts/ tests/
+python3 scripts/validate_build.py episodes/ --check
+python3 scripts/audit_visuals.py --episode episodes/ep012_limit_12_quantity_anchor
+python3 scripts/audit_visuals.py --episode episodes/ep012_limit_12_quantity_anchor --strict-v2
+python3 -m scripts.cli --dry-run --episode episodes/_fixtures/smoke_ep000
+pytest tests/unit/ -v
 
-# 2. Final Stage 2 strict validation (requires 06_thumbnail_prompt.md)
-python3 scripts/validate_build.py episodes/<ep> --strict-thumbnails
-
-# 3. Read-only validation (zero file mutations to 04_scenes.csv or 05_scene_prompts.md)
-python3 scripts/validate_build.py episodes/<ep> --check --strict-thumbnails
-
-# 4. $0 Competitor Outlier Scanner (requires yt-dlp; auto-bootstrapped via .agents/environment.json)
-python3 scripts/outlier_scanner.py --channels config/competitor_channels.txt --output outliers_report.json
-
-# 5. Optional Pre-Publish QA, Repurposing & Post-Publish Retention Helpers (zero-dependency)
-python3 scripts/hookscore.py --hook 'Why does a $5,000 raise disappear in 90 days?'
-python3 scripts/title_lint.py --title 'Why a $5,000 Raise Vanishes in 90 Days' --thumb 'ZERO LEFT'
-python3 scripts/shorts_clipper.py path/to/transcript.srt --min 35 --max 55 --top 5
-python3 scripts/retention_audit.py path/to/retention.csv --duration 540 --transcript path/to/transcript.srt
+# Headless Chromium / FFmpeg checks (Ubuntu Cloud VM, CI, or Kaggle only)
+pytest tests/integration/test_smoke_pipeline.py -v
+python3 scripts/audit_dom.py --matrix
+python3 scripts/audit_dom.py --episode episodes/_fixtures/smoke_ep000
+python3 -m scripts.cli contact-sheet --episode episodes/ep012_limit_12_quantity_anchor --out /tmp/contact_sheet.html
 ```
 
-## `$0` CI Validation
-GitHub Actions (`.github/workflows/validate.yml`) runs automatically on pushes and pull requests to `main`:
-- `python3 -m py_compile scripts/*.py tests/*.py`
-- JSON syntax checks across `config/*.json` and `.agents/environment.json`
-- `.agents/rules/*.md` `< 16 KB` cap and legacy `.agent` directory removal check
-- Read-only strict build check: `python3 scripts/validate_build.py episodes/ep05_tap_to_pay_trap --check --strict-thumbnails`
+## 2-Job GitHub Actions CI Gate (`.github/workflows/ci-gate.yml`)
 
-## `ep06+` Hard-Locked Cast, `@CHAR_REF_BG` & Pure White Skin Invariant
-- **9 Active Locked Characters (`config/character_cast.json`):** `Sam` (`@CHAR_REF`), `Claire` (`@CHAR_REF_CLAIRE`), `Victor` (`@CHAR_REF_VICTOR`), `Ben` (`@CHAR_REF_BEN`), `Hannah` (`@CHAR_REF_HANNAH`), `Leo` (`@CHAR_REF_LEO`), `Clara` (`@CHAR_REF_CLARA`), `Doctor Grant` (`@CHAR_REF_GRANT`, alias `@CHAR_REF_DOCTOR_GRANT`), and `Dealer` (`@CHAR_REF_DEALER`).
-- **Retired / Legacy Only:** `Marcus` (`@CHAR_REF_MARCUS`) is restricted to `ep01`–`ep05` and disallowed in `ep06+`.
-- **Naming Caution:** Avoid pairing `Claire` and `Clara` in the same episode unless strictly needed.
-- **Mandatory `@CHAR_REF_BG`:** Every `ep06+` static scene depicting any unnamed/background human MUST attach `@CHAR_REF_BG` (omitted on pure zero-human prop scenes).
-- **Pure White Skin Invariant:** ALL human characters (named cast and unnamed humans) MUST have **pure white round heads and pure white skin** (no realistic, tan, peach, beige, or brown skin tones); female = small minimalist nose, male = zero nose.
+1. **`lint-validate-unit` (`ubuntu-slim`)** — Pure-Python, `ffmpeg`-free, Chromium-free syntax check, `ruff`, `validate_build.py`, `--dry-run`, and `pytest tests/unit/`.
+2. **`smoke-render` (`ubuntu-24.04`)** — Installs `apt-packages.txt` (`ffmpeg`, `fonts-inter`), `requirements-render.txt`, and Playwright Chromium, then runs `tests/integration/test_smoke_pipeline.py`, `scripts/audit_dom.py --matrix`, and `scripts/audit_dom.py --episode episodes/_fixtures/smoke_ep000`.
 
-## Repository Layout
-- `AGENTS.md` — Always-on repository map (`< 3 KB`) with cast lock, protected episodes, `$0` budget invariant, and verification commands.
-- `.agents/rules/` — Modular production rules (`00_orchestrator.md` always-on, step-specific `model_decision` rules, and file-scoped `glob` guardrails; all `< 16 KB`).
-- `.agents/skills/` — On-demand specialist skills (`new-episode`, `thumbnail-prompt-architect`, `shorts-repurposer`).
-- `.agents/environment.json` — Cloud VM bootstrap installing `$0` `yt-dlp` quietly when missing.
-- `.github/workflows/validate.yml` — `$0` GitHub Actions CI validation workflow.
-- `config/` — Locked cast schema (`character_cast.json`), competitor channel list (`competitor_channels.txt`), and 21-formula hook library (`hooks.json`).
-- `docs/` — Packaging playbook, swipe file, analytics log, and video audit log.
-- `scripts/` — Deterministic validator (`validate_build.py`), `$0` outlier scanner (`outlier_scanner.py`), and zero-dependency QA/repurposing tools (`hookscore.py`, `title_lint.py`, `shorts_clipper.py`, `retention_audit.py`, `deadair.py`).
-- `episodes/` — Completed episode deliverables (`ep01_*`–`ep05_*`).
+Heavy GPU dependencies (`torch`, `torchaudio`, `chatterbox-tts`) live exclusively in `requirements-kaggle.txt` for Kaggle T4 x2 render runs. See `AGENTS.md` for full routing and non-negotiable engineering guardrails.

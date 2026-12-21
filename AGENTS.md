@@ -11,8 +11,8 @@ Treat this repository as a **compiler**, never a prompt-edited script folder. En
 | Tier | Environment | Assigned Workload |
 | :--- | :--- | :--- |
 | **Local Control Plane** | 4 GB RAM Windows laptop ($0/mo) | `gh` CLI repo/PR management, lightweight JSON/Markdown edits, `kaggle kernels push`. **NEVER** run headless Chromium, neural TTS, or video encoding locally. |
-| **Cloud Dev & Agent VM** | Google Antigravity Cloud Conversations / Remote Agents (Ubuntu 24.04 `x86_64`, 2 vCPU, ~7.8 GiB RAM, ~85 GiB disk; auto-bootstrapped via `.agents/environment.json`) | Code edits, schema/build validation, unit tests, Git branching, PR creation, synthetic `/tmp` tests. |
-| **CI & Validation Gate** | GitHub Actions (`ubuntu-slim` for pure Python; `ubuntu-latest` for 10s smoke render) | Consolidated single-job PR gate (`ruff`, `scripts/validate_build.py`, `pytest`, 10s smoke render on `episodes/_fixtures/smoke_ep000`). |
+| **Cloud Dev & Agent VM** | Google Antigravity Cloud Conversations / Remote Agents (Ubuntu 24.04 `x86_64`, 2 vCPU, ~7.8 GiB RAM, ~85 GiB disk; auto-bootstrapped via `.agents/environment.json`) | Code edits, schema/build validation, unit tests, Layer-2 DOM audits, Git branching, PR creation, synthetic `/tmp` tests. |
+| **CI & Validation Gate** | GitHub Actions 2-job gate (`lint-validate-unit` on `ubuntu-slim`; `smoke-render` on `ubuntu-24.04`) | Job 1: pure-Python `py_compile`, `ruff`, `scripts/validate_build.py`, `--dry-run`, `pytest tests/unit/`. Job 2: `ffmpeg`/`fonts-inter`, Playwright Chromium, `test_smoke_pipeline.py`, `scripts/audit_dom.py --matrix`, and `scripts/audit_dom.py --episode episodes/_fixtures/smoke_ep000`. |
 | **Heavy Render Worker** | Kaggle Notebooks T4 x2 (2× T4 GPU, 4 vCPU, 29 GB RAM, 20 GB `/kaggle/working`, 30+ weekly GPU hrs) | Headless Playwright canvas/SVG capture, Chatterbox 500M TTS + timestamps, OpenCV subpixel compositing, FFmpeg EBU R128 mastering & muxing. |
 
 ---
@@ -23,8 +23,9 @@ Treat this repository as a **compiler**, never a prompt-edited script folder. En
 .
 ├── AGENTS.md                                      # Top-level router (this file)
 ├── pyproject.toml                                 # Core Python deps, ruff, pytest config
-├── requirements-render.txt                        # Pinned worker deps (playwright==1.58.0, opencv-python, Pillow, Chatterbox)
-├── apt-packages.txt                               # Linux system packages (ffmpeg)
+├── requirements-render.txt                        # CPU-safe render deps (playwright==1.58.0, opencv-python-headless, Pillow, numpy)
+├── requirements-kaggle.txt                        # GPU worker deps (-r requirements-render.txt, torch, torchaudio, chatterbox-tts)
+├── apt-packages.txt                               # Linux system packages (ffmpeg, fonts-inter)
 ├── .agents/
 │   ├── environment.json                           # Antigravity Remote Agent VM auto-bootstrap
 │   ├── rules/                                     # Flat directory of snake_case YAML-triggered rules (<16 KB each)
@@ -39,11 +40,15 @@ Treat this repository as a **compiler**, never a prompt-edited script folder. En
 │   └── skills/                                    # Progressive-disclosure runbooks (<=500 lines)
 │       ├── scene-compiler/SKILL.md
 │       ├── tts-adapter/SKILL.md
-│       └── ci-smoke-render/SKILL.md
+│       ├── ci-smoke-render/SKILL.md
+│       ├── visual-qa/SKILL.md
+│       └── bug-to-invariant/SKILL.md
 ├── config/                                        # Single Source of Truth (NEVER duplicate constants in Markdown)
 │   ├── channel_profile.json
 │   ├── visual_style.json
+│   ├── visual_invariants.json
 │   ├── voice_profile.json
+│   ├── audio_mastering.json
 │   ├── pacing_rules.json
 │   ├── schemas/                                   # JSON Schema Draft 2020-12 contracts
 │   │   ├── channel_profile.schema.json
@@ -65,26 +70,34 @@ Treat this repository as a **compiler**, never a prompt-edited script folder. En
 │       └── ep014_ep025.json                       # ep014..ep025
 ├── scripts/                                       # Pure Python parameterized engine (reads ChannelConfig only)
 │   ├── PIPELINE_SPEC.md                           # Canonical CLI, validator & module contracts
-│   ├── cli.py                                     # Unified CLI (--dry-run, --smoke, full render)
-│   ├── validate_build.py                          # Canonical deterministic validator (configs, episodes, packaging, storyboard)
+│   ├── cli.py                                     # Unified CLI (--dry-run, --smoke, contact-sheet, full render)
+│   ├── validate_build.py                          # Canonical deterministic validator (configs, hygiene, episodes, packaging)
+│   ├── audit_visuals.py                           # Layer-1 zero-Chromium visual & v2 retention invariant auditor
+│   ├── audit_dom.py                               # Layer-2 headless Chromium DOM auditor (--matrix / --episode)
 │   ├── render_vertical.py                         # Optional 9:16 Shorts recomposition module (zero blind crop)
-│   ├── bootstrap/init_project.py                  # Idempotent <30-min template initializer
 │   ├── core/{config_loader.py,contracts.py}       # Schema-validated ChannelConfig & typed models
 │   ├── tts/{base.py,chatterbox_adapter.py}        # TTSAdapter -> (wav_path, word_timestamps) + Chatterbox 500M/Multilingual
-│   └── render/{playwright_stage.py,opencv_compositor.py,ffmpeg_muxer.py}
+│   └── render/
+│       ├── theme_and_assets.py                    # Single-source theme resolution, contrast, refit JS & payload traversal
+│       ├── playwright_stage.py                    # Headless Chromium stage, bobble micro-life, cards & thumbnail renderer
+│       ├── sticky_layouts.py                      # 7 Sticky Academy structured 2D layouts
+│       ├── contact_sheet.py                       # Offline peak-beat contact_sheet.html generator
+│       ├── scene_cache.py                         # Content + renderer code-hash scene cache
+│       ├── opencv_compositor.py                   # Subpixel Ken Burns & alpha compositing
+│       └── ffmpeg_muxer.py                        # EBU R128 mastering, BGM ducking, muxing & media verification
 ├── episodes/                                      # Append-only episode specs (lowercase epNNN_slug, ZERO binaries)
 │   ├── _fixtures/smoke_ep000/script.json          # Frozen deterministic 10s CI smoke fixture
 │   └── ep001_slug/{brief.md,script.json,render_manifest.json}
 ├── tests/
-│   ├── TEST_CONTRACT.md                           # Unit, integration & template-verify test contract
-│   ├── unit/                                      # Fast pure-Python schema, chunking, contract tests
+│   ├── TEST_CONTRACT.md                           # Unit, integration & hygiene test contract
+│   ├── unit/                                      # Fast pure-Python schema, invariant, hygiene, contract tests
 │   └── integration/test_smoke_pipeline.py         # End-to-end 10s smoke render in Ubuntu CI
 ├── docs/                                          # On-demand reference playbooks (loaded only when needed)
 │   ├── antigravity_cloud_playbook.md
 │   ├── ypp_policy_appeals_mla_guide.md
 │   ├── script_templates_and_act3_examples.md
 │   └── pipeline_architecture_and_bootstrap.md
-└── .github/workflows/{ci-gate.yml,template-verify.yml}
+└── .github/workflows/ci-gate.yml
 ```
 
 ---
@@ -95,7 +108,8 @@ Do **not** read bulky references upfront. Load exact targets on demand:
 
 - **Standing Engineering Invariants:** Always active via @.agents/rules/00_repo_engineering_guardrails.md
 - **Episode Research & Grounding:** Start with @config/study_bank/index.json and @config/topic_roadmap/defaults.json, then load ONLY the matching shard (`@config/study_bank/studies_0X.json`, `@config/topic_roadmap/ep001_ep013.json` or `@config/topic_roadmap/ep014_ep025.json`).
-- **Declarative Runtime Configs:** Read programmatically via `ChannelConfig` from @config/channel_profile.json, @config/visual_style.json, @config/voice_profile.json, @config/pacing_rules.json.
+- **Declarative Runtime Configs:** Read programmatically via `ChannelConfig` from @config/channel_profile.json, @config/visual_style.json, @config/visual_invariants.json, @config/voice_profile.json, @config/audio_mastering.json, @config/pacing_rules.json.
+- **Automated Visual QA & Hardening:** @scripts/audit_visuals.py, @scripts/audit_dom.py, @.agents/skills/visual-qa/SKILL.md, and @.agents/skills/bug-to-invariant/SKILL.md.
 - **Role Playbooks (Auto-triggered / On-Demand):**
   - Writing & Hooks: @.agents/rules/01_writer_hook.md + templates in @docs/script_templates_and_act3_examples.md
   - Storyboard & 2D Motion: @.agents/rules/02_storyboard_visuals.md

@@ -33,7 +33,7 @@ description: Strictly binary PASS/FAIL pre-render editorial, hook, Sticky Academ
   - *Noisy Environment Pass:* Does visual progression retain focus despite external distractions?
   - *7-Year-Old Attention Pass:* Scan every second of `0:00–0:20`; mark any dead-momentum second `CUT_OR_UPGRADE` and fail until fixed. (`PASS / FAIL`)
 - [ ] **CRIT-08 (Character, Callout & Motion Anti-Clustering Hygiene):**
-  - `1–2` recurring core characters per episode (max `3` in any single scene), each with 1 unmistakable visual trait.
+  - `1–2` recurring core characters per episode (max `4` in any single scene), each with 1 unmistakable visual trait.
   - Zero burned-in full-sentence subtitles in long-form (only `1–3 word` kinetic callouts, dates, metrics, and primary sources).
   - Motion anti-clustering verified: `consecutive_same_type == 0` on heavy motion beats, `type_D_count <= 3` (target 2) with `type_D_gap >= 25` scenes, Type C completed state held `>= 2s`, Type A highlights `<= 30%` of frame. (`PASS / FAIL`)
 
