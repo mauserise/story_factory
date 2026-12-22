@@ -6,7 +6,6 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
 from scripts.core.contracts import ChannelConfig
@@ -17,6 +16,13 @@ def _require_cv2() -> Any:
     import cv2
 
     return cv2
+
+
+def _require_np() -> Any:
+    """Lazy-import NumPy so pure-Python helpers load without numpy installed."""
+    import numpy as np
+
+    return np
 
 
 def compute_camera_motion_params(
@@ -77,6 +83,7 @@ def render_ken_burns_clip(
 ) -> Path:
     """Render zero-wobble Type B subpixel Ken Burns via float32 cv2.warpAffine piped to FFmpeg."""
     cv2 = _require_cv2()
+    np = _require_np()
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
     w = cfg.width
     h = cfg.height
@@ -166,6 +173,7 @@ def render_ken_burns_clip(
 def polish_thumbnail(image_path: Path, cfg: ChannelConfig) -> dict[str, Any]:
     """Run automated Pillow + OpenCV S-curve contrast, saturation lift, and Unsharp Mask polish."""
     cv2 = _require_cv2()
+    np = _require_np()
     th_cfg = cfg.visual_style.thumbnails
     with Image.open(image_path) as raw_im:
         rgb_im = raw_im.convert("RGB")
@@ -204,6 +212,7 @@ def measure_visual_activity_pct(frame_paths: list[Path], threshold: float = 2.0)
     if len(frame_paths) < 2:
         return 0.0
     cv2 = _require_cv2()
+    np = _require_np()
     active_steps = 0
     prev_img = cv2.imread(str(frame_paths[0]), cv2.IMREAD_GRAYSCALE)
     if prev_img is None:
