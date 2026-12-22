@@ -298,6 +298,7 @@ def test_audit_dom_lazy_import_and_cli_help(monkeypatch) -> None:
     assert "--matrix" in proc.stdout
     assert "--episode" in proc.stdout
     assert "--scenes" in proc.stdout
+    assert "--summary" in proc.stdout
 
 
 def test_rules_and_skills_hygiene_and_vis_code_sync() -> None:
@@ -341,3 +342,36 @@ def test_rules_and_skills_hygiene_and_vis_code_sync() -> None:
     assert not missing_docs, (
         f"visual-qa/SKILL.md is missing VIS-* code(s): {missing_docs}"
     )
+
+
+def test_always_on_context_budget_and_summary_mode() -> None:
+    root = find_repo_root()
+    assert (root / "docs" / "CODE_MAP.md").is_file(), "Missing docs/CODE_MAP.md"
+
+    always_on_bytes = (root / "AGENTS.md").stat().st_size
+    for rpath in sorted((root / ".agents" / "rules").glob("*.md")):
+        meta = _parse_frontmatter(rpath.read_text(encoding="utf-8"))
+        if meta.get("trigger") == "always_on":
+            always_on_bytes += rpath.stat().st_size
+    assert always_on_bytes <= 8500, (
+        f"AGENTS.md + always_on rules total {always_on_bytes} bytes (> 8500)"
+    )
+
+    ep012 = root / "episodes" / "ep012_limit_12_quantity_anchor"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(root / "scripts" / "audit_visuals.py"),
+            "--episode",
+            str(ep012),
+            "--summary",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
+    assert 1 <= len(lines) <= 5, f"Expected <= 5 summary lines, got {len(lines)}: {lines}"
+    assert "PASSED" in proc.stdout
