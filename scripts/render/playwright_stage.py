@@ -2460,6 +2460,23 @@ def _match_phrase_in_word_timestamps(
     return None
 
 
+_STATIC_CAMERA_LOCK_CSS = (
+    '  body[data-camera-lock="static"], body[data-camera-lock="static"] main {\n'
+    "    animation: none !important; transition: none !important; transform: none !important;\n"
+    "  }"
+)
+
+
+def _sanitize_flash_word(raw: str, *, single_word: bool) -> str:
+    """Normalize a flash word beat; collapse to first token when single_word is enabled."""
+    cleaned = " ".join(raw.strip().split())
+    if not cleaned:
+        return ""
+    if single_word:
+        return cleaned.split(" ", 1)[0].upper()
+    return cleaned.upper()
+
+
 def _resolve_rapid_word_flash_beats(
     scene: Scene,
     layer_offsets_sec: list[float] | None = None,
@@ -2467,6 +2484,7 @@ def _resolve_rapid_word_flash_beats(
     duration_sec: float | None = None,
     word_timestamps: Sequence[WordTimestamp] | None = None,
     scene_start_sec: float = 0.0,
+    single_word: bool = False,
 ) -> list[dict[str, Any]]:
     """Build rapid centered 1-2 word flash beats synced to TTS words or anchor offsets."""
     base_dur = max(0.05, float(scene.duration_sec))
@@ -2482,7 +2500,11 @@ def _resolve_rapid_word_flash_beats(
 
     raw_beats: list[tuple[float, str]] = []
     if scene.flash_words:
-        words = [w.strip().upper() for w in scene.flash_words if w.strip()]
+        words = [
+            tok
+            for w in scene.flash_words
+            if (tok := _sanitize_flash_word(w, single_word=single_word))
+        ]
         if words:
             use_sync = bool(word_timestamps) or (layer_offsets_sec is not None)
             if use_sync:
@@ -2674,11 +2696,14 @@ def _resolve_rapid_word_flash_beats(
     beats = [
         {
             "offset_ms": off_ms,
-            "text": txt,
-            "is_focal": bool(_NUMERIC_SIGN_RE.search(txt)),
+            "text": clean_txt,
+            "is_focal": bool(_NUMERIC_SIGN_RE.search(clean_txt)),
         }
         for off_ms, txt in raw_beats
+        if (clean_txt := _sanitize_flash_word(txt, single_word=single_word))
     ]
+    if not beats:
+        beats = [{"offset_ms": 0.0, "text": "FOCUS", "is_focal": False}]
     if not any(b["is_focal"] for b in beats) and len(beats) >= 2:
         beats[len(beats) // 2]["is_focal"] = True
     return beats
@@ -2834,8 +2859,29 @@ def _build_rapid_word_flash_html(
         duration_sec=duration_sec,
         word_timestamps=word_timestamps,
         scene_start_sec=scene_start_sec,
+        single_word=theme.open_canvas,
     )
     root_vars = _css_root_vars(colors, colors["primary"])
+    body_attrs = ""
+    extra_lock_css = ""
+    if theme.open_canvas:
+        body_attrs += ' data-open-canvas="true"'
+        extra_lock_css += (
+            '\n  body[data-open-canvas="true"] .rapid-flash-word,\n'
+            '  body[data-open-canvas="true"] .rapid-flash-word.is-focal {\n'
+            "    background: transparent;\n"
+            "    border: none;\n"
+            "    border-radius: 0;\n"
+            "    box-shadow: none;\n"
+            "    color: var(--ink);\n"
+            "    max-width: 100%;\n"
+            "    overflow: hidden;\n"
+            "    text-overflow: clip;\n"
+            "  }"
+        )
+    if theme.static_camera_lock:
+        body_attrs += ' data-camera-lock="static"'
+        extra_lock_css += "\n" + _STATIC_CAMERA_LOCK_CSS
 
     return f"""<!doctype html>
 <html>
@@ -2885,10 +2931,10 @@ def _build_rapid_word_flash_html(
     color: var(--ink);
     border: {stroke_w + 1}px solid var(--ink);
     box-shadow: 0 10px 0 var(--ink);
-  }}
+  }}{extra_lock_css}
 </style>
 </head>
-<body data-layout-variant="rapid_word_flash" data-canvas-style="{canvas_style}">
+<body data-layout-variant="rapid_word_flash" data-canvas-style="{canvas_style}"{body_attrs}>
   {grain_html}
   <main class="rapid-flash-stage">
     <div id="rapid-flash-word" class="rapid-flash-word"
@@ -3245,6 +3291,13 @@ def _build_base_plate_html(
         else ""
     )
 
+    base_lock_css = f"\n{_STATIC_CAMERA_LOCK_CSS}" if theme.static_camera_lock else ""
+    base_body_attrs = ""
+    if theme.open_canvas:
+        base_body_attrs += ' data-open-canvas="true"'
+    if theme.static_camera_lock:
+        base_body_attrs += ' data-camera-lock="static"'
+
     return f"""<!doctype html>
 <html>
 <head>
@@ -3300,10 +3353,11 @@ def _build_base_plate_html(
   .prop-secondary {{
     left: {p2_rect["x"]}px; top: {p2_rect["y"]}px;
     width: {p2_rect["w"]}px; height: {p2_rect["h"]}px;
-  }}
+  }}{base_lock_css}
 </style>
 </head>
-<body data-layout-variant="{layout_variant}" data-canvas-style="{canvas_style}" {end_screen_note}>
+<body data-layout-variant="{layout_variant}" data-canvas-style="{canvas_style}"
+  {end_screen_note}{base_body_attrs}>
   {grain_html}
   {ground_html}
   {prop_card_html}
@@ -3894,6 +3948,53 @@ def _build_overlay_html(
         "    }",
     )
 
+    ov_v2_css = ""
+    ov_body_attrs = ""
+    floating_narration_html = ""
+    if theme.open_canvas:
+        ov_body_attrs += ' data-open-canvas="true"'
+        ov_v2_css += (
+            '\n  body[data-open-canvas="true"] .callout-pill,\n'
+            '  body[data-open-canvas="true"] .callout-pill.beat-emphasis {\n'
+            "    background: transparent;\n"
+            "    border: none;\n"
+            "    border-radius: 0;\n"
+            "    box-shadow: none;\n"
+            "    padding: 4px 8px;\n"
+            "  }\n"
+            "  .floating-narration {\n"
+            "    position: absolute;\n"
+            f"    left: {safe_x}px; right: {safe_x}px; top: {safe_y}px;\n"
+            f"    max-height: {int(h * 0.14)}px;\n"
+            "    display: flex; align-items: center; justify-content: center;\n"
+            "    text-align: center;\n"
+            "    background: transparent;\n"
+            "    border: none;\n"
+            "    border-radius: 0;\n"
+            "    box-shadow: none;\n"
+            "    padding: 4px 16px;\n"
+            f"    font-family: {rounded_font};\n"
+            "    font-size: 38px; font-weight: 700; line-height: 1.18;\n"
+            "    color: var(--ink);\n"
+            "    overflow: hidden;\n"
+            "    pointer-events: none;\n"
+            "    z-index: 4;\n"
+            "  }"
+        )
+        wbw_text = (
+            " ".join(scene.word_by_word_title.text.strip().split())
+            if (scene.word_by_word_title is not None and scene.word_by_word_title.text.strip())
+            else ""
+        )
+        if not callout_band_html:
+            floating_narration_html = (
+                '<div id="floating-narration" class="floating-narration" '
+                f'data-band="above-head">{html.escape(wbw_text)}</div>'
+            )
+    if theme.static_camera_lock:
+        ov_body_attrs += ' data-camera-lock="static"'
+        ov_v2_css += f"\n{_STATIC_CAMERA_LOCK_CSS}"
+
     return f"""<!doctype html>
 <html>
 <head>
@@ -4052,16 +4153,17 @@ def _build_overlay_html(
     color: var(--ink);
     padding: 0 10px;
     border-radius: 10px;
-  }}
+  }}{ov_v2_css}
 </style>
 </head>
-<body data-layout-variant="{layout_variant}" data-canvas-style="{canvas_style}">
+<body data-layout-variant="{layout_variant}" data-canvas-style="{canvas_style}"{ov_body_attrs}>
   {"".join(microlife_overlays_html)}
   {"".join(char_swaps_html)}
   {secondary_halo_html}
   <svg class="rough-overlay" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
     {arrow_paths_markup}
   </svg>
+  {floating_narration_html}
   {callout_band_html}
   {wbw_title_html}
   <div class="ov-prop-stage">

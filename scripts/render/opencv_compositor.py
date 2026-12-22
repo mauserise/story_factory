@@ -6,11 +6,66 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-import cv2
-import numpy as np
-from PIL import Image, ImageEnhance, ImageFilter
-
 from scripts.core.contracts import ChannelConfig
+
+
+def _require_cv2() -> Any:
+    """Lazy-import OpenCV so pure-Python helpers load without cv2 installed."""
+    import cv2
+
+    return cv2
+
+
+def _require_np() -> Any:
+    """Lazy-import NumPy so pure-Python helpers load without numpy installed."""
+    import numpy as np
+
+    return np
+
+
+def compute_camera_motion_params(
+    direction: str = "push_in",
+    progress: float = 0.0,
+    width: int | None = None,
+    height: int | None = None,
+    *,
+    cfg: ChannelConfig | None = None,
+    static_camera_lock: bool = False,
+    shake_amp: float = 0.0,
+    jitter_amp: float = 0.0,
+) -> dict[str, float]:
+    """Compute subpixel camera motion params, clamped to zero under static_camera_lock."""
+    if static_camera_lock:
+        return {
+            "scale": 1.0,
+            "tx": 0.0,
+            "ty": 0.0,
+            "shake_amp": 0.0,
+            "jitter_amp": 0.0,
+        }
+    if width is None or height is None:
+        from scripts.core.config_loader import load_channel_config
+
+        resolved_cfg = cfg if cfg is not None else load_channel_config()
+        width = resolved_cfg.width if width is None else width
+        height = resolved_cfg.height if height is None else height
+    p = max(0.0, min(1.0, float(progress)))
+    ease = 3.0 * p * p - 2.0 * p * p * p
+    if direction == "pull_out":
+        scale = 1.08 - 0.08 * ease
+        tx = (-0.012 * width) * (1.0 - ease)
+        ty = (-0.008 * height) * (1.0 - ease)
+    else:
+        scale = 1.0 + 0.08 * ease
+        tx = (-0.012 * width) * ease
+        ty = (-0.008 * height) * ease
+    return {
+        "scale": scale,
+        "tx": tx,
+        "ty": ty,
+        "shake_amp": float(shake_amp),
+        "jitter_amp": float(jitter_amp),
+    }
 
 
 def render_ken_burns_clip(
@@ -22,8 +77,11 @@ def render_ken_burns_clip(
     *,
     direction: str = "push_in",
     num_frames: int | None = None,
+    static_camera_lock: bool = False,
 ) -> Path:
     """Render zero-wobble Type B subpixel Ken Burns via float32 cv2.warpAffine piped to FFmpeg."""
+    cv2 = _require_cv2()
+    np = _require_np()
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
     w = cfg.width
     h = cfg.height
@@ -68,16 +126,16 @@ def render_ken_burns_clip(
     try:
         for frame_idx in range(frame_total):
             progress = frame_idx / float(max(1, frame_total - 1))
-            # Cubic ease-in-out for smooth subpixel trajectory
-            ease = 3.0 * progress * progress - 2.0 * progress * progress * progress
-            if direction == "pull_out":
-                scale = 1.08 - 0.08 * ease
-                tx = (-0.012 * w) * (1.0 - ease)
-                ty = (-0.008 * h) * (1.0 - ease)
-            else:
-                scale = 1.0 + 0.08 * ease
-                tx = (-0.012 * w) * ease
-                ty = (-0.008 * h) * ease
+            motion = compute_camera_motion_params(
+                direction,
+                progress,
+                w,
+                h,
+                static_camera_lock=static_camera_lock,
+            )
+            scale = motion["scale"]
+            tx = motion["tx"]
+            ty = motion["ty"]
 
             matrix = np.array(
                 [
@@ -112,6 +170,10 @@ def render_ken_burns_clip(
 
 def polish_thumbnail(image_path: Path, cfg: ChannelConfig) -> dict[str, Any]:
     """Run automated Pillow + OpenCV S-curve contrast, saturation lift, and Unsharp Mask polish."""
+    cv2 = _require_cv2()
+    np = _require_np()
+    from PIL import Image, ImageEnhance, ImageFilter
+
     th_cfg = cfg.visual_style.thumbnails
     with Image.open(image_path) as raw_im:
         rgb_im = raw_im.convert("RGB")
@@ -149,6 +211,8 @@ def measure_visual_activity_pct(frame_paths: list[Path], threshold: float = 2.0)
     """Measure percentage of sampled frame transitions showing meaningful visual delta."""
     if len(frame_paths) < 2:
         return 0.0
+    cv2 = _require_cv2()
+    np = _require_np()
     active_steps = 0
     prev_img = cv2.imread(str(frame_paths[0]), cv2.IMREAD_GRAYSCALE)
     if prev_img is None:

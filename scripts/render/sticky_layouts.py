@@ -25,10 +25,12 @@ from scripts.core.contracts import (
 )
 from scripts.render.theme_and_assets import (
     ALL_VALID_POSES,
+    CARD_FRAME_LAYOUTS,
     STICKER_BOARD_PRESETS,
     VALID_CHARACTER_STYLES,
     VALID_EXPRESSIONS,
     build_post_font_refit_js,
+    is_static_camera_locked,
     iter_layout_payload_offsets,
     resolve_scene_theme,
     resolve_tone_foreground,
@@ -360,9 +362,32 @@ def _wrap_sticky_document(
     font_face_css: str = "",
     speech_duration_sec: float | None = None,
     enable_microlife: bool = True,
+    open_canvas: bool = False,
+    static_camera_lock: bool = False,
 ) -> str:
     eff_speech_end_ms = max(0.0, float(speech_duration_sec or 0.0) * 1000.0)
     microlife_js = _pw()._build_bobble_microlife_js(eff_speech_end_ms, enabled=enable_microlife)
+    use_open_canvas = bool(open_canvas and layout_name not in CARD_FRAME_LAYOUTS)
+    v2_css = ""
+    body_attrs = ""
+    if use_open_canvas:
+        body_attrs += ' data-open-canvas="true"'
+        v2_css += (
+            '\n  body[data-open-canvas="true"] .split-panel,\n'
+            '  body[data-open-canvas="true"] .flow-node,\n'
+            '  body[data-open-canvas="true"] .hub-center,\n'
+            '  body[data-open-canvas="true"] .spoke-chip,\n'
+            '  body[data-open-canvas="true"] .eq-card,\n'
+            '  body[data-open-canvas="true"] .eq-stamp-chip {\n'
+            "    background: transparent;\n"
+            "    border: none;\n"
+            "    border-radius: 0;\n"
+            "    box-shadow: none;\n"
+            "  }"
+        )
+    if static_camera_lock:
+        body_attrs += ' data-camera-lock="static"'
+        v2_css += "\n" + _pw()._STATIC_CAMERA_LOCK_CSS
     return f"""<!doctype html>
 <html>
 <head>
@@ -409,10 +434,10 @@ def _wrap_sticky_document(
     width: 100%; height: 100%; background: var(--thumb-yellow);
     transform-origin: left center; transform: scaleX(0);
   }}
-  {extra_css}
+  {extra_css}{v2_css}
 </style>
 </head>
-<body data-layout-variant="{layout_name}" data-canvas-style="{canvas_style}">
+<body data-layout-variant="{layout_name}" data-canvas-style="{canvas_style}"{body_attrs}>
   {grain_html}
   <main class="sticky-stage"
         data-safe-bounds="{safe["x"]},{safe["y"]},{safe["right"]},{safe["bottom"]}">
@@ -718,6 +743,8 @@ def _build_chalkboard_stage_html(
         font_face_css=pw._build_font_face_css(cfg),
         speech_duration_sec=speech_duration_sec,
         enable_microlife=enable_microlife,
+        open_canvas=bool(episode is not None and episode.visual_preset in STICKER_BOARD_PRESETS),
+        static_camera_lock=is_static_camera_locked(episode, scene),
     )
 
 
@@ -919,6 +946,8 @@ def _build_numbered_list_stage_html(
         font_face_css=pw._build_font_face_css(cfg),
         speech_duration_sec=speech_duration_sec,
         enable_microlife=enable_microlife,
+        open_canvas=False,
+        static_camera_lock=is_static_camera_locked(episode, scene),
     )
 
 
@@ -1344,6 +1373,8 @@ def _build_split_divider_stage_html(
         font_face_css=pw._build_font_face_css(cfg),
         speech_duration_sec=speech_duration_sec,
         enable_microlife=enable_microlife,
+        open_canvas=is_v2,
+        static_camera_lock=is_static_camera_locked(episode, scene),
     )
 
 
@@ -1686,6 +1717,8 @@ def _build_flow_diagram_stage_html(
         font_face_css=pw._build_font_face_css(cfg),
         speech_duration_sec=speech_duration_sec,
         enable_microlife=enable_microlife,
+        open_canvas=bool(episode is not None and episode.visual_preset in STICKER_BOARD_PRESETS),
+        static_camera_lock=is_static_camera_locked(episode, scene),
     )
 
 
@@ -2004,6 +2037,8 @@ def _build_hub_spoke_stage_html(
         font_face_css=pw._build_font_face_css(cfg),
         speech_duration_sec=speech_duration_sec,
         enable_microlife=enable_microlife,
+        open_canvas=bool(episode is not None and episode.visual_preset in STICKER_BOARD_PRESETS),
+        static_camera_lock=is_static_camera_locked(episode, scene),
     )
 
 
@@ -2253,6 +2288,8 @@ def _build_equation_stage_html(
         font_face_css=pw._build_font_face_css(cfg),
         speech_duration_sec=speech_duration_sec,
         enable_microlife=enable_microlife,
+        open_canvas=bool(episode is not None and episode.visual_preset in STICKER_BOARD_PRESETS),
+        static_camera_lock=is_static_camera_locked(episode, scene),
     )
 
 
@@ -2955,6 +2992,8 @@ def _build_evidence_card_html(
         font_face_css=pw._build_font_face_css(cfg),
         speech_duration_sec=speech_duration_sec,
         enable_microlife=enable_microlife,
+        open_canvas=False,
+        static_camera_lock=is_static_camera_locked(episode, scene),
     )
 
 

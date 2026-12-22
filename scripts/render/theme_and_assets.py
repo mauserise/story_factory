@@ -26,6 +26,7 @@ TYPOGRAPHY_CARD_LAYOUTS = frozenset({"section_card", "impact_text", "rapid_word_
 LAYOUT_INTRINSIC_STICKY_DEFAULTS = STICKY_STRUCTURED_LAYOUTS | frozenset({"rapid_word_flash"})
 STICKY_VISUAL_PRESETS = frozenset({"sticky_academy", "sticky_academy_v2"})
 STICKER_BOARD_PRESETS = frozenset({"sticky_academy_v2"})
+CARD_FRAME_LAYOUTS = frozenset({"evidence_card", "numbered_list_stage", "chart_focus"})
 
 VALID_CHARACTER_STYLES = frozenset({"stick", "bobble", "pill_bobble"})
 VALID_CANVAS_STYLES = frozenset({"paper", "clean_white"})
@@ -100,6 +101,17 @@ class ResolvedSceneTheme:
     show_focal_halo: bool = True
     show_callout_pill: bool = True
     enable_microlife: bool = True
+    open_canvas: bool = False
+    static_camera_lock: bool = False
+
+
+def is_static_camera_locked(
+    episode: EpisodeScript | None,
+    scene: Scene | None = None,
+) -> bool:
+    """Return True when Static Camera Lock applies (sticky_academy_v2)."""
+    del scene
+    return bool(episode is not None and episode.visual_preset in STICKER_BOARD_PRESETS)
 
 
 def format_css_font_family(raw_stack: str) -> str:
@@ -187,6 +199,9 @@ def resolve_scene_theme(
         else (not is_sticker_board)
     )
 
+    open_canvas = is_sticker_board and (scene.layout_template not in CARD_FRAME_LAYOUTS)
+    static_camera_lock = is_static_camera_locked(episode, scene)
+
     raw_stack = tp.rounded_font if font_style == "rounded" else tp.primary_font
     return ResolvedSceneTheme(
         canvas_style=canvas_style,
@@ -198,6 +213,8 @@ def resolve_scene_theme(
         show_focal_halo=show_focal_halo,
         show_callout_pill=show_callout_pill,
         enable_microlife=enable_microlife,
+        open_canvas=open_canvas,
+        static_camera_lock=static_camera_lock,
     )
 
 
