@@ -447,16 +447,20 @@ def build_media_spotlight_html(
         "\n".join(f"  #{dom_id} {{ opacity: 0; }}" for dom_id, _ in step_beats)
         if step_beats else ""
     )
+    is_v2 = getattr(episode, "visual_preset", None) in STICKER_BOARD_PRESETS
     title = (
         f'<h1 class="media-title">{_esc(payload.title)}</h1>'
         if payload is not None and payload.title else ""
     )
+    focal_beat = ' data-beat="0"' if is_v2 else ""
+    side_beat = ' data-beat="1"' if is_v2 else ""
     side_block = (
-        f'<div class="media-side" id="media-side">{side_html}</div>' if side_html else ""
+        f'<div class="media-side" id="media-side"{side_beat}>{side_html}</div>'
+        if side_html else ""
     )
     body_html = (
         f'{title}<div class="media-layout">'
-        f'<div class="media-focal" id="media-focal">{focal_html}</div>'
+        f'<div class="media-focal" id="media-focal"{focal_beat}>{focal_html}</div>'
         f'<div class="media-aside">{side_block}'
         f'<div class="char-box media-char" id="media-char">{char_svg}</div></div></div>'
     )
@@ -493,4 +497,71 @@ def build_media_spotlight_html(
         font_face_css=pw._build_font_face_css(cfg),
         speech_duration_sec=speech_duration_sec,
         enable_microlife=enable_microlife,
+        static_camera_lock=sl.is_static_camera_locked(episode, scene),
     )
+
+
+def has_attributed_media_file(root: Path, rel_file: str) -> bool:
+    """Return True when rel_file exists under root with a valid attribution.json entry."""
+    pure = PurePosixPath(rel_file)
+    if not rel_file or pure.is_absolute() or ".." in pure.parts or "://" in rel_file:
+        return False
+    candidate = root / pure
+    try:
+        if not candidate.is_file():
+            return False
+        if not candidate.resolve().is_relative_to(root.resolve()):
+            return False
+        validate_photo_attribution(root, rel_file)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def _format_beat_attr(beat_index: int | None) -> str:
+    if beat_index is None:
+        return ""
+    clamped = max(0, min(3, int(beat_index)))
+    return f' data-beat="{clamped}"'
+
+
+def build_media_callout_slot_html(
+    episode: EpisodeScript,
+    cfg: ChannelConfig,
+    *,
+    rel_file: str | None = None,
+    label: str = "",
+    beat_index: int | None = None,
+    kind: str = "media_callout",
+) -> str:
+    """Render an attributed media_callout/meme/logo slot with safe empty-bank fallback.
+
+    Emits zero ``<img>`` tags and raises zero exceptions when ``assets/media_bank/`` is
+    empty, missing, or unattributed. Opt-in ``data-beat="0".."3"`` hooks align with
+    ``apply_sub_beat_progression``.
+    """
+    safe_kind = _esc(kind or "media_callout")
+    safe_label = _esc(label)
+    beat_attr = _format_beat_attr(beat_index)
+    data_uri = ""
+    if rel_file:
+        try:
+            data_uri = resolve_photo_data_uri(episode, cfg, rel_file)
+        except (FileNotFoundError, OSError, ValueError):
+            data_uri = ""
+    if data_uri:
+        caption = f'<div class="sf-media-callout-label">{safe_label}</div>' if safe_label else ""
+        return (
+            f'<div class="sf-media-callout" data-slot-kind="{safe_kind}"{beat_attr}>'
+            f'<img class="sf-media-callout-img" src="{data_uri}" alt="{safe_label}" />'
+            f"{caption}</div>"
+        )
+    fallback_body = (
+        f'<div class="sf-media-callout-label">{safe_label}</div>' if safe_label else ""
+    )
+    return (
+        f'<div class="sf-media-callout sf-media-callout-empty" '
+        f'data-slot-kind="{safe_kind}" data-fallback="true"{beat_attr}>'
+        f"{fallback_body}</div>"
+    )
+

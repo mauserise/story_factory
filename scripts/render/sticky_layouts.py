@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import json
 import math
+from pathlib import Path
 from typing import Any
 
 from scripts.core.contracts import (
@@ -34,6 +36,7 @@ from scripts.render.theme_and_assets import (
     compute_sub_beat_active_windows,
     is_static_camera_locked,
     iter_layout_payload_offsets,
+    resolve_backdrop_asset,
     resolve_scene_sub_beats,
     resolve_scene_theme,
     resolve_tone_foreground,
@@ -3084,6 +3087,11 @@ def build_sticky_layout_html(
         from scripts.render.media_cards import build_media_spotlight_html
 
         builders["media_spotlight"] = build_media_spotlight_html
+    if (
+        scene.layout_template == "full_bleed_scene"
+        and getattr(episode, "visual_preset", None) in STICKER_BOARD_PRESETS
+    ):
+        builders["full_bleed_scene"] = _build_full_bleed_scene_html
     builder = builders[scene.layout_template or ""]
     html_doc = builder(
         episode,
@@ -3097,3 +3105,141 @@ def build_sticky_layout_html(
     )
     sub_beats = resolve_scene_sub_beats(episode, scene, duration_sec=dur)
     return apply_sub_beat_progression(html_doc, sub_beats)
+
+
+_BACKDROP_MIME_BY_SUFFIX = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".svg": "image/svg+xml",
+}
+
+
+def build_full_bleed_backdrop_layer_html(
+    episode: EpisodeScript,
+    cfg: ChannelConfig,
+    colors: dict[str, str],
+    *,
+    backdrop_id: str | None = None,
+    category: str | None = None,
+    mood: str | None = None,
+    beat_index: int | None = None,
+) -> str:
+    """Render a sticky_academy_v2 full_bleed_scene backdrop layer with clean fallback.
+
+    Falls back to the open-canvas background color with zero ``<img>`` tags and zero
+    exceptions whenever ``assets/backdrops/`` is empty or no backdrop matches.
+    """
+    if getattr(episode, "visual_preset", None) not in STICKER_BOARD_PRESETS:
+        return ""
+    bg = colors["clean_white"]
+    beat_attr = ""
+    if beat_index is not None:
+        clamped = max(0, min(3, int(beat_index)))
+        beat_attr = f' data-beat="{clamped}"'
+    entry = resolve_backdrop_asset(
+        backdrop_id,
+        category=category,
+        mood=mood,
+        repo_root=Path(cfg.repo_root),
+    )
+    if entry is not None:
+        resolved = entry.get("resolved_path")
+        if isinstance(resolved, Path) and resolved.is_file():
+            mime = _BACKDROP_MIME_BY_SUFFIX.get(resolved.suffix.lower())
+            if mime is not None:
+                try:
+                    encoded = base64.b64encode(resolved.read_bytes()).decode("ascii")
+                except OSError:
+                    encoded = ""
+                if encoded:
+                    bid = html.escape(str(entry.get("id", "")).strip())
+                    return (
+                        f'<div class="sf-backdrop-layer" data-backdrop-id="{bid}"'
+                        f"{beat_attr}>"
+                        f'<img class="sf-backdrop-img" src="data:{mime};base64,{encoded}" '
+                        f'alt="" /></div>'
+                    )
+    return (
+        f'<div class="sf-backdrop-layer sf-backdrop-fallback" '
+        f'data-backdrop-fallback="true"{beat_attr} style="background: {bg};"></div>'
+    )
+
+
+def _build_full_bleed_scene_html(
+    episode: EpisodeScript,
+    scene: Scene,
+    cfg: ChannelConfig,
+    colors: dict[str, str],
+    *,
+    duration_sec: float,
+    layer_offsets_sec: list[float] | None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
+) -> str:
+    """Render a sticky_academy_v2 full_bleed_scene layout with safe open-canvas fallback."""
+    del duration_sec, layer_offsets_sec
+    safe = compute_sticky_safe_rect(cfg)
+    canvas_style, font_family, _, grain_html = _resolve_surface_and_font(
+        episode, scene, cfg, colors
+    )
+    bg = colors["clean_white"]
+    payload = scene.layout_payload
+    backdrop_html = build_full_bleed_backdrop_layer_html(
+        episode,
+        cfg,
+        colors,
+        beat_index=0,
+    )
+    title_text = payload.title.strip() if payload is not None and payload.title else ""
+    title_html = (
+        f'<h1 class="fb-title" data-beat="1">{html.escape(title_text)}</h1>'
+        if title_text
+        else ""
+    )
+    char_svg, trait_color = _render_char_svg_from_ref(
+        episode,
+        scene,
+        cfg,
+        colors,
+        payload.character if payload is not None else None,
+        default_style="pill_bobble",
+        default_pose="pointing_explain",
+    )
+    extra_css = (
+        ".sf-backdrop-layer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }"
+        ".sf-backdrop-img { width: 100%; height: 100%; object-fit: cover; display: block; }"
+        ".fb-stage { position: relative; z-index: 1; flex: 1; display: flex; "
+        "flex-direction: column; justify-content: flex-end; gap: 18px; width: 100%; }"
+        ".fb-title { margin: 0; font-size: 52px; font-weight: 900; color: var(--ink); }"
+        ".fb-char { height: 54%; display: flex; align-items: flex-end; justify-content: center; }"
+        ".fb-char svg { display: block; width: auto; height: 100%; }"
+    )
+    body_html = (
+        f"{backdrop_html}"
+        f'<div class="fb-stage">{title_html}'
+        f'<div class="char-box fb-char" data-beat="2">{char_svg}</div></div>'
+    )
+    pw = _pw()
+    return _wrap_sticky_document(
+        layout_name="full_bleed_scene",
+        canvas_style=canvas_style,
+        font_family=font_family,
+        bg_css=bg,
+        grain_html="" if canvas_style == "clean_white" else grain_html,
+        root_vars=_build_sticky_root_vars(colors, trait_color),
+        w=cfg.width,
+        h=cfg.height,
+        safe=safe,
+        extra_css=extra_css,
+        body_html=body_html,
+        script_js="window.__SF_ON_TICK = () => {};",
+        rough_js=pw._load_rough_stage_js(cfg),
+        font_face_css=pw._build_font_face_css(cfg),
+        speech_duration_sec=speech_duration_sec,
+        enable_microlife=enable_microlife,
+        open_canvas=True,
+        static_camera_lock=is_static_camera_locked(episode, scene),
+    )
+

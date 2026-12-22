@@ -6,7 +6,8 @@ import json
 import math
 import re
 from dataclasses import dataclass
-from pathlib import Path
+from functools import lru_cache
+from pathlib import Path, PurePosixPath
 from typing import Any, Iterator, Sequence
 
 from scripts.core.contracts import ChannelConfig, EpisodeScript, Scene
@@ -547,4 +548,299 @@ def apply_sub_beat_progression(html_doc: str, sub_beats: Sequence[SubBeat]) -> s
     if "</body>" in out:
         out = out.replace("</body>", f"{driver_tag}</body>", 1)
     return out
+
+
+ASSET_MANIFEST_REL_PATH = Path("assets/manifest.json")
+BACKDROP_CATALOG_REL_PATH = Path("assets/backdrops/catalog.json")
+PATTERN_INTERRUPT_MIN_SEC = 60.0
+PATTERN_INTERRUPT_MAX_SEC = 90.0
+PATTERN_INTERRUPT_TARGET_SEC = 75.0
+PATTERN_INTERRUPT_LAYOUTS = ("full_bleed_scene", "chalkboard_stage", "media_spotlight")
+
+
+def _default_repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def _resolve_repo_root(repo_root: Path | None) -> Path:
+    return Path(repo_root).resolve() if repo_root is not None else _default_repo_root()
+
+
+def resolve_asset_path_safe(rel_path: str, repo_root: Path | None = None) -> Path:
+    """Resolve an asset path relative to repo_root/assets, rejecting traversal."""
+    if not isinstance(rel_path, str) or not rel_path.strip():
+        raise ValueError("Asset path must be a non-empty string")
+    raw = rel_path.strip().replace("\\", "/")
+    if "://" in raw:
+        raise ValueError(f"Asset path must be local relative, not URL: {rel_path!r}")
+    pure = PurePosixPath(raw)
+    if pure.is_absolute() or ".." in pure.parts:
+        raise ValueError(f"Asset path escapes assets/: {rel_path!r}")
+    root = _resolve_repo_root(repo_root)
+    assets_dir = (root / "assets").resolve()
+    parts = pure.parts
+    if parts and parts[0] == "assets":
+        candidate = (root / pure).resolve()
+    else:
+        candidate = (assets_dir / pure).resolve()
+    if not candidate.is_relative_to(assets_dir):
+        raise ValueError(f"Resolved asset path escapes assets/: {rel_path!r}")
+    return candidate
+
+
+@lru_cache(maxsize=8)
+def _load_asset_manifest_cached(root_str: str) -> dict[str, Any]:
+    path = Path(root_str) / ASSET_MANIFEST_REL_PATH
+    if not path.is_file():
+        return {"schema_version": "0.0.0", "counts": {"total": 0}, "assets": []}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"schema_version": "0.0.0", "counts": {"total": 0}, "assets": []}
+    if not isinstance(data, dict):
+        return {"schema_version": "0.0.0", "counts": {"total": 0}, "assets": []}
+    return data
+
+
+def load_asset_manifest(repo_root: Path | None = None) -> dict[str, Any]:
+    """Load and cache assets/manifest.json safely."""
+    root = _resolve_repo_root(repo_root)
+    return _load_asset_manifest_cached(str(root))
+
+
+def query_manifest_assets(
+    *,
+    layer_type: str | None = None,
+    category: str | None = None,
+    tags: Sequence[str] | None = None,
+    mood: str | None = None,
+    repo_root: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Query assets/manifest.json by layer_type, category, tags, and optional mood.
+
+    Never requires ``mood`` to be present on manifest entries (0/75 vector entries
+    currently declare ``mood``). Rejects/skips any entry whose path escapes ``assets/``.
+    """
+    root = _resolve_repo_root(repo_root)
+    manifest = _load_asset_manifest_cached(str(root))
+    raw_entries = manifest.get("assets", [])
+    if not isinstance(raw_entries, list):
+        return []
+    req_layer = layer_type.strip().lower() if isinstance(layer_type, str) else None
+    req_cat = category.strip().lower() if isinstance(category, str) else None
+    req_mood = mood.strip().lower() if isinstance(mood, str) else None
+    req_tags = {t.strip().lower() for t in (tags or ()) if isinstance(t, str) and t.strip()}
+
+    matches: list[dict[str, Any]] = []
+    for entry in raw_entries:
+        if not isinstance(entry, dict):
+            continue
+        if req_layer and str(entry.get("layer_type", "")).strip().lower() != req_layer:
+            continue
+        if req_cat and str(entry.get("category", "")).strip().lower() != req_cat:
+            continue
+        if req_mood is not None:
+            entry_mood = entry.get("mood")
+            if not isinstance(entry_mood, str) or entry_mood.strip().lower() != req_mood:
+                continue
+        if req_tags:
+            raw_tags = entry.get("tags")
+            entry_tags = (
+                {t.strip().lower() for t in raw_tags if isinstance(t, str)}
+                if isinstance(raw_tags, list)
+                else set()
+            )
+            if not req_tags.issubset(entry_tags):
+                continue
+        rel_path = entry.get("path")
+        if not isinstance(rel_path, str):
+            continue
+        try:
+            resolve_asset_path_safe(rel_path, repo_root=root)
+        except ValueError:
+            continue
+        matches.append(dict(entry))
+    return matches
+
+
+@lru_cache(maxsize=8)
+def _load_backdrop_catalog_cached(root_str: str) -> tuple[dict[str, Any], ...]:
+    path = Path(root_str) / BACKDROP_CATALOG_REL_PATH
+    if not path.is_file():
+        return ()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return ()
+    raw_entries = data.get("entries", []) if isinstance(data, dict) else []
+    if not isinstance(raw_entries, list):
+        return ()
+    return tuple(dict(e) for e in raw_entries if isinstance(e, dict))
+
+
+def load_backdrop_catalog(repo_root: Path | None = None) -> list[dict[str, Any]]:
+    """Load and cache assets/backdrops/catalog.json entries."""
+    root = _resolve_repo_root(repo_root)
+    return list(_load_backdrop_catalog_cached(str(root)))
+
+
+def resolve_backdrop_asset(
+    backdrop_id: str | None = None,
+    *,
+    category: str | None = None,
+    mood: str | None = None,
+    repo_root: Path | None = None,
+) -> dict[str, Any] | None:
+    """Resolve a real backdrop entry safely, or return None when backdrops are empty."""
+    root = _resolve_repo_root(repo_root)
+    req_id = backdrop_id.strip() if isinstance(backdrop_id, str) and backdrop_id.strip() else None
+    req_cat = category.strip().lower() if isinstance(category, str) and category.strip() else None
+    req_mood = mood.strip().lower() if isinstance(mood, str) and mood.strip() else None
+
+    for entry in _load_backdrop_catalog_cached(str(root)):
+        if req_id and str(entry.get("id", "")).strip() != req_id:
+            continue
+        if req_cat and str(entry.get("category", "")).strip().lower() != req_cat:
+            continue
+        if req_mood is not None:
+            em = entry.get("mood")
+            if not isinstance(em, str) or em.strip().lower() != req_mood:
+                continue
+        rel_file = entry.get("file") or entry.get("path")
+        if not isinstance(rel_file, str) or not rel_file.strip():
+            continue
+        rel_norm = (
+            rel_file
+            if rel_file.startswith(("assets/", "backdrops/"))
+            else f"backdrops/{rel_file}"
+        )
+        try:
+            resolved = resolve_asset_path_safe(rel_norm, repo_root=root)
+        except ValueError:
+            continue
+        if not resolved.is_file():
+            continue
+        out = dict(entry)
+        out["resolved_path"] = resolved
+        return out
+
+    manifest_hits = query_manifest_assets(
+        layer_type="backdrop",
+        category=category,
+        mood=mood,
+        repo_root=root,
+    )
+    for entry in manifest_hits:
+        if req_id and str(entry.get("id", "")).strip() != req_id:
+            continue
+        rel_path = entry.get("path")
+        if not isinstance(rel_path, str):
+            continue
+        try:
+            resolved = resolve_asset_path_safe(rel_path, repo_root=root)
+        except ValueError:
+            continue
+        if not resolved.is_file():
+            continue
+        out = dict(entry)
+        out["resolved_path"] = resolved
+        return out
+    return None
+
+
+@dataclass(frozen=True)
+class PatternInterruptWindow:
+    """Deterministic pattern-interrupt slot scheduled on a 60-90s cadence."""
+
+    index: int
+    start_sec: float
+    end_sec: float
+    layout_hint: str
+    scene_number: int | None = None
+    trigger_reason: str = "cadence"
+
+
+def _extract_timeline_spans(
+    scenes_or_durations: Sequence[Any],
+) -> list[tuple[float, float, int | None]]:
+    spans: list[tuple[float, float, int | None]] = []
+    cursor = 0.0
+    for item in scenes_or_durations:
+        scene_num: int | None = None
+        if isinstance(item, (int, float)):
+            dur = float(item)
+        elif isinstance(item, dict):
+            dur = float(item.get("duration_sec", 0.0))
+            raw_num = item.get("scene_number")
+            scene_num = int(raw_num) if raw_num is not None else None
+        else:
+            dur = float(getattr(item, "duration_sec", 0.0))
+            raw_num = getattr(item, "scene_number", None)
+            scene_num = int(raw_num) if raw_num is not None else None
+        if dur <= 0.0:
+            continue
+        spans.append((cursor, cursor + dur, scene_num))
+        cursor += dur
+    return spans
+
+
+def schedule_pattern_interrupts(
+    scenes_or_durations: Sequence[Any],
+    *,
+    visual_preset: str | None = None,
+    min_interval_sec: float = PATTERN_INTERRUPT_MIN_SEC,
+    max_interval_sec: float = PATTERN_INTERRUPT_MAX_SEC,
+    target_interval_sec: float = PATTERN_INTERRUPT_TARGET_SEC,
+    layouts: Sequence[str] = PATTERN_INTERRUPT_LAYOUTS,
+) -> tuple[PatternInterruptWindow, ...]:
+    """Deterministically schedule pattern interrupts every 60-90s for sticky_academy_v2.
+
+    Returns an empty tuple for legacy presets or timelines shorter than ``min_interval_sec``.
+    """
+    if visual_preset not in STICKER_BOARD_PRESETS:
+        return ()
+    spans = _extract_timeline_spans(scenes_or_durations)
+    if not spans:
+        return ()
+    total_sec = spans[-1][1]
+    lo = max(1.0, float(min_interval_sec))
+    hi = max(lo, float(max_interval_sec))
+    target = min(hi, max(lo, float(target_interval_sec)))
+    if total_sec < lo:
+        return ()
+    layout_pool = tuple(layouts) or PATTERN_INTERRUPT_LAYOUTS
+
+    windows: list[PatternInterruptWindow] = []
+    last_sec = 0.0
+    while last_sec + lo <= total_sec + 1e-6:
+        win_lo = last_sec + lo
+        win_hi = min(total_sec, last_sec + hi)
+        ideal = min(total_sec, last_sec + target)
+        candidates = [s for s in spans if win_lo - 1e-6 <= s[0] <= win_hi + 1e-6]
+        if candidates:
+            chosen = min(candidates, key=lambda s: abs(s[0] - ideal))
+            start, end, scene_num = chosen
+        else:
+            start = ideal
+            matching = [s for s in spans if s[0] <= start < s[1]]
+            end = matching[0][1] if matching else total_sec
+            scene_num = matching[0][2] if matching else None
+            if end <= start:
+                break
+        idx = len(windows)
+        windows.append(
+            PatternInterruptWindow(
+                index=idx,
+                start_sec=round(start, 3),
+                end_sec=round(end, 3),
+                layout_hint=layout_pool[idx % len(layout_pool)],
+                scene_number=scene_num,
+                trigger_reason="cadence",
+            )
+        )
+        last_sec = start
+        if last_sec + lo > total_sec + 1e-6:
+            break
+    return tuple(windows)
+
 
