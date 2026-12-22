@@ -22,6 +22,7 @@
 - `playwright_stage.py` — Headless Chromium stage, bobble micro-life, cards & thumbnail renderer.
 - `sticker_library.py` — Strangler-Fig loader for `assets/stickers/catalog.json` and static `pill_bobble` poses.
 - `sticky_layouts.py` — Sticky Academy structured 2D layouts.
+- `media_cards.py` — Strangler-Fig `media_spotlight` layout: CC0 `photo_card` (+`attribution.json`), `retail_aisle_sign`/`receipt_card` mockups, `mini_stat_chart`.
 - `contact_sheet.py` — Offline peak-beat `contact_sheet.html` generator.
 - `scene_cache.py` — Content + renderer code-hash scene cache.
 - `opencv_compositor.py` — Subpixel Ken Burns (`cv2.warpAffine`) & alpha compositing.

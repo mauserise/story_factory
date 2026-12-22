@@ -19,6 +19,7 @@ STICKY_STRUCTURED_LAYOUTS = frozenset(
         "hub_spoke_stage",
         "equation_stage",
         "evidence_card",
+        "media_spotlight",
     }
 )
 TYPOGRAPHY_CARD_LAYOUTS = frozenset({"section_card", "impact_text", "rapid_word_flash"})

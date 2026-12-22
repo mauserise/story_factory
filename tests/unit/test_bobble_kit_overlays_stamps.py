@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import re
 
@@ -360,8 +361,12 @@ def test_speech_note_borderless_and_rapid_word_flash_modes() -> None:
     assert "Still anchored here!" in ov_html
     assert "Buy 12 cans?" in ov_html
     assert "activeNoteBySlot" in ov_html
-    # Character note sits over dark navy panel in thumbnail_mirror -> white text for contrast
-    assert f"color: {colors['thumb_white']};" in ov_html
+    # Character note sits over dark navy panel in legacy thumbnail_mirror -> white text for contrast
+    ep_v1 = dataclasses.replace(ep, visual_preset="sticky_academy")
+    ov_html_v1 = _build_overlay_html(ep_v1, note_scene, cfg, colors)
+    assert f"color: {colors['thumb_white']};" in ov_html_v1
+    # Under sticky_academy_v2, thumbnail_mirror uses clean white canvas -> dark ink text
+    assert f"color: {colors['speech_note_ink']};" in ov_html
 
     flash_scene = _make_sample_scene(
         scene_number=4,

@@ -59,6 +59,14 @@ Use `layout_template` + `layout_payload` (exact schema in `@config/schemas/episo
 
 ---
 
+## 4A. Visual Routing Canon (4 Rules) & `media_spotlight`
+
+`media_spotlight` (`scripts/render/media_cards.py`, `sticky_academy_v2`) pairs one dominant clean-white focal card (`layout_payload.media_cards[0]`) with a reacting `pill_bobble` and an optional side card; cards pop in `<= 120ms`, no loops.
+- **Rule A — Stickers & Characters:** stickers/poses for generic objects & emotions; named characters MUST differ via `shirt_color` + `hair_style` (`bob_hair`/`ponytail`/`short_spiky`) or `accessory` (`glasses`/`cap`). Same sticker `<= 2` times per 30s unless it is the central motif (`VIS-PROP-OVERUSE`); add clean CC0/original SVGs instead of recycling unrelated clipart.
+- **Rule B — Programmatic Drawing:** every stat, number, study result, percentage, or comparison uses `mini_stat_chart`, `evidence_card`, `split_divider_stage`, `flow_diagram_stage`, or `equation_stage` — NEVER clipart chart icons.
+- **Rule C — Real CC0 Photos & UI Mockups:** real places/documents use `photo_card` (local `.jpg/.png/.webp` in `episodes/<ep>/media/` or `assets/media_bank/` + `attribution.json` entry with `license` in CC0/Unsplash/Pexels/Wikimedia-CC0/Public-Domain and `is_ai_generated: false`; embedded as `data:` URI, 0% AI, 0% memes, 0 remote URLs) or HTML/CSS mockups (`retail_aisle_sign`, `receipt_card`).
+- **Rule D — Composition & Anti-Dead-Slides:** no 5–7s empty `impact_text` during story narration; `impact_text`/`rapid_word_flash` are `<= 2.5–3.2s` punchlines (`VIS-RAPID-FLASH-DURATION`, `VIS-TYPO-CARD-OVERUSE`); alternate `media_spotlight`, diagrams, comparisons, and sticker boards rather than repeating 3-slot shelves (`VIS-LAYOUT-RHYTHM`).
+
 ## 5. Flat-Vector Colored Props Library (`assets/svg/props/`)
 
 - All **24 reusable props** share the Sticky Academy bold-outlined flat-vector style (`viewBox="0 0 240 240"`, crisp dark outline, `stroke-width: 5–6`, saturated 2-tone flat fills + subtle highlight ribbons).

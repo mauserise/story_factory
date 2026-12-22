@@ -28,6 +28,7 @@ from scripts.core.contracts import (
     WordByWordTitleSpec,
     WordTimestamp,
 )
+from scripts.render.media_cards import is_media_clean_white_opening
 from scripts.render.sticker_library import (
     LEGACY_TO_PILL_BOBBLE_POSE,
     get_sticker_path,
@@ -1320,6 +1321,8 @@ def _build_character_svg(
     shirt_color: str | None = None,
     micro_emotions: tuple[str, ...] = (),
     char_index: int = 0,
+    hair_style: str | None = None,
+    accessory: str | None = None,
 ) -> str:
     if style == "pill_bobble":
         eff_shirt = shirt_color or cfg.visual_style.palette_tokens.get(
@@ -1330,6 +1333,8 @@ def _build_character_svg(
             shirt_color=eff_shirt,
             repo_root=cfg.repo_root,
             fallback_pose=LEGACY_TO_PILL_BOBBLE_POSE.get(pose, "pointing_explain"),
+            hair_style=hair_style,
+            accessory=accessory,
         )
         return pb_svg.replace("<svg ", '<svg width="100%" height="100%" ', 1)
     if style == "bobble":
@@ -1682,6 +1687,8 @@ def _resolve_scene_cast(
                 "shirt_color": shirt_color,
                 "micro_emotions": micro,
                 "flip_x": member.flip_x,
+                "hair_style": member.hair_style,
+                "accessory": member.accessory,
             }
         )
     return cast_specs
@@ -3008,7 +3015,9 @@ def _build_base_plate_html(
     )
     char_slots = slots["character_slots"]
 
-    is_thumb_mirror = layout_variant == "thumbnail_mirror"
+    is_thumb_mirror = layout_variant == "thumbnail_mirror" and not is_media_clean_white_opening(
+        episode, scene, cfg
+    )
     is_spotlight = layout_variant == "spotlight_card"
     is_clean_white = canvas_style == "clean_white"
     is_night = scene.motion_tier == "type_B" and not is_clean_white
@@ -3030,6 +3039,8 @@ def _build_base_plate_html(
             shirt_color=member["shirt_color"],
             micro_emotions=member["micro_emotions"],
             char_index=idx,
+            hair_style=member.get("hair_style"),
+            accessory=member.get("accessory"),
         )
         char_divs.append(
             f'<div class="{cls}" {on_dark_attr}data-character-index="{idx}" '
@@ -3395,7 +3406,9 @@ def _build_overlay_html(
     char_rect = slots["character_slots"][0]
     p2_rect = slots["prop_secondary"]
     ground_y = slots["ground_y"]
-    is_thumb_mirror = layout_variant == "thumbnail_mirror"
+    is_thumb_mirror = layout_variant == "thumbnail_mirror" and not is_media_clean_white_opening(
+        episode, scene, cfg
+    )
     is_clean_white = canvas_style == "clean_white"
     is_night = scene.motion_tier == "type_B" and not is_clean_white
     arrow_anchor_map = slots["arrow_anchors"]

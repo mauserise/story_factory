@@ -8,7 +8,9 @@ or running `--help` succeeds cleanly on pure-Python CI runners without Chromium.
 from __future__ import annotations
 
 import argparse
+import atexit
 import json
+import shutil
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -48,6 +50,8 @@ from scripts.core.contracts import (  # noqa: E402
     IncrementalLayerEvent,
     LayoutListItem,
     LayoutPayload,
+    MediaCardRow,
+    MediaCardSpec,
     QuantityGridSpec,
     Scene,
     SpeechNoteSpec,
@@ -61,6 +65,11 @@ from scripts.core.contracts import (  # noqa: E402
 from scripts.render.contact_sheet import (  # noqa: E402
     compute_representative_timestamp_ms,
     parse_scene_selection,
+)
+from scripts.render.media_cards import (  # noqa: E402
+    is_media_clean_white_opening,
+    register_media_root,
+    write_synthetic_photo_fixture,
 )
 from scripts.render.playwright_stage import (  # noqa: E402
     BOBBLE_MOUTH_CADENCE_MS,
@@ -252,6 +261,9 @@ def _make_base_episode(
 def build_synthetic_matrix(cfg: ChannelConfig) -> list[tuple[str, EpisodeScript, Scene]]:
     """Build an in-memory matrix covering every active engine layout archetype."""
     _ = cfg  # Reserved for future config-driven archetype expansion
+    photo_root = register_media_root(Path(tempfile.mkdtemp(prefix="sf_dom_media_")))
+    atexit.register(shutil.rmtree, photo_root, True)
+    photo_file = write_synthetic_photo_fixture(photo_root)
     matrix_scenes: list[tuple[str, Scene, str | None]] = [
         (
             "thumbnail_mirror",
@@ -1189,6 +1201,93 @@ def build_synthetic_matrix(cfg: ChannelConfig) -> list[tuple[str, EpisodeScript,
             ),
             "sticky_academy_v2",
         ),
+        (
+            "sticky_v2_media_aisle_sign",
+            Scene(
+                scene_number=21,
+                block_role="value_beat_1",
+                duration_sec=5.0,
+                narration="Maya spots the shelf sign that says limit twelve per customer.",
+                stage_spec="Media spotlight retail aisle sign with ponytail pill_bobble.",
+                characters_in_scene=("maya",),
+                motion_tier="type_A",
+                layout_template="media_spotlight",
+                canvas_style="clean_white",
+                font_style="rounded",
+                character_style="pill_bobble",
+                enable_microlife=False,
+                layout_payload=LayoutPayload(
+                    character=CharacterCastMember(
+                        character_id="maya",
+                        style="pill_bobble",
+                        pose="shocked",
+                        expression="shocked",
+                        shirt_color=cfg.visual_style.palette_tokens["bobble_shirt_emerald"],
+                        hair_style="ponytail",
+                    ),
+                    media_cards=(
+                        MediaCardSpec(
+                            kind="retail_aisle_sign",
+                            header="LIMIT 12 PER CUSTOMER",
+                            subheader="$0.79 / CAN",
+                            highlight=True,
+                        ),
+                    ),
+                ),
+                incremental_layers=(),
+                kinetic_callouts=(),
+                silent_pause_after_sec=0.0,
+            ),
+            "sticky_academy_v2",
+        ),
+        (
+            "sticky_v2_media_chart_photo",
+            Scene(
+                scene_number=22,
+                block_role="value_beat_2",
+                duration_sec=5.0,
+                narration="Shoppers planned three cans but walked out with seven.",
+                stage_spec="Media spotlight mini stat chart plus CC0 photo side card.",
+                characters_in_scene=("leo",),
+                motion_tier="type_A",
+                layout_template="media_spotlight",
+                canvas_style="clean_white",
+                font_style="rounded",
+                character_style="pill_bobble",
+                enable_microlife=False,
+                layout_payload=LayoutPayload(
+                    character=CharacterCastMember(
+                        character_id="leo",
+                        style="pill_bobble",
+                        pose="thinking",
+                        expression="curious",
+                        shirt_color=cfg.visual_style.palette_tokens["bobble_shirt_amber"],
+                        hair_style="short_spiky",
+                        accessory="glasses",
+                    ),
+                    media_cards=(
+                        MediaCardSpec(
+                            kind="mini_stat_chart",
+                            header="CANS PER SHOPPER",
+                            rows=(
+                                MediaCardRow(label="Planned", value="3 cans", amount=3.0),
+                                MediaCardRow(
+                                    label="Actual", value="7 cans", amount=7.0, highlight=True
+                                ),
+                            ),
+                            delta_label="+133%",
+                        ),
+                        MediaCardSpec(
+                            kind="photo_card", file=photo_file, caption="Soup aisle", offset_sec=1.5
+                        ),
+                    ),
+                ),
+                incremental_layers=(),
+                kinetic_callouts=(),
+                silent_pause_after_sec=0.0,
+            ),
+            "sticky_academy_v2",
+        ),
     ]
 
     entries: list[tuple[str, EpisodeScript, Scene]] = []
@@ -1894,6 +1993,8 @@ def _sibling_selectors_for_scene(scene: Scene) -> list[str]:
         return [".spoke-chip, .hub-center"]
     if scene.layout_template == "equation_stage":
         return [".eq-card, .eq-operator"]
+    if scene.layout_template == "media_spotlight":
+        return [".media-focal, .media-char, .media-side"]
     if scene.motion_tier == "type_D":
         return [".col"]
     return []
@@ -1997,7 +2098,9 @@ def _audit_single_scene(
         character_count=max(1, len(scene.character_cast) or len(scene.characters_in_scene)),
     )
     end_zone = slots["end_screen_zone"]
-    is_thumb_mirror = variant == "thumbnail_mirror"
+    is_thumb_mirror = variant == "thumbnail_mirror" and not is_media_clean_white_opening(
+        episode, scene, cfg
+    )
     is_clean_white = theme.canvas_style == "clean_white"
     is_night = scene.motion_tier == "type_B" and not is_clean_white
     surface_rgb = list(white_rgb if is_clean_white else paper_rgb)

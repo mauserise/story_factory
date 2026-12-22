@@ -254,7 +254,8 @@
               "flow_diagram_stage",
               "hub_spoke_stage",
               "equation_stage",
-              "evidence_card"
+              "evidence_card",
+              "media_spotlight"
             ]
           },
           "layout_payload": {
@@ -356,7 +357,13 @@
               "chart_unit": { "type": "string", "minLength": 1, "maxLength": 16 },
               "start_callout": { "type": "string", "minLength": 1, "maxLength": 24 },
               "end_callout": { "type": "string", "minLength": 1, "maxLength": 24 },
-              "trend_label": { "type": "string", "minLength": 1, "maxLength": 28 }
+              "trend_label": { "type": "string", "minLength": 1, "maxLength": 28 },
+              "media_cards": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2,
+                "items": { "$ref": "#/$defs/media_card" }
+              }
             }
           },
           "canvas_style": {
@@ -401,6 +408,8 @@
                   "type": "string",
                   "pattern": "^(#[0-9A-Fa-f]{6}|[a-z0-9_]+)$"
                 },
+                "hair_style": { "type": "string", "enum": ["none", "bob_hair", "ponytail", "short_spiky"] },
+                "accessory": { "type": "string", "enum": ["none", "glasses", "cap"] },
                 "micro_emotions": {
                   "type": "array",
                   "maxItems": 3,
@@ -770,6 +779,8 @@
           "type": "string",
           "pattern": "^(#[0-9A-Fa-f]{6}|[a-z0-9_]+)$"
         },
+        "hair_style": { "type": "string", "enum": ["none", "bob_hair", "ponytail", "short_spiky"] },
+        "accessory": { "type": "string", "enum": ["none", "glasses", "cap"] },
         "micro_emotions": {
           "type": "array",
           "maxItems": 3,
@@ -780,6 +791,42 @@
           }
         },
         "flip_x": { "type": "boolean" }
+      }
+    },
+    "media_card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["photo_card", "retail_aisle_sign", "receipt_card", "mini_stat_chart"]
+        },
+        "file": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*\\.(jpg|jpeg|png|webp)$" },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "header": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "subheader": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "rows": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 24 },
+              "value": { "type": "string", "maxLength": 16 },
+              "amount": { "type": "number", "minimum": 0 },
+              "highlight": { "type": "boolean" }
+            }
+          }
+        },
+        "total": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "stamp": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "delta_label": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "highlight": { "type": "boolean" },
+        "offset_sec": { "type": "number", "minimum": 0 }
       }
     },
     "quantity_grid": {

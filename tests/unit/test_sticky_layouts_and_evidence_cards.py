@@ -123,7 +123,7 @@ def _assert_common_sticky_invariants(
 def test_constants_safe_rect_and_palette_tokens() -> None:
     repo_root = find_repo_root()
     cfg = load_channel_config(repo_root=repo_root)
-    assert STICKY_STRUCTURED_LAYOUTS == EXPECTED_LAYOUTS
+    assert STICKY_STRUCTURED_LAYOUTS == EXPECTED_LAYOUTS | {"media_spotlight"}
     assert EXPECTED_LAYOUTS.issubset(FULL_CANVAS_ANIMATED_LAYOUTS)
 
     safe = compute_sticky_safe_rect(cfg)

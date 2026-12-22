@@ -28,7 +28,7 @@ _PROP_LABEL_SLOT_RE = re.compile(
     re.DOTALL,
 )
 _ROOT_SVG_OPEN_RE = re.compile(r"<svg\b([^>]*)>", re.IGNORECASE)
-_STYLE_ATTR_RE = re.compile(r'\bstyle\s*=\s*(["\'])(.*?)\1', re.DOTALL | re.IGNORECASE)
+_STYLE_ATTR_RE = re.compile(r'(?<![\w-])style\s*=\s*(["\'])(.*?)\1', re.DOTALL | re.IGNORECASE)
 _RASTER_IMAGE_RE = re.compile(r"<\s*image\b", re.IGNORECASE)
 _EXTERNAL_URL_RE = re.compile(r"(?:https?://|data\s*:\s*image/)", re.IGNORECASE)
 _HEX_RE = re.compile(r"^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$")
@@ -235,6 +235,100 @@ def get_pill_bobble_pose_path(pose_id: str, repo_root: Path | None = None) -> Pa
     return pose_path if pose_path.is_file() else None
 
 
+_HEAD_TRANSLATE_RE = re.compile(
+    r'<g\b[^>]*data-bobble-head="pill_bobble"[^>]*'
+    r'transform="translate\(\s*([-\d.]+)[ ,]+([-\d.]+)\s*\)"'
+)
+_HEAD_OPEN_RE = re.compile(r'<g\b[^>]*data-bobble-head="pill_bobble"')
+_IDENTITY_STROKE = 'stroke="var(--figure-line, var(--ink, #1A1D24))"'
+# Head-local overlay geometry (head shell circle r=68 centred at the group origin).
+PILL_BOBBLE_HAIR_BACK: dict[str, str] = {
+    "bob_hair": (
+        '<path d="M -74 -6 Q -80 -78 0 -82 Q 80 -78 74 -6 L 74 40 Q 60 50 52 30 '
+        'L -52 30 Q -60 50 -74 40 Z" fill="var(--hair-color, #3F2A1D)" '
+        f'{_IDENTITY_STROKE} stroke-width="6" stroke-linejoin="round"/>'
+    ),
+    "ponytail": (
+        '<path d="M 52 -40 Q 112 -36 104 34 Q 98 66 80 74 Q 92 30 60 -4 Z" '
+        f'fill="var(--hair-color, #7C3F1D)" {_IDENTITY_STROKE} stroke-width="6" '
+        'stroke-linejoin="round"/>'
+    ),
+}
+PILL_BOBBLE_HAIR_FRONT: dict[str, str] = {
+    "bob_hair": (
+        '<path d="M -66 -20 Q -60 -74 0 -76 Q 60 -74 66 -20 Q 30 -54 -10 -50 '
+        'Q -40 -48 -66 -20 Z" fill="var(--hair-color, #3F2A1D)" '
+        f'{_IDENTITY_STROKE} stroke-width="5" stroke-linejoin="round"/>'
+    ),
+    "ponytail": (
+        '<path d="M -64 -24 Q -58 -76 4 -76 Q 62 -72 66 -26 Q 20 -52 -24 -42 '
+        'Q -48 -36 -64 -24 Z" fill="var(--hair-color, #7C3F1D)" '
+        f'{_IDENTITY_STROKE} stroke-width="5" stroke-linejoin="round"/>'
+        '<circle cx="62" cy="-40" r="9" fill="var(--accent-tie, #EF4444)" '
+        f'{_IDENTITY_STROKE} stroke-width="4"/>'
+    ),
+    "short_spiky": (
+        '<path d="M -62 -30 L -58 -66 L -40 -56 L -30 -84 L -12 -62 L 2 -90 L 16 -62 '
+        'L 34 -84 L 42 -56 L 60 -66 L 62 -30 Q 0 -50 -62 -30 Z" '
+        f'fill="var(--hair-color, #1F2937)" {_IDENTITY_STROKE} stroke-width="5" '
+        'stroke-linejoin="round"/>'
+    ),
+}
+PILL_BOBBLE_ACCESSORY: dict[str, str] = {
+    "glasses": (
+        '<g fill="none" stroke="var(--ink, #1A1D24)" stroke-width="4.5">'
+        '<rect x="-40" y="-16" width="30" height="24" rx="9"/>'
+        '<rect x="10" y="-16" width="30" height="24" rx="9"/>'
+        '<line x1="-10" y1="-6" x2="10" y2="-6"/></g>'
+    ),
+    "cap": (
+        '<path d="M -64 -34 Q -60 -86 0 -88 Q 60 -86 64 -34 Z" '
+        f'fill="var(--cap-color, #EF4444)" {_IDENTITY_STROKE} stroke-width="6" '
+        'stroke-linejoin="round"/>'
+        '<path d="M 30 -36 Q 80 -40 100 -28 Q 78 -20 40 -24 Z" '
+        f'fill="var(--cap-color, #EF4444)" {_IDENTITY_STROKE} stroke-width="5" '
+        'stroke-linejoin="round"/>'
+    ),
+}
+VALID_HAIR_STYLES = frozenset({"none", *PILL_BOBBLE_HAIR_FRONT})
+VALID_ACCESSORIES = frozenset({"none", *PILL_BOBBLE_ACCESSORY})
+
+
+def apply_pill_bobble_identity(
+    raw_svg: str, *, hair_style: str | None = None, accessory: str | None = None
+) -> str:
+    """Anchor optional hair/accessory overlays to the pill_bobble head (no brow paths added)."""
+    hair = hair_style or "none"
+    acc = accessory or "none"
+    if hair not in VALID_HAIR_STYLES:
+        raise ValueError(f"Unsupported pill_bobble hair_style: {hair_style!r}")
+    if acc not in VALID_ACCESSORIES:
+        raise ValueError(f"Unsupported pill_bobble accessory: {accessory!r}")
+    if hair == "none" and acc == "none":
+        return raw_svg
+    m = _HEAD_TRANSLATE_RE.search(raw_svg)
+    head_open = _HEAD_OPEN_RE.search(raw_svg)
+    if m is None or head_open is None:
+        raise ValueError("pill_bobble SVG missing translated head anchor group")
+    tx, ty = m.group(1), m.group(2)
+    data = f'data-hair-style="{hair}" data-accessory="{acc}"'
+    back = PILL_BOBBLE_HAIR_BACK.get(hair, "")
+    front = PILL_BOBBLE_HAIR_FRONT.get(hair, "") + PILL_BOBBLE_ACCESSORY.get(acc, "")
+    if back:
+        back_g = (
+            f'<g class="identity-overlay identity-back" {data} '
+            f'transform="translate({tx}, {ty})">{back}</g>'
+        )
+        idx = head_open.start()
+        raw_svg = raw_svg[:idx] + back_g + raw_svg[idx:]
+    front_g = (
+        f'<g class="identity-overlay identity-front" {data} '
+        f'transform="translate({tx}, {ty})">{front}</g>'
+    )
+    close_idx = raw_svg.rfind("</svg>")
+    return raw_svg[:close_idx] + front_g + raw_svg[close_idx:]
+
+
 def resolve_pill_bobble_pose_svg(
     pose_id: str,
     *,
@@ -242,6 +336,8 @@ def resolve_pill_bobble_pose_svg(
     skin_color: str | None = None,
     repo_root: Path | None = None,
     fallback_pose: str | None = None,
+    hair_style: str | None = None,
+    accessory: str | None = None,
 ) -> str:
     """Load a static pill_bobble pose SVG and apply validated CSS color variable overrides."""
     root = _resolve_root(repo_root)
@@ -262,4 +358,5 @@ def resolve_pill_bobble_pose_svg(
         styles["--shirt-color"] = _normalize_css_color(shirt_color, shirt_token_fallback=True)
     if skin_color is not None:
         styles["--skin-color"] = _normalize_css_color(skin_color)
+    raw = apply_pill_bobble_identity(raw, hair_style=hair_style, accessory=accessory)
     return _inject_root_svg_styles(raw, styles)
