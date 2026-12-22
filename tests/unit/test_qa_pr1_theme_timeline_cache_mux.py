@@ -105,6 +105,13 @@ def _minimal_layout_payload(template: str) -> LayoutPayload:
         )
     if template == "evidence_card":
         return LayoutPayload(source="Journal", headline="Test headline", highlight_phrase="Test")
+    if template == "media_spotlight":
+        from scripts.core.contracts import MediaCardSpec
+
+        return LayoutPayload(
+            title="Limit Sign",
+            media_cards=(MediaCardSpec(kind="retail_aisle_sign", header="LIMIT 12"),),
+        )
     return LayoutPayload(title="Chalkboard Title")
 
 

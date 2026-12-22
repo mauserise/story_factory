@@ -270,6 +270,8 @@ def _render_char_svg_from_ref(
         style=style,
         shirt_color=shirt_color,
         micro_emotions=micro,
+        hair_style=ref.hair_style if ref is not None else None,
+        accessory=ref.accessory if ref is not None else None,
     )
     return svg, trait_color
 
@@ -3032,6 +3034,10 @@ def build_sticky_layout_html(
         "equation_stage": _build_equation_stage_html,
         "evidence_card": _build_evidence_card_html,
     }
+    if scene.layout_template == "media_spotlight":
+        from scripts.render.media_cards import build_media_spotlight_html
+
+        builders["media_spotlight"] = build_media_spotlight_html
     builder = builders[scene.layout_template or ""]
     return builder(
         episode,

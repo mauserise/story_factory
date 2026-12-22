@@ -805,6 +805,32 @@ class CharacterCastMember:
     shirt_color: str | None = None
     micro_emotions: tuple[str, ...] = ()
     flip_x: bool | None = None
+    hair_style: str | None = None
+    accessory: str | None = None
+
+
+@dataclass(frozen=True)
+class MediaCardRow:
+    label: str
+    value: str = ""
+    amount: float | None = None
+    highlight: bool = False
+
+
+@dataclass(frozen=True)
+class MediaCardSpec:
+    kind: str
+    file: str | None = None
+    caption: str | None = None
+    header: str | None = None
+    subheader: str | None = None
+    rows: tuple[MediaCardRow, ...] = ()
+    total: str | None = None
+    stamp: str | None = None
+    unit: str | None = None
+    delta_label: str | None = None
+    highlight: bool = False
+    offset_sec: float | None = None
 
 
 @dataclass(frozen=True)
@@ -971,6 +997,7 @@ class LayoutPayload:
     start_callout: str | None = None
     end_callout: str | None = None
     trend_label: str | None = None
+    media_cards: tuple[MediaCardSpec, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1102,7 +1129,40 @@ def _parse_character_cast_member(raw: dict[str, Any] | None) -> CharacterCastMem
         shirt_color=raw.get("shirt_color"),
         micro_emotions=tuple(raw.get("micro_emotions", ())),
         flip_x=raw.get("flip_x"),
+        hair_style=raw.get("hair_style"),
+        accessory=raw.get("accessory"),
     )
+
+
+def _parse_media_cards(raw_cards: Any) -> tuple[MediaCardSpec, ...]:
+    cards: list[MediaCardSpec] = []
+    for c in raw_cards or ():
+        rows = tuple(
+            MediaCardRow(
+                label=str(r.get("label", "")),
+                value=str(r.get("value", "")),
+                amount=float(r["amount"]) if r.get("amount") is not None else None,
+                highlight=bool(r.get("highlight", False)),
+            )
+            for r in c.get("rows", ())
+        )
+        cards.append(
+            MediaCardSpec(
+                kind=str(c["kind"]),
+                file=c.get("file"),
+                caption=c.get("caption"),
+                header=c.get("header"),
+                subheader=c.get("subheader"),
+                rows=rows,
+                total=c.get("total"),
+                stamp=c.get("stamp"),
+                unit=c.get("unit"),
+                delta_label=c.get("delta_label"),
+                highlight=bool(c.get("highlight", False)),
+                offset_sec=float(c["offset_sec"]) if c.get("offset_sec") is not None else None,
+            )
+        )
+    return tuple(cards)
 
 
 def _parse_opt_float(value: Any) -> float | None:
@@ -1287,6 +1347,7 @@ def _parse_layout_payload(raw: dict[str, Any] | None) -> LayoutPayload | None:
         start_callout=raw.get("start_callout"),
         end_callout=raw.get("end_callout"),
         trend_label=raw.get("trend_label"),
+        media_cards=_parse_media_cards(raw.get("media_cards")),
     )
 
 
@@ -1468,6 +1529,8 @@ class EpisodeScript:
                             shirt_color=m.get("shirt_color"),
                             micro_emotions=tuple(m.get("micro_emotions", ())),
                             flip_x=m.get("flip_x"),
+                            hair_style=m.get("hair_style"),
+                            accessory=m.get("accessory"),
                         )
                         for m in s.get("character_cast", ())
                     ),

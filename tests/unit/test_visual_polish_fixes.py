@@ -259,7 +259,10 @@ def test_speech_note_typography_colors_and_tighter_placement() -> None:
         assert "refitOverlayText();" in ov
         assert "document.fonts.ready.then(refitOverlayText);" in ov
 
-    assert f"color: {colors['thumb_white']};" in ov_s1
+    assert f"color: {colors['speech_note_ink']};" in ov_s1
+    ep_v1 = dataclasses.replace(ep, visual_preset="sticky_academy")
+    ov_s1_v1 = _build_overlay_html(ep_v1, s1, cfg, colors)
+    assert f"color: {colors['thumb_white']};" in ov_s1_v1
     assert f"color: {colors['speech_note_warning']};" in ov_s2
     assert f"color: {colors['speech_note_positive']};" in ov_s4
 

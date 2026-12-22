@@ -36,6 +36,7 @@ SCENE_CACHE_SCHEMA_VERSION = "4.0.0"
 CORE_RENDERER_MODULES: tuple[str, ...] = (
     "theme_and_assets.py",
     "sticker_library.py",
+    "media_cards.py",
     "playwright_stage.py",
     "sticky_layouts.py",
     "opencv_compositor.py",
