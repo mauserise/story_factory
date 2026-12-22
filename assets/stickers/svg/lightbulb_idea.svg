@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop sf-sticker" data-prop="lightbulb_idea" data-sticker="lightbulb_idea">
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="210" rx="46" ry="9" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Glow rays -->
+  <line x1="120" y1="18" x2="120" y2="34" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+  <line x1="48" y1="54" x2="62" y2="66" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+  <line x1="192" y1="54" x2="178" y2="66" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+  <line x1="34" y1="112" x2="52" y2="112" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+  <line x1="206" y1="112" x2="188" y2="112" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+  <!-- Bulb glass body -->
+  <path d="M 120 46 C 82 46 60 76 64 112 C 66 134 82 146 88 164 L 152 164 C 158 146 174 134 176 112 C 180 76 158 46 120 46 Z" fill="#FACC15"/>
+  <!-- Warm bevel shade -->
+  <path d="M 142 52 C 164 66 174 90 172 114 C 170 132 156 146 150 162 L 130 162 C 142 136 156 96 142 52 Z" fill="#F59E0B"/>
+  <!-- Specular highlight -->
+  <path d="M 86 98 Q 84 72 104 62" fill="none" stroke="#FEF9C3" stroke-width="7" stroke-linecap="round"/>
+  <!-- Glass outline -->
+  <path d="M 120 46 C 82 46 60 76 64 112 C 66 134 82 146 88 164 L 152 164 C 158 146 174 134 176 112 C 180 76 158 46 120 46 Z" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Filament -->
+  <path d="M 106 164 L 106 124 C 106 112 116 110 120 120 C 124 110 134 112 134 124 L 134 164" fill="none" stroke="#B45309" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Screw base -->
+  <rect x="86" y="164" width="68" height="14" rx="5" fill="#94A3B8" stroke="#1A1A2E" stroke-width="5.5"/>
+  <rect x="90" y="178" width="60" height="14" rx="5" fill="#CBD5E1" stroke="#1A1A2E" stroke-width="5.5"/>
+  <path d="M 102 192 Q 120 206 138 192 Z" fill="#475569" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop sf-sticker" data-prop="aisle_shelf" data-sticker="aisle_shelf">
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="208" rx="88" ry="11" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Promo hanging aisle sign -->
+  <line x1="120" y1="16" x2="120" y2="30" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+  <rect x="64" y="24" width="112" height="28" rx="7" fill="#EF4444" stroke="#1A1A2E" stroke-width="5.5"/>
+  <rect x="78" y="34" width="54" height="8" rx="4" fill="#FFFFFF"/>
+  <circle cx="152" cy="38" r="6" fill="#FACC15"/>
+  <!-- Backboard & uprights -->
+  <rect x="34" y="62" width="172" height="136" rx="8" fill="#E2E8F0" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+  <rect x="44" y="72" width="152" height="116" fill="#F8FAFC"/>
+  <!-- Top shelf items -->
+  <rect x="54" y="84" width="26" height="36" rx="4" fill="#3B82F6" stroke="#1A1A2E" stroke-width="4.5"/>
+  <rect x="86" y="88" width="28" height="32" rx="4" fill="#FACC15" stroke="#1A1A2E" stroke-width="4.5"/>
+  <rect x="120" y="82" width="24" height="38" rx="4" fill="#22C55E" stroke="#1A1A2E" stroke-width="4.5"/>
+  <rect x="150" y="86" width="34" height="34" rx="4" fill="#F97316" stroke="#1A1A2E" stroke-width="4.5"/>
+  <!-- Upper shelf plank -->
+  <rect x="30" y="120" width="180" height="14" rx="4" fill="#94A3B8" stroke="#1A1A2E" stroke-width="5.5"/>
+  <rect x="52" y="124" width="22" height="8" rx="2" fill="#FACC15"/>
+  <rect x="148" y="124" width="22" height="8" rx="2" fill="#EF4444"/>
+  <!-- Bottom shelf items -->
+  <rect x="54" y="144" width="28" height="40" rx="5" fill="#EF4444" stroke="#1A1A2E" stroke-width="4.5"/>
+  <rect x="88" y="150" width="26" height="34" rx="4" fill="#A855F7" stroke="#1A1A2E" stroke-width="4.5"/>
+  <rect x="120" y="144" width="28" height="40" rx="5" fill="#38BDF8" stroke="#1A1A2E" stroke-width="4.5"/>
+  <rect x="154" y="148" width="28" height="36" rx="4" fill="#22C55E" stroke="#1A1A2E" stroke-width="4.5"/>
+  <!-- Lower shelf plank / base kickplate -->
+  <rect x="30" y="184" width="180" height="18" rx="5" fill="#64748B" stroke="#1A1A2E" stroke-width="5.5"/>
+  <rect x="36" y="188" width="168" height="5" rx="2" fill="#94A3B8"/>
+</svg>

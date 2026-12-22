@@ -20,6 +20,7 @@
 ## Render Engine (`scripts/render/`)
 - `theme_and_assets.py` — Theme resolution, contrast helpers, refit JS & payload traversal.
 - `playwright_stage.py` — Headless Chromium stage, bobble micro-life, cards & thumbnail renderer.
+- `sticker_library.py` — Strangler-Fig loader for `assets/stickers/catalog.json` and static `pill_bobble` poses.
 - `sticky_layouts.py` — Sticky Academy structured 2D layouts.
 - `contact_sheet.py` — Offline peak-beat `contact_sheet.html` generator.
 - `scene_cache.py` — Content + renderer code-hash scene cache.

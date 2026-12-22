@@ -369,7 +369,7 @@
           },
           "character_style": {
             "type": "string",
-            "enum": ["stick", "bobble"]
+            "enum": ["stick", "bobble", "pill_bobble"]
           },
           "stage_chrome": { "$ref": "#/$defs/stage_chrome_spec" },
           "enable_microlife": { "type": "boolean" },
@@ -391,19 +391,8 @@
               "additionalProperties": false,
               "properties": {
                 "character_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-                "style": { "type": "string", "enum": ["stick", "bobble"] },
-                "pose": {
-                  "type": "string",
-                  "enum": [
-                    "standing_explain",
-                    "bracing_pull",
-                    "pointing_callout",
-                    "leaning_inspect",
-                    "head_scratch",
-                    "arms_crossed_skeptic",
-                    "straining_lift"
-                  ]
-                },
+                "style": { "type": "string", "enum": ["stick", "bobble", "pill_bobble"] },
+                "pose": { "$ref": "#/$defs/pose_id_enum" },
                 "expression": {
                   "type": "string",
                   "enum": ["curious", "worried", "shocked", "realization", "calm", "confident"]
@@ -473,18 +462,7 @@
               { "$ref": "#/$defs/word_by_word_title_spec" }
             ]
           },
-          "character_pose": {
-            "type": "string",
-            "enum": [
-              "standing_explain",
-              "bracing_pull",
-              "pointing_callout",
-              "leaning_inspect",
-              "head_scratch",
-              "arms_crossed_skeptic",
-              "straining_lift"
-            ]
-          },
+          "character_pose": { "$ref": "#/$defs/pose_id_enum" },
           "character_expression": {
             "type": "string",
             "enum": ["curious", "worried", "shocked", "realization", "calm", "confident"]
@@ -623,18 +601,7 @@
                     "center"
                   ]
                 },
-                "target_pose": {
-                  "type": "string",
-                  "enum": [
-                    "standing_explain",
-                    "bracing_pull",
-                    "pointing_callout",
-                    "leaning_inspect",
-                    "head_scratch",
-                    "arms_crossed_skeptic",
-                    "straining_lift"
-                  ]
-                },
+                "target_pose": { "$ref": "#/$defs/pose_id_enum" },
                 "target_expression": {
                   "type": "string",
                   "enum": ["curious", "worried", "shocked", "realization", "calm", "confident"]
@@ -733,7 +700,47 @@
         "receipt",
         "storefront",
         "megaphone",
-        "hourglass"
+        "hourglass",
+        "soup_can_stack",
+        "aisle_shelf",
+        "piggy_bank",
+        "calendar_card",
+        "bank_building",
+        "scales_compare",
+        "smartphone_app",
+        "lightbulb_idea",
+        "checklist_pad",
+        "warning_triangle",
+        "percent_badge",
+        "house_home",
+        "brain_gear",
+        "grocery_basket",
+        "chart_bars_up",
+        "badge_limit_sign"
+      ]
+    },
+    "pose_id_enum": {
+      "type": "string",
+      "enum": [
+        "standing_explain",
+        "bracing_pull",
+        "pointing_callout",
+        "leaning_inspect",
+        "head_scratch",
+        "arms_crossed_skeptic",
+        "straining_lift",
+        "thinking",
+        "happy_wave",
+        "shocked",
+        "crying_oops",
+        "sweating_nervous",
+        "facepalm",
+        "shrug_confused",
+        "pointing_explain",
+        "teacher_board",
+        "holding_cart",
+        "confident_arms_crossed",
+        "dizzy_overwhelmed"
       ]
     },
     "stamp_id_enum": {
@@ -753,19 +760,8 @@
       "additionalProperties": false,
       "properties": {
         "character_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-        "style": { "type": "string", "enum": ["stick", "bobble"] },
-        "pose": {
-          "type": "string",
-          "enum": [
-            "standing_explain",
-            "bracing_pull",
-            "pointing_callout",
-            "leaning_inspect",
-            "head_scratch",
-            "arms_crossed_skeptic",
-            "straining_lift"
-          ]
-        },
+        "style": { "type": "string", "enum": ["stick", "bobble", "pill_bobble"] },
+        "pose": { "$ref": "#/$defs/pose_id_enum" },
         "expression": {
           "type": "string",
           "enum": ["curious", "worried", "shocked", "realization", "calm", "confident"]

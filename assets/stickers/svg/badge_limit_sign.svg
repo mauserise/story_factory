@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop sf-sticker" data-prop="badge_limit_sign" data-sticker="badge_limit_sign">
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="210" rx="68" ry="10" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Stand pole & foot -->
+  <rect x="112" y="148" width="16" height="50" fill="#64748B" stroke="#1A1A2E" stroke-width="5.5"/>
+  <rect x="74" y="192" width="92" height="14" rx="6" fill="#475569" stroke="#1A1A2E" stroke-width="5.5"/>
+  <!-- Sign board outer body -->
+  <rect x="28" y="34" width="184" height="122" rx="14" fill="#FFFFFF"/>
+  <!-- Red promo top band -->
+  <path d="M 28 48 Q 28 34 42 34 L 198 34 Q 212 34 212 48 L 212 72 L 28 72 Z" fill="#EF4444"/>
+  <rect x="58" y="47" width="124" height="12" rx="6" fill="#FEF08A"/>
+  <!-- Crisp outer border & divider -->
+  <rect x="28" y="34" width="184" height="122" rx="14" fill="none" stroke="#1A1A2E" stroke-width="5.5"/>
+  <line x1="28" y1="72" x2="212" y2="72" stroke="#1A1A2E" stroke-width="5.5"/>
+  <!-- Solid white label backing area centered at (120, 114) -->
+  <rect x="42" y="82" width="156" height="62" rx="6" fill="#FFFFFF"/>
+  <!-- Dynamic label slot (zero text in default fallback) -->
+  <g data-slot="prop-label">
+    <rect x="56" y="96" width="84" height="14" rx="7" fill="#1A1A2E"/>
+    <rect x="148" y="94" width="36" height="36" rx="8" fill="#FACC15" stroke="#1A1A2E" stroke-width="4"/>
+    <rect x="56" y="118" width="60" height="10" rx="5" fill="#EF4444"/>
+  </g>
+</svg>

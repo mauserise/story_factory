@@ -48,6 +48,10 @@ from scripts.render.playwright_stage import (  # noqa: E402
     pose_swap_feasible,
     resolve_layout_variant,
 )
+from scripts.render.sticker_library import (  # noqa: E402
+    LEGACY_TO_PILL_BOBBLE_POSE,
+    get_sticker_path,
+)
 from scripts.render.sticky_layouts import (  # noqa: E402
     compute_evidence_card_beats,
     compute_split_divider_beats,
@@ -320,11 +324,13 @@ def _audit_layout_payload_assets(
     for prop_id in sorted(prop_refs):
         prop_svg = props_dir / f"{prop_id}.svg"
         if not prop_svg.is_file():
-            violations.append(
-                VisualAuditViolation(
-                    "VIS-MISSING-SVG", loc, f"Missing prop SVG: {prop_svg.name}"
+            sticker_svg = get_sticker_path(prop_id, repo_root=cfg.repo_root)
+            if sticker_svg is None or not sticker_svg.is_file():
+                violations.append(
+                    VisualAuditViolation(
+                        "VIS-MISSING-SVG", loc, f"Missing prop SVG: {prop_svg.name}"
+                    )
                 )
-            )
     for stamp_id in sorted(stamp_refs):
         stamp_svg = stamps_dir / f"{stamp_id}.svg"
         if not stamp_svg.is_file():
@@ -357,9 +363,25 @@ def _audit_layout_payload_assets(
     scene_style = resolve_scene_theme(episode, scene, cfg).character_style
     pose_fallback = _resolve_pose(scene)
     expr_fallback = _resolve_expression(scene)
+    pill_bobble_dir = chars_dir / "pill_bobble"
     for ref in char_refs:
+        ref_style = ref.style or scene_style
         ref_pose = ref.pose or pose_fallback
         ref_expr = ref.expression or expr_fallback
+        if ref_style == "pill_bobble":
+            eff_pose = (
+                ref.pose
+                if ref.pose is not None
+                else LEGACY_TO_PILL_BOBBLE_POSE.get(ref_pose, ref_pose)
+            )
+            pb_svg = pill_bobble_dir / f"{eff_pose}.svg"
+            if not pb_svg.is_file():
+                violations.append(
+                    VisualAuditViolation(
+                        "VIS-MISSING-SVG", loc, f"Missing pill_bobble pose SVG: {pb_svg.name}"
+                    )
+                )
+            continue
         expr_svg = exprs_dir / f"{ref_expr}.svg"
         if not expr_svg.is_file():
             violations.append(
@@ -367,7 +389,7 @@ def _audit_layout_payload_assets(
                     "VIS-MISSING-SVG", loc, f"Missing character expression SVG: {expr_svg.name}"
                 )
             )
-        if (ref.style or scene_style) == "bobble":
+        if ref_style == "bobble":
             head_svg = bobble_dir / "heads" / "round_base.svg"
             if not head_svg.is_file():
                 violations.append(
@@ -973,33 +995,56 @@ def audit_episode_visuals(
                         )
                     )
 
-            # SVG existence checks (classic stick + optional bobble kit)
+            # SVG existence checks (classic stick + optional bobble kit + static pill_bobble)
             scene_style = resolve_scene_theme(episode, scene, cfg).character_style
-            stick_poses: set[str] = {pose}
-            checked_exprs: set[str] = {expr}
+            pill_bobble_dir = chars_dir / "pill_bobble"
+            stick_poses: set[str] = set()
+            checked_exprs: set[str] = set()
             bobble_poses: set[str] = set()
             bobble_micros: set[str] = set()
-            if scene_style == "bobble":
+            pill_bobble_poses: set[str] = set()
+            if scene_style == "pill_bobble":
+                eff_pb_pose = (
+                    scene.character_pose
+                    if scene.character_pose is not None
+                    else LEGACY_TO_PILL_BOBBLE_POSE.get(pose, pose)
+                )
+                pill_bobble_poses.add(eff_pb_pose)
+            elif scene_style == "bobble":
                 bobble_poses.add(pose)
                 bobble_micros.update(scene.character_micro_emotions)
+                checked_exprs.add(expr)
+            else:
+                stick_poses.add(pose)
+                checked_exprs.add(expr)
             for member in scene.character_cast:
                 m_style = member.style or scene_style
                 m_pose = member.pose or pose
                 m_expr = member.expression or expr
-                checked_exprs.add(m_expr)
-                if m_style == "bobble":
+                if m_style == "pill_bobble":
+                    eff_m_pose = (
+                        member.pose
+                        if member.pose is not None
+                        else LEGACY_TO_PILL_BOBBLE_POSE.get(m_pose, m_pose)
+                    )
+                    pill_bobble_poses.add(eff_m_pose)
+                elif m_style == "bobble":
                     bobble_poses.add(m_pose)
                     bobble_micros.update(member.micro_emotions or scene.character_micro_emotions)
+                    checked_exprs.add(m_expr)
                 else:
                     stick_poses.add(m_pose)
+                    checked_exprs.add(m_expr)
             for ev in scene.incremental_layers:
                 if ev.layer_type == "pose_expression_change":
                     if ev.target_pose:
-                        if scene_style == "bobble":
+                        if scene_style == "pill_bobble":
+                            pill_bobble_poses.add(ev.target_pose)
+                        elif scene_style == "bobble":
                             bobble_poses.add(ev.target_pose)
                         else:
                             stick_poses.add(ev.target_pose)
-                    if ev.target_expression:
+                    if ev.target_expression and scene_style != "pill_bobble":
                         checked_exprs.add(ev.target_expression)
 
             for s_pose in sorted(stick_poses):
@@ -1010,6 +1055,16 @@ def audit_episode_visuals(
                             "VIS-MISSING-SVG",
                             loc,
                             f"Missing character pose SVG: {pose_svg.name}",
+                        )
+                    )
+            for pb_pose in sorted(pill_bobble_poses):
+                pb_svg = pill_bobble_dir / f"{pb_pose}.svg"
+                if not pb_svg.is_file():
+                    violations.append(
+                        VisualAuditViolation(
+                            "VIS-MISSING-SVG",
+                            loc,
+                            f"Missing pill_bobble pose SVG: {pb_svg.name}",
                         )
                     )
             for c_expr in sorted(checked_exprs):
@@ -1056,7 +1111,11 @@ def audit_episode_visuals(
             # Face overlay targets & SVG checks
             face_moods_used: set[str] = set()
             for target_key, mood in scene.prop_face_overlays.items():
-                if target_key not in {"primary", "secondary"} and target_key not in VALID_PROPS:
+                if (
+                    target_key not in {"primary", "secondary"}
+                    and target_key not in VALID_PROPS
+                    and get_sticker_path(target_key, repo_root=cfg.repo_root) is None
+                ):
                     violations.append(
                         VisualAuditViolation(
                             "VIS-INVALID-FACE-TARGET",
@@ -1167,13 +1226,15 @@ def audit_episode_visuals(
             for prop_id in sorted(referenced_props):
                 prop_svg = props_dir / f"{prop_id}.svg"
                 if not prop_svg.is_file():
-                    violations.append(
-                        VisualAuditViolation(
-                            "VIS-MISSING-SVG",
-                            loc,
-                            f"Missing prop SVG: {prop_svg.name}",
+                    sticker_svg = get_sticker_path(prop_id, repo_root=cfg.repo_root)
+                    if sticker_svg is None or not sticker_svg.is_file():
+                        violations.append(
+                            VisualAuditViolation(
+                                "VIS-MISSING-SVG",
+                                loc,
+                                f"Missing prop SVG: {prop_svg.name}",
+                            )
                         )
-                    )
 
             if has_arrow:
                 arrow_scenes.append(scene.scene_number)

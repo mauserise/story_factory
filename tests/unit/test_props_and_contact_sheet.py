@@ -98,7 +98,7 @@ def test_all_24_props_parse_flat_vector_color_and_registered() -> None:
     svg_files = {p.stem for p in props_dir.glob("*.svg")}
     assert svg_files == set(ALL_EXPECTED_PROPS)
     assert VALID_PROPS == set(ALL_EXPECTED_PROPS)
-    assert schema_enum == set(ALL_EXPECTED_PROPS)
+    assert set(ALL_EXPECTED_PROPS).issubset(schema_enum)
 
     # Confirm deduplicated $ref usage instead of inline enum copies
     scene_props = schema["properties"]["scenes"]["items"]["properties"]

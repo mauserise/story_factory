@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop sf-sticker" data-prop="brain_gear" data-sticker="brain_gear">
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="208" rx="76" ry="11" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Coral brain cloud body -->
+  <path d="M 68 176 C 42 176 28 154 38 132 C 26 112 38 84 62 80 C 66 56 92 44 116 56 C 140 44 166 56 172 80 C 194 84 206 112 194 134 C 204 156 188 176 164 176 Z" fill="#FCA5A5"/>
+  <path d="M 118 56 C 142 46 166 58 172 80 C 194 84 206 112 194 134 C 204 156 188 176 164 176 L 118 176 Z" fill="#F87171"/>
+  <!-- Soft brain creases -->
+  <path d="M 68 110 Q 82 96 96 108" fill="none" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 64 146 Q 82 134 94 150" fill="none" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 68 176 C 42 176 28 154 38 132 C 26 112 38 84 62 80 C 66 56 92 44 116 56 C 140 44 166 56 172 80 C 194 84 206 112 194 134 C 204 156 188 176 164 176 Z" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Interlocking cobalt gear (center) -->
+  <g transform="translate(128, 126)">
+    <polygon points="0,-42 10,-32 24,-36 28,-22 42,-16 36,-2 42,12 28,20 24,34 10,30 0,40 -10,30 -24,34 -28,20 -42,12 -36,-2 -42,-16 -28,-22 -24,-36 -10,-32" fill="#3B82F6" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="0" cy="-1" r="16" fill="#FEF08A" stroke="#1A1A2E" stroke-width="4.5"/>
+    <circle cx="0" cy="-1" r="6" fill="#1A1A2E"/>
+  </g>
+  <!-- Small amber gear (top-right) -->
+  <g transform="translate(178, 72) scale(0.62)">
+    <polygon points="0,-42 10,-32 24,-36 28,-22 42,-16 36,-2 42,12 28,20 24,34 10,30 0,40 -10,30 -24,34 -28,20 -42,12 -36,-2 -42,-16 -28,-22 -24,-36 -10,-32" fill="#FACC15" stroke="#1A1A2E" stroke-width="7" stroke-linejoin="round"/>
+    <circle cx="0" cy="-1" r="14" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="6"/>
+  </g>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character sf-pill-bobble-character" data-character-style="pill_bobble" data-pose="confident_arms_crossed">
+  <!-- Ground shadow -->
+  <ellipse cx="160" cy="436" rx="72" ry="11" fill="var(--ink, #1A1D24)" opacity="0.12"/>
+  <!-- Confident wide grounded legs -->
+  <path d="M 136 322 L 122 378 L 118 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 118 424 L 94 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 184 322 L 198 378 L 202 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 202 424 L 226 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <!-- Colored Pill Torso -->
+  <rect x="108" y="186" width="104" height="142" rx="52" fill="var(--shirt-color, var(--bobble-shirt-default, #3B82F6))" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5"/>
+  <path d="M 134 214 Q 124 252 132 292" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+  <path d="M 124 300 Q 160 318 196 300" fill="none" stroke="#1A1D24" stroke-width="6" stroke-linecap="round" opacity="0.12"/>
+  <path d="M 140 190 Q 160 206 180 190" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="4.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Arms folded cleanly across chest -->
+  <path d="M 110 226 Q 94 258 124 264 L 192 252" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 210 226 Q 226 258 196 266 L 128 254" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="194" cy="252" r="10.5" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <circle cx="126" cy="254" r="10.5" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <!-- Warm Skin Big Round Head -->
+  <g class="pill-bobble-head" data-bobble-head="pill_bobble" transform="translate(160, 122)">
+    <circle class="bobble-head-rim" cx="0" cy="0" r="72" fill="none" stroke="var(--bobble-dark-rim, transparent)" stroke-width="6"/>
+    <circle class="bobble-head-shell" cx="0" cy="0" r="68" fill="var(--skin-color, #FDE2C8)" stroke="var(--bobble-head-stroke, var(--figure-line, var(--ink, #1A1D24)))" stroke-width="7"/>
+    <!-- Confident poised brows (<= 2 paths) -->
+    <g class="bobble-brows">
+      <path d="M -30 -24 Q -18 -20 -6 -24" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 6 -24 Q 18 -30 30 -24" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+    <!-- Steady eyes -->
+    <circle cx="-18" cy="-4" r="6.5" fill="var(--ink, #1A1D24)"/>
+    <circle cx="-16" cy="-6" r="2.2" fill="#FFFFFF"/>
+    <circle cx="18" cy="-4" r="6.5" fill="var(--ink, #1A1D24)"/>
+    <circle cx="20" cy="-6" r="2.2" fill="#FFFFFF"/>
+    <!-- Confident smirk -->
+    <path d="M -16 24 Q 4 30 22 18" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+  </g>
+</svg>

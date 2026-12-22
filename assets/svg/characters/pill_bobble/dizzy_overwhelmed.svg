@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character sf-pill-bobble-character" data-character-style="pill_bobble" data-pose="dizzy_overwhelmed">
+  <!-- Ground shadow -->
+  <ellipse cx="160" cy="436" rx="72" ry="11" fill="var(--ink, #1A1D24)" opacity="0.12"/>
+  <!-- Static spinning halo stars above head -->
+  <ellipse cx="160" cy="36" rx="58" ry="12" fill="none" stroke="#94A3B8" stroke-width="3.5" stroke-dasharray="10 8"/>
+  <polygon points="104,34 108,24 112,34 122,36 113,42 115,52 108,46 100,52 102,42 94,36" fill="#FACC15" stroke="#1A1D24" stroke-width="3"/>
+  <polygon points="212,26 216,16 220,26 230,28 221,34 223,44 216,38 208,44 210,34 202,28" fill="#FACC15" stroke="#1A1D24" stroke-width="3"/>
+  <!-- Slightly wobbly legs -->
+  <path d="M 138 324 L 122 378 L 130 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 130 424 L 106 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 182 324 L 198 378 L 190 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 190 424 L 214 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <!-- Arms reaching up clutching temples -->
+  <path d="M 112 220 Q 62 198 84 134" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="88" cy="128" r="11.5" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <path d="M 208 220 Q 258 198 236 134" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="232" cy="128" r="11.5" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <!-- Colored Pill Torso -->
+  <rect x="108" y="186" width="104" height="142" rx="52" fill="var(--shirt-color, var(--bobble-shirt-default, #3B82F6))" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5"/>
+  <path d="M 134 214 Q 124 252 132 292" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+  <path d="M 124 300 Q 160 318 196 300" fill="none" stroke="#1A1D24" stroke-width="6" stroke-linecap="round" opacity="0.12"/>
+  <path d="M 140 190 Q 160 206 180 190" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="4.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Warm Skin Big Round Head -->
+  <g class="pill-bobble-head" data-bobble-head="pill_bobble" transform="translate(160, 124)">
+    <circle class="bobble-head-rim" cx="0" cy="0" r="72" fill="none" stroke="var(--bobble-dark-rim, transparent)" stroke-width="6"/>
+    <circle class="bobble-head-shell" cx="0" cy="0" r="68" fill="var(--skin-color, #FDE2C8)" stroke="var(--bobble-head-stroke, var(--figure-line, var(--ink, #1A1D24)))" stroke-width="7"/>
+    <!-- Overwhelmed brows (<= 2 paths) -->
+    <g class="bobble-brows">
+      <path d="M -32 -26 Q -20 -34 -8 -24" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 8 -24 Q 20 -34 32 -26" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+    <!-- Spiral dizzy eyes -->
+    <path d="M -18 -4 C -14 -4 -14 -10 -18 -10 C -25 -10 -25 2 -18 2 C -10 2 -8 -14 -20 -14" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 18 -4 C 22 -4 22 -10 18 -10 C 11 -10 11 2 18 2 C 26 2 28 -14 16 -14" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="4" stroke-linecap="round"/>
+    <!-- Wiggly overwhelmed mouth -->
+    <path d="M -22 28 Q -11 20 0 28 Q 11 36 22 28" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

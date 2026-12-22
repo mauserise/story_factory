@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character sf-pill-bobble-character" data-character-style="pill_bobble" data-pose="thinking">
+  <!-- Ground shadow -->
+  <ellipse cx="160" cy="436" rx="70" ry="11" fill="var(--ink, #1A1D24)" opacity="0.12"/>
+  <!-- Legs & Rounded Feet -->
+  <path d="M 138 324 L 132 378 L 128 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 128 424 L 104 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 182 324 L 188 378 L 194 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 194 424 L 218 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <!-- Left arm resting across waist -->
+  <path d="M 114 224 Q 88 260 120 276 L 154 274" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="156" cy="274" r="11" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <!-- Colored Pill Torso -->
+  <rect x="108" y="186" width="104" height="142" rx="52" fill="var(--shirt-color, var(--bobble-shirt-default, #3B82F6))" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5"/>
+  <path d="M 134 214 Q 124 252 132 292" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+  <path d="M 124 300 Q 160 318 196 300" fill="none" stroke="#1A1D24" stroke-width="6" stroke-linecap="round" opacity="0.12"/>
+  <!-- Collar notch -->
+  <path d="M 140 190 Q 160 206 180 190" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="4.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Warm Skin Big Round Head -->
+  <g class="pill-bobble-head" data-bobble-head="pill_bobble" transform="translate(160, 122)">
+    <circle class="bobble-head-rim" cx="0" cy="0" r="72" fill="none" stroke="var(--bobble-dark-rim, transparent)" stroke-width="6"/>
+    <circle class="bobble-head-shell" cx="0" cy="0" r="68" fill="var(--skin-color, #FDE2C8)" stroke="var(--bobble-head-stroke, var(--figure-line, var(--ink, #1A1D24)))" stroke-width="7"/>
+    <ellipse cx="-32" cy="14" rx="11" ry="6.5" fill="#F87171" opacity="0.32"/>
+    <ellipse cx="32" cy="14" rx="11" ry="6.5" fill="#F87171" opacity="0.32"/>
+    <!-- Brows (<= 2 paths): one raised, one flat -->
+    <g class="bobble-brows">
+      <path d="M -30 -24 Q -18 -34 -6 -25" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 8 -20 Q 20 -22 32 -18" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+    <!-- Eyes looking up-right -->
+    <circle cx="-18" cy="-4" r="6.5" fill="var(--ink, #1A1D24)"/>
+    <circle cx="-15" cy="-6" r="2.2" fill="#FFFFFF"/>
+    <circle cx="20" cy="-4" r="6.5" fill="var(--ink, #1A1D24)"/>
+    <circle cx="23" cy="-6" r="2.2" fill="#FFFFFF"/>
+    <!-- Pondering flat mouth -->
+    <path d="M -10 24 Q 4 20 14 25" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- Right arm raised with hand resting on chin -->
+  <path d="M 206 226 Q 236 222 214 186 L 178 178" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="174" cy="176" r="11.5" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <!-- Floating thought dots -->
+  <circle cx="242" cy="70" r="5" fill="#94A3B8" stroke="var(--ink, #1A1D24)" stroke-width="3"/>
+  <circle cx="256" cy="54" r="8" fill="#CBD5E1" stroke="var(--ink, #1A1D24)" stroke-width="3.5"/>
+</svg>

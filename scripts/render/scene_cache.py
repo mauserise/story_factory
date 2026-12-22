@@ -21,11 +21,12 @@ from scripts.core.contracts import (
     WordTimestamp,
 )
 from scripts.render.contact_sheet import parse_scene_selection
+from scripts.render.sticker_library import get_pill_bobble_pose_path, get_sticker_path
 from scripts.render.theme_and_assets import (
+    ALL_VALID_POSES,
     BUNDLED_FONT_FILES,
     VALID_CHARACTER_STYLES,
     VALID_EXPRESSIONS,
-    VALID_POSES,
     iter_layout_payload_refs,
     resolve_scene_theme,
 )
@@ -34,6 +35,7 @@ SCENE_CACHE_SCHEMA_VERSION = "4.0.0"
 
 CORE_RENDERER_MODULES: tuple[str, ...] = (
     "theme_and_assets.py",
+    "sticker_library.py",
     "playwright_stage.py",
     "sticky_layouts.py",
     "opencv_compositor.py",
@@ -120,7 +122,7 @@ def _infer_trait_kind(desc: str) -> str | None:
 
 
 def _resolve_scene_pose_fallback(scene: Scene) -> str:
-    if scene.character_pose in VALID_POSES:
+    if scene.character_pose in ALL_VALID_POSES:
         return scene.character_pose
     text = f"{scene.stage_spec} {scene.block_role}".lower()
     if "pull" in text or "brace" in text or "anchor" in text:
@@ -200,7 +202,7 @@ def collect_scene_asset_paths(
             char_ids_used.add(member.character_id)
         if member.style in VALID_CHARACTER_STYLES:
             styles_used.add(member.style)
-        if member.pose in VALID_POSES:
+        if member.pose in ALL_VALID_POSES:
             poses_used.add(member.pose)
         if member.expression in VALID_EXPRESSIONS:
             exprs_used.add(member.expression)
@@ -219,7 +221,7 @@ def collect_scene_asset_paths(
             stamp_ids.add("check")
         if ev.face_overlay:
             face_moods.add(ev.face_overlay)
-        if ev.target_pose in VALID_POSES:
+        if ev.target_pose in ALL_VALID_POSES:
             poses_used.add(ev.target_pose)
         if ev.target_expression in VALID_EXPRESSIONS:
             exprs_used.add(ev.target_expression)
@@ -240,7 +242,7 @@ def collect_scene_asset_paths(
             styles_used.add(val.style if val.style in VALID_CHARACTER_STYLES else default_style)
             if val.character_id:
                 char_ids_used.add(val.character_id)
-            if val.pose in VALID_POSES:
+            if val.pose in ALL_VALID_POSES:
                 poses_used.add(val.pose)
             if val.expression in VALID_EXPRESSIONS:
                 exprs_used.add(val.expression)
@@ -261,8 +263,18 @@ def collect_scene_asset_paths(
     elif not prop_ids:
         prop_ids.update({"credit_statement", "coin_stack"})
 
+    used_catalog_sticker = False
     for pid in sorted(prop_ids):
-        _add(props_dir / f"{pid}.svg")
+        legacy_path = props_dir / f"{pid}.svg"
+        if legacy_path.is_file():
+            _add(legacy_path)
+            continue
+        sticker_path = get_sticker_path(pid, repo_root=cfg.repo_root)
+        if sticker_path is not None and sticker_path.is_file():
+            _add(sticker_path)
+            used_catalog_sticker = True
+    if used_catalog_sticker:
+        _add(assets_dir / "stickers" / "catalog.json")
     for sid in sorted(stamp_ids):
         _add(stamps_dir / f"{sid}.svg")
     if face_moods:
@@ -279,6 +291,11 @@ def collect_scene_asset_paths(
             _add(bobble_dir / "bodies" / f"{pose}.svg")
         for me in sorted(micros_used):
             _add(bobble_dir / "micro_emotions" / f"{me}.svg")
+    if "pill_bobble" in styles_used:
+        for pose in sorted(poses_used):
+            pose_path = get_pill_bobble_pose_path(pose, repo_root=cfg.repo_root)
+            if pose_path is not None:
+                _add(pose_path)
     for expr in sorted(exprs_used):
         _add(exprs_dir / f"{expr}.svg")
 

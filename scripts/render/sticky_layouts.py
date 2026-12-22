@@ -24,10 +24,10 @@ from scripts.core.contracts import (
     StampBadgeSpec,
 )
 from scripts.render.theme_and_assets import (
+    ALL_VALID_POSES,
     STICKER_BOARD_PRESETS,
     VALID_CHARACTER_STYLES,
     VALID_EXPRESSIONS,
-    VALID_POSES,
     build_post_font_refit_js,
     iter_layout_payload_offsets,
     resolve_scene_theme,
@@ -247,7 +247,7 @@ def _render_char_svg_from_ref(
     )
     pose = (
         ref.pose
-        if (ref is not None and ref.pose in VALID_POSES)
+        if (ref is not None and ref.pose in ALL_VALID_POSES)
         else (default_pose or pw._resolve_pose(scene))
     )
     expr = (
@@ -308,7 +308,7 @@ def _resolve_list_items(
                 LayoutListItem(
                     text=label,
                     stamp_id=ev.stamp_id if ev.stamp_id in pw.VALID_STAMPS else None,
-                    prop_id=ev.prop_id if ev.prop_id in pw.VALID_PROPS else None,
+                    prop_id=ev.prop_id if pw._is_valid_prop_or_sticker(ev.prop_id) else None,
                     offset_sec=eff_sec,
                 )
             )
@@ -330,7 +330,7 @@ def _resolve_list_items(
                 "text": item.text.strip(),
                 "subtext": item.subtext.strip() if item.subtext else "",
                 "stamp_id": item.stamp_id if item.stamp_id in pw.VALID_STAMPS else None,
-                "prop_id": item.prop_id if item.prop_id in pw.VALID_PROPS else None,
+                "prop_id": item.prop_id if pw._is_valid_prop_or_sticker(item.prop_id) else None,
                 "tone": item.tone or "primary",
                 "offset_ms": _pick_beat_ms(
                     item.offset_sec, idx, ev_offsets_ms, even_ms, duration_sec=duration_sec
@@ -1154,7 +1154,7 @@ def _build_split_divider_stage_html(
             )
             if qg.label:
                 parts.append(f'<div class="qty-grid-label">{html.escape(qg.label)}</div>')
-        elif col.prop_id and col.prop_id in pw.VALID_PROPS:
+        elif col.prop_id and pw._is_valid_prop_or_sticker(col.prop_id):
             parts.append(
                 f'<div class="split-prop" data-prop-id="{col.prop_id}">'
                 f"{pw._load_prop_svg(cfg, col.prop_id)}</div>"
@@ -1387,7 +1387,7 @@ def _build_flow_diagram_stage_html(
                     FlowNodeSpec(
                         id=f"step_{idx + 1}",
                         label=label,
-                        prop_id=ev.prop_id if ev.prop_id in pw.VALID_PROPS else None,
+                        prop_id=ev.prop_id if pw._is_valid_prop_or_sticker(ev.prop_id) else None,
                         stamp_id=ev.stamp_id if ev.stamp_id in pw.VALID_STAMPS else None,
                         offset_sec=eff_sec,
                     )
@@ -1438,7 +1438,7 @@ def _build_flow_diagram_stage_html(
         rect = {"x": nx, "y": card_y, "w": card_w, "h": card_h}
         node_rects.append(rect)
         icon_html = ""
-        if node.prop_id and node.prop_id in pw.VALID_PROPS:
+        if node.prop_id and pw._is_valid_prop_or_sticker(node.prop_id):
             icon_html = f'<div class="flow-icon">{pw._load_prop_svg(cfg, node.prop_id)}</div>'
         elif node.stamp_id and node.stamp_id in pw.VALID_STAMPS:
             icon_html = f'<div class="flow-stamp">{pw._load_stamp_svg(cfg, node.stamp_id)}</div>'
@@ -1725,7 +1725,7 @@ def _build_hub_spoke_stage_html(
                 spokes.append(
                     HubSpokeSpec(
                         label=lbl,
-                        prop_id=ev.prop_id if ev.prop_id in pw.VALID_PROPS else None,
+                        prop_id=ev.prop_id if pw._is_valid_prop_or_sticker(ev.prop_id) else None,
                         stamp_id=ev.stamp_id if ev.stamp_id in pw.VALID_STAMPS else None,
                         offset_sec=eff_sec,
                     )
@@ -1763,7 +1763,7 @@ def _build_hub_spoke_stage_html(
             default_pose="standing_explain",
         )
         hub_inner_parts.append(f'<div class="char-box hub-char">{char_svg}</div>')
-    elif center.prop_id and center.prop_id in pw.VALID_PROPS:
+    elif center.prop_id and pw._is_valid_prop_or_sticker(center.prop_id):
         hub_inner_parts.append(
             f'<div class="hub-prop">{pw._load_prop_svg(cfg, center.prop_id)}</div>'
         )
@@ -1851,7 +1851,7 @@ def _build_hub_spoke_stage_html(
         badge_html = ""
         if spoke.stamp_id and spoke.stamp_id in pw.VALID_STAMPS:
             badge_html = f'<div class="spoke-icon">{pw._load_stamp_svg(cfg, spoke.stamp_id)}</div>'
-        elif spoke.prop_id and spoke.prop_id in pw.VALID_PROPS:
+        elif spoke.prop_id and pw._is_valid_prop_or_sticker(spoke.prop_id):
             badge_html = f'<div class="spoke-icon">{pw._load_prop_svg(cfg, spoke.prop_id)}</div>'
 
         sub_html = (
@@ -2068,7 +2068,7 @@ def _build_equation_stage_html(
 
     def _render_term(term: EquationTermSpec, dom_id: str, idx: int, default_tone: str) -> str:
         icon_html = ""
-        if term.prop_id and term.prop_id in pw.VALID_PROPS:
+        if term.prop_id and pw._is_valid_prop_or_sticker(term.prop_id):
             icon_html = f'<div class="eq-icon">{pw._load_prop_svg(cfg, term.prop_id)}</div>'
         elif term.stamp_id and term.stamp_id in pw.VALID_STAMPS:
             icon_html = f'<div class="eq-stamp-icon">{pw._load_stamp_svg(cfg, term.stamp_id)}</div>'

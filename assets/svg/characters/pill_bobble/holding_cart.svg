@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character sf-pill-bobble-character" data-character-style="pill_bobble" data-pose="holding_cart">
+  <!-- Ground shadow -->
+  <ellipse cx="164" cy="436" rx="92" ry="11" fill="var(--ink, #1A1D24)" opacity="0.12"/>
+  <!-- Legs walking forward right -->
+  <path d="M 118 324 L 106 378 L 96 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 96 424 L 74 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 150 324 L 160 378 L 166 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 166 424 L 190 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <!-- Mini shopping cart on right -->
+  <rect x="218" y="256" width="20" height="22" rx="4" fill="#22C55E" stroke="#1A1A2E" stroke-width="4"/>
+  <rect x="242" y="250" width="22" height="28" rx="4" fill="#FACC15" stroke="#1A1A2E" stroke-width="4"/>
+  <path d="M 186 254 L 204 254 L 214 274" fill="none" stroke="#1A1A2E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 186 254 L 204 254 L 214 274" fill="none" stroke="#64748B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="208,274 288,274 276,336 218,336" fill="#F1F5F9" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+  <line x1="212" y1="296" x2="284" y2="296" stroke="#1A1A2E" stroke-width="3.5"/>
+  <line x1="215" y1="316" x2="280" y2="316" stroke="#1A1A2E" stroke-width="3.5"/>
+  <line x1="242" y1="274" x2="246" y2="336" stroke="#1A1A2E" stroke-width="3.5"/>
+  <path d="M 218 336 L 214 360 L 278 360" fill="none" stroke="#1A1A2E" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="224" cy="374" r="10" fill="#334155" stroke="#1A1A2E" stroke-width="4"/>
+  <circle cx="268" cy="374" r="10" fill="#334155" stroke="#1A1A2E" stroke-width="4"/>
+  <!-- Colored Pill Torso (slightly left-of-center) -->
+  <rect x="82" y="186" width="102" height="142" rx="51" fill="var(--shirt-color, var(--bobble-shirt-default, #3B82F6))" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5"/>
+  <path d="M 108 214 Q 98 252 106 292" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+  <path d="M 98 300 Q 133 318 168 300" fill="none" stroke="#1A1D24" stroke-width="6" stroke-linecap="round" opacity="0.12"/>
+  <path d="M 114 190 Q 133 206 152 190" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="4.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Both arms gripping cart handlebar -->
+  <path d="M 176 226 L 194 252" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="192" cy="254" r="11" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <!-- Warm Skin Big Round Head -->
+  <g class="pill-bobble-head" data-bobble-head="pill_bobble" transform="translate(133, 122)">
+    <circle class="bobble-head-rim" cx="0" cy="0" r="72" fill="none" stroke="var(--bobble-dark-rim, transparent)" stroke-width="6"/>
+    <circle class="bobble-head-shell" cx="0" cy="0" r="68" fill="var(--skin-color, #FDE2C8)" stroke="var(--bobble-head-stroke, var(--figure-line, var(--ink, #1A1D24)))" stroke-width="7"/>
+    <ellipse cx="-26" cy="14" rx="10" ry="6" fill="#F87171" opacity="0.32"/>
+    <ellipse cx="32" cy="14" rx="10" ry="6" fill="#F87171" opacity="0.32"/>
+    <!-- Curious shopping brows (<= 2 paths) -->
+    <g class="bobble-brows">
+      <path d="M -26 -24 Q -14 -32 -2 -24" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 10 -24 Q 22 -32 34 -24" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+    <!-- Eyes glancing toward cart -->
+    <circle cx="-13" cy="-4" r="6.5" fill="var(--ink, #1A1D24)"/>
+    <circle cx="-10" cy="-6" r="2.2" fill="#FFFFFF"/>
+    <circle cx="23" cy="-4" r="6.5" fill="var(--ink, #1A1D24)"/>
+    <circle cx="26" cy="-6" r="2.2" fill="#FFFFFF"/>
+    <!-- Happy shopper smile -->
+    <path d="M -8 22 Q 8 34 22 22" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character sf-pill-bobble-character" data-character-style="pill_bobble" data-pose="shocked">
+  <!-- Ground shadow -->
+  <ellipse cx="160" cy="436" rx="74" ry="11" fill="var(--ink, #1A1D24)" opacity="0.12"/>
+  <!-- Static shock burst lines behind head -->
+  <path d="M 82 64 L 62 48 M 70 100 L 44 96 M 238 64 L 258 48 M 250 100 L 276 96" fill="none" stroke="#EF4444" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Wide-braced legs -->
+  <path d="M 136 322 L 116 376 L 110 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 110 424 L 86 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 184 322 L 204 376 L 210 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 210 424 L 234 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <!-- Arms thrown outward in surprise -->
+  <path d="M 112 222 Q 72 206 60 156" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="58" cy="150" r="11.5" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <path d="M 208 222 Q 248 206 260 156" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="262" cy="150" r="11.5" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <!-- Colored Pill Torso -->
+  <rect x="108" y="186" width="104" height="142" rx="52" fill="var(--shirt-color, var(--bobble-shirt-default, #3B82F6))" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5"/>
+  <path d="M 134 214 Q 124 252 132 292" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+  <path d="M 124 300 Q 160 318 196 300" fill="none" stroke="#1A1D24" stroke-width="6" stroke-linecap="round" opacity="0.12"/>
+  <path d="M 140 190 Q 160 206 180 190" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="4.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Warm Skin Big Round Head -->
+  <g class="pill-bobble-head" data-bobble-head="pill_bobble" transform="translate(160, 120)">
+    <circle class="bobble-head-rim" cx="0" cy="0" r="72" fill="none" stroke="var(--bobble-dark-rim, transparent)" stroke-width="6"/>
+    <circle class="bobble-head-shell" cx="0" cy="0" r="68" fill="var(--skin-color, #FDE2C8)" stroke="var(--bobble-head-stroke, var(--figure-line, var(--ink, #1A1D24)))" stroke-width="7"/>
+    <!-- High shocked brows (<= 2 paths) -->
+    <g class="bobble-brows">
+      <path d="M -32 -32 Q -18 -44 -6 -32" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 6 -32 Q 18 -44 32 -32" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+    <!-- Wide startled eyes with tiny pupils -->
+    <circle cx="-20" cy="-6" r="14" fill="#FFFFFF" stroke="var(--ink, #1A1D24)" stroke-width="5"/>
+    <circle cx="-20" cy="-6" r="4.5" fill="var(--ink, #1A1D24)"/>
+    <circle cx="20" cy="-6" r="14" fill="#FFFFFF" stroke="var(--ink, #1A1D24)" stroke-width="5"/>
+    <circle cx="20" cy="-6" r="4.5" fill="var(--ink, #1A1D24)"/>
+    <!-- Shocked O mouth -->
+    <ellipse cx="0" cy="28" rx="14" ry="19" fill="#1A1D24" stroke="#1A1D24" stroke-width="4"/>
+    <ellipse cx="0" cy="36" rx="8" ry="6" fill="#F87171"/>
+  </g>
+</svg>
