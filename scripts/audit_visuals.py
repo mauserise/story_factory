@@ -1295,6 +1295,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Emit violations as a JSON array instead of plain text.",
     )
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="Print compact warning/violation counts and final PASSED/FAILED line only.",
+    )
     return parser
 
 
@@ -1328,6 +1333,31 @@ def main(argv: list[str] | None = None) -> int:
         ]
         print(json.dumps(payload, indent=2))
         return 1 if violations else 0
+
+    if args.summary:
+        if warnings:
+            w_counts = Counter(w_item.code for w_item in warnings)
+            w_summary = ", ".join(f"{k}={w_counts[k]}" for k in sorted(w_counts))
+            print(f"WARN {episode.episode_id}: {len(warnings)} advisory ({w_summary})")
+        if violations:
+            v_counts = Counter(v_item.code for v_item in violations)
+            v_summary = ", ".join(f"{k}={v_counts[k]}" for k in sorted(v_counts))
+            print(
+                f"FAIL {episode.episode_id}: {len(violations)} violation(s) ({v_summary})",
+                file=sys.stderr,
+            )
+            print(
+                f"Visual audit FAILED for {episode.episode_id} "
+                f"({len(episode.scenes)} scenes, {len(violations)} violation(s), "
+                f"{len(warnings)} warning(s)).",
+                file=sys.stderr,
+            )
+            return 1
+        print(
+            f"Visual audit PASSED for {episode.episode_id} "
+            f"({len(episode.scenes)} scenes, 0 violations, {len(warnings)} advisory warning(s))."
+        )
+        return 0
 
     for w_item in warnings:
         print(f"WARN {w_item.format()}")

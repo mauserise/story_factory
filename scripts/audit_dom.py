@@ -2273,6 +2273,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Emit structured JSON report instead of plain text.",
     )
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="Suppress non-error chatter; print only violations (if any) and final summary line.",
+    )
     return parser
 
 
@@ -2321,6 +2326,19 @@ def main(argv: list[str] | None = None) -> int:
         }
         print(json.dumps(payload, indent=2))
         return 1 if violations else 0
+
+    if args.summary:
+        if violations:
+            for v in violations:
+                print(f"FAIL {v.format()}", file=sys.stderr)
+            print(
+                f"DOM audit FAILED ({mode}, {len(entries)} scene(s), "
+                f"{len(violations)} violation(s)).",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"DOM audit PASSED ({mode}, {len(entries)} scene(s), 0 violations).")
+        return 0
 
     if violations:
         for v in violations:

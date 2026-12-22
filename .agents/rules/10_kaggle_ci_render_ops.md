@@ -71,3 +71,8 @@ Read resolution (`1920x1080`), frame rate (`30 fps`, strictly `> 25 fps`), pixel
    ```bash
    ffmpeg -f concat -safe 0 -i list.txt -c copy final.mp4
    ```
+
+### E. Headless Runtime & TTS Hygiene
+- **Prevent Binary Drift:** ALWAYS pass `channel="chromium"` in `scripts/render/playwright_stage.py` so headless CI and Kaggle match full Chromium font/canvas rasterization instead of `chrome-headless-shell`. Set explicit action timeouts and recycle browser instances per scene batch to prevent zombie Chromium leaks.
+- **TTS Abstraction & Thread Pinning:** Abstract all speech synthesis behind `scripts/tts/base.py` (`TTSAdapter -> (wav_path, word_timestamps)`). Pin `num_threads=1` per TTS/ONNX CPU worker process where applicable (~45% contention loss on 2-core CPUs otherwise).
+- **Dry-Run & Smoke Modes:** Maintain `python3 -m scripts.cli --dry-run` (schema + timeline math) and `python3 -m scripts.cli --smoke --episode episodes/_fixtures/smoke_ep000` (10s CI render).
