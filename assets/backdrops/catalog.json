@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "resolution_px": [1920, 1080],
+  "entry_fields": {
+    "id": "Unique lowercase snake_case backdrop identifier (e.g., living_room_sofa)",
+    "file": "Relative filename inside assets/backdrops/ (1920x1080 PNG/JPG/WebP)",
+    "category": "Environment group (e.g., home, retail, finance, office, abstract_map)",
+    "mood": "Tone keyword (e.g., warm_cozy, neutral_bright, tense_cool, corporate_clean)",
+    "safe_zone": "Normalized [x, y, w, h] or description of uncluttered foreground region for character/label placement",
+    "license": "Allowed license string (CC0, Unsplash, Pexels, Wikimedia-CC0, Public-Domain, or repo-original-cc0)",
+    "source_url": "Origin URL or internal provenance note",
+    "author": "Creator / illustrator credit"
+  },
+  "entries": []
+}
