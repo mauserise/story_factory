@@ -371,6 +371,8 @@
             "type": "string",
             "enum": ["stick", "bobble"]
           },
+          "stage_chrome": { "$ref": "#/$defs/stage_chrome_spec" },
+          "enable_microlife": { "type": "boolean" },
           "character_micro_emotions": {
             "type": "array",
             "maxItems": 3,
@@ -451,6 +453,7 @@
                   ]
                 },
                 "offset_sec": { "type": "number", "minimum": 0 },
+                "exit_offset_sec": { "type": "number", "minimum": 0 },
                 "tone": {
                   "type": "string",
                   "enum": ["ink", "warning", "positive", "primary"]
@@ -584,6 +587,7 @@
               "required": ["offset_sec", "layer_type", "description"],
               "properties": {
                 "offset_sec": { "type": "number", "minimum": 0 },
+                "exit_offset_sec": { "type": "number", "minimum": 0 },
                 "layer_type": {
                   "type": "string",
                   "enum": [
@@ -937,6 +941,16 @@
         "highlight_word": { "type": "string", "minLength": 1, "maxLength": 24 },
         "align": { "type": "string", "enum": ["left", "center", "right"] },
         "tone": { "$ref": "#/$defs/tone_enum" }
+      }
+    },
+    "stage_chrome_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "show_ground_line": { "type": "boolean" },
+        "show_prop_card": { "type": "boolean" },
+        "show_focal_halo": { "type": "boolean" },
+        "show_callout_pill": { "type": "boolean" }
       }
     }
   }

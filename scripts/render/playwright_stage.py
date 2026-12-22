@@ -34,6 +34,7 @@ from scripts.render.sticky_layouts import (
 )
 from scripts.render.theme_and_assets import (
     BUNDLED_FONT_FILES,
+    STICKER_BOARD_PRESETS,
     STICKY_STRUCTURED_LAYOUTS,
     TYPOGRAPHY_CARD_LAYOUTS,
     VALID_CHARACTER_STYLES,
@@ -286,8 +287,10 @@ def compute_bobble_microlife_state(
 
 def _build_bobble_microlife_js(speech_end_ms: float, *, enabled: bool = True) -> str:
     """Return deterministic JS function window.__SF_APPLY_BOBBLE_MICROLIFE(ms)."""
+    if not enabled:
+        return "\n    const __SF_ML_ENABLED = false;\n"
     offsets_js = json.dumps(list(BOBBLE_BLINK_OFFSETS_MS))
-    enabled_js = "true" if enabled else "false"
+    enabled_js = "true"
     end_ms = max(0.0, float(speech_end_ms))
     return f"""
     const __SF_ML_ENABLED = {enabled_js};
@@ -2917,7 +2920,7 @@ def _build_base_plate_html(
     colors: dict[str, str],
     *,
     speech_duration_sec: float | None = None,
-    enable_microlife: bool = True,
+    enable_microlife: bool | None = None,
 ) -> str:
     if scene.layout_template == "section_card":
         return _build_section_card_html(episode, scene, cfg, colors)
@@ -2938,6 +2941,7 @@ def _build_base_plate_html(
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
     theme = resolve_scene_theme(episode, scene, cfg)
+    eff_microlife = theme.enable_microlife if enable_microlife is None else bool(enable_microlife)
     canvas_style = theme.canvas_style
     font_family = theme.font_family
     font_face_css = _build_font_face_css(cfg)
@@ -3089,6 +3093,63 @@ def _build_base_plate_html(
     speech_end_ms = max(0.0, float(eff_speech_dur) * 1000.0)
 
     grain_html = "" if is_clean_white else '<div class="paper-grain"></div>'
+    ground_css = (
+        "svg.stage-ground { position: absolute; inset: 0; pointer-events: none; }"
+        if theme.show_ground_line
+        else ""
+    )
+    ground_html = (
+        f'<svg class="stage-ground" width="{w}" height="{h}" viewBox="0 0 {w} {h}">\n'
+        f'    <path id="ground-path" fill="none" stroke="{ground_stroke}"\n'
+        f'          stroke-width="{stroke_w + 1}" stroke-linecap="round" opacity="0.55" />\n'
+        f'    <path id="ground-path-2" fill="none" stroke="{ground_stroke}"\n'
+        f'          stroke-width="{stroke_w}" stroke-linecap="round" opacity="0.32" />\n'
+        f"  </svg>"
+        if theme.show_ground_line
+        else ""
+    )
+    ground_js = (
+        f"const pts = [[{safe_x}, {ground_y}], [{int(w * 0.35)}, {ground_y - 3}],\n"
+        f"                 [{int(w * 0.68)}, {ground_y + 2}], [{w - safe_x}, {ground_y}]];\n"
+        f"    const [d1, d2] = window.StoryRough.roughDoublePaths(\n"
+        f"      pts, {seed}, {sl.rough_roughness}, {sl.rough_bowing}\n"
+        f"    );\n"
+        f"    document.getElementById('ground-path').setAttribute('d', d1);\n"
+        f"    document.getElementById('ground-path-2').setAttribute('d', d2);"
+        if theme.show_ground_line
+        else ""
+    )
+    prop_card_css = (
+        f".prop-stage-card {{\n"
+        f"    position: absolute;\n"
+        f'    left: {card_rect["x"]}px; top: {card_rect["y"]}px;\n'
+        f'    width: {card_rect["w"]}px; height: {card_rect["h"]}px;\n'
+        f"    border-radius: 36px;\n"
+        f"    background: {card_bg};\n"
+        f"    {card_border}\n"
+        f"    {card_shadow}\n"
+        f"    z-index: 0;\n"
+        f"  }}"
+        if theme.show_prop_card
+        else ""
+    )
+    prop_card_html = '<div class="prop-stage-card"></div>' if theme.show_prop_card else ""
+    focal_halo_css = (
+        f".focal-halo {{\n"
+        f"    position: absolute;\n"
+        f"    left: {halo_left}px; top: {halo_top}px;\n"
+        f"    width: {halo_size}px; height: {halo_size}px;\n"
+        f"    border-radius: 50%; background: {halo_color}; opacity: {halo_opacity};\n"
+        f"    z-index: 1;\n"
+        f"  }}"
+        if theme.show_focal_halo
+        else ""
+    )
+    focal_halo_html = (
+        f'<div id="focal-halo" class="focal-halo" data-halo-mode="{halo_mode}"></div>'
+        if theme.show_focal_halo
+        else ""
+    )
     primary_html = (
         f'<div class="prop-primary">{primary_prop_svg}</div>' if primary_prop_svg else ""
     )
@@ -3151,27 +3212,12 @@ def _build_base_plate_html(
     background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px);
     background-size: 28px 28px;
   }}
-  svg.stage-ground, svg.stage-rope {{
-    position: absolute; inset: 0; pointer-events: none;
+  {ground_css}
+  svg.stage-rope {{
+    position: absolute; inset: 0; pointer-events: none; z-index: 3;
   }}
-  svg.stage-rope {{ z-index: 3; }}
-  .prop-stage-card {{
-    position: absolute;
-    left: {card_rect["x"]}px; top: {card_rect["y"]}px;
-    width: {card_rect["w"]}px; height: {card_rect["h"]}px;
-    border-radius: 36px;
-    background: {card_bg};
-    {card_border}
-    {card_shadow}
-    z-index: 0;
-  }}
-  .focal-halo {{
-    position: absolute;
-    left: {halo_left}px; top: {halo_top}px;
-    width: {halo_size}px; height: {halo_size}px;
-    border-radius: 50%; background: {halo_color}; opacity: {halo_opacity};
-    z-index: 1;
-  }}
+  {prop_card_css}
+  {focal_halo_css}
   .char-stage {{
     position: absolute;
     display: flex; align-items: flex-end; justify-content: center;
@@ -3206,33 +3252,25 @@ def _build_base_plate_html(
 </head>
 <body data-layout-variant="{layout_variant}" data-canvas-style="{canvas_style}" {end_screen_note}>
   {grain_html}
-  <svg class="stage-ground" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-    <path id="ground-path" fill="none" stroke="{ground_stroke}"
-          stroke-width="{stroke_w + 1}" stroke-linecap="round" opacity="0.55" />
-    <path id="ground-path-2" fill="none" stroke="{ground_stroke}"
-          stroke-width="{stroke_w}" stroke-linecap="round" opacity="0.32" />
-  </svg>
-  <div class="prop-stage-card"></div>
-  <div id="focal-halo" class="focal-halo" data-halo-mode="{halo_mode}"></div>
+  {ground_html}
+  {prop_card_html}
+  {focal_halo_html}
   {characters_html}
   {primary_html}
   {secondary_html}
   {rope_svg_html}
   <script>
     {rough_js}
-    {_build_bobble_microlife_js(speech_end_ms, enabled=enable_microlife)}
-    const pts = [[{safe_x}, {ground_y}], [{int(w * 0.35)}, {ground_y - 3}],
-                 [{int(w * 0.68)}, {ground_y + 2}], [{w - safe_x}, {ground_y}]];
-    const [d1, d2] = window.StoryRough.roughDoublePaths(
-      pts, {seed}, {sl.rough_roughness}, {sl.rough_bowing}
-    );
-    document.getElementById('ground-path').setAttribute('d', d1);
-    document.getElementById('ground-path-2').setAttribute('d', d2);
+    {_build_bobble_microlife_js(speech_end_ms, enabled=eff_microlife)}
+    {ground_js}
 
     window.__SF_ON_TICK = (ms) => {{
-      if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {{
-        window.__SF_APPLY_BOBBLE_MICROLIFE(ms);
-      }}
+      {
+        "if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {"
+        " window.__SF_APPLY_BOBBLE_MICROLIFE(ms); }"
+        if eff_microlife
+        else ""
+    }
     }};
     window.__SF_ON_TICK(0);
   </script>
@@ -3269,7 +3307,7 @@ def _build_overlay_html(
     layer_offsets_sec: list[float] | None = None,
     duration_sec: float | None = None,
     speech_duration_sec: float | None = None,
-    enable_microlife: bool = True,
+    enable_microlife: bool | None = None,
     word_timestamps: Sequence[WordTimestamp] | None = None,
     scene_start_sec: float = 0.0,
 ) -> str:
@@ -3277,6 +3315,15 @@ def _build_overlay_html(
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
     theme = resolve_scene_theme(episode, scene, cfg)
+    eff_microlife = theme.enable_microlife if enable_microlife is None else bool(enable_microlife)
+    is_sticker_board = episode.visual_preset in STICKER_BOARD_PRESETS
+    prop_in_ms = 100.0 if is_sticker_board else 380.0
+    stamp_in_ms = 100.0 if is_sticker_board else 220.0
+    note_in_ms = 100.0 if is_sticker_board else 240.0
+    icon_in_ms = 100.0 if is_sticker_board else 340.0
+    arrow_in_ms = 120.0 if is_sticker_board else 420.0
+    wbw_in_ms = 100.0 if is_sticker_board else 180.0
+    callout_pulse_ms = 110.0 if is_sticker_board else 320.0
     canvas_style = theme.canvas_style
     font_family = theme.font_family
     rounded_font = _format_css_font_family(tp.rounded_font)
@@ -3340,6 +3387,42 @@ def _build_overlay_html(
         [int(w * 0.68), ground_y + 2],
         [w - safe_x, ground_y],
     ]
+    ov_ground_css = (
+        "svg.ov-char-ground { position: absolute; inset: 0; pointer-events: none; }"
+        if theme.show_ground_line
+        else ""
+    )
+    ov_ground_js = (
+        f"const GROUND_PTS = {json.dumps(ground_pts)};\n"
+        f"    const [swapGroundD1, swapGroundD2] = window.StoryRough.roughDoublePaths(\n"
+        f"      GROUND_PTS, {seed}, {sl.rough_roughness}, {sl.rough_bowing}\n"
+        f"    );\n"
+        f"    for (const gp1 of document.querySelectorAll('.ov-ground-path-1')) {{\n"
+        f"      gp1.setAttribute('d', swapGroundD1);\n"
+        f"    }}\n"
+        f"    for (const gp2 of document.querySelectorAll('.ov-ground-path-2')) {{\n"
+        f"      gp2.setAttribute('d', swapGroundD2);\n"
+        f"    }}"
+        if theme.show_ground_line
+        else ""
+    )
+    ov_sec_halo_css = (
+        ".ov-secondary-halo {\n"
+        "    position: absolute;\n"
+        "    border-radius: 50%;\n"
+        "    background: var(--accent);\n"
+        "    opacity: 0;\n"
+        "    pointer-events: none;\n"
+        "    z-index: 1;\n"
+        "  }"
+        if theme.show_focal_halo
+        else ""
+    )
+
+    def _exit_ms(exit_sec: float | None, start_ms: float) -> float | None:
+        if exit_sec is None:
+            return None
+        return round(max(start_ms, float(exit_sec) * 1000.0), 2)
 
     events_spec: list[dict[str, Any]] = []
     prop_svgs_html: list[str] = []
@@ -3357,6 +3440,7 @@ def _build_overlay_html(
             else ev.offset_sec
         )
         eff_ms = max(0.0, eff_sec * 1000.0)
+        ev_exit_ms = _exit_ms(ev.exit_offset_sec, eff_ms)
         label_txt = _resolve_layer_label(ev, idx, scene, max_words)
 
         if ev.layer_type == "prop_add":
@@ -3373,6 +3457,7 @@ def _build_overlay_html(
                     "id": dom_id,
                     "kind": "prop_add",
                     "offset_ms": eff_ms,
+                    "exit_ms": ev_exit_ms,
                     "label": "",
                 }
             )
@@ -3393,6 +3478,7 @@ def _build_overlay_html(
                     "id": dom_id,
                     "kind": "stamp",
                     "offset_ms": eff_ms,
+                    "exit_ms": ev_exit_ms,
                     "label": "",
                 }
             )
@@ -3418,6 +3504,7 @@ def _build_overlay_html(
                         "kind": "speech_note",
                         "slot": slot_name,
                         "offset_ms": eff_ms,
+                        "exit_ms": ev_exit_ms,
                         "label": note_text,
                     }
                 )
@@ -3436,6 +3523,7 @@ def _build_overlay_html(
                     "id": dom_id,
                     "kind": "icon",
                     "offset_ms": eff_ms,
+                    "exit_ms": ev_exit_ms,
                     "label": label_txt,
                 }
             )
@@ -3462,6 +3550,7 @@ def _build_overlay_html(
                     "id": dom_id,
                     "kind": "arrow_rough",
                     "offset_ms": eff_ms,
+                    "exit_ms": ev_exit_ms,
                     "label": "",
                 }
             )
@@ -3496,10 +3585,7 @@ def _build_overlay_html(
                     char_rect["w"],
                     char_rect["h"],
                 )
-                char_swaps_html.append(
-                    f'<div id="{dom_id}" class="{swap_class}" {swap_on_dark_attr}'
-                    f'data-target-pose="{target_pose}" data-target-expression="{target_expr}">'
-                    f"{swap_grain_html}"
+                swap_ground_html = (
                     f'<svg class="ov-char-ground" width="{cw}" height="{ch}" '
                     f'viewBox="{cx} {cy} {cw} {ch}">'
                     f'<path class="ov-ground-path-1" fill="none" stroke="{swap_ground_stroke}" '
@@ -3507,6 +3593,14 @@ def _build_overlay_html(
                     f'<path class="ov-ground-path-2" fill="none" stroke="{swap_ground_stroke}" '
                     f'stroke-width="{stroke_w}" stroke-linecap="round" opacity="0.32" />'
                     f"</svg>"
+                    if theme.show_ground_line
+                    else ""
+                )
+                char_swaps_html.append(
+                    f'<div id="{dom_id}" class="{swap_class}" {swap_on_dark_attr}'
+                    f'data-target-pose="{target_pose}" data-target-expression="{target_expr}">'
+                    f"{swap_grain_html}"
+                    f"{swap_ground_html}"
                     f"{swap_svg}</div>"
                 )
                 events_spec.append(
@@ -3514,6 +3608,7 @@ def _build_overlay_html(
                         "id": dom_id,
                         "kind": "pose_swap",
                         "offset_ms": eff_ms,
+                        "exit_ms": ev_exit_ms,
                         "label": pose_label,
                     }
                 )
@@ -3523,6 +3618,7 @@ def _build_overlay_html(
                         "id": "callout-banner",
                         "kind": "pose_beat",
                         "offset_ms": eff_ms,
+                        "exit_ms": ev_exit_ms,
                         "label": pose_label,
                     }
                 )
@@ -3532,6 +3628,7 @@ def _build_overlay_html(
                     "id": "callout-banner",
                     "kind": "kinetic_callout",
                     "offset_ms": eff_ms,
+                    "exit_ms": ev_exit_ms,
                     "label": label_txt,
                 }
             )
@@ -3547,6 +3644,7 @@ def _build_overlay_html(
         note_color = _resolve_speech_note_color(
             tone, is_night, is_thumb_mirror, n_rect, w, colors
         )
+        n_off_ms = max(0.0, note.offset_sec * 1000.0)
         speech_notes_html.append(
             f'<div id="{dom_id}" class="speech-note" '
             f'data-target-slot="{slot_name}" '
@@ -3559,48 +3657,63 @@ def _build_overlay_html(
                 "id": dom_id,
                 "kind": "speech_note",
                 "slot": slot_name,
-                "offset_ms": max(0.0, note.offset_sec * 1000.0),
+                "offset_ms": n_off_ms,
+                "exit_ms": _exit_ms(note.exit_offset_sec, n_off_ms),
                 "label": note_text,
             }
         )
 
-    initial_raw = (
-        _clamp_callout_words(scene.kinetic_callouts[0], max_words)
-        if scene.kinetic_callouts
-        else ""
-    )
-    base_prop_labels = {
-        lbl.strip().upper()
-        for pid in (stage_props["primary"], stage_props["secondary"])
-        if pid and (lbl := _resolve_prop_label(scene, pid))
-    }
-    for ev in scene.incremental_layers:
-        if ev.layer_type == "prop_add":
-            add_pid = ev.prop_id or _resolve_layer_prop(ev, stage_props["scene_props"])
-            lbl = _resolve_prop_label(scene, add_pid, ev)
-            if lbl:
-                base_prop_labels.add(lbl.strip().upper())
-    if initial_raw and initial_raw.strip().upper() in base_prop_labels:
-        initial_raw = ""
-    initial_callout = html.escape(initial_raw)
-    icon_labels = {e["label"] for e in events_spec if e["kind"] == "icon" and e["label"]}
-    distinct_kinetic = any(
-        e["kind"] in {"kinetic_callout", "pose_swap"} and e["label"] and e["label"] != initial_raw
-        for e in events_spec
-    )
-    has_pose_beat = any(e["kind"] == "pose_beat" for e in events_spec)
-    has_callout = (
-        (bool(initial_raw) and (initial_raw not in icon_labels))
-        or distinct_kinetic
-        or has_pose_beat
-    )
-    callout_display = "flex" if has_callout else "none"
-    callout_pill_html = f'<div id="callout-banner" class="callout-pill">{initial_callout}</div>'
     stat_badges_markup = "".join(stat_badges_html)
-    callout_band_inner = (
-        f"{callout_pill_html}{stat_badges_markup}"
-        if slots["callout_band_side"] == "left"
-        else f"{stat_badges_markup}{callout_pill_html}"
+    if theme.show_callout_pill:
+        initial_raw = (
+            _clamp_callout_words(scene.kinetic_callouts[0], max_words)
+            if scene.kinetic_callouts
+            else ""
+        )
+        base_prop_labels = {
+            lbl.strip().upper()
+            for pid in (stage_props["primary"], stage_props["secondary"])
+            if pid and (lbl := _resolve_prop_label(scene, pid))
+        }
+        for ev in scene.incremental_layers:
+            if ev.layer_type == "prop_add":
+                add_pid = ev.prop_id or _resolve_layer_prop(ev, stage_props["scene_props"])
+                lbl = _resolve_prop_label(scene, add_pid, ev)
+                if lbl:
+                    base_prop_labels.add(lbl.strip().upper())
+        if initial_raw and initial_raw.strip().upper() in base_prop_labels:
+            initial_raw = ""
+        initial_callout = html.escape(initial_raw)
+        icon_labels = {e["label"] for e in events_spec if e["kind"] == "icon" and e["label"]}
+        distinct_kinetic = any(
+            e["kind"] in {"kinetic_callout", "pose_swap"}
+            and e["label"]
+            and e["label"] != initial_raw
+            for e in events_spec
+        )
+        has_pose_beat = any(e["kind"] == "pose_beat" for e in events_spec)
+        has_callout = (
+            (bool(initial_raw) and (initial_raw not in icon_labels))
+            or distinct_kinetic
+            or has_pose_beat
+        )
+        callout_display = "flex" if has_callout else "none"
+        callout_pill_html = f'<div id="callout-banner" class="callout-pill">{initial_callout}</div>'
+        callout_band_inner = (
+            f"{callout_pill_html}{stat_badges_markup}"
+            if slots["callout_band_side"] == "left"
+            else f"{stat_badges_markup}{callout_pill_html}"
+        )
+    else:
+        initial_raw = ""
+        has_callout = False
+        callout_display = "none"
+        callout_pill_html = ""
+        callout_band_inner = stat_badges_markup
+    callout_band_html = (
+        f'<div class="top-callout-band">{callout_band_inner}</div>'
+        if callout_band_inner
+        else ""
     )
 
     arrow_paths_markup = "".join(
@@ -3620,7 +3733,7 @@ def _build_overlay_html(
     speech_end_ms = max(0.0, float(eff_speech_dur) * 1000.0)
 
     microlife_overlays_html: list[str] = []
-    if enable_microlife and scene.motion_tier != "type_B":
+    if eff_microlife and scene.motion_tier != "type_B":
         char_slots = slots["character_slots"]
         for c_idx, member in enumerate(cast_specs):
             if member["style"] != "bobble":
@@ -3646,7 +3759,8 @@ def _build_overlay_html(
 
     secondary_halo_html = ""
     if (
-        is_clean_white
+        theme.show_focal_halo
+        and is_clean_white
         and layout_variant in _SINGLE_PROP_HALO_VARIANTS
         and stage_props["primary"]
         and not stage_props["secondary"]
@@ -3797,7 +3911,8 @@ def _build_overlay_html(
     background-size: 28px 28px;
     background-position: -{char_rect["x"]}px -{char_rect["y"]}px;
   }}
-  svg.ov-char-ground {{ position: absolute; inset: 0; pointer-events: none; }}
+  {ov_ground_css}
+  {ov_sec_halo_css}
   .ov-char-swap svg.sf-character {{ position: relative; z-index: 1; }}
   .ov-char-swap.flipped svg.sf-character {{ transform: scaleX(-1); }}
   .ov-char-swap.flipped svg.sf-character text {{
@@ -3854,14 +3969,6 @@ def _build_overlay_html(
     z-index: 1;
   }}
   .ov-char-microlife.flipped svg {{ transform: scaleX(-1); }}
-  .ov-secondary-halo {{
-    position: absolute;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 1;
-  }}
   .wbw-title {{
     position: absolute;
     display: flex; flex-wrap: wrap;
@@ -3898,9 +4005,7 @@ def _build_overlay_html(
   <svg class="rough-overlay" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
     {arrow_paths_markup}
   </svg>
-  <div class="top-callout-band">
-    {callout_band_inner}
-  </div>
+  {callout_band_html}
   {wbw_title_html}
   <div class="ov-prop-stage">
     {"".join(prop_svgs_html)}
@@ -3909,33 +4014,37 @@ def _build_overlay_html(
   {"".join(speech_notes_html)}
   <script>
     {rough_js}
-    {_build_bobble_microlife_js(speech_end_ms, enabled=enable_microlife)}
+    {_build_bobble_microlife_js(speech_end_ms, enabled=eff_microlife)}
+    const IS_STICKER_BOARD = {"true" if is_sticker_board else "false"};
+    const PROP_IN_MS = {prop_in_ms:.1f};
+    const STAMP_IN_MS = {stamp_in_ms:.1f};
+    const NOTE_IN_MS = {note_in_ms:.1f};
+    const ICON_IN_MS = {icon_in_ms:.1f};
+    const ARROW_IN_MS = {arrow_in_ms:.1f};
+    const WBW_IN_MS = {wbw_in_ms:.1f};
+    const CALLOUT_PULSE_MS = {callout_pulse_ms:.1f};
     const EVENTS = {json.dumps(events_spec)};
     const ARROWS = {json.dumps(arrow_specs)};
     const INITIAL_CALLOUT = {json.dumps(initial_raw)};
-    const GROUND_PTS = {json.dumps(ground_pts)};
     const WBW_BEATS = {json.dumps(wbw_beats)};
     const PROP_ADD_EVENTS = EVENTS
       .filter((e) => e.kind === 'prop_add')
       .slice()
       .sort((a, b) => a.offset_ms - b.offset_ms);
-    const calloutEl = document.getElementById('callout-banner');
+    const calloutEl = {
+        "document.getElementById('callout-banner')" if theme.show_callout_pill else "null"
+    };
     const wbwEl = document.getElementById('wbw-title');
     const wbwWordEls = wbwEl ? Array.from(wbwEl.querySelectorAll('.wbw-word')) : [];
-    const secHaloEl = document.getElementById('ov-secondary-halo');
-    const mlLeadEl = document.getElementById('ov-microlife-0');
+    const secHaloEl = {
+        "document.getElementById('ov-secondary-halo')" if theme.show_focal_halo else "null"
+    };
+    const mlLeadEl = {
+        "document.getElementById('ov-microlife-0')" if eff_microlife else "null"
+    };
 
     {overlay_refit_js}
-
-    const [swapGroundD1, swapGroundD2] = window.StoryRough.roughDoublePaths(
-      GROUND_PTS, {seed}, {sl.rough_roughness}, {sl.rough_bowing}
-    );
-    for (const gp1 of document.querySelectorAll('.ov-ground-path-1')) {{
-      gp1.setAttribute('d', swapGroundD1);
-    }}
-    for (const gp2 of document.querySelectorAll('.ov-ground-path-2')) {{
-      gp2.setAttribute('d', swapGroundD2);
-    }}
+    {ov_ground_js}
 
     const BADGE_ARROW_ROUTES = new Set([
       'top_badge_to_prop_primary',
@@ -4004,7 +4113,8 @@ def _build_overlay_html(
       const activeNoteBySlot = {{}};
 
       for (const ev of EVENTS) {{
-        if (ev.kind === 'speech_note' && ms >= ev.offset_ms) {{
+        const notExited = ev.exit_ms == null || ms < ev.exit_ms;
+        if (ev.kind === 'speech_note' && ms >= ev.offset_ms && notExited) {{
           const prev = activeNoteBySlot[ev.slot];
           if (!prev || ev.offset_ms >= prev.offset_ms) {{
             activeNoteBySlot[ev.slot] = ev;
@@ -4017,21 +4127,26 @@ def _build_overlay_html(
         const el = document.getElementById(ev.id);
         if (!el) continue;
         const dt = ms - ev.offset_ms;
-        const pIn = ev.offset_ms <= 1.0 ? 1.0 : Math.max(0, Math.min(1, dt / 380.0));
+        const exited = ev.exit_ms != null && ms >= ev.exit_ms;
+        const pIn = ev.offset_ms <= 1.0 ? 1.0 : Math.max(0, Math.min(1, dt / PROP_IN_MS));
         let pOut = 1.0;
         if (pi + 1 < PROP_ADD_EVENTS.length) {{
           const nextMs = PROP_ADD_EVENTS[pi + 1].offset_ms;
           if (ms >= nextMs) {{
-            pOut = Math.max(0, 1.0 - (ms - nextMs) / 220.0);
+            {
+                "pOut = 0.0;"
+                if is_sticker_board
+                else "pOut = Math.max(0, 1.0 - (ms - nextMs) / 220.0);"
+            }
           }}
         }}
-        const alpha = pIn * pOut;
+        const alpha = exited ? 0.0 : (pIn * pOut);
         el.style.opacity = alpha.toFixed(3);
         if (pi === 0 && secHaloEl) {{
-          secHaloEl.style.opacity = (0.18 * pIn).toFixed(3);
+          secHaloEl.style.opacity = (0.18 * alpha).toFixed(3);
         }}
         if (ev.offset_ms <= 1.0) {{
-          const p = Math.max(0, Math.min(1, ms / 380.0));
+          const p = Math.max(0, Math.min(1, ms / PROP_IN_MS));
           el.style.transform = p >= 1 ? 'none' : `translateY(${{(-18 * (1 - p)).toFixed(2)}}px)`;
         }} else {{
           const dy = (-28 * (1 - pIn)).toFixed(2);
@@ -4042,24 +4157,29 @@ def _build_overlay_html(
 
       for (const ev of EVENTS) {{
         const dt = ms - ev.offset_ms;
+        const exited = ev.exit_ms != null && ms >= ev.exit_ms;
         if (ev.kind === 'prop_add') {{
           continue;
         }} else if (ev.kind === 'stamp') {{
           const el = document.getElementById(ev.id);
           if (!el) continue;
-          const p = Math.max(0, Math.min(1, dt / 220.0));
-          const ease = 1 - Math.pow(1 - p, 3);
-          el.style.opacity = ease.toFixed(3);
-          const sc = (0.65 + 0.35 * ease).toFixed(3);
-          el.style.transform = ease >= 1 ? 'none' : `scale(${{sc}})`;
+          if (exited) {{
+            el.style.opacity = '0';
+          }} else {{
+            const p = Math.max(0, Math.min(1, dt / STAMP_IN_MS));
+            const ease = 1 - Math.pow(1 - p, 3);
+            el.style.opacity = ease.toFixed(3);
+            const sc = (0.65 + 0.35 * ease).toFixed(3);
+            el.style.transform = ease >= 1 ? 'none' : `scale(${{sc}})`;
+          }}
         }} else if (ev.kind === 'speech_note') {{
           const el = document.getElementById(ev.id);
           if (!el) continue;
           const isActive = activeNoteBySlot[ev.slot] && activeNoteBySlot[ev.slot].id === ev.id;
-          if (!isActive || dt < 0) {{
+          if (!isActive || dt < 0 || exited) {{
             el.style.opacity = '0';
           }} else {{
-            const p = Math.max(0, Math.min(1, dt / 240.0));
+            const p = Math.max(0, Math.min(1, dt / NOTE_IN_MS));
             const ease = 1 - Math.pow(1 - p, 3);
             el.style.opacity = ease.toFixed(3);
             const ty = (10 * (1 - ease)).toFixed(2);
@@ -4072,47 +4192,60 @@ def _build_overlay_html(
         }} else if (ev.kind === 'icon') {{
           const el = document.getElementById(ev.id);
           if (!el) continue;
-          const p = Math.max(0, Math.min(1, dt / 340.0));
-          el.style.opacity = String(p);
-          el.style.transform = p >= 1 ? 'none' : `translateY(${{(10 * (1 - p)).toFixed(2)}}px)`;
-          if (p > 0) {{
-            const lbl = el.querySelector('.stat-label');
-            if (lbl) window.StoryRough.shrinkToFit(lbl, {int(tp.callout_size_px * 0.85)}, 18);
+          if (exited) {{
+            el.style.opacity = '0';
+          }} else {{
+            const p = Math.max(0, Math.min(1, dt / ICON_IN_MS));
+            el.style.opacity = String(p);
+            el.style.transform = p >= 1 ? 'none' : `translateY(${{(10 * (1 - p)).toFixed(2)}}px)`;
+            if (p > 0) {{
+              const lbl = el.querySelector('.stat-label');
+              if (lbl) window.StoryRough.shrinkToFit(lbl, {int(tp.callout_size_px * 0.85)}, 18);
+            }}
           }}
         }} else if (ev.kind === 'arrow_rough') {{
           const arObj = arrowLengths[ev.id];
           if (!arObj) continue;
-          const p = Math.max(0, Math.min(1, dt / 420.0));
-          const shaftP = Math.min(1, p / 0.78);
-          const headP = Math.max(0, Math.min(1, (p - 0.72) / 0.28));
-          window.StoryRough.stepStrokeDraw(arObj.shaftEl, arObj.shaftLen, shaftP);
-          window.StoryRough.stepStrokeDraw(arObj.headEl, arObj.headLen, headP);
+          if (exited) {{
+            arObj.shaftEl.style.opacity = '0';
+            arObj.headEl.style.opacity = '0';
+          }} else {{
+            arObj.shaftEl.style.opacity = '1';
+            arObj.headEl.style.opacity = '1';
+            const p = Math.max(0, Math.min(1, dt / ARROW_IN_MS));
+            const shaftP = Math.min(1, p / 0.78);
+            const headP = Math.max(0, Math.min(1, (p - 0.72) / 0.28));
+            window.StoryRough.stepStrokeDraw(arObj.shaftEl, arObj.shaftLen, shaftP);
+            window.StoryRough.stepStrokeDraw(arObj.headEl, arObj.headLen, headP);
+          }}
         }} else if (ev.kind === 'pose_swap') {{
+          const active = dt >= 0 && !exited;
           const el = document.getElementById(ev.id);
           if (el) {{
             el.style.opacity = dt >= 0 ? '1' : '0';
+            if (exited) el.style.opacity = '0';
           }}
-          if (dt >= 0) {{
+          if (active) {{
             anySwapActive = true;
           }}
-          if (dt >= 0 && ev.label) {{
+          if (active && ev.label) {{
             activeLabel = ev.label;
             forceShowCallout = true;
-            const pulse = Math.max(0, Math.min(1, dt / 320.0));
+            const pulse = Math.max(0, Math.min(1, dt / CALLOUT_PULSE_MS));
             const ps = (0.94 + 0.06 * pulse).toFixed(3);
             beatTransform = pulse >= 1 ? 'none' : `scale(${{ps}})`;
           }}
-        }} else if (ev.kind === 'pose_beat' && dt >= 0) {{
+        }} else if (ev.kind === 'pose_beat' && dt >= 0 && !exited) {{
           beatActive = true;
           forceShowCallout = true;
           if (ev.label) activeLabel = ev.label;
-          const bp = Math.max(0, Math.min(1, dt / 320.0));
+          const bp = Math.max(0, Math.min(1, dt / CALLOUT_PULSE_MS));
           const bs = (1.0 + 0.06 * Math.sin(Math.PI * bp)).toFixed(3);
           beatTransform = bp >= 1 ? 'none' : `scale(${{bs}})`;
-        }} else if (ev.kind === 'kinetic_callout' && dt >= 0 && ev.label) {{
+        }} else if (ev.kind === 'kinetic_callout' && dt >= 0 && !exited && ev.label) {{
           activeLabel = ev.label;
           forceShowCallout = true;
-          const pulse = Math.max(0, Math.min(1, dt / 320.0));
+          const pulse = Math.max(0, Math.min(1, dt / CALLOUT_PULSE_MS));
           const ps = (0.94 + 0.06 * pulse).toFixed(3);
           beatTransform = pulse >= 1 ? 'none' : `scale(${{ps}})`;
         }}
@@ -4126,7 +4259,7 @@ def _build_overlay_html(
         const beat = WBW_BEATS[wi];
         const wEl = wbwWordEls[wi];
         if (!beat || !wEl) continue;
-        const p = Math.max(0, Math.min(1, (ms - beat.offset_ms) / 180.0));
+        const p = Math.max(0, Math.min(1, (ms - beat.offset_ms) / WBW_IN_MS));
         const ease = 1 - Math.pow(1 - p, 3);
         wEl.style.opacity = ease.toFixed(3);
         const wy = (10 * (1 - ease)).toFixed(2);
@@ -4154,9 +4287,12 @@ def _build_overlay_html(
         }}
       }}
 
-      if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {{
-        window.__SF_APPLY_BOBBLE_MICROLIFE(ms);
-      }}
+      {
+        "if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {"
+        " window.__SF_APPLY_BOBBLE_MICROLIFE(ms); }"
+        if eff_microlife
+        else ""
+    }
     }};
     window.__SF_ON_TICK(0);
   </script>
@@ -4206,12 +4342,13 @@ def _build_type_c_html(
     episode: EpisodeScript | None = None,
     duration_sec: float | None = None,
     speech_duration_sec: float | None = None,
-    enable_microlife: bool = True,
+    enable_microlife: bool | None = None,
 ) -> str:
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
     theme = resolve_scene_theme(episode, scene, cfg)
+    eff_microlife = theme.enable_microlife if enable_microlife is None else bool(enable_microlife)
     font_family = theme.font_family
     bg_css = "var(--clean-white)" if theme.canvas_style == "clean_white" else "var(--paper)"
     accent_fg = resolve_tone_foreground("accent", colors)
@@ -4451,7 +4588,7 @@ def _build_type_c_html(
   </div>
   <script>
     {rough_js}
-    {_build_bobble_microlife_js(speech_end_ms, enabled=enable_microlife and has_bobble_char)}
+    {_build_bobble_microlife_js(speech_end_ms, enabled=eff_microlife and has_bobble_char)}
     const titleEl = document.getElementById('chart-title');
     {build_post_font_refit_js(
         "refitChartText",
@@ -4495,9 +4632,12 @@ def _build_type_c_html(
       if (gapCallout) {{
         gapCallout.style.opacity = String(Math.max(0, Math.min(1, (p - 0.65) / 0.35)));
       }}
-      if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {{
-        window.__SF_APPLY_BOBBLE_MICROLIFE(ms);
-      }}
+      {
+        "if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {"
+        " window.__SF_APPLY_BOBBLE_MICROLIFE(ms); }"
+        if (eff_microlife and has_bobble_char)
+        else ""
+    }
     }};
     window.__SF_ON_TICK(0);
   </script>
@@ -4539,9 +4679,16 @@ def _render_column_side_html(
         if side.prop_id
         else ""
     )
-    metric_html = f'<div class="col-metric">{html.escape(side.metric)}</div>' if side.metric else ""
+    metric_html = (
+        f'<div id="{side_id}-metric" class="col-metric">{html.escape(side.metric)}</div>'
+        if side.metric
+        else ""
+    )
     pts_html = (
-        "".join(f'<li class="col-point">{html.escape(p)}</li>' for p in side.points)
+        "".join(
+            f'<li id="{side_id}-pt-{idx}" class="col-point">{html.escape(p)}</li>'
+            for idx, p in enumerate(side.points)
+        )
         if side.points
         else ""
     )
@@ -4554,17 +4701,123 @@ def _render_column_side_html(
     )
 
 
+def compute_type_d_beats(
+    scene: Scene,
+    cfg: ChannelConfig,
+    *,
+    duration_sec: float | None = None,
+) -> dict[str, Any]:
+    """Compute single-source progressive reveal schedule (ms) for type_D comparison cards."""
+    max_words = cfg.voice_profile.subtitles.kinetic_callout_max_words
+    cards = _default_column_cards(scene, max_words)
+    dur = float(scene.duration_sec if duration_sec is None else duration_sec)
+    dur_ms = max(1000.0, dur * 1000.0)
+    end_cap_ms = min(dur_ms * 0.82, max(600.0, dur_ms - 550.0))
+
+    left_subs: list[str] = []
+    if cards.left.metric:
+        left_subs.append("col-l-metric")
+    for idx in range(len(cards.left.points)):
+        left_subs.append(f"col-l-pt-{idx}")
+
+    right_subs: list[str] = []
+    if cards.right.metric:
+        right_subs.append("col-r-metric")
+    for idx in range(len(cards.right.points)):
+        right_subs.append(f"col-r-pt-{idx}")
+
+    seq = [*left_subs, "col-r", *right_subs]
+    total_k = len(seq)
+    timing_map: dict[str, float] = {}
+    for idx, el_id in enumerate(seq):
+        timing_map[el_id] = round(min(end_cap_ms, (idx + 1) * dur_ms / float(total_k + 1)), 2)
+
+    sub_anims = [{"id": eid, "offset_ms": timing_map[eid]} for eid in (*left_subs, *right_subs)]
+    right_col_ms = timing_map["col-r"]
+    all_beats_ms = sorted(
+        {
+            0.0,
+            right_col_ms,
+            *(s["offset_ms"] for s in sub_anims),
+        }
+    )
+    return {
+        "left_col_ms": 0.0,
+        "right_col_ms": right_col_ms,
+        "sub_anims": sub_anims,
+        "all_beats_ms": all_beats_ms,
+    }
+
+
+def compute_type_d_active_windows(
+    scene: Scene,
+    cfg: ChannelConfig,
+    *,
+    duration_sec: float | None = None,
+) -> list[tuple[float, float]]:
+    """Return active animation time windows (ms) covering every progressive type_D reveal."""
+    step_ms = 1000.0 / float(cfg.fps)
+    beats = compute_type_d_beats(scene, cfg, duration_sec=duration_sec)
+    return [(t_ms, t_ms + 360.0 + step_ms) for t_ms in beats["all_beats_ms"]]
+
+
+def compute_overlay_active_windows(
+    scene: Scene,
+    cfg: ChannelConfig,
+    *,
+    duration_sec: float | None = None,
+    layer_offsets_sec: list[float] | None = None,
+    word_timestamps: Sequence[WordTimestamp] | None = None,
+    scene_start_sec: float = 0.0,
+) -> list[tuple[float, float]]:
+    """Return active animation windows (ms) for overlay entrances, exits, and WBW titles."""
+    step_ms = 1000.0 / float(cfg.fps)
+    dur = scene.duration_sec if duration_sec is None else duration_sec
+    windows: list[tuple[float, float]] = [(0.0, 440.0 + step_ms)]
+    for idx, ev in enumerate(scene.incremental_layers):
+        off = (
+            layer_offsets_sec[idx]
+            if layer_offsets_sec is not None and idx < len(layer_offsets_sec)
+            else ev.offset_sec
+        )
+        t_ms = max(0.0, off * 1000.0)
+        windows.append((t_ms, t_ms + 460.0 + step_ms))
+        if ev.exit_offset_sec is not None:
+            exit_ms = max(t_ms, float(ev.exit_offset_sec) * 1000.0)
+            windows.append((max(0.0, exit_ms - step_ms), exit_ms + 120.0 + step_ms))
+    for note in scene.speech_notes:
+        t_ms = max(0.0, note.offset_sec * 1000.0)
+        windows.append((t_ms, t_ms + 320.0 + step_ms))
+        if note.exit_offset_sec is not None:
+            exit_ms = max(t_ms, float(note.exit_offset_sec) * 1000.0)
+            windows.append((max(0.0, exit_ms - step_ms), exit_ms + 120.0 + step_ms))
+    if scene.word_by_word_title is not None:
+        wbw_beats = _resolve_word_by_word_title_beats(
+            scene,
+            scene.word_by_word_title,
+            duration_sec=dur,
+            word_timestamps=word_timestamps,
+            scene_start_sec=scene_start_sec,
+        )
+        for beat in wbw_beats:
+            t_ms = max(0.0, float(beat["offset_ms"]))
+            windows.append((t_ms, t_ms + 260.0 + step_ms))
+    return windows
+
+
 def _build_type_d_html(
     scene: Scene,
     cfg: ChannelConfig,
     colors: dict[str, str],
     *,
     episode: EpisodeScript | None = None,
+    duration_sec: float | None = None,
 ) -> str:
     w, h = cfg.width, cfg.height
     sl = cfg.visual_style.stage_layout
     tp = cfg.visual_style.typography
     theme = resolve_scene_theme(episode, scene, cfg)
+    is_v2 = bool(episode is not None and episode.visual_preset in STICKER_BOARD_PRESETS)
     font_family = theme.font_family
     bg_css = "var(--clean-white)" if theme.canvas_style == "clean_white" else "var(--paper)"
     accent_fg = resolve_tone_foreground("accent", colors)
@@ -4573,6 +4826,11 @@ def _build_type_d_html(
     stroke_w = tp.stroke_width_px
     max_words = cfg.voice_profile.subtitles.kinetic_callout_max_words
     cards = _default_column_cards(scene, max_words)
+    beats = compute_type_d_beats(scene, cfg, duration_sec=duration_sec)
+    right_col_ms = float(beats["right_col_ms"])
+    sub_anims = beats["sub_anims"]
+    col_dur_ms = 110.0 if is_v2 else 320.0
+    sub_dur_ms = 110.0 if is_v2 else 240.0
     root_vars = _css_root_vars(colors, colors["primary"])
     rough_js = _load_rough_stage_js(cfg)
     safe_x = int(round(w * sl.safe_margin_pct / 100.0))
@@ -4639,6 +4897,7 @@ def _build_type_d_html(
     background: var(--accent); color: {accent_fg};
     font-size: {tp.callout_size_px}px; font-weight: {callout_weight};
     max-width: 100%; overflow: hidden;
+    opacity: 0; transform: translateY(10px);
   }}
   .col-list {{
     list-style: none; padding: 0; margin: 0;
@@ -4648,6 +4907,7 @@ def _build_type_d_html(
   .col-point {{
     font-size: {tp.chart_label_size_px + 4}px; font-weight: 700;
     max-width: 100%; overflow: hidden;
+    opacity: 0; transform: translateY(10px);
   }}
 </style>
 </head>
@@ -4658,17 +4918,30 @@ def _build_type_d_html(
   </div>
   <script>
     {rough_js}
+    const RIGHT_COL_MS = {right_col_ms:.2f};
+    const SUB_ANIMS = {json.dumps(sub_anims)};
+    const COL_DUR_MS = {col_dur_ms:.1f};
+    const SUB_DUR_MS = {sub_dur_ms:.1f};
     {type_d_refit_js}
+    const colL = document.getElementById('col-l');
+    const colR = document.getElementById('col-r');
+    const subEls = SUB_ANIMS.map((s) => document.getElementById(s.id));
     window.__SF_ON_TICK = (ms) => {{
-      const p1 = Math.max(0, Math.min(1, ms / 320.0));
-      const p2 = Math.max(0, Math.min(1, (ms - 220.0) / 320.0));
-      const colL = document.getElementById('col-l');
-      const colR = document.getElementById('col-r');
+      const p1 = Math.max(0, Math.min(1, ms / COL_DUR_MS));
+      const p2 = Math.max(0, Math.min(1, (ms - RIGHT_COL_MS) / COL_DUR_MS));
       colL.style.opacity = String(p1);
       colL.style.transform = p1 >= 1 ? 'none' : `translateY(${{((1 - p1) * 16).toFixed(2)}}px)`;
       colR.style.opacity = String(p2);
       colR.style.transform = p2 >= 1 ? 'none' : `translateY(${{((1 - p2) * 16).toFixed(2)}}px)`;
+      for (let i = 0; i < SUB_ANIMS.length; i++) {{
+        const el = subEls[i];
+        if (!el) continue;
+        const sp = Math.max(0, Math.min(1, (ms - SUB_ANIMS[i].offset_ms) / SUB_DUR_MS));
+        el.style.opacity = sp.toFixed(3);
+        el.style.transform = sp >= 1 ? 'none' : `translateY(${{((1 - sp) * 10).toFixed(2)}}px)`;
+      }}
     }};
+    window.__SF_ON_TICK(0);
   </script>
 </body>
 </html>
@@ -4886,7 +5159,14 @@ class PlaywrightStageRenderer:
         """Render opaque 16:9 base plate for Type A overlay or Type B Ken Burns."""
         output_png.parent.mkdir(parents=True, exist_ok=True)
         colors = resolve_palette_colors(episode, self.cfg)
-        html_doc = _build_base_plate_html(episode, scene, self.cfg, colors)
+        theme = resolve_scene_theme(episode, scene, self.cfg)
+        html_doc = _build_base_plate_html(
+            episode,
+            scene,
+            self.cfg,
+            colors,
+            enable_microlife=theme.enable_microlife,
+        )
         html_file = output_png.with_suffix(".html")
         ctx, page = self._new_page(browser, self.cfg.width, self.cfg.height)
         try:
@@ -4909,6 +5189,8 @@ class PlaywrightStageRenderer:
         if scene.layout_template in TYPOGRAPHY_CARD_LAYOUTS and not force_overlay:
             return 0
         theme = resolve_scene_theme(episode, scene, self.cfg)
+        if not theme.enable_microlife:
+            return 0
         if scene.layout_template in STICKY_STRUCTURED_LAYOUTS and not force_overlay:
             payload = scene.layout_payload
             if scene.layout_template in {"chalkboard_stage", "numbered_list_stage"}:
@@ -4974,6 +5256,7 @@ class PlaywrightStageRenderer:
         """Render deterministic PNG frame sequence via virtual JS clock."""
         frames_dir.mkdir(parents=True, exist_ok=True)
         colors = resolve_palette_colors(episode, self.cfg)
+        theme = resolve_scene_theme(episode, scene, self.cfg)
         pw_cfg = self.cfg.visual_style.playwright
         dur = scene.duration_sec if duration_sec is None else duration_sec
         eff_speech_dur = (
@@ -5056,7 +5339,7 @@ class PlaywrightStageRenderer:
                 duration_sec=dur,
                 layer_offsets_sec=layer_offsets_sec,
                 speech_duration_sec=eff_speech_dur,
-                enable_microlife=True,
+                enable_microlife=theme.enable_microlife,
             )
             active_windows = compute_sticky_layout_active_windows(
                 scene,
@@ -5074,33 +5357,18 @@ class PlaywrightStageRenderer:
                 layer_offsets_sec=layer_offsets_sec,
                 duration_sec=dur,
                 speech_duration_sec=eff_speech_dur,
-                enable_microlife=True,
+                enable_microlife=theme.enable_microlife,
                 word_timestamps=word_timestamps,
                 scene_start_sec=scene_start_sec,
             )
-            active_windows = [(0.0, 440.0 + step_ms)]
-            for idx, ev in enumerate(scene.incremental_layers):
-                off = (
-                    layer_offsets_sec[idx]
-                    if layer_offsets_sec is not None and idx < len(layer_offsets_sec)
-                    else ev.offset_sec
-                )
-                t_ms = max(0.0, off * 1000.0)
-                active_windows.append((t_ms, t_ms + 460.0 + step_ms))
-            for note in scene.speech_notes:
-                t_ms = max(0.0, note.offset_sec * 1000.0)
-                active_windows.append((t_ms, t_ms + 320.0 + step_ms))
-            if scene.word_by_word_title is not None:
-                wbw_beats = _resolve_word_by_word_title_beats(
-                    scene,
-                    scene.word_by_word_title,
-                    duration_sec=dur,
-                    word_timestamps=word_timestamps,
-                    scene_start_sec=scene_start_sec,
-                )
-                for beat in wbw_beats:
-                    t_ms = max(0.0, float(beat["offset_ms"]))
-                    active_windows.append((t_ms, t_ms + 260.0 + step_ms))
+            active_windows = compute_overlay_active_windows(
+                scene,
+                self.cfg,
+                duration_sec=dur,
+                layer_offsets_sec=layer_offsets_sec,
+                word_timestamps=word_timestamps,
+                scene_start_sec=scene_start_sec,
+            )
         elif scene.motion_tier == "type_C":
             transparent = False
             html_doc = _build_type_c_html(
@@ -5110,15 +5378,17 @@ class PlaywrightStageRenderer:
                 episode=episode,
                 duration_sec=dur,
                 speech_duration_sec=eff_speech_dur,
-                enable_microlife=True,
+                enable_microlife=theme.enable_microlife,
             )
             hold_ms = self.cfg.visual_style.motion_tiers.type_C_min_hold_sec * 1000.0
             draw_ms = max(400.0, dur * 1000.0 - hold_ms)
             active_windows = [(0.0, draw_ms + 2.0 * step_ms)]
         else:
             transparent = False
-            html_doc = _build_type_d_html(scene, self.cfg, colors, episode=episode)
-            active_windows = [(0.0, 620.0 + step_ms)]
+            html_doc = _build_type_d_html(
+                scene, self.cfg, colors, episode=episode, duration_sec=dur
+            )
+            active_windows = compute_type_d_active_windows(scene, self.cfg, duration_sec=dur)
 
         bobble_count = self._count_live_bobble_characters(
             episode, scene, force_overlay=force_overlay

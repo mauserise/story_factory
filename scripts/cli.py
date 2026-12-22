@@ -123,14 +123,39 @@ def remap_scene_timeline(
                         if needle in cleaned:
                             resolved = max(0.0, (wt.start_sec - timing.start_sec) - 0.15)
                             break
+        anchor_matched = resolved is not None
         if resolved is None:
             resolved = ev.offset_sec * scale
-        remapped_layers.append(dataclasses.replace(ev, offset_sec=_clamp(resolved)))
+        new_offset = _clamp(resolved)
+        if ev.exit_offset_sec is not None:
+            if anchor_matched:
+                scaled_span = max(0.05, (float(ev.exit_offset_sec) - ev.offset_sec) * scale)
+                scaled_exit = new_offset + scaled_span
+            else:
+                scaled_exit = float(ev.exit_offset_sec) * scale
+            clamped_exit = round(min(timing.total_duration_sec, max(0.0, scaled_exit)), 4)
+            new_exit: float | None = clamped_exit if clamped_exit > new_offset else None
+        else:
+            new_exit = None
+        remapped_layers.append(
+            dataclasses.replace(ev, offset_sec=new_offset, exit_offset_sec=new_exit)
+        )
 
-    remapped_notes = tuple(
-        dataclasses.replace(note, offset_sec=_scale_and_clamp(note.offset_sec))
-        for note in scene.speech_notes
-    )
+    remapped_notes_list = []
+    for note in scene.speech_notes:
+        new_n_off = _scale_and_clamp(note.offset_sec)
+        if note.exit_offset_sec is not None:
+            clamped_n_exit = round(
+                min(timing.total_duration_sec, max(0.0, float(note.exit_offset_sec) * scale)),
+                4,
+            )
+            new_n_exit: float | None = clamped_n_exit if clamped_n_exit > new_n_off else None
+        else:
+            new_n_exit = None
+        remapped_notes_list.append(
+            dataclasses.replace(note, offset_sec=new_n_off, exit_offset_sec=new_n_exit)
+        )
+    remapped_notes = tuple(remapped_notes_list)
 
     remapped_wbw = scene.word_by_word_title
     if remapped_wbw is not None:

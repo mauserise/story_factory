@@ -721,10 +721,45 @@ def validate_episode_dir(
                         f"Layer offset {ev.offset_sec}s outside [0, {scene.duration_sec}s]",
                     )
                 )
+            if ev.exit_offset_sec is not None:
+                if ev.exit_offset_sec <= ev.offset_sec or ev.exit_offset_sec > scene.duration_sec:
+                    violations.append(
+                        ValidationViolation(
+                            "SB-LAYER-OFFSET",
+                            f"{target_label}:scene_{scene.scene_number}",
+                            f"Layer exit_offset_sec {ev.exit_offset_sec}s must satisfy "
+                            f"{ev.offset_sec}s < exit_offset_sec <= {scene.duration_sec}s",
+                        )
+                    )
+                else:
+                    visual_event_times.append(scene_start + ev.exit_offset_sec)
             ev_t = scene_start + ev.offset_sec
             visual_event_times.append(ev_t)
             if tier in {"static_layered", "type_A"}:
                 active_intervals.append((ev_t, min(scene_end, ev_t + 2.0)))
+
+        for n_idx, note in enumerate(scene.speech_notes):
+            if note.offset_sec < 0 or note.offset_sec > scene.duration_sec:
+                violations.append(
+                    ValidationViolation(
+                        "SB-LAYER-OFFSET",
+                        f"{target_label}:scene_{scene.scene_number}:speech_note_{n_idx}",
+                        f"Speech note offset {note.offset_sec}s outside "
+                        f"[0, {scene.duration_sec}s]",
+                    )
+                )
+            if note.exit_offset_sec is not None and (
+                note.exit_offset_sec <= note.offset_sec
+                or note.exit_offset_sec > scene.duration_sec
+            ):
+                violations.append(
+                    ValidationViolation(
+                        "SB-LAYER-OFFSET",
+                        f"{target_label}:scene_{scene.scene_number}:speech_note_{n_idx}",
+                        f"Speech note exit_offset_sec {note.exit_offset_sec}s must satisfy "
+                        f"{note.offset_sec}s < exit_offset_sec <= {scene.duration_sec}s",
+                    )
+                )
 
         # Banned closing cues check in narration
         nar_lower = scene.narration.lower()

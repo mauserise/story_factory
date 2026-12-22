@@ -76,6 +76,7 @@ from scripts.render.playwright_stage import (  # noqa: E402
     _resolve_pose,
     compute_stage_slots,
     launch_stage_browser,
+    pose_swap_feasible,
     resolve_layout_variant,
     resolve_palette_colors,
 )
@@ -1067,6 +1068,69 @@ def build_synthetic_matrix(cfg: ChannelConfig) -> list[tuple[str, EpisodeScript,
             ),
             "sticky_academy",
         ),
+        (
+            "sticky_v2_sticker_board",
+            Scene(
+                scene_number=22,
+                block_role="value_beat_1",
+                duration_sec=6.0,
+                narration="Hidden anchor cues shift what looks like a fair deal.",
+                stage_spec="Pure clean white Sticker-Board scene with discrete exits.",
+                characters_in_scene=("maya",),
+                motion_tier="type_A",
+                layout_template="character_prop_stage",
+                character_pose="standing_explain",
+                character_expression="curious",
+                prop_ids=("wallet",),
+                canvas_style=None,
+                font_style=None,
+                character_style=None,
+                stage_chrome=None,
+                enable_microlife=None,
+                word_by_word_title=WordByWordTitleSpec(
+                    text="Hidden Fee Cue",
+                    start_offset_sec=0.2,
+                    highlight_word="Fee",
+                ),
+                speech_notes=(
+                    SpeechNoteSpec(
+                        text="Wait... why extra?",
+                        target_slot="character",
+                        offset_sec=0.5,
+                        exit_offset_sec=3.0,
+                        tone="ink",
+                    ),
+                ),
+                incremental_layers=(
+                    IncrementalLayerEvent(
+                        offset_sec=0.8,
+                        exit_offset_sec=3.2,
+                        layer_type="prop_add",
+                        description="Add product can briefly",
+                        prop_id="product_can",
+                    ),
+                    IncrementalLayerEvent(
+                        offset_sec=3.4,
+                        exit_offset_sec=5.2,
+                        layer_type="pose_expression_change",
+                        description="Swap to confident pointing pose",
+                        target_pose="pointing_callout",
+                        target_expression="confident",
+                    ),
+                    IncrementalLayerEvent(
+                        offset_sec=3.6,
+                        exit_offset_sec=5.4,
+                        layer_type="stamp",
+                        description="Stamp check on wallet",
+                        stamp_id="check",
+                        target_slot="prop_primary",
+                    ),
+                ),
+                kinetic_callouts=("SHOULD BE HIDDEN",),
+                silent_pause_after_sec=0.0,
+            ),
+            "sticky_academy_v2",
+        ),
     ]
 
     entries: list[tuple[str, EpisodeScript, Scene]] = []
@@ -1086,6 +1150,7 @@ def build_synthetic_matrix(cfg: ChannelConfig) -> list[tuple[str, EpisodeScript,
         "sticky_auto_inheritance": "standard",
         "multi_character": "multi_character",
         "end_screen_safe": "end_screen_safe",
+        "sticky_v2_sticker_board": "standard",
     }
     for label, _, scene in entries:
         if label in expected_variants:
@@ -1102,7 +1167,8 @@ _DOM_INSPECT_JS = """
 ({ checkSurface, expectedWhiteRgb, isThumbMirror, thumbNavyRgb, surfaceRgb,
    isNight, nightRgb, isRoundedExpected, checkSafeBounds, safeX, safeY,
    subtitleSafeBottom, endScreenZone, siblingSelectors, checkHaloCenter,
-   checkRwfFrame0, expectedMouthState, checkBrows, isOverlay, isEntranceTick }) => {
+   checkRwfFrame0, expectedMouthState, checkBrows, isOverlay, isEntranceTick,
+   chromeExpect, expectMicrolifeDisabled, tMs, exitChecks }) => {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const issues = [];
@@ -1546,6 +1612,124 @@ _DOM_INSPECT_JS = """
     }
   }
 
+  if (chromeExpect) {
+    if (!isOverlay) {
+      if (
+        !chromeExpect.showGroundLine
+        && document.querySelector('svg.stage-ground, #ground-path, #ground-path-2')
+      ) {
+        issues.push({
+          code: 'DOM-STAGE-CHROME',
+          message: 'Hidden ground line still present on base plate',
+        });
+      }
+      if (!chromeExpect.showPropCard && document.querySelector('.prop-stage-card')) {
+        issues.push({
+          code: 'DOM-STAGE-CHROME',
+          message: 'Hidden .prop-stage-card still present on base plate',
+        });
+      }
+      if (!chromeExpect.showFocalHalo && document.querySelector('#focal-halo, .focal-halo')) {
+        issues.push({
+          code: 'DOM-STAGE-CHROME',
+          message: 'Hidden #focal-halo still present on base plate',
+        });
+      }
+    } else {
+      if (
+        !chromeExpect.showGroundLine
+        && document.querySelector('.ov-char-ground, .ov-ground-path-1, .ov-ground-path-2')
+      ) {
+        issues.push({
+          code: 'DOM-STAGE-CHROME',
+          message: 'Hidden overlay ground path still present',
+        });
+      }
+      if (
+        !chromeExpect.showFocalHalo
+        && document.querySelector('#ov-secondary-halo, .ov-secondary-halo')
+      ) {
+        issues.push({
+          code: 'DOM-STAGE-CHROME',
+          message: 'Hidden #ov-secondary-halo still present',
+        });
+      }
+      if (
+        !chromeExpect.showCalloutPill
+        && document.querySelector('#callout-banner, .callout-pill')
+      ) {
+        issues.push({
+          code: 'DOM-STAGE-CHROME',
+          message: 'Hidden #callout-banner still present',
+        });
+      }
+    }
+  }
+
+  if (expectMicrolifeDisabled) {
+    if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {
+      issues.push({
+        code: 'DOM-MICROLIFE-DISABLED',
+        message: 'window.__SF_APPLY_BOBBLE_MICROLIFE must be absent when enable_microlife=false',
+      });
+    }
+    if (document.querySelector('.ov-char-microlife')) {
+      issues.push({
+        code: 'DOM-MICROLIFE-DISABLED',
+        message: '.ov-char-microlife overlay must not be emitted when enable_microlife=false',
+      });
+    }
+    for (const mlEl of document.querySelectorAll('[data-bobble-microlife="true"]')) {
+      const mState = mlEl.getAttribute('data-mouth-state');
+      const bState = mlEl.getAttribute('data-blink-state');
+      if (mState === 'open' || bState === 'closed') {
+        issues.push({
+          code: 'DOM-MICROLIFE-DISABLED',
+          message: 'Bobble character toggled mouth/blink state while enable_microlife=false',
+        });
+      }
+    }
+  }
+
+  if (isOverlay && Array.isArray(exitChecks) && exitChecks.length > 0) {
+    for (const chk of exitChecks) {
+      const el = document.getElementById(chk.id);
+      if (!el) {
+        issues.push({
+          code: 'DOM-EXIT-LIFECYCLE',
+          message: `Missing timed overlay element #${chk.id}`,
+        });
+        continue;
+      }
+      const op = parseFloat(getComputedStyle(el).opacity || '0');
+      if (tMs < chk.offsetMs - 1.0) {
+        if (op >= 0.05) {
+          issues.push({
+            code: 'DOM-EXIT-LIFECYCLE',
+            message:
+              `#${chk.id} visible early (t=${tMs}ms < ${chk.offsetMs}ms, op=${op.toFixed(2)})`,
+          });
+        }
+      } else if (tMs >= chk.offsetMs + 150.0 && tMs < chk.exitMs - 1.0) {
+        if (op < 0.99) {
+          issues.push({
+            code: 'DOM-EXIT-LIFECYCLE',
+            message:
+              `#${chk.id} not visible (t=${tMs}ms in [${chk.offsetMs + 150},${chk.exitMs}), `
+              + `op=${op.toFixed(2)})`,
+          });
+        }
+      } else if (tMs >= chk.exitMs) {
+        if (op >= 0.05) {
+          issues.push({
+            code: 'DOM-EXIT-LIFECYCLE',
+            message: `#${chk.id} visible late (t=${tMs}ms >= ${chk.exitMs}ms, op=${op.toFixed(2)})`,
+          });
+        }
+      }
+    }
+  }
+
   // Extract rects for cross-layer composited overlap checks
   const outRects = {
     textBlocks: [],
@@ -1600,6 +1784,7 @@ def _build_full_canvas_doc(
     colors: dict[str, str],
     speech_dur: float,
 ) -> str:
+    theme = resolve_scene_theme(episode, scene, cfg)
     if scene.layout_template == "section_card":
         return _build_section_card_html(episode, scene, cfg, colors)
     if scene.layout_template == "impact_text":
@@ -1616,7 +1801,7 @@ def _build_full_canvas_doc(
             colors,
             duration_sec=scene.duration_sec,
             speech_duration_sec=speech_dur,
-            enable_microlife=True,
+            enable_microlife=theme.enable_microlife,
         )
     if scene.motion_tier == "type_C":
         return _build_type_c_html(
@@ -1626,9 +1811,11 @@ def _build_full_canvas_doc(
             episode=episode,
             duration_sec=scene.duration_sec,
             speech_duration_sec=speech_dur,
-            enable_microlife=True,
+            enable_microlife=theme.enable_microlife,
         )
-    return _build_type_d_html(scene, cfg, colors, episode=episode)
+    return _build_type_d_html(
+        scene, cfg, colors, episode=episode, duration_sec=scene.duration_sec
+    )
 
 
 def _sibling_selectors_for_scene(scene: Scene) -> list[str]:
@@ -1652,12 +1839,65 @@ def _sibling_selectors_for_scene(scene: Scene) -> list[str]:
 def _key_ticks_for_scene(scene: Scene, cfg: ChannelConfig, speech_end_ms: float) -> list[float]:
     peak_raw = compute_representative_timestamp_ms(scene, cfg, beat_mode="peak")
     peak_ms = min(peak_raw, max(500.0, scene.duration_sec * 1000.0 - 100.0))
+    dur_ms = max(0.0, scene.duration_sec * 1000.0)
     ticks: list[float] = [0.0, 500.0, peak_ms]
     if speech_end_ms > BOBBLE_MOUTH_CADENCE_MS:
         ticks.append(240.0)
         ticks.append(speech_end_ms + 250.0)
+    for ev in scene.incremental_layers:
+        if ev.exit_offset_sec is not None:
+            ticks.append((ev.offset_sec + ev.exit_offset_sec) * 500.0)
+            ticks.append(min(dur_ms, ev.exit_offset_sec * 1000.0 + 150.0))
+    for note in scene.speech_notes:
+        if note.exit_offset_sec is not None:
+            ticks.append((note.offset_sec + note.exit_offset_sec) * 500.0)
+            ticks.append(min(dur_ms, note.exit_offset_sec * 1000.0 + 150.0))
     # Deduplicate preserving ascending order
     return sorted({round(t, 2) for t in ticks if t >= 0.0})
+
+
+def _build_overlay_exit_checks(scene: Scene, show_callout_pill: bool) -> list[dict[str, Any]]:
+    checks: list[dict[str, Any]] = []
+    for idx, ev in enumerate(scene.incremental_layers):
+        if ev.exit_offset_sec is None:
+            continue
+        dom_id: str | None = None
+        if ev.layer_type == "prop_add":
+            dom_id = f"ov-prop-{idx}"
+        elif ev.layer_type == "stamp":
+            dom_id = f"ov-stamp-{idx}"
+        elif ev.layer_type == "speech_note":
+            if ev.label and ev.label.strip():
+                dom_id = f"ov-note-{idx}"
+        elif ev.layer_type == "icon":
+            dom_id = f"ov-stat-{idx}"
+        elif ev.layer_type == "arrow_rough":
+            dom_id = f"ov-arrow-{idx}-shaft"
+        elif ev.layer_type == "pose_expression_change":
+            if pose_swap_feasible(scene, ev):
+                dom_id = f"ov-char-{idx}"
+        elif show_callout_pill:
+            continue
+        if dom_id is not None:
+            off_ms = max(0.0, float(ev.offset_sec) * 1000.0)
+            checks.append(
+                {
+                    "id": dom_id,
+                    "offsetMs": off_ms,
+                    "exitMs": max(off_ms, float(ev.exit_offset_sec) * 1000.0),
+                }
+            )
+    for n_idx, note in enumerate(scene.speech_notes):
+        if note.text.strip() and note.exit_offset_sec is not None:
+            off_ms = max(0.0, float(note.offset_sec) * 1000.0)
+            checks.append(
+                {
+                    "id": f"ov-snote-{n_idx}",
+                    "offsetMs": off_ms,
+                    "exitMs": max(off_ms, float(note.exit_offset_sec) * 1000.0),
+                }
+            )
+    return checks
 
 
 def _audit_single_scene(
@@ -1703,7 +1943,8 @@ def _audit_single_scene(
     speech_end_ms = speech_dur * 1000.0
     ticks = _key_ticks_for_scene(scene, cfg, speech_end_ms)
     expect_bobble_mouth = (
-        renderer._count_live_bobble_characters(episode, scene) > 0
+        theme.enable_microlife
+        and renderer._count_live_bobble_characters(episode, scene) > 0
         and speech_end_ms > BOBBLE_MOUTH_CADENCE_MS
     )
     is_full_canvas = (
@@ -1720,6 +1961,13 @@ def _audit_single_scene(
         and len(scene.prop_ids) == 1
         and (not scene.incremental_layers or has_delayed_prop_add)
     )
+    chrome_expect = {
+        "showGroundLine": theme.show_ground_line,
+        "showPropCard": theme.show_prop_card,
+        "showFocalHalo": theme.show_focal_halo,
+        "showCalloutPill": theme.show_callout_pill,
+    }
+    overlay_exit_checks = _build_overlay_exit_checks(scene, theme.show_callout_pill)
 
     base_ctx_args = {
         "expectedWhiteRgb": expected_white_css,
@@ -1735,6 +1983,8 @@ def _audit_single_scene(
         "endScreenZone": end_zone,
         "siblingSelectors": sibling_selectors,
         "checkBrows": True,
+        "chromeExpect": chrome_expect,
+        "expectMicrolifeDisabled": not theme.enable_microlife,
     }
 
     slug_safe = label.replace("/", "_").replace(":", "_")
@@ -1764,6 +2014,8 @@ def _audit_single_scene(
                         "expectedMouthState": exp_mouth,
                         "isOverlay": False,
                         "isEntranceTick": t_ms < 1000.0,
+                        "tMs": t_ms,
+                        "exitChecks": [],
                     },
                 )
                 if exp_mouth is not None:
@@ -1793,7 +2045,7 @@ def _audit_single_scene(
         cfg,
         colors,
         speech_duration_sec=speech_dur,
-        enable_microlife=True,
+        enable_microlife=theme.enable_microlife,
     )
     ov_doc = _build_overlay_html(
         episode,
@@ -1802,7 +2054,7 @@ def _audit_single_scene(
         colors,
         duration_sec=scene.duration_sec,
         speech_duration_sec=speech_dur,
-        enable_microlife=True,
+        enable_microlife=theme.enable_microlife,
     )
     ctx, base_page = renderer._new_page(browser, cfg.width, cfg.height)
     try:
@@ -1832,11 +2084,15 @@ def _audit_single_scene(
                     **base_ctx_args,
                     "checkSurface": is_clean_white,
                     "checkSafeBounds": False,
-                    "checkHaloCenter": is_single_prop_base and t_ms == 500.0,
+                    "checkHaloCenter": (
+                        is_single_prop_base and theme.show_focal_halo and t_ms == 500.0
+                    ),
                     "checkRwfFrame0": False,
                     "expectedMouthState": base_exp_mouth,
                     "isOverlay": False,
                     "isEntranceTick": t_ms < 1000.0,
+                    "tMs": t_ms,
+                    "exitChecks": [],
                 },
             )
             o_res = ov_page.evaluate(
@@ -1850,6 +2106,8 @@ def _audit_single_scene(
                     "expectedMouthState": ov_exp_mouth,
                     "isOverlay": True,
                     "isEntranceTick": t_ms < 1000.0,
+                    "tMs": t_ms,
+                    "exitChecks": overlay_exit_checks,
                 },
             )
             if t_ms == 240.0 and (

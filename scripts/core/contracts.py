@@ -813,6 +813,7 @@ class SpeechNoteSpec:
     target_slot: str = "character"
     offset_sec: float = 0.0
     tone: str = "ink"
+    exit_offset_sec: float | None = None
 
 
 @dataclass(frozen=True)
@@ -838,6 +839,7 @@ class IncrementalLayerEvent:
     stamp_id: str | None = None
     face_overlay: str | None = None
     target_slot: str | None = None
+    exit_offset_sec: float | None = None
 
 
 @dataclass(frozen=True)
@@ -972,6 +974,14 @@ class LayoutPayload:
 
 
 @dataclass(frozen=True)
+class StageChromeSpec:
+    show_ground_line: bool | None = None
+    show_prop_card: bool | None = None
+    show_focal_halo: bool | None = None
+    show_callout_pill: bool | None = None
+
+
+@dataclass(frozen=True)
 class Scene:
     scene_number: int
     block_role: str
@@ -999,6 +1009,27 @@ class Scene:
     flash_words: tuple[str, ...] = ()
     layout_payload: LayoutPayload | None = None
     word_by_word_title: WordByWordTitleSpec | None = None
+    stage_chrome: StageChromeSpec | None = None
+    enable_microlife: bool | None = None
+
+
+def _parse_stage_chrome(raw: dict[str, Any] | None) -> StageChromeSpec | None:
+    if raw is None:
+        return None
+    return StageChromeSpec(
+        show_ground_line=bool(raw["show_ground_line"])
+        if raw.get("show_ground_line") is not None
+        else None,
+        show_prop_card=bool(raw["show_prop_card"])
+        if raw.get("show_prop_card") is not None
+        else None,
+        show_focal_halo=bool(raw["show_focal_halo"])
+        if raw.get("show_focal_halo") is not None
+        else None,
+        show_callout_pill=bool(raw["show_callout_pill"])
+        if raw.get("show_callout_pill") is not None
+        else None,
+    )
 
 
 def _parse_word_by_word_title(raw: str | dict[str, Any] | None) -> WordByWordTitleSpec | None:
@@ -1408,6 +1439,11 @@ class EpisodeScript:
                             stamp_id=ev.get("stamp_id"),
                             face_overlay=ev.get("face_overlay"),
                             target_slot=ev.get("target_slot"),
+                            exit_offset_sec=(
+                                float(ev["exit_offset_sec"])
+                                if ev.get("exit_offset_sec") is not None
+                                else None
+                            ),
                         )
                         for ev in s["incremental_layers"]
                     ),
@@ -1442,12 +1478,23 @@ class EpisodeScript:
                             target_slot=str(n.get("target_slot", "character")),
                             offset_sec=float(n.get("offset_sec", 0.0)),
                             tone=str(n.get("tone", "ink")),
+                            exit_offset_sec=(
+                                float(n["exit_offset_sec"])
+                                if n.get("exit_offset_sec") is not None
+                                else None
+                            ),
                         )
                         for n in s.get("speech_notes", ())
                     ),
                     flash_words=tuple(s.get("flash_words", ())),
                     layout_payload=_parse_layout_payload(s.get("layout_payload")),
                     word_by_word_title=_parse_word_by_word_title(s.get("word_by_word_title")),
+                    stage_chrome=_parse_stage_chrome(s.get("stage_chrome")),
+                    enable_microlife=(
+                        bool(s["enable_microlife"])
+                        if s.get("enable_microlife") is not None
+                        else None
+                    ),
                 )
                 for s in data["scenes"]
             ),
