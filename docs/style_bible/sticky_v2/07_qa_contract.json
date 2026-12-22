@@ -1,0 +1,46 @@
+{
+  "schema_version": "sticky_v2.qa_contract.1.0",
+  "target_preset": "sticky_academy_v2",
+  "protected_paths": ["episodes/ep012*"],
+  "visual_invariants": {
+    "min_open_canvas_share_pct": 65.0,
+    "max_boxed_ui_card_share_pct": 30.0,
+    "max_consecutive_same_layout": 2,
+    "max_rendered_hold_sec": 3.5,
+    "max_frozen_span_sec": 5.5,
+    "max_rapid_word_flash_sec": 3.2,
+    "allow_generic_rounded_cards": false,
+    "allow_camera_ken_burns_on_sticky_v2": false,
+    "allow_screen_shake": false,
+    "allow_line_boil_wobble": false,
+    "allow_css_fade_transitions": false,
+    "require_zero_slot_overlap": true,
+    "pattern_interrupt_every_sec": [45, 90],
+    "pattern_interrupt_layouts": ["full_bleed_scene", "chalkboard_stage", "media_spotlight"]
+  },
+  "audio_invariants": {
+    "active_tts_engine": "chatterbox_500m",
+    "ci_smoke_engine": "deterministic_tts_stub",
+    "allow_transition_sfx": false,
+    "allow_pop_thud_sfx": false,
+    "target_lufs": -14.0,
+    "max_true_peak_dbtp": -1.5,
+    "bgm_target_lufs": -24.0,
+    "av_drift_max_sec": 0.15,
+    "timeline_drift_max_sec": 0.25,
+    "recommended_wpm_range": [140, 175],
+    "word_sync_min_prob": 0.25
+  },
+  "asset_invariants": {
+    "media_bank_dir": "assets/media_bank",
+    "backdrops_dir": "assets/backdrops",
+    "attribution_filename": "attribution.json",
+    "allowed_photo_licenses": ["CC0", "Unsplash", "Pexels", "Wikimedia-CC0", "Public-Domain"]
+  },
+  "repo_checks_to_pass": [
+    "python3 -m py_compile",
+    "scripts/validate_build.py",
+    "scripts/audit_visuals.py --strict-v2 --summary",
+    "pytest tests/unit/ -q --tb=short"
+  ]
+}
