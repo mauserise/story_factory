@@ -1,0 +1,327 @@
+{
+  "schema_version": "sticky_v2.layout_grammar.1.0",
+  "reference": {
+    "video_id": "BXGD_nVi3mo",
+    "channel": "Sticky Academy",
+    "resolution_px": [1280, 720],
+    "duration_sec": 438.671,
+    "sample_frame_count": 100,
+    "hard_cuts": 25,
+    "visual_changes": 87,
+    "hook_0_30s_cuts": 6,
+    "hook_0_30s_avg_shot_sec": 4.29,
+    "visual_changes_per_min": 11.9
+  },
+  "canvas_defaults": {
+    "bg_hex": "#FFFFFF",
+    "safe_margin": { "x": 0.04, "y": 0.05, "w": 0.92, "h": 0.90 },
+    "coordinate_system": "normalized_xywh_top_left",
+    "scale_to_1080p_factor": 1.5,
+    "allow_generic_rounded_cards": false,
+    "physical_frames_only": ["wooden_chalkboard", "thin_whiteboard", "wooden_picture_frame"]
+  },
+  "global_sequencing_rules": {
+    "max_consecutive_identical_hard_cuts": 2,
+    "progressive_sub_beats_allowed_per_canvas": 4,
+    "target_visual_change_interval_sec": [2.5, 5.5],
+    "hook_0_30s_target_change_interval_sec": [2.0, 4.3],
+    "pattern_interrupt_every_sec": [45, 90],
+    "pattern_interrupt_layouts": ["full_bleed_scene", "chalkboard_lesson", "media_callout_split"],
+    "min_open_canvas_share_pct": 65
+  },
+  "layouts": [
+    {
+      "id": "character_story_stage",
+      "frame_count": 17,
+      "approx_share_pct": 17,
+      "ep012_mapping": "character_prop_stage",
+      "action": "refactor_unbox",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "Named character action, story setup, dollar/quantity change, or emotional payoff",
+      "zones": {
+        "calendar_or_badge_tl": { "x": 0.08, "y": 0.05, "w": 0.14, "h": 0.14, "optional": true },
+        "primary_character": { "x": 0.05, "y": 0.24, "w": 0.28, "h": 0.66, "scale": "full_body" },
+        "prop_or_metric_stage": { "x": 0.36, "y": 0.18, "w": 0.58, "h": 0.66 },
+        "comic_reaction_text": { "x": 0.30, "y": 0.28, "w": 0.20, "h": 0.14, "optional": true }
+      },
+      "variants": ["char_left_prop_right", "char_left_branch_metrics", "expansion_pins_grid", "upside_downside_math"],
+      "reference_tcs": ["01:38", "01:42", "01:47", "01:51", "02:31", "02:35", "02:40", "02:44", "02:48", "03:06", "03:11", "04:04", "05:14", "05:19", "06:12", "06:30", "06:34"]
+    },
+    {
+      "id": "open_canvas_flow",
+      "frame_count": 13,
+      "approx_share_pct": 13,
+      "ep012_mapping": "flow_diagram_stage",
+      "action": "refactor_unbox",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "Cause-and-effect chain (A -> B -> C), money/value flow, or reject-vs-accept branch",
+      "zones": {
+        "top_header_optional": { "x": 0.10, "y": 0.05, "w": 0.80, "h": 0.12, "optional": true },
+        "node_row": { "x": 0.06, "y": 0.26, "w": 0.88, "h": 0.44, "max_nodes": 4, "connector": "crisp_arrow" },
+        "receiver_or_crowd_bottom": { "x": 0.10, "y": 0.66, "w": 0.80, "h": 0.28, "optional": true },
+        "stamp_overlay": { "allowed": ["red_x", "green_check"], "optional": true }
+      },
+      "variants": ["horizontal_chain", "chain_to_character", "contrast_branch_x_check", "top_flow_bottom_crowd", "diagonal_origin_arrow"],
+      "reference_tcs": ["00:23", "00:36", "00:40", "01:07", "01:20", "01:24", "01:29", "03:19", "03:55", "04:08", "05:28", "06:47", "06:52"]
+    },
+    {
+      "id": "quant_allocation_stage",
+      "frame_count": 9,
+      "approx_share_pct": 9,
+      "ep012_mapping": "evidence_card",
+      "action": "build_new",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "Fractions, shares, percentages, pie-chart splits, or unit-cube allocation between characters",
+      "zones": {
+        "left_entity": { "x": 0.04, "y": 0.20, "w": 0.26, "h": 0.68 },
+        "center_quant_visual": { "x": 0.30, "y": 0.14, "w": 0.38, "h": 0.60, "allowed": ["pie_chart", "cube_grid", "bar_unit_split"] },
+        "right_entity_or_crowd": { "x": 0.70, "y": 0.20, "w": 0.26, "h": 0.68 },
+        "bottom_crowd_optional": { "x": 0.06, "y": 0.60, "w": 0.88, "h": 0.34, "optional": true }
+      },
+      "variants": ["cube_grid_transfer", "pie_split_with_investors", "pie_to_storefront_cap"],
+      "reference_tcs": ["00:45", "00:49", "01:55", "02:00", "02:04", "02:09", "02:13", "02:18", "02:26"]
+    },
+    {
+      "id": "multi_char_dialogue",
+      "frame_count": 9,
+      "approx_share_pct": 9,
+      "ep012_mapping": "multi_character",
+      "action": "refactor_comic_text",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "Two characters/groups interacting, objections, market exchange, or micro-dialogue punchlines",
+      "zones": {
+        "char_left": { "x": 0.05, "y": 0.28, "w": 0.26, "h": 0.62, "scale": "full_body" },
+        "center_prop_or_stall": { "x": 0.34, "y": 0.26, "w": 0.32, "h": 0.56, "optional": true },
+        "char_right": { "x": 0.69, "y": 0.28, "w": 0.26, "h": 0.62, "scale": "full_body" },
+        "floating_caption_left": { "x": 0.03, "y": 0.14, "w": 0.30, "h": 0.14, "bubble_border": false },
+        "floating_caption_right": { "x": 0.67, "y": 0.14, "w": 0.30, "h": 0.14, "bubble_border": false }
+      },
+      "variants": ["three_char_trio", "two_char_exchange", "marketplace_stall", "groups_buy_sell", "embedded_rival_photo"],
+      "reference_tcs": ["00:05", "02:57", "03:02", "03:24", "03:33", "03:59", "04:39", "04:43", "05:23"]
+    },
+    {
+      "id": "waist_up_narrator_caption",
+      "frame_count": 8,
+      "approx_share_pct": 8,
+      "ep012_mapping": "impact_text",
+      "action": "build_new",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": false,
+      "trigger": "1-sentence thesis, bridge, transition lead-in, or summary punchline",
+      "zones": {
+        "top_caption": { "x": 0.08, "y": 0.07, "w": 0.84, "h": 0.18, "align": "center", "max_words": 10 },
+        "center_narrator": { "x": 0.28, "y": 0.28, "w": 0.44, "h": 0.72, "scale": "waist_up" }
+      },
+      "variants": ["neutral_explain", "smiling_wrap"],
+      "reference_tcs": ["00:54", "00:58", "01:11", "02:53", "03:15", "03:28", "06:43", "06:56"]
+    },
+    {
+      "id": "vs_split_comparison",
+      "frame_count": 8,
+      "approx_share_pct": 8,
+      "ep012_mapping": "split_divider_stage",
+      "action": "refactor_unbox",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "Direct A vs. B (or A-B-C spectrum) trade-off, stats comparison, or archetype contrast",
+      "zones": {
+        "left_option": { "x": 0.05, "y": 0.16, "w": 0.34, "h": 0.68 },
+        "center_anchor": { "x": 0.41, "y": 0.30, "w": 0.18, "h": 0.66, "allowed": ["vs_label", "waist_up_narrator", "middle_option"] },
+        "right_option": { "x": 0.61, "y": 0.16, "w": 0.34, "h": 0.68 }
+      },
+      "variants": ["narrator_flanked_bullets", "three_way_spectrum", "stat_vs_stat", "trader_vs_investor"],
+      "reference_tcs": ["04:12", "04:17", "05:45", "05:50", "06:16", "06:21", "06:25", "06:38"]
+    },
+    {
+      "id": "chalkboard_lesson",
+      "frame_count": 5,
+      "approx_share_pct": 5,
+      "ep012_mapping": "chalkboard_stage",
+      "action": "keep_refactor_scale",
+      "canvas_type": "physical_frame_on_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "Core definition, 3-item agenda, 1-line equation rule, or story-setup intro",
+      "zones": {
+        "teacher_character": { "x": 0.03, "y": 0.18, "w": 0.30, "h": 0.78, "pose": "chalkboard_pointer" },
+        "board_frame": { "x": 0.35, "y": 0.12, "w": 0.61, "h": 0.70, "frame_style": ["wooden_chalkboard", "thin_whiteboard"] },
+        "board_content": { "x": 0.39, "y": 0.18, "w": 0.53, "h": 0.58 }
+      },
+      "variants": ["chalkboard_agenda_list", "chalkboard_single_equation", "whiteboard_story_intro"],
+      "reference_tcs": ["00:14", "00:18", "01:33", "05:59", "06:03"]
+    },
+    {
+      "id": "group_lineup_stage",
+      "frame_count": 4,
+      "approx_share_pct": 4,
+      "ep012_mapping": "multi_character",
+      "action": "build_variant",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "Ordered queue/hierarchy, payout priority, or investor pool (4-7 characters side-by-side)",
+      "zones": {
+        "context_anchor_left": { "x": 0.06, "y": 0.24, "w": 0.24, "h": 0.50, "optional": true },
+        "lineup_row": { "x": 0.34, "y": 0.30, "w": 0.60, "h": 0.48, "char_count_range": [4, 7] },
+        "emphasis_arrows_above": { "x": 0.34, "y": 0.14, "w": 0.60, "h": 0.14, "optional": true }
+      },
+      "variants": ["full_width_pool", "building_plus_priority_queue"],
+      "reference_tcs": ["02:22", "05:01", "05:36", "05:41"]
+    },
+    {
+      "id": "media_callout_split",
+      "frame_count": 4,
+      "approx_share_pct": 4,
+      "ep012_mapping": "evidence_card",
+      "action": "build_new",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "Real-world proof photo, brand logo cluster, archival reference, or pop-culture meme punchline",
+      "zones": {
+        "narrator_left_or_center": { "x": 0.03, "y": 0.24, "w": 0.30, "h": 0.72, "scale": "waist_up" },
+        "media_slot_primary": { "x": 0.35, "y": 0.14, "w": 0.61, "h": 0.72, "allowed": ["photo", "logo_plus_photo", "framed_still", "meme_macro", "safe_vector_substitute"] },
+        "collage_left_slot": { "x": 0.04, "y": 0.20, "w": 0.28, "h": 0.64, "optional": true }
+      },
+      "variants": ["center_narrator_four_photo_collage", "logo_plus_photo_right", "meme_vertical_right", "wooden_framed_still"],
+      "reference_tcs": ["00:09", "03:37", "05:10", "07:00"]
+    },
+    {
+      "id": "full_bleed_scene",
+      "frame_count": 4,
+      "approx_share_pct": 4,
+      "ep012_mapping": null,
+      "action": "build_new",
+      "canvas_type": "illustrated_2d_backdrop",
+      "supports_progressive_sub_beats": true,
+      "trigger": "Setting change or mandatory pattern interrupt every ~45-90s (zero white background)",
+      "zones": {
+        "backdrop_full": { "x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0 },
+        "foreground_characters": { "x": 0.06, "y": 0.18, "w": 0.88, "h": 0.76 },
+        "floating_icon_cluster": { "x": 0.24, "y": 0.06, "w": 0.56, "h": 0.26, "optional": true }
+      },
+      "variants": ["living_room_sofa", "world_map_pins", "corporate_boardroom"],
+      "reference_tcs": ["03:42", "03:46", "03:50", "04:26"]
+    },
+    {
+      "id": "end_screen_safe",
+      "frame_count": 4,
+      "approx_share_pct": 4,
+      "ep012_mapping": "end_screen_safe",
+      "action": "keep_refactor_scale",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": false,
+      "trigger": "Outro CTA tail leaving YouTube end-screen card area completely empty",
+      "zones": {
+        "cta_text_tl": { "x": 0.05, "y": 0.10, "w": 0.44, "h": 0.18 },
+        "pointer_arrow": { "x": 0.46, "y": 0.20, "w": 0.10, "h": 0.14 },
+        "narrator_bl": { "x": 0.05, "y": 0.34, "w": 0.36, "h": 0.66, "scale": "waist_up" },
+        "youtube_end_card_reserved": { "x": 0.54, "y": 0.22, "w": 0.42, "h": 0.62, "must_stay_empty": true }
+      },
+      "variants": ["bottom_left_narrator_right_card"],
+      "reference_tcs": ["07:05", "07:09", "07:14", "07:18"]
+    },
+    {
+      "id": "waist_up_keyword_split",
+      "frame_count": 3,
+      "approx_share_pct": 3,
+      "ep012_mapping": "rapid_word_flash",
+      "action": "refactor_char_anchor",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": false,
+      "trigger": "Opening kinetic keyword, analogy pivot, or term introduction paired with large narrator",
+      "zones": {
+        "narrator_left": { "x": 0.02, "y": 0.16, "w": 0.44, "h": 0.84, "scale": "waist_up" },
+        "keyword_or_icon_right": { "x": 0.48, "y": 0.24, "w": 0.46, "h": 0.48, "max_words": 4 }
+      },
+      "variants": ["all_caps_word", "short_phrase", "label_plus_cube_icon"],
+      "reference_tcs": ["00:00", "00:27", "04:21"]
+    },
+    {
+      "id": "section_question_split",
+      "frame_count": 3,
+      "approx_share_pct": 3,
+      "ep012_mapping": "section_card",
+      "action": "refactor_unbox",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": false,
+      "trigger": "Spoken viewer question bridging into a major new section",
+      "zones": {
+        "thinking_char_left": { "x": 0.03, "y": 0.18, "w": 0.40, "h": 0.82, "pose": "thinking_chin", "floating_glyph": "?" },
+        "question_text_right": { "x": 0.46, "y": 0.30, "w": 0.48, "h": 0.34, "align": "center", "max_words": 8 }
+      },
+      "variants": ["question_reset"],
+      "reference_tcs": ["01:02", "05:54", "06:07"]
+    },
+    {
+      "id": "hero_object_stage",
+      "frame_count": 3,
+      "approx_share_pct": 3,
+      "ep012_mapping": null,
+      "action": "build_new",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": false,
+      "trigger": "Dramatic single-metaphor isolate or concept reveal with zero clutter",
+      "zones": {
+        "label_top": { "x": 0.25, "y": 0.08, "w": 0.50, "h": 0.12, "optional": true },
+        "center_object": { "x": 0.28, "y": 0.20, "w": 0.44, "h": 0.56 },
+        "caption_bottom": { "x": 0.20, "y": 0.80, "w": 0.60, "h": 0.12, "optional": true }
+      },
+      "variants": ["object_with_bottom_caption", "labeled_icon_isolate"],
+      "reference_tcs": ["00:31", "04:57", "05:06"]
+    },
+    {
+      "id": "hub_spoke_open",
+      "frame_count": 2,
+      "approx_share_pct": 2,
+      "ep012_mapping": "hub_spoke_stage",
+      "action": "refactor_unbox",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "1 central entity radiating to 2-4 sub-actions or flanking traits",
+      "zones": {
+        "center_hub": { "x": 0.38, "y": 0.28, "w": 0.24, "h": 0.36 },
+        "spoke_left": { "x": 0.06, "y": 0.18, "w": 0.26, "h": 0.56 },
+        "spoke_right_top": { "x": 0.70, "y": 0.10, "w": 0.24, "h": 0.36 },
+        "spoke_right_bottom": { "x": 0.70, "y": 0.52, "w": 0.24, "h": 0.36 }
+      },
+      "variants": ["three_arrow_spoke", "trait_flank_badges"],
+      "reference_tcs": ["01:16", "05:32"]
+    },
+    {
+      "id": "equation_open",
+      "frame_count": 2,
+      "approx_share_pct": 2,
+      "ep012_mapping": "equation_stage",
+      "action": "refactor_unbox",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "1-line visual math or equivalence scaling from small number to big number",
+      "zones": {
+        "left_term": { "x": 0.12, "y": 0.24, "w": 0.28, "h": 0.46 },
+        "operator_center": { "x": 0.44, "y": 0.36, "w": 0.12, "h": 0.22 },
+        "right_term": { "x": 0.60, "y": 0.24, "w": 0.28, "h": 0.46 }
+      },
+      "variants": ["one_to_one_icon_eq", "scaled_pile_eq"],
+      "reference_tcs": ["04:30", "04:35"]
+    },
+    {
+      "id": "data_chart_open",
+      "frame_count": 2,
+      "approx_share_pct": 2,
+      "ep012_mapping": "evidence_card",
+      "action": "keep_chart_engine_unbox",
+      "canvas_type": "open_white",
+      "supports_progressive_sub_beats": true,
+      "trigger": "Quantitative rise/comparison (keep story_factory bar-chart precision, drop heavy card border)",
+      "zones": {
+        "chart_area": { "x": 0.04, "y": 0.16, "w": 0.66, "h": 0.72 },
+        "reacting_char_right": { "x": 0.72, "y": 0.24, "w": 0.25, "h": 0.66, "scale": "waist_up" },
+        "reaction_label": { "x": 0.72, "y": 0.16, "w": 0.24, "h": 0.10, "optional": true }
+      },
+      "variants": ["ascending_bars_with_reaction"],
+      "reference_tcs": ["04:48", "04:52"]
+    }
+  ]
+}
