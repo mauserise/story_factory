@@ -6,18 +6,24 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-import cv2
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
 from scripts.core.contracts import ChannelConfig
 
 
+def _require_cv2() -> Any:
+    """Lazy-import OpenCV so pure-Python helpers load without cv2 installed."""
+    import cv2
+
+    return cv2
+
+
 def compute_camera_motion_params(
-    direction: str,
-    progress: float,
-    width: int,
-    height: int,
+    direction: str = "push_in",
+    progress: float = 0.0,
+    width: int = 1920,
+    height: int = 1080,
     *,
     static_camera_lock: bool = False,
     shake_amp: float = 0.0,
@@ -63,6 +69,7 @@ def render_ken_burns_clip(
     static_camera_lock: bool = False,
 ) -> Path:
     """Render zero-wobble Type B subpixel Ken Burns via float32 cv2.warpAffine piped to FFmpeg."""
+    cv2 = _require_cv2()
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
     w = cfg.width
     h = cfg.height
@@ -151,6 +158,7 @@ def render_ken_burns_clip(
 
 def polish_thumbnail(image_path: Path, cfg: ChannelConfig) -> dict[str, Any]:
     """Run automated Pillow + OpenCV S-curve contrast, saturation lift, and Unsharp Mask polish."""
+    cv2 = _require_cv2()
     th_cfg = cfg.visual_style.thumbnails
     with Image.open(image_path) as raw_im:
         rgb_im = raw_im.convert("RGB")
@@ -188,6 +196,7 @@ def measure_visual_activity_pct(frame_paths: list[Path], threshold: float = 2.0)
     """Measure percentage of sampled frame transitions showing meaningful visual delta."""
     if len(frame_paths) < 2:
         return 0.0
+    cv2 = _require_cv2()
     active_steps = 0
     prev_img = cv2.imread(str(frame_paths[0]), cv2.IMREAD_GRAYSCALE)
     if prev_img is None:
