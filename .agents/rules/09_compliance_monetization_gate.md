@@ -6,7 +6,7 @@ description: Strictly binary PASS/FAIL YPP 2026-2027 Monetization Safety, EU AI 
 # Compliance, YPP Monetization Safety & Multi-Language Audio Gate
 
 **Role:** Mandatory Pre-Publish Compliance, YPP Monetization Safety, EU AI Act Art. 50, and Multi-Language Metadata Gate.
-**Enforcement:** Strictly **Binary PASS / FAIL**. Any single `FAIL` blocks export, upload, or public scheduling until remediated. Full legal/policy context and the 5-part Appeal Video Playbook live in `@docs/ypp_policy_appeals_mla_guide.md`.
+**Enforcement:** Strictly **Binary PASS / FAIL**. Any single `FAIL` blocks export, upload, or public scheduling until remediated. Archived legal/policy reference and the 5-part Appeal Video Playbook live in `mauserise/story_factory_vault` (`compliance/ypp_policy_appeals_mla_guide.md`).
 
 ---
 
