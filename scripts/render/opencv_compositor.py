@@ -22,9 +22,10 @@ def _require_cv2() -> Any:
 def compute_camera_motion_params(
     direction: str = "push_in",
     progress: float = 0.0,
-    width: int = 1920,
-    height: int = 1080,
+    width: int | None = None,
+    height: int | None = None,
     *,
+    cfg: ChannelConfig | None = None,
     static_camera_lock: bool = False,
     shake_amp: float = 0.0,
     jitter_amp: float = 0.0,
@@ -38,6 +39,12 @@ def compute_camera_motion_params(
             "shake_amp": 0.0,
             "jitter_amp": 0.0,
         }
+    if width is None or height is None:
+        from scripts.core.config_loader import load_channel_config
+
+        resolved_cfg = cfg if cfg is not None else load_channel_config()
+        width = resolved_cfg.width if width is None else width
+        height = resolved_cfg.height if height is None else height
     p = max(0.0, min(1.0, float(progress)))
     ease = 3.0 * p * p - 2.0 * p * p * p
     if direction == "pull_out":
