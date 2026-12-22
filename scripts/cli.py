@@ -85,6 +85,52 @@ def _summarize_timeline(episode: EpisodeScript, cfg: ChannelConfig) -> dict[str,
     }
 
 
+def slice_episode_for_preview(
+    episode: EpisodeScript,
+    preview_seconds: float | None,
+) -> tuple[EpisodeScript, dict[str, Any]]:
+    """Slice opening scenes in memory up to preview_seconds without mutating disk files.
+
+    Matches TTSAdapter ``max_duration_sec`` semantics: always keeps Scene 1 when present,
+    then stops before adding the next scene once elapsed duration reaches preview_seconds.
+    When ``preview_seconds`` is None, returns the original episode unchanged.
+    """
+    full_count = len(episode.scenes)
+    full_dur = round(episode.total_duration_sec, 3)
+    if preview_seconds is None:
+        return episode, {
+            "enabled": False,
+            "requested_sec": None,
+            "selected_scene_count": full_count,
+            "selected_duration_sec": full_dur,
+            "full_scene_count": full_count,
+            "full_duration_sec": full_dur,
+        }
+    cap = float(preview_seconds)
+    if cap <= 0.0:
+        raise ValueError(f"--preview-seconds must be > 0 (got {preview_seconds})")
+
+    selected: list[Scene] = []
+    elapsed = 0.0
+    for scene in episode.scenes:
+        if selected and elapsed >= cap:
+            break
+        selected.append(scene)
+        elapsed += max(0.0, float(scene.duration_sec))
+
+    sliced = dataclasses.replace(episode, scenes=selected)
+    meta = {
+        "enabled": True,
+        "requested_sec": cap,
+        "selected_scene_count": len(selected),
+        "selected_scene_numbers": [s.scene_number for s in selected],
+        "selected_duration_sec": round(elapsed, 3),
+        "full_scene_count": full_count,
+        "full_duration_sec": full_dur,
+    }
+    return sliced, meta
+
+
 def remap_scene_timeline(
     scene: Scene,
     timing: SceneAudioTiming,
@@ -867,7 +913,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"FAIL {v.format()}", file=sys.stderr)
             return 1
         episode = load_episode_script(script_path, repo_root=repo_root)
-        summary = _summarize_timeline(episode, cfg)
+        if args.preview_seconds is not None:
+            episode, preview_meta = slice_episode_for_preview(episode, args.preview_seconds)
+            summary = _summarize_timeline(episode, cfg)
+            summary["preview"] = preview_meta
+        else:
+            summary = _summarize_timeline(episode, cfg)
         print(json.dumps(summary, indent=2))
         return 0
 
