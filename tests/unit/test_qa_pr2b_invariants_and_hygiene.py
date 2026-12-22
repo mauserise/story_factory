@@ -102,20 +102,14 @@ def test_visual_invariants_retention_defaults_and_validation() -> None:
 def test_four_retention_invariants_hard_on_v2_and_advisory_on_legacy(tmp_path: Path) -> None:
     root, cfg, inv, ep12 = _load_ep12()
 
-    # Legacy sticky_academy ep12 stays 0 blocking violations with advisory warnings
-    v_legacy, w_legacy = audit_episode_visuals_with_warnings(ep12, cfg, inv)
-    assert v_legacy == []
+    # Active ep12 is sticky_academy_v2 and passes --strict-v2 with 0 violations and 0 warnings
+    v_ep12, w_ep12 = audit_episode_visuals_with_warnings(ep12, cfg, inv)
+    assert v_ep12 == []
+    assert w_ep12 == []
     assert audit_episode_visuals(ep12, cfg, inv) == []
-    assert len(w_legacy) > 0
-    assert all(w.severity == "warning" and w.code in RETENTION_V2_CODES for w in w_legacy)
-    warn_codes = {w.code for w in w_legacy}
-    assert "VIS-RAPID-FLASH-DURATION" in warn_codes
-    assert "VIS-DUP-CALLOUT-TEXT" in warn_codes
     assert audit_main(
         ["--episode", str(root / "episodes" / "ep012_limit_12_quantity_anchor")]
     ) == 0
-
-    # CLI --strict-v2 exits 1 on legacy ep12
     assert (
         audit_main(
             [
@@ -124,8 +118,80 @@ def test_four_retention_invariants_hard_on_v2_and_advisory_on_legacy(tmp_path: P
                 "--strict-v2",
             ]
         )
-        == 1
+        == 0
     )
+
+    # Legacy sticky_academy episode stays 0 blocking violations with advisory warnings
+    legacy_sc_rwf = dataclasses.replace(
+        ep12.scenes[3],
+        scene_number=1,
+        layout_template="rapid_word_flash",
+        duration_sec=5.0,
+        flash_words=("LIMIT", "TWELVE", "ANCHORS"),
+        word_by_word_title=None,
+        speech_notes=(),
+        incremental_layers=(),
+        kinetic_callouts=(),
+    )
+    legacy_sc_dup = dataclasses.replace(
+        ep12.scenes[3],
+        scene_number=2,
+        layout_template="standard",
+        character_style="bobble",
+        character_pose="standing_explain",
+        duration_sec=6.0,
+        prop_ids=(),
+        kinetic_callouts=("LIMIT 12",),
+        speech_notes=(),
+        word_by_word_title=None,
+        incremental_layers=(
+            IncrementalLayerEvent(
+                offset_sec=0.5,
+                layer_type="prop_add",
+                description="Limit 12 sign",
+                prop_id="sign_board",
+                label="LIMIT 12",
+            ),
+        ),
+    )
+    legacy_fillers = tuple(
+        dataclasses.replace(
+            ep12.scenes[3],
+            scene_number=10 + i,
+            layout_template="standard" if i % 2 == 0 else "mirrored",
+            character_style="bobble",
+            character_pose="standing_explain",
+            duration_sec=6.0,
+            prop_ids=(),
+            word_by_word_title=None,
+            speech_notes=(),
+            kinetic_callouts=(),
+            incremental_layers=(
+                IncrementalLayerEvent(
+                    offset_sec=2.0,
+                    layer_type="pose_expression_change",
+                    description="Mid-scene beat",
+                    target_pose="pointing_callout",
+                    target_expression="curious",
+                ),
+            ),
+        )
+        for i in range(4)
+    )
+    legacy_ep = dataclasses.replace(
+        ep12,
+        visual_preset="sticky_academy",
+        is_smoke_fixture=True,
+        scenes=(legacy_sc_rwf, legacy_sc_dup) + legacy_fillers,
+    )
+    v_legacy, w_legacy = audit_episode_visuals_with_warnings(legacy_ep, cfg, inv)
+    assert v_legacy == []
+    assert audit_episode_visuals(legacy_ep, cfg, inv) == []
+    assert len(w_legacy) > 0
+    assert all(w.severity == "warning" and w.code in RETENTION_V2_CODES for w in w_legacy)
+    warn_codes = {w.code for w in w_legacy}
+    assert "VIS-RAPID-FLASH-DURATION" in warn_codes
+    assert "VIS-DUP-CALLOUT-TEXT" in warn_codes
 
     # Synthetic episode triggering all 4 retention codes explicitly
     base_scene = ep12.scenes[3]

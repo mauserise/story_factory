@@ -79,13 +79,22 @@ def _load_fixtures():
 def test_stage_chrome_and_microlife_theme_defaults_overrides_and_schema(tmp_path: Path) -> None:
     root, cfg, _, ep12, smoke, _ = _load_fixtures()
 
-    # Legacy presets keep all 5 flags True
+    # Active ep12 is sticky_academy_v2 (all 5 flags default False)
     ep12_theme = resolve_scene_theme(ep12, ep12.scenes[3], cfg)
-    assert ep12_theme.show_ground_line is True
-    assert ep12_theme.show_prop_card is True
-    assert ep12_theme.show_focal_halo is True
-    assert ep12_theme.show_callout_pill is True
-    assert ep12_theme.enable_microlife is True
+    assert ep12_theme.show_ground_line is False
+    assert ep12_theme.show_prop_card is False
+    assert ep12_theme.show_focal_halo is False
+    assert ep12_theme.show_callout_pill is False
+    assert ep12_theme.enable_microlife is False
+
+    # Legacy presets keep all 5 flags True
+    legacy_ep = dataclasses.replace(ep12, visual_preset="sticky_academy")
+    legacy_theme = resolve_scene_theme(legacy_ep, legacy_ep.scenes[3], cfg)
+    assert legacy_theme.show_ground_line is True
+    assert legacy_theme.show_prop_card is True
+    assert legacy_theme.show_focal_halo is True
+    assert legacy_theme.show_callout_pill is True
+    assert legacy_theme.enable_microlife is True
 
     classic_ep = dataclasses.replace(ep12, visual_preset="classic_stick")
     classic_theme = resolve_scene_theme(classic_ep, classic_ep.scenes[3], cfg)
@@ -228,8 +237,9 @@ def test_base_and_overlay_chrome_suppression_and_opt_in() -> None:
         assert token in opt_ov
 
     # Legacy sticky_academy keeps chrome intact
-    leg_base = _build_base_plate_html(ep12, sc, cfg, colors)
-    leg_ov = _build_overlay_html(ep12, sc, cfg, colors)
+    legacy_ep = dataclasses.replace(ep12, visual_preset="sticky_academy")
+    leg_base = _build_base_plate_html(legacy_ep, sc, cfg, colors)
+    leg_ov = _build_overlay_html(legacy_ep, sc, cfg, colors)
     assert "stage-ground" in leg_base
     assert "prop-stage-card" in leg_base
     assert "focal-halo" in leg_base
@@ -247,9 +257,12 @@ def test_zero_continuous_microlife_loops_on_sticky_academy_v2() -> None:
     assert "__SF_APPLY_BOBBLE_MICROLIFE" not in disabled_js
 
     v2_ep = dataclasses.replace(ep12, visual_preset="sticky_academy_v2")
-    sc = dataclasses.replace(ep12.scenes[3], stage_chrome=None, enable_microlife=None)
+    legacy_ep = dataclasses.replace(ep12, visual_preset="sticky_academy")
+    sc = dataclasses.replace(
+        ep12.scenes[3], character_style="bobble", stage_chrome=None, enable_microlife=None
+    )
     assert renderer._count_live_bobble_characters(v2_ep, sc) == 0
-    assert renderer._count_live_bobble_characters(ep12, sc) >= 1
+    assert renderer._count_live_bobble_characters(legacy_ep, sc) >= 1
 
     # Opt-in enables microlife counting and JS again
     sc_opt = dataclasses.replace(sc, enable_microlife=True)
@@ -268,14 +281,17 @@ def test_zero_continuous_microlife_loops_on_sticky_academy_v2() -> None:
     assert "__SF_APPLY_BOBBLE_MICROLIFE" not in v2_type_c
     assert "const __SF_ML_ENABLED = false;" in v2_type_c
 
-    chalk_sc = next(s for s in ep12.scenes if s.layout_template == "chalkboard_stage")
+    chalk_sc = dataclasses.replace(
+        next(s for s in ep12.scenes if s.layout_template == "chalkboard_stage"),
+        character_style="bobble",
+    )
     v2_chalk = build_sticky_layout_html(v2_ep, chalk_sc, cfg, colors, speech_duration_sec=6.0)
     assert "__SF_APPLY_BOBBLE_MICROLIFE" not in v2_chalk
     assert "const __SF_ML_ENABLED = false;" in v2_chalk
 
     # Full-canvas doc builder in audit_dom respects theme.enable_microlife
     dom_v2_chalk = _build_full_canvas_doc(v2_ep, chalk_sc, cfg, colors, 6.0)
-    dom_leg_chalk = _build_full_canvas_doc(ep12, chalk_sc, cfg, colors, 6.0)
+    dom_leg_chalk = _build_full_canvas_doc(legacy_ep, chalk_sc, cfg, colors, 6.0)
     assert "__SF_APPLY_BOBBLE_MICROLIFE" not in dom_v2_chalk
     assert "__SF_APPLY_BOBBLE_MICROLIFE" in dom_leg_chalk
 

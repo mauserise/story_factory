@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import re
 from pathlib import Path
@@ -92,10 +93,13 @@ def test_bracing_pull_rope_spans_past_split_and_stub_removed() -> None:
     assert "M 224 234 L 314 250" not in svg_text
     assert "Pull Rope Segment" not in svg_text
 
-    # Scene 1 is thumbnail_mirror + bracing_pull
-    s1 = ep.scenes[0]
+    # Scene 1 is thumbnail_mirror; test legacy sticky_academy + bracing_pull rope geometry
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
+    s1 = dataclasses.replace(
+        ep.scenes[0], character_style="bobble", character_pose="bracing_pull"
+    )
     assert resolve_layout_variant(s1) == "thumbnail_mirror"
-    base_html = _build_base_plate_html(ep, s1, cfg, colors)
+    base_html = _build_base_plate_html(legacy_ep, s1, cfg, colors)
     assert 'class="stage-rope"' in base_html
     assert 'id="pull-rope-core"' in base_html
 
@@ -161,9 +165,16 @@ def test_zero_collision_prop_add_and_varied_arrow_seeds_and_anchors() -> None:
     colors = resolve_palette_colors(ep, cfg)
 
     # Scene 1: iron_anchor baked in prop_primary; sign_board enters prop_secondary via overlay
-    s1 = ep.scenes[0]
-    base_html = _build_base_plate_html(ep, s1, cfg, colors)
-    ov_html = _build_overlay_html(ep, s1, cfg, colors)
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
+    s1_layers = list(ep.scenes[0].incremental_layers)
+    s1_layers[0] = dataclasses.replace(
+        s1_layers[0], prop_id="sign_board", label="LIMIT 12"
+    )
+    s1 = dataclasses.replace(
+        ep.scenes[0], character_style="bobble", incremental_layers=tuple(s1_layers)
+    )
+    base_html = _build_base_plate_html(legacy_ep, s1, cfg, colors)
+    ov_html = _build_overlay_html(legacy_ep, s1, cfg, colors)
     slots = compute_stage_slots(cfg.width, cfg.height, "thumbnail_mirror")
     p2 = slots["prop_secondary"]
 
@@ -207,6 +218,7 @@ def test_audit_visuals_passes_ep12_and_catches_synthetic_failures(tmp_path: Path
     raw = json.loads((ep12_dir / "script.json").read_text(encoding="utf-8"))
     mutated = copy.deepcopy(raw)
     mutated["scenes"][0]["prop_ids"] = ["iron_anchor", "sign_board"]
+    mutated["scenes"][0]["incremental_layers"][0]["prop_id"] = "sign_board"
     for s in mutated["scenes"][:30]:
         if not any(ev["layer_type"] == "arrow_rough" for ev in s["incremental_layers"]):
             s["incremental_layers"].append(
@@ -341,14 +353,24 @@ def test_bracing_pull_back_hand_and_per_prop_rope_anchors() -> None:
         exp_y = int(round(p1["y"] + (p1["h"] - 240.0 * scale) * 0.5 + ly * scale))
         assert ra["x2"] == exp_x and ra["y2"] == exp_y
 
-    # Base plate emits back-hand->front-hand path and re-stamped gripping fists
-    s1_html = _build_base_plate_html(ep, ep.scenes[0], cfg, colors)
+    # Legacy base plate + bracing_pull emits back-hand->front-hand path and gripping fists
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
+    s1_pull = dataclasses.replace(
+        ep.scenes[0], character_style="bobble", character_pose="bracing_pull"
+    )
+    s1_html = _build_base_plate_html(legacy_ep, s1_pull, cfg, colors)
     ra1 = anchor_slots["rope_anchor"]
     assert f"M {ra1['x0']} {ra1['y0']} L {ra1['x1']} {ra1['y1']} Q " in s1_html
     assert s1_html.count('class="rope-grip"') == 2
     assert 'data-rope-prop="iron_anchor"' in s1_html
 
-    s17_html = _build_base_plate_html(ep, ep.scenes[16], cfg, colors)
+    s17_pull = dataclasses.replace(
+        ep.scenes[16],
+        character_style="bobble",
+        character_pose="bracing_pull",
+        prop_ids=("brain_bulb",),
+    )
+    s17_html = _build_base_plate_html(legacy_ep, s17_pull, cfg, colors)
     assert 'data-rope-prop="brain_bulb"' in s17_html
 
 
@@ -443,9 +465,9 @@ def test_zero_pose_expression_change_noops_in_ep12() -> None:
             else:
                 beat_scenes += 1
                 assert "callout-pill.beat-emphasis" in ov_html
-    assert checked == 16
-    assert swap_scenes == 13
-    assert beat_scenes == 3
+    assert checked == 29
+    assert swap_scenes == 29
+    assert beat_scenes == 0
 
 
 def test_left_callout_band_order_dynamic_badge_arrow_js_and_crisp_pose_cut() -> None:
@@ -455,20 +477,42 @@ def test_left_callout_band_order_dynamic_badge_arrow_js_and_crisp_pose_cut() -> 
         repo_root / "episodes" / "ep012_limit_12_quantity_anchor" / "script.json",
         repo_root=repo_root,
     )
-    colors = resolve_palette_colors(ep, cfg)
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
+    colors = resolve_palette_colors(legacy_ep, cfg)
 
     # Left-aligned bands emit #callout-banner before .ov-stat so it stays flush left at t = 0
+    icon_ev = IncrementalLayerEvent(
+        offset_sec=1.0,
+        layer_type="icon",
+        description="Warning stat badge",
+        prop_id="warning_stamp",
+        label="2x",
+    )
     for scene_num in (9, 30, 63):
-        ov_html = _build_overlay_html(ep, ep.scenes[scene_num - 1], cfg, colors)
+        left_sc = dataclasses.replace(
+            ep.scenes[scene_num - 1],
+            layout_template="mirrored",
+            character_style="bobble",
+            kinetic_callouts=("LIMIT 12",),
+            incremental_layers=ep.scenes[scene_num - 1].incremental_layers + (icon_ev,),
+        )
+        ov_html = _build_overlay_html(legacy_ep, left_sc, cfg, colors)
         assert ov_html.index('id="callout-banner"') < ov_html.index('class="ov-stat"')
 
     # Right-aligned band keeps .ov-stat before #callout-banner so pill stays flush right
-    s7_ov = _build_overlay_html(ep, ep.scenes[6], cfg, colors)
+    s7_sc = dataclasses.replace(
+        ep.scenes[6],
+        layout_template="standard",
+        character_style="bobble",
+        kinetic_callouts=("LIMIT 12",),
+        incremental_layers=ep.scenes[6].incremental_layers + (icon_ev,),
+    )
+    s7_ov = _build_overlay_html(legacy_ep, s7_sc, cfg, colors)
     assert s7_ov.index('class="ov-stat"') < s7_ov.index('id="callout-banner"')
 
     # Dynamic badge-anchored arrow JS covers primary and secondary badge routes with fallback
     for scene_num in (7, 1):
-        ov_html = _build_overlay_html(ep, ep.scenes[scene_num - 1], cfg, colors)
+        ov_html = _build_overlay_html(legacy_ep, ep.scenes[scene_num - 1], cfg, colors)
         assert "BADGE_ARROW_ROUTES" in ov_html
         assert "measureSettledCalloutRect" in ov_html
         assert "getBoundingClientRect()" in ov_html
@@ -478,6 +522,6 @@ def test_left_callout_band_order_dynamic_badge_arrow_js_and_crisp_pose_cut() -> 
         assert "let x1 = ar.x1;" in ov_html
 
     # Pose swaps cut cleanly without a 180ms cross-dissolve ghost frame
-    s4_ov = _build_overlay_html(ep, ep.scenes[3], cfg, colors)
+    s4_ov = _build_overlay_html(legacy_ep, ep.scenes[3], cfg, colors)
     assert "el.style.opacity = dt >= 0 ? '1' : '0';" in s4_ov
     assert "dt / 180.0" not in s4_ov
