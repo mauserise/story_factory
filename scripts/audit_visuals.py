@@ -43,8 +43,14 @@ from scripts.render.playwright_stage import (  # noqa: E402
     compute_multi_character_slots,
     compute_speech_note_rect,
     compute_stage_slots,
+    compute_type_d_beats,
     compute_word_by_word_title_rect,
+    pose_swap_feasible,
     resolve_layout_variant,
+)
+from scripts.render.sticky_layouts import (  # noqa: E402
+    compute_evidence_card_beats,
+    compute_split_divider_beats,
 )
 from scripts.render.theme_and_assets import (  # noqa: E402
     STICKY_STRUCTURED_LAYOUTS,
@@ -443,6 +449,35 @@ def _check_scene_beat_offsets(scene: Scene, loc: str) -> list[VisualAuditViolati
                     ),
                 )
             )
+        if note.exit_offset_sec is not None and (
+            note.exit_offset_sec <= note.offset_sec
+            or note.exit_offset_sec > scene.duration_sec
+        ):
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-SPEECH-NOTE-OFFSET",
+                    f"{loc}:speech_note_{n_idx}",
+                    (
+                        f"speech_note exit_offset_sec {note.exit_offset_sec}s must satisfy "
+                        f"{note.offset_sec}s < exit_offset_sec <= {scene.duration_sec}s"
+                    ),
+                )
+            )
+
+    for ev_idx, ev in enumerate(scene.incremental_layers):
+        if ev.exit_offset_sec is not None and (
+            ev.exit_offset_sec <= ev.offset_sec or ev.exit_offset_sec > scene.duration_sec
+        ):
+            violations.append(
+                VisualAuditViolation(
+                    "VIS-LAYOUT-OFFSET",
+                    f"{loc}:incremental_layers[{ev_idx}]",
+                    (
+                        f"incremental_layers[{ev_idx}] exit_offset_sec {ev.exit_offset_sec}s "
+                        f"must satisfy {ev.offset_sec}s < exit_offset_sec <= {scene.duration_sec}s"
+                    ),
+                )
+            )
 
     if scene.word_by_word_title is not None:
         wbw_off = scene.word_by_word_title.start_offset_sec
@@ -528,7 +563,7 @@ def compute_rendered_beat_offsets_sec(
     falling back to incremental_layers only when the renderer itself falls back.
     Stage layouts ignore no-op kinetic_callout events whose label repeats the active callout.
     """
-    _ = episode
+    theme = resolve_scene_theme(episode, scene, cfg)
     dur = max(0.0, float(scene.duration_sec))
     beats: list[float] = [0.0]
     ev_offsets = [max(0.0, float(ev.offset_sec)) for ev in scene.incremental_layers]
@@ -562,24 +597,9 @@ def compute_rendered_beat_offsets_sec(
             else:
                 beats.extend(min(dur, t) for t in ev_offsets)
         elif layout == "split_divider_stage":
-            left_explicit = payload.left.offset_sec if (payload and payload.left) else None
-            right_explicit = payload.right.offset_sec if (payload and payload.right) else None
-            left_s = _pick_rendered_sec(left_explicit, 0, ev_offsets, [0.12], dur)
-            right_s = _pick_rendered_sec(
-                right_explicit, 1, ev_offsets, [max(0.45, dur * 0.36)], dur
-            )
-            beats.extend([left_s, right_s])
-            for side_start, col in (
-                (left_s, payload.left if payload else None),
-                (right_s, payload.right if payload else None),
-            ):
-                if col is not None and col.quantity_grid is not None:
-                    count = max(1, col.quantity_grid.count)
-                    avail_span = max(0.12, dur - side_start - 0.34)
-                    span = min(1.4, max(0.12, min(dur * 0.42, avail_span)))
-                    step = span / float(count)
-                    for gi in range(count):
-                        beats.append(min(dur, side_start + 0.12 + gi * step))
+            split_plan = compute_split_divider_beats(scene, duration_sec=dur)
+            for t_ms in split_plan["all_beats_ms"]:
+                beats.append(min(dur, float(t_ms) / 1000.0))
         elif layout == "flow_diagram_stage":
             if payload is not None and payload.nodes:
                 nodes = list(payload.nodes[:4])
@@ -624,16 +644,9 @@ def compute_rendered_beat_offsets_sec(
             else:
                 beats.extend(min(dur, t) for t in ev_offsets)
         elif layout == "evidence_card":
-            highlight_s = ev_offsets[0] if ev_offsets else min(0.65, dur * 0.18)
-            trend_s = ev_offsets[-1] if len(ev_offsets) >= 2 else min(1.2, dur * 0.35)
-            beats.extend([min(dur, highlight_s), min(dur, trend_s)])
-            if payload is not None and (
-                payload.chart_points or payload.mode in {"chart", "combined"}
-            ):
-                pts = payload.chart_points[:8]
-                for idx in range(len(pts)):
-                    beats.append(min(dur, 0.18 + idx * 0.09))
-                beats.append(min(dur, trend_s + 0.22))
+            ev_plan = compute_evidence_card_beats(scene, duration_sec=dur)
+            for t_ms in ev_plan["all_beats_ms"]:
+                beats.append(min(dur, float(t_ms) / 1000.0))
         return sorted(set(round(t, 4) for t in beats))
 
     if scene.motion_tier == "type_C":
@@ -647,26 +660,42 @@ def compute_rendered_beat_offsets_sec(
         return sorted(set(round(t, 4) for t in beats))
 
     if scene.motion_tier == "type_D":
-        beats.extend([min(dur, 0.22), min(dur, 0.54)])
+        d_plan = compute_type_d_beats(scene, cfg, duration_sec=dur)
+        for t_ms in d_plan["all_beats_ms"]:
+            beats.append(min(dur, float(t_ms) / 1000.0))
         return sorted(set(round(t, 4) for t in beats))
 
     # Stage layouts: ignore no-op kinetic_callout duplicating already displayed callout
     active_callout_norm = (
-        _normalize_semantic(scene.kinetic_callouts[0]) if scene.kinetic_callouts else ""
+        _normalize_semantic(scene.kinetic_callouts[0])
+        if (theme.show_callout_pill and scene.kinetic_callouts)
+        else ""
     )
     for ev in scene.incremental_layers:
         t_ev = max(0.0, min(dur, float(ev.offset_sec)))
         if ev.layer_type == "kinetic_callout":
+            if not theme.show_callout_pill:
+                continue
             lbl_norm = _normalize_semantic(ev.label or "")
             if not lbl_norm or lbl_norm == active_callout_norm:
                 continue
             active_callout_norm = lbl_norm
             beats.append(t_ev)
+        elif (
+            ev.layer_type == "pose_expression_change"
+            and not theme.show_callout_pill
+            and not pose_swap_feasible(scene, ev)
+        ):
+            continue
         else:
             beats.append(t_ev)
+        if ev.exit_offset_sec is not None and ev.offset_sec < ev.exit_offset_sec <= dur:
+            beats.append(min(dur, float(ev.exit_offset_sec)))
     for note in scene.speech_notes:
         if note.text.strip():
             beats.append(max(0.0, min(dur, float(note.offset_sec))))
+            if note.exit_offset_sec is not None and note.offset_sec < note.exit_offset_sec <= dur:
+                beats.append(min(dur, float(note.exit_offset_sec)))
     if scene.word_by_word_title is not None:
         wbw_beats = _resolve_word_by_word_title_beats(
             scene, scene.word_by_word_title, duration_sec=dur

@@ -24,6 +24,7 @@ from scripts.core.contracts import (
     StampBadgeSpec,
 )
 from scripts.render.theme_and_assets import (
+    STICKER_BOARD_PRESETS,
     VALID_CHARACTER_STYLES,
     VALID_EXPRESSIONS,
     VALID_POSES,
@@ -453,9 +454,12 @@ def _wrap_sticky_document(
     const __sfOrigTick = window.__SF_ON_TICK;
     window.__SF_ON_TICK = (ms) => {{
       if (typeof __sfOrigTick === 'function') __sfOrigTick(ms);
-      if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {{
-        window.__SF_APPLY_BOBBLE_MICROLIFE(ms);
-      }}
+      {
+        "if (typeof window.__SF_APPLY_BOBBLE_MICROLIFE === 'function') {"
+        " window.__SF_APPLY_BOBBLE_MICROLIFE(ms); }"
+        if enable_microlife
+        else ""
+    }
     }};
     if (typeof window.__SF_STEP_TO !== 'function') {{
       window.__SF_STEP_TO = (ms) => {{
@@ -936,36 +940,8 @@ def _resolve_split_column(
     )
 
 
-def _build_split_divider_stage_html(
-    episode: EpisodeScript,
-    scene: Scene,
-    cfg: ChannelConfig,
-    colors: dict[str, str],
-    *,
-    duration_sec: float,
-    layer_offsets_sec: list[float] | None,
-    speech_duration_sec: float | None = None,
-    enable_microlife: bool = True,
-) -> str:
-    pw = _pw()
-    safe = compute_sticky_safe_rect(cfg)
+def _resolve_split_columns(scene: Scene) -> tuple[SplitColumnSpec, SplitColumnSpec]:
     payload = scene.layout_payload
-    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
-        episode, scene, cfg, colors
-    )
-    ev_offsets_ms = _effective_offsets_ms(scene, layer_offsets_sec)
-
-    has_header = bool(
-        payload is not None and ((payload.title and payload.title.strip()) or payload.subtitle)
-    )
-    title_text = payload.title.strip() if (payload and payload.title) else ""
-    subtitle_text = payload.subtitle.strip() if (payload and payload.subtitle) else ""
-    divider_label = (
-        payload.divider_label.strip().upper()
-        if (payload is not None and payload.divider_label and payload.divider_label.strip())
-        else "VS"
-    )
-
     if scene.column_cards is not None:
         fb_l_title, fb_r_title = scene.column_cards.left.title, scene.column_cards.right.title
         fb_l_metric, fb_r_metric = scene.column_cards.left.metric, scene.column_cards.right.metric
@@ -995,6 +971,135 @@ def _build_split_divider_stage_html(
         fallback_points=fb_r_pts,
         fallback_tone="warning",
     )
+    return left_col, right_col
+
+
+def compute_split_divider_beats(
+    scene: Scene,
+    *,
+    duration_sec: float | None = None,
+    layer_offsets_sec: list[float] | None = None,
+) -> dict[str, Any]:
+    """Compute single-source progressive reveal schedule (ms) for split_divider_stage."""
+    dur = float(scene.duration_sec if duration_sec is None else duration_sec)
+    dur_ms = max(1000.0, dur * 1000.0)
+    ev_offsets_ms = _effective_offsets_ms(scene, layer_offsets_sec)
+    left_col, right_col = _resolve_split_columns(scene)
+
+    left_start_ms = _pick_beat_ms(
+        left_col.offset_sec, 0, ev_offsets_ms, [120.0], duration_sec=dur
+    )
+    right_start_ms = _pick_beat_ms(
+        right_col.offset_sec,
+        1,
+        ev_offsets_ms,
+        [round(max(450.0, dur * 360.0), 2)],
+        duration_sec=dur,
+    )
+
+    grid_anims: list[dict[str, Any]] = []
+    sub_anims: list[dict[str, Any]] = []
+    end_cap_ms = min(dur_ms * 0.82, max(right_start_ms + 300.0, dur_ms - 550.0))
+
+    for side_name, col, side_start in (
+        ("left", left_col, left_start_ms),
+        ("right", right_col, right_start_ms),
+    ):
+        side_grid_end: float | None = None
+        if col.quantity_grid is not None:
+            qg = col.quantity_grid
+            avail_span_ms = max(120.0, dur_ms - side_start - 340.0)
+            span_ms = min(1400.0, max(120.0, min(dur * 420.0, avail_span_ms)))
+            step_ms = span_ms / float(max(1, qg.count))
+            for gi in range(qg.count):
+                t_ms = round(side_start + 120.0 + gi * step_ms, 2)
+                grid_anims.append({"id": f"qty-{side_name}-{gi}", "offset_ms": t_ms})
+                side_grid_end = t_ms
+
+        sub_ids: list[str] = []
+        if col.metric:
+            sub_ids.append(f"split-{side_name}-metric")
+        for pi in range(min(len(col.points), 4)):
+            sub_ids.append(f"split-{side_name}-pt-{pi}")
+        if sub_ids:
+            count_m = len(sub_ids)
+            prev_ms = side_grid_end if side_grid_end is not None else side_start
+            sub_start_ms = prev_ms + (180.0 if side_grid_end is not None else 240.0)
+            boundary_ms = right_start_ms if side_name == "left" else dur_ms
+            side_cap_ms = max(
+                sub_start_ms,
+                (right_start_ms - 140.0) if side_name == "left" else end_cap_ms,
+            )
+            if side_cap_ms < sub_start_ms:
+                sub_start_ms = side_cap_ms
+            for idx, el_id in enumerate(sub_ids):
+                raw_t = prev_ms + (idx + 1) * max(120.0, boundary_ms - prev_ms) / float(count_m + 1)
+                t_ms = round(min(side_cap_ms, max(sub_start_ms, raw_t)), 2)
+                sub_anims.append({"id": el_id, "offset_ms": t_ms})
+
+    all_beats_ms = sorted(
+        {
+            round(float(v), 2)
+            for v in (
+                0.0,
+                120.0,
+                left_start_ms,
+                right_start_ms,
+                *(g["offset_ms"] for g in grid_anims),
+                *(s["offset_ms"] for s in sub_anims),
+            )
+        }
+    )
+    return {
+        "left_start_ms": left_start_ms,
+        "right_start_ms": right_start_ms,
+        "grid_anims": grid_anims,
+        "sub_anims": sub_anims,
+        "all_beats_ms": all_beats_ms,
+    }
+
+
+def _build_split_divider_stage_html(
+    episode: EpisodeScript,
+    scene: Scene,
+    cfg: ChannelConfig,
+    colors: dict[str, str],
+    *,
+    duration_sec: float,
+    layer_offsets_sec: list[float] | None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
+) -> str:
+    pw = _pw()
+    safe = compute_sticky_safe_rect(cfg)
+    payload = scene.layout_payload
+    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
+        episode, scene, cfg, colors
+    )
+    is_v2 = bool(episode is not None and episode.visual_preset in STICKER_BOARD_PRESETS)
+
+    has_header = bool(
+        payload is not None and ((payload.title and payload.title.strip()) or payload.subtitle)
+    )
+    title_text = payload.title.strip() if (payload and payload.title) else ""
+    subtitle_text = payload.subtitle.strip() if (payload and payload.subtitle) else ""
+    divider_label = (
+        payload.divider_label.strip().upper()
+        if (payload is not None and payload.divider_label and payload.divider_label.strip())
+        else "VS"
+    )
+
+    left_col, right_col = _resolve_split_columns(scene)
+    beat_plan = compute_split_divider_beats(
+        scene, duration_sec=duration_sec, layer_offsets_sec=layer_offsets_sec
+    )
+    left_start_ms = beat_plan["left_start_ms"]
+    right_start_ms = beat_plan["right_start_ms"]
+    grid_anims = beat_plan["grid_anims"]
+    sub_anims = beat_plan["sub_anims"]
+    panel_reveal_ms = 110.0 if is_v2 else 280.0
+    grid_reveal_ms = 110.0 if is_v2 else 220.0
+    sub_reveal_ms = 110.0 if is_v2 else 240.0
 
     inner_w = safe["w"] - 2 * _STAGE_PAD_X
     inner_h = safe["h"] - 2 * _STAGE_PAD_Y
@@ -1004,20 +1109,7 @@ def _build_split_divider_stage_html(
     col_w = (inner_w - divider_w) // 2
     col_inner_w = max(200, col_w - 48)
 
-    left_start_ms = _pick_beat_ms(
-        left_col.offset_sec, 0, ev_offsets_ms, [120.0], duration_sec=duration_sec
-    )
-    right_start_ms = _pick_beat_ms(
-        right_col.offset_sec,
-        1,
-        ev_offsets_ms,
-        [round(max(450.0, duration_sec * 360.0), 2)],
-        duration_sec=duration_sec,
-    )
-
-    grid_anims: list[dict[str, Any]] = []
-
-    def _render_side(side_name: str, col: SplitColumnSpec, start_ms: float) -> str:
+    def _render_side(side_name: str, col: SplitColumnSpec) -> str:
         tone_var = _tone_css_var(col.tone)
         tone_fg = resolve_tone_foreground(col.tone, colors)
         col_title_color = "var(--ink)" if tone_fg == "var(--ink)" else tone_var
@@ -1044,13 +1136,8 @@ def _build_split_divider_stage_html(
             geom = compute_quantity_grid_geometry(qg.count, col_inner_w, grid_avail_h)
             prop_svg = pw._load_prop_svg(cfg, qg.prop_id, face_overlay=qg.face_overlay)
             items_html: list[str] = []
-            avail_span_ms = max(120.0, duration_sec * 1000.0 - start_ms - 340.0)
-            span_ms = min(1400.0, max(120.0, min(duration_sec * 420.0, avail_span_ms)))
-            step_ms = span_ms / float(max(1, qg.count))
             for gi in range(qg.count):
                 el_id = f"qty-{side_name}-{gi}"
-                t_ms = round(start_ms + 120.0 + gi * step_ms, 2)
-                grid_anims.append({"id": el_id, "offset_ms": t_ms})
                 items_html.append(
                     f'<div class="qty-grid-item" id="{el_id}" '
                     f'data-grid-side="{side_name}" data-grid-index="{gi}" '
@@ -1075,19 +1162,23 @@ def _build_split_divider_stage_html(
 
         if col.metric:
             parts.append(
-                f'<div class="split-metric" style="border-color: var(--ink); '
+                f'<div class="split-metric" id="split-{side_name}-metric" '
+                f'style="border-color: var(--ink); '
                 f'background: {tone_var}; color: {tone_fg};">{html.escape(col.metric)}</div>'
             )
         if col.points:
-            pts_li = "".join(f"<li>{html.escape(p)}</li>" for p in col.points[:4])
+            pts_li = "".join(
+                f'<li id="split-{side_name}-pt-{pi}">{html.escape(p)}</li>'
+                for pi, p in enumerate(col.points[:4])
+            )
             parts.append(f'<ul class="split-points">{pts_li}</ul>')
         return (
             f'<section class="split-panel split-{side_name}" id="split-{side_name}">'
             f'{"".join(parts)}</section>'
         )
 
-    left_html = _render_side("left", left_col, left_start_ms)
-    right_html = _render_side("right", right_col, right_start_ms)
+    left_html = _render_side("left", left_col)
+    right_html = _render_side("right", right_col)
     header_html = ""
     if has_header:
         sub_tag = (
@@ -1157,11 +1248,15 @@ def _build_split_divider_stage_html(
     box-shadow: 0 4px 0 var(--ink);
     font-size: 30px; font-weight: 800; color: var(--white);
     white-space: nowrap; max-width: 100%; overflow: hidden;
+    opacity: 0; transform: translateY(8px);
   }}
   .split-points {{
     list-style: none; margin: 0; padding: 0;
     display: flex; flex-direction: column; gap: 6px;
     font-size: 23px; font-weight: 700; color: var(--ink);
+  }}
+  .split-points li {{
+    opacity: 0; transform: translateY(8px);
   }}
   .split-divider-col {{
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -1204,21 +1299,29 @@ def _build_split_divider_stage_html(
     const LEFT_MS = {left_start_ms:.2f};
     const RIGHT_MS = {right_start_ms:.2f};
     const GRID_ANIMS = {json.dumps(grid_anims)};
+    const SUB_ANIMS = {json.dumps(sub_anims)};
+    const PANEL_REVEAL_MS = {panel_reveal_ms:.1f};
+    const GRID_REVEAL_MS = {grid_reveal_ms:.1f};
+    const SUB_REVEAL_MS = {sub_reveal_ms:.1f};
     {refit_js}
     const leftEl = document.getElementById('split-left');
     const rightEl = document.getElementById('split-right');
     const lineEl = document.getElementById('split-divider-line');
     const pillEl = document.getElementById('split-divider-pill');
     const gridEls = GRID_ANIMS.map((g) => document.getElementById(g.id));
+    const subEls = SUB_ANIMS.map((s) => document.getElementById(s.id));
 
     window.__SF_ON_TICK = (ms) => {{
       const lp = sfEaseOut(ms / 380.0);
       if (lineEl) lineEl.style.transform = `scaleY(${{lp.toFixed(4)}})`;
       sfRevealEl(pillEl, ms, 120.0, 260.0, 0, 0.85);
-      sfRevealEl(leftEl, ms, LEFT_MS, 280.0, 6, 0.98);
-      sfRevealEl(rightEl, ms, RIGHT_MS, 280.0, 6, 0.98);
+      sfRevealEl(leftEl, ms, LEFT_MS, PANEL_REVEAL_MS, 6, 0.98);
+      sfRevealEl(rightEl, ms, RIGHT_MS, PANEL_REVEAL_MS, 6, 0.98);
       for (let i = 0; i < GRID_ANIMS.length; i++) {{
-        sfRevealEl(gridEls[i], ms, GRID_ANIMS[i].offset_ms, 220.0, 0, 0.82);
+        sfRevealEl(gridEls[i], ms, GRID_ANIMS[i].offset_ms, GRID_REVEAL_MS, 0, 0.82);
+      }}
+      for (let i = 0; i < SUB_ANIMS.length; i++) {{
+        sfRevealEl(subEls[i], ms, SUB_ANIMS[i].offset_ms, SUB_REVEAL_MS, 8, 0.96);
       }}
     }};
 """
@@ -2363,35 +2466,19 @@ def _build_evidence_chart_svg(
     return svg_markup, meta
 
 
-def _build_evidence_card_html(
-    episode: EpisodeScript,
+def compute_evidence_card_beats(
     scene: Scene,
-    cfg: ChannelConfig,
-    colors: dict[str, str],
     *,
-    duration_sec: float,
-    layer_offsets_sec: list[float] | None,
-    speech_duration_sec: float | None = None,
-    enable_microlife: bool = True,
-) -> str:
-    pw = _pw()
-    safe = compute_sticky_safe_rect(cfg)
+    duration_sec: float | None = None,
+    layer_offsets_sec: list[float] | None = None,
+) -> dict[str, Any]:
+    """Compute single-source progressive reveal schedule (ms) for evidence_card."""
+    _ = layer_offsets_sec
+    dur = float(scene.duration_sec if duration_sec is None else duration_sec)
+    dur_ms = max(1000.0, dur * 1000.0)
+    end_cap_ms = min(dur_ms * 0.82, max(300.0, dur_ms - 600.0))
     payload = scene.layout_payload
-    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
-        episode, scene, cfg, colors
-    )
-    ev_offsets_ms = _effective_offsets_ms(scene, layer_offsets_sec)
 
-    source_text = (
-        payload.source.strip()
-        if (payload is not None and payload.source and payload.source.strip())
-        else "RESEARCH BRIEF"
-    )
-    date_badge = (
-        payload.date_badge.strip()
-        if (payload is not None and payload.date_badge and payload.date_badge.strip())
-        else ""
-    )
     chart_pts = _resolve_evidence_chart_points(scene, payload)
     headline = (
         payload.headline.strip()
@@ -2416,6 +2503,146 @@ def _build_evidence_card_html(
 
     if mode in {"chart", "combined"} and not chart_pts:
         mode = "quote"
+
+    has_headline = mode in {"quote", "combined"} or (
+        mode == "chart" and payload is not None and bool(payload.title or payload.headline)
+    )
+    has_highlight = bool(
+        has_headline
+        and highlight_phrase
+        and highlight_phrase.strip()
+        and highlight_phrase.strip().lower() in headline.lower()
+    )
+    has_chart = mode in {"chart", "combined"} and bool(chart_pts)
+    has_trend = has_chart and len(chart_pts) >= 2
+    has_footnote = bool(footnote)
+
+    stages: list[str] = []
+    if has_headline:
+        stages.append("headline")
+    if has_chart:
+        for idx in range(len(chart_pts)):
+            stages.append(f"chart_pt_{idx}")
+    if has_highlight:
+        stages.append("highlight")
+    if has_trend:
+        stages.append("trend")
+    if has_footnote:
+        stages.append("footnote")
+
+    stage_map: dict[str, float] = {}
+    if stages:
+        total_k = len(stages)
+        prev_t = 0.0
+        for idx, key in enumerate(stages):
+            t_i = round(min(end_cap_ms, (idx + 1) * dur_ms / float(total_k + 1)), 2)
+            if t_i < prev_t:
+                t_i = prev_t
+            stage_map[key] = t_i
+            prev_t = t_i
+
+    source_ms = round(min(140.0, dur_ms * 0.04), 2)
+    headline_ms = stage_map.get("headline")
+    quote_ms = (
+        round(max(120.0, headline_ms - 80.0), 2)
+        if mode == "quote" and headline_ms is not None
+        else None
+    )
+    chart_point_ms = (
+        [stage_map[f"chart_pt_{i}"] for i in range(len(chart_pts))] if has_chart else []
+    )
+    chart_line_start_ms = chart_point_ms[0] if chart_point_ms else 0.0
+    chart_line_dur_ms = (
+        round(max(320.0, (chart_point_ms[-1] - chart_point_ms[0]) + 220.0), 2)
+        if len(chart_point_ms) >= 2
+        else 0.0
+    )
+    highlight_ms = stage_map.get("highlight", round(min(650.0, dur_ms * 0.18), 2))
+    trend_ms = stage_map.get("trend", round(min(1200.0, dur_ms * 0.35), 2))
+    footnote_ms = stage_map.get("footnote")
+
+    all_beats_ms = sorted(
+        {
+            round(float(v), 2)
+            for v in (
+                0.0,
+                source_ms,
+                quote_ms,
+                headline_ms,
+                *chart_point_ms,
+                highlight_ms if has_highlight else None,
+                trend_ms if has_trend else None,
+                footnote_ms,
+            )
+            if v is not None
+        }
+    )
+    return {
+        "mode": mode,
+        "has_headline": has_headline,
+        "has_highlight": has_highlight,
+        "has_chart": has_chart,
+        "has_trend": has_trend,
+        "has_footnote": has_footnote,
+        "source_ms": source_ms,
+        "quote_ms": quote_ms,
+        "headline_ms": headline_ms,
+        "chart_point_ms": chart_point_ms,
+        "chart_line_start_ms": chart_line_start_ms,
+        "chart_line_dur_ms": chart_line_dur_ms,
+        "highlight_ms": highlight_ms,
+        "trend_ms": trend_ms,
+        "footnote_ms": footnote_ms,
+        "all_beats_ms": all_beats_ms,
+    }
+
+
+def _build_evidence_card_html(
+    episode: EpisodeScript,
+    scene: Scene,
+    cfg: ChannelConfig,
+    colors: dict[str, str],
+    *,
+    duration_sec: float,
+    layer_offsets_sec: list[float] | None,
+    speech_duration_sec: float | None = None,
+    enable_microlife: bool = True,
+) -> str:
+    pw = _pw()
+    safe = compute_sticky_safe_rect(cfg)
+    payload = scene.layout_payload
+    canvas_style, font_family, bg_css, grain_html = _resolve_surface_and_font(
+        episode, scene, cfg, colors
+    )
+    is_v2 = bool(episode is not None and episode.visual_preset in STICKER_BOARD_PRESETS)
+
+    source_text = (
+        payload.source.strip()
+        if (payload is not None and payload.source and payload.source.strip())
+        else "RESEARCH BRIEF"
+    )
+    date_badge = (
+        payload.date_badge.strip()
+        if (payload is not None and payload.date_badge and payload.date_badge.strip())
+        else ""
+    )
+    chart_pts = _resolve_evidence_chart_points(scene, payload)
+    headline = (
+        payload.headline.strip()
+        if (payload is not None and payload.headline and payload.headline.strip())
+        else (
+            payload.title.strip()
+            if (payload is not None and payload.title and payload.title.strip())
+            else (" ".join(scene.kinetic_callouts[:2]) if scene.kinetic_callouts else "KEY FINDING")
+        )
+    )
+    highlight_phrase = payload.highlight_phrase if payload is not None else None
+    footnote = payload.footnote.strip() if (payload and payload.footnote) else ""
+
+    beat_plan = compute_evidence_card_beats(
+        scene, duration_sec=duration_sec, layer_offsets_sec=layer_offsets_sec
+    )
+    mode = beat_plan["mode"]
 
     chart_type = (
         payload.chart_type if (payload and payload.chart_type in {"line", "bar"}) else "line"
@@ -2458,13 +2685,17 @@ def _build_evidence_card_html(
         )
 
     date_html = f'<span class="ev-date">{html.escape(date_badge)}</span>' if date_badge else ""
-    foot_html = f'<div class="ev-footnote">{html.escape(footnote)}</div>' if footnote else ""
+    foot_html = (
+        f'<div class="ev-footnote" id="ev-footnote">{html.escape(footnote)}</div>'
+        if footnote
+        else ""
+    )
     headline_html = _format_headline_with_highlight(headline, highlight_phrase, colors)
 
     if mode == "quote":
         main_content = f"""
         <div class="ev-quote-body">
-          <div class="ev-quote-mark" aria-hidden="true">“</div>
+          <div class="ev-quote-mark" id="ev-quote-mark" aria-hidden="true">“</div>
           <h1 class="ev-headline" id="ev-headline">{headline_html}</h1>
           {foot_html}
         </div>
@@ -2493,8 +2724,22 @@ def _build_evidence_card_html(
         </div>
 """
 
-    highlight_ms = ev_offsets_ms[0] if ev_offsets_ms else min(650.0, duration_sec * 180.0)
-    trend_ms = ev_offsets_ms[-1] if len(ev_offsets_ms) >= 2 else min(1200.0, duration_sec * 350.0)
+    source_ms = float(beat_plan["source_ms"])
+    quote_ms = beat_plan["quote_ms"]
+    headline_ms = beat_plan["headline_ms"]
+    chart_point_ms = beat_plan["chart_point_ms"]
+    chart_line_start_ms = float(beat_plan["chart_line_start_ms"])
+    chart_line_dur_ms = float(beat_plan["chart_line_dur_ms"])
+    highlight_ms = float(beat_plan["highlight_ms"])
+    trend_ms = float(beat_plan["trend_ms"])
+    footnote_ms = beat_plan["footnote_ms"]
+
+    reveal_ms = 110.0 if is_v2 else 220.0
+    card_reveal_ms = 110.0 if is_v2 else 260.0
+    marker_dur_ms = 220.0 if is_v2 else 320.0
+    trend_dur_ms = 280.0 if is_v2 else 420.0
+    bar_dur_ms = 110.0 if is_v2 else 260.0
+    dot_dur_ms = 110.0 if is_v2 else 180.0
 
     tp = cfg.visual_style.typography
     extra_css = f"""
@@ -2513,6 +2758,7 @@ def _build_evidence_card_html(
     flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
     padding-bottom: 14px; border-bottom: 4px solid var(--ink);
     gap: 16px;
+    opacity: 0; transform: translateY(8px);
   }}
   .ev-source-wrap {{ display: flex; align-items: center; gap: 12px; min-width: 0; }}
   .ev-source-dot {{
@@ -2534,10 +2780,12 @@ def _build_evidence_card_html(
   .ev-quote-mark {{
     font-size: 96px; font-weight: 900; line-height: 0.65; color: var(--thumb-yellow);
     height: 44px;
+    opacity: 0; transform: translateY(8px);
   }}
   .ev-headline {{
     margin: 0; font-size: 58px; font-weight: {tp.callout_weight}; line-height: 1.24;
     color: var(--ink); max-height: 360px; overflow: hidden;
+    opacity: 0; transform: translateY(8px);
   }}
   .ev-headline-sm {{ font-size: 42px; max-height: 390px; }}
   .ev-marker {{
@@ -2554,6 +2802,7 @@ def _build_evidence_card_html(
   .ev-footnote {{
     font-size: 22px; font-weight: 700; color: var(--ink-muted);
     white-space: nowrap; overflow: hidden;
+    opacity: 0; transform: translateY(8px);
   }}
   .ev-chart-body {{
     flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px;
@@ -2562,6 +2811,7 @@ def _build_evidence_card_html(
   .ev-chart-title {{
     margin: 0; font-size: 38px; font-weight: {tp.callout_weight}; line-height: 1.15;
     color: var(--ink); white-space: nowrap; overflow: hidden;
+    opacity: 0; transform: translateY(8px);
   }}
   .ev-chart-wrap {{
     flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
@@ -2580,7 +2830,7 @@ def _build_evidence_card_html(
 """
     body_html = f"""
     <article class="ev-card" id="ev-card" data-evidence-mode="{mode}">
-      <header class="ev-masthead">
+      <header class="ev-masthead" id="ev-masthead">
         <div class="ev-source-wrap">
           <span class="ev-source-dot"></span>
           <span class="ev-source">{html.escape(source_text)}</span>
@@ -2601,9 +2851,26 @@ def _build_evidence_card_html(
     script_js = f"""
     const EV_MODE = {json.dumps(mode)};
     const CHART_META = {json.dumps(chart_meta)};
+    const SOURCE_MS = {source_ms:.2f};
+    const QUOTE_MS = {json.dumps(quote_ms)};
+    const HEADLINE_MS = {json.dumps(headline_ms)};
+    const CHART_POINT_MS = {json.dumps(chart_point_ms)};
+    const CHART_LINE_START_MS = {chart_line_start_ms:.2f};
+    const CHART_LINE_DUR_MS = {chart_line_dur_ms:.2f};
     const HIGHLIGHT_MS = {highlight_ms:.2f};
     const TREND_MS = {trend_ms:.2f};
+    const FOOTNOTE_MS = {json.dumps(footnote_ms)};
+    const REVEAL_MS = {reveal_ms:.1f};
+    const CARD_REVEAL_MS = {card_reveal_ms:.1f};
+    const MARKER_DUR_MS = {marker_dur_ms:.1f};
+    const TREND_DUR_MS = {trend_dur_ms:.1f};
+    const BAR_DUR_MS = {bar_dur_ms:.1f};
+    const DOT_DUR_MS = {dot_dur_ms:.1f};
     const cardEl = document.getElementById('ev-card');
+    const mastheadEl = document.getElementById('ev-masthead');
+    const quoteMarkEl = document.getElementById('ev-quote-mark');
+    const headlineRevealEl = document.getElementById('ev-headline');
+    const footnoteEl = document.getElementById('ev-footnote');
     {refit_js}
     const markerEl = document.getElementById('ev-marker');
     const lineEl = document.getElementById('ev-line-path');
@@ -2622,36 +2889,49 @@ def _build_evidence_card_html(
     );
 
     window.__SF_ON_TICK = (ms) => {{
-      sfRevealEl(cardEl, ms, 0.0, 260.0, 0, 0.97);
+      sfRevealEl(cardEl, ms, 0.0, CARD_REVEAL_MS, 0, 0.97);
+      sfRevealEl(mastheadEl, ms, SOURCE_MS, REVEAL_MS, 8, 0.99);
+      if (quoteMarkEl && QUOTE_MS != null) {{
+        sfRevealEl(quoteMarkEl, ms, QUOTE_MS, REVEAL_MS, 8, 0.95);
+      }}
+      if (headlineRevealEl && HEADLINE_MS != null) {{
+        sfRevealEl(headlineRevealEl, ms, HEADLINE_MS, REVEAL_MS, 8, 0.98);
+      }}
+      if (footnoteEl && FOOTNOTE_MS != null) {{
+        sfRevealEl(footnoteEl, ms, FOOTNOTE_MS, REVEAL_MS, 8, 0.99);
+      }}
       if (markerEl) {{
-        const mp = sfEaseOut((ms - HIGHLIGHT_MS) / 520.0);
+        const mp = sfEaseOut((ms - HIGHLIGHT_MS) / MARKER_DUR_MS);
         markerEl.style.backgroundSize = `${{(mp * 100).toFixed(1)}}% 82%`;
       }}
       if (CHART_META.chart_type === 'line' && lineEl) {{
-        sfDrawPath(lineEl, lineLen, ms, 180.0, 720.0);
+        sfDrawPath(lineEl, lineLen, ms, CHART_LINE_START_MS, CHART_LINE_DUR_MS || 520.0);
         for (let i = 0; i < dotEls.length; i++) {{
-          const dp = sfEaseOut((ms - (180.0 + i * 90.0)) / 180.0);
+          const ptMs = CHART_POINT_MS[i] != null ? CHART_POINT_MS[i] : (180.0 + i * 90.0);
+          const dp = sfEaseOut((ms - ptMs) / DOT_DUR_MS);
           if (dotEls[i]) dotEls[i].style.opacity = dp.toFixed(3);
         }}
       }} else if (CHART_META.chart_type === 'bar') {{
         for (let i = 0; i < barEls.length; i++) {{
-          const bp = sfEaseOut((ms - (180.0 + i * 90.0)) / 320.0);
+          const ptMs = CHART_POINT_MS[i] != null ? CHART_POINT_MS[i] : (180.0 + i * 90.0);
+          const bp = sfEaseOut((ms - ptMs) / BAR_DUR_MS);
           if (barEls[i]) barEls[i].style.transform = `scaleY(${{bp.toFixed(4)}})`;
         }}
       }}
+      if (startCalloutEl) {{
+        const scMs = (CHART_POINT_MS.length ? CHART_POINT_MS[0] : 260.0) + 80.0;
+        startCalloutEl.style.opacity = sfEaseOut((ms - scMs) / REVEAL_MS).toFixed(3);
+      }}
       if (trendEl) {{
-        const tp = sfDrawPath(trendEl, trendLen, ms, TREND_MS, 480.0);
+        const tp = sfDrawPath(trendEl, trendLen, ms, TREND_MS, TREND_DUR_MS);
         if (trendHeadEl) {{
           trendHeadEl.style.opacity = (tp > 0.72 ? Math.min(1, (tp - 0.72) / 0.28) : 0).toFixed(3);
         }}
-        if (startCalloutEl) {{
-          startCalloutEl.style.opacity = sfEaseOut((ms - 260.0) / 220.0).toFixed(3);
-        }}
         if (endCalloutEl) {{
-          endCalloutEl.style.opacity = sfEaseOut((ms - (TREND_MS + 180.0)) / 240.0).toFixed(3);
+          endCalloutEl.style.opacity = sfEaseOut((ms - (TREND_MS + 140.0)) / REVEAL_MS).toFixed(3);
         }}
         if (trendLblEl) {{
-          trendLblEl.style.opacity = sfEaseOut((ms - (TREND_MS + 220.0)) / 240.0).toFixed(3);
+          trendLblEl.style.opacity = sfEaseOut((ms - (TREND_MS + 180.0)) / REVEAL_MS).toFixed(3);
         }}
       }}
     }};
@@ -2701,6 +2981,22 @@ def compute_sticky_layout_active_windows(
         "evidence_card",
     }:
         windows.append((0.0, min(dur * 1000.0, 2600.0) + step_ms))
+    if scene.layout_template == "split_divider_stage":
+        beats = compute_split_divider_beats(
+            scene, duration_sec=dur, layer_offsets_sec=layer_offsets_sec
+        )
+        for t_ms in beats["all_beats_ms"]:
+            windows.append((t_ms, t_ms + 340.0 + step_ms))
+    elif scene.layout_template == "evidence_card":
+        beats = compute_evidence_card_beats(
+            scene, duration_sec=dur, layer_offsets_sec=layer_offsets_sec
+        )
+        for t_ms in beats["all_beats_ms"]:
+            windows.append((t_ms, t_ms + 560.0 + step_ms))
+        if beats["chart_line_dur_ms"] > 0:
+            ls_ms = float(beats["chart_line_start_ms"])
+            ld_ms = float(beats["chart_line_dur_ms"])
+            windows.append((ls_ms, ls_ms + ld_ms + step_ms))
     return windows
 
 
@@ -2713,7 +3009,7 @@ def build_sticky_layout_html(
     duration_sec: float | None = None,
     layer_offsets_sec: list[float] | None = None,
     speech_duration_sec: float | None = None,
-    enable_microlife: bool = True,
+    enable_microlife: bool | None = None,
 ) -> str:
     """Dispatch a Sticky Academy structured layout_template to its HTML/SVG builder."""
     dur = scene.duration_sec if duration_sec is None else duration_sec
@@ -2721,6 +3017,11 @@ def build_sticky_layout_html(
         speech_duration_sec
         if speech_duration_sec is not None
         else (dur if scene.narration.strip() else 0.0)
+    )
+    eff_microlife = (
+        resolve_scene_theme(episode, scene, cfg).enable_microlife
+        if enable_microlife is None
+        else bool(enable_microlife)
     )
     builders = {
         "chalkboard_stage": _build_chalkboard_stage_html,
@@ -2740,5 +3041,5 @@ def build_sticky_layout_html(
         duration_sec=dur,
         layer_offsets_sec=layer_offsets_sec,
         speech_duration_sec=eff_speech_dur,
-        enable_microlife=enable_microlife,
+        enable_microlife=eff_microlife,
     )

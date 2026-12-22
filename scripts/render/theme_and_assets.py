@@ -22,6 +22,7 @@ STICKY_STRUCTURED_LAYOUTS = frozenset(
 TYPOGRAPHY_CARD_LAYOUTS = frozenset({"section_card", "impact_text", "rapid_word_flash"})
 LAYOUT_INTRINSIC_STICKY_DEFAULTS = STICKY_STRUCTURED_LAYOUTS | frozenset({"rapid_word_flash"})
 STICKY_VISUAL_PRESETS = frozenset({"sticky_academy", "sticky_academy_v2"})
+STICKER_BOARD_PRESETS = frozenset({"sticky_academy_v2"})
 
 VALID_CHARACTER_STYLES = frozenset({"stick", "bobble"})
 VALID_CANVAS_STYLES = frozenset({"paper", "clean_white"})
@@ -68,6 +69,11 @@ class ResolvedSceneTheme:
     font_style: str
     font_family: str
     character_style: str
+    show_ground_line: bool = True
+    show_prop_card: bool = True
+    show_focal_halo: bool = True
+    show_callout_pill: bool = True
+    enable_microlife: bool = True
 
 
 def format_css_font_family(raw_stack: str) -> str:
@@ -93,6 +99,7 @@ def resolve_scene_theme(
 
     preset = episode.visual_preset if episode is not None else None
     is_sticky_preset = preset in STICKY_VISUAL_PRESETS
+    is_sticker_board = preset in STICKER_BOARD_PRESETS
     is_layout_sticky = (
         scene.layout_template in LAYOUT_INTRINSIC_STICKY_DEFAULTS
         and preset != "classic_stick"
@@ -126,12 +133,45 @@ def resolve_scene_theme(
     else:
         character_style = "stick"
 
+    default_chrome = not is_sticker_board
+    chrome = scene.stage_chrome
+    show_ground_line = (
+        bool(chrome.show_ground_line)
+        if chrome is not None and chrome.show_ground_line is not None
+        else default_chrome
+    )
+    show_prop_card = (
+        bool(chrome.show_prop_card)
+        if chrome is not None and chrome.show_prop_card is not None
+        else default_chrome
+    )
+    show_focal_halo = (
+        bool(chrome.show_focal_halo)
+        if chrome is not None and chrome.show_focal_halo is not None
+        else default_chrome
+    )
+    show_callout_pill = (
+        bool(chrome.show_callout_pill)
+        if chrome is not None and chrome.show_callout_pill is not None
+        else default_chrome
+    )
+    enable_microlife = (
+        bool(scene.enable_microlife)
+        if scene.enable_microlife is not None
+        else (not is_sticker_board)
+    )
+
     raw_stack = tp.rounded_font if font_style == "rounded" else tp.primary_font
     return ResolvedSceneTheme(
         canvas_style=canvas_style,
         font_style=font_style,
         font_family=format_css_font_family(raw_stack),
         character_style=character_style,
+        show_ground_line=show_ground_line,
+        show_prop_card=show_prop_card,
+        show_focal_halo=show_focal_halo,
+        show_callout_pill=show_callout_pill,
+        enable_microlife=enable_microlife,
     )
 
 
