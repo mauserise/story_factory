@@ -112,7 +112,13 @@ def test_bobble_microlife_state_and_svg_layers_leave_classic_stick_untouched() -
 
     # Legacy sticky_academy + bobble base_plate & overlay both carry micro-life hooks
     legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
-    s4 = dataclasses.replace(ep.scenes[3], character_style="bobble")
+    s4 = dataclasses.replace(
+        ep.scenes[3],
+        layout_template="character_prop_stage",
+        layout_payload=None,
+        character_style="bobble",
+        character_cast=(),
+    )
     s4_base = _build_base_plate_html(legacy_ep, s4, cfg, colors, speech_duration_sec=8.0)
     s4_ov = _build_overlay_html(legacy_ep, s4, cfg, colors, speech_duration_sec=8.0)
     assert 'data-bobble-microlife="true"' in s4_base
@@ -198,11 +204,11 @@ def test_rapid_word_flash_tts_sync_stem_match_and_fallback() -> None:
 
     # Layer-offsets-only sync snaps LIMIT 12 to Layer 1's resolved offset
     layer_only = _resolve_rapid_word_flash_beats(
-        s5, layer_offsets_sec=[2.4, 5.05, 6.0], duration_sec=7.0
+        s5, layer_offsets_sec=[2.4, 5.05, 5.85], duration_sec=7.0
     )
     layer_map = {b["text"]: b["offset_ms"] for b in layer_only}
     assert layer_map["LIMIT 12"] == pytest.approx(5050.0, abs=10.0)
-    assert layer_map["PER CUSTOMER"] == pytest.approx(6000.0, abs=10.0)
+    assert layer_map["PER CUSTOMER"] == pytest.approx(5850.0, abs=10.0)
 
     # Stem matching: "steer" matches "STEERS" in S35
     s35 = dataclasses.replace(
@@ -281,8 +287,8 @@ def test_word_by_word_title_schema_bounds_and_overlay_html() -> None:
                 assert rects_overlap_area(rect, slots["prop_primary"]) == 0
                 assert rects_overlap_area(rect, slots["prop_secondary"]) == 0
 
-    # Ep12 S04/S06 render bundled Fredoka + .wbw-word + .wbw-highlight
-    for sn, hl_word in ((4, "Three"), (6, "Pull")):
+    # Ep12 S06 renders bundled Fredoka + .wbw-word + .wbw-highlight
+    for sn, hl_word in ((6, "Pull"),):
         sc = ep.scenes[sn - 1]
         assert sc.word_by_word_title is not None
         ov_html = _build_overlay_html(ep, sc, cfg, colors)
@@ -489,7 +495,35 @@ def test_s02_halo_centering_s03_s11_clean_white_and_hygiene() -> None:
     assert abs((h_left + h_size * 0.5) - (p1["x"] + p1["w"] * 0.5)) <= 1.0
     assert abs((h_top + h_size * 0.5) - (p1["y"] + p1["h"] * 0.5)) <= 1.0
 
-    s2_ov = _build_overlay_html(legacy_ep, s2, cfg, colors)
+    from scripts.core.contracts import IncrementalLayerEvent
+    s2_legacy = dataclasses.replace(
+        s2,
+        layout_template="spotlight_card",
+        layout_payload=None,
+        prop_ids=("soup_can_stack",),
+        incremental_layers=(
+            IncrementalLayerEvent(
+                offset_sec=1.8,
+                layer_type="prop_add",
+                description="Basket enters",
+                prop_id="grocery_basket",
+            ),
+            IncrementalLayerEvent(
+                offset_sec=5.0,
+                layer_type="prop_add",
+                description="Chart enters",
+                prop_id="chart_bars_up",
+            ),
+            IncrementalLayerEvent(
+                offset_sec=6.2,
+                layer_type="stamp",
+                description="Stamp marks jump",
+                stamp_id="double_question",
+                target_slot="prop_secondary",
+            ),
+        ),
+    )
+    s2_ov = _build_overlay_html(legacy_ep, s2_legacy, cfg, colors)
     assert 'id="ov-secondary-halo"' in s2_ov
 
     # S03 impact_text & S11 section_card render var(--clean-white) without grain/grid

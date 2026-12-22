@@ -170,7 +170,8 @@ def test_resolve_scene_theme_precedence_and_html_builders() -> None:
         )
         assert "Fredoka" in resolved.font_family
 
-    base_html = playwright_stage._build_base_plate_html(ep_sticky, base_scene, cfg, colors)
+    base_no_cast = dataclasses.replace(base_scene, character_cast=())
+    base_html = playwright_stage._build_base_plate_html(ep_sticky, base_no_cast, cfg, colors)
     assert 'data-canvas-style="clean_white"' in base_html
     assert colors["clean_white"] in base_html
     assert "Fredoka" in base_html

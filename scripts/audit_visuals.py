@@ -669,6 +669,12 @@ def compute_rendered_beat_offsets_sec(
             ev_plan = compute_evidence_card_beats(scene, duration_sec=dur)
             for t_ms in ev_plan["all_beats_ms"]:
                 beats.append(min(dur, float(t_ms) / 1000.0))
+        elif layout == "media_spotlight":
+            from scripts.render.media_cards import compute_media_spotlight_beats
+
+            ms_plan = compute_media_spotlight_beats(scene, duration_sec=dur)
+            for t_ms in ms_plan["all_beats_ms"]:
+                beats.append(min(dur, float(t_ms) / 1000.0))
         return sorted(set(round(t, 4) for t in beats))
 
     if scene.motion_tier == "type_C":

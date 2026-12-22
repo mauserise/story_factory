@@ -110,7 +110,7 @@
           "offset_sec": 0.0,
           "exit_offset_sec": 4.2,
           "layer_type": "prop_add",
-          "description": "Limit 12 placard sticker enters briefly beside the iron anchor",
+          "description": "Limit 12 placard sticker enters beside the iron anchor",
           "prop_id": "badge_limit_sign",
           "anchor_word": "Limit",
           "label": "LIMIT 12"
@@ -118,21 +118,21 @@
         {
           "offset_sec": 2.2,
           "layer_type": "arrow_rough",
-          "description": "Rough.js arrow links the Limit 12 tag down to the iron anchor",
+          "description": "Rough.js arrow links the Limit 12 sign down to the iron anchor",
           "anchor_word": "cap"
         },
         {
           "offset_sec": 4.6,
           "exit_offset_sec": 8.4,
           "layer_type": "prop_add",
-          "description": "Soup can stack sticker replaces the limit sign as cart doubles",
+          "description": "Soup can stack sticker shows cart doubling from 3 to 7",
           "prop_id": "soup_can_stack",
           "anchor_word": "doubles"
         },
         {
           "offset_sec": 4.8,
           "layer_type": "pose_expression_change",
-          "description": "Maya swaps to shocked pose as the anchor doubles her cart",
+          "description": "Maya swaps to shocked pose as purchases double",
           "target_pose": "shocked",
           "target_expression": "shocked",
           "anchor_word": "doubles"
@@ -162,6 +162,17 @@
           "exit_offset_sec": 3.8,
           "tone": "ink"
         }
+      ],
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "holding_cart",
+          "expression": "worried",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
       ]
     },
     {
@@ -174,36 +185,41 @@
         "maya"
       ],
       "motion_tier": "type_B",
-      "layout_template": "character_prop_stage",
+      "layout_template": "media_spotlight",
       "character_pose": "dizzy_overwhelmed",
       "character_expression": "shocked",
       "prop_ids": [
-        "soup_can_stack"
+        "grocery_basket"
       ],
       "incremental_layers": [
         {
-          "offset_sec": 1.8,
-          "exit_offset_sec": 4.6,
-          "layer_type": "prop_add",
-          "description": "Grocery basket sticker enters for the dinner run",
-          "prop_id": "grocery_basket",
-          "anchor_word": "dinner"
+          "offset_sec": 0.4,
+          "layer_type": "pose_expression_change",
+          "description": "Maya reacts wide-eyed as the 3 to 7 jump appears",
+          "target_pose": "dizzy_overwhelmed",
+          "target_expression": "shocked",
+          "anchor_word": "three"
         },
         {
-          "offset_sec": 5.0,
-          "exit_offset_sec": 8.2,
-          "layer_type": "prop_add",
-          "description": "Bar chart sticker replaces the basket as real data speaks",
-          "prop_id": "chart_bars_up",
+          "offset_sec": 2.6,
+          "layer_type": "arrow_rough",
+          "description": "Attention snaps from planned 3 cans to actual 7 cans",
+          "anchor_word": "seven"
+        },
+        {
+          "offset_sec": 4.8,
+          "layer_type": "stamp",
+          "description": "Double question stamp highlights the unexplained jump",
+          "stamp_id": "double_question",
+          "target_slot": "prop_secondary",
           "anchor_word": "data"
         },
         {
-          "offset_sec": 6.2,
-          "exit_offset_sec": 8.2,
-          "layer_type": "stamp",
-          "description": "Double question stamp highlights the jump to seven",
-          "stamp_id": "double_question",
-          "target_slot": "prop_secondary",
+          "offset_sec": 7.0,
+          "layer_type": "pose_expression_change",
+          "description": "Maya holds bewildered reaction to the +133% jump",
+          "target_pose": "shrug_confused",
+          "target_expression": "curious",
           "anchor_word": "brain"
         }
       ],
@@ -216,13 +232,65 @@
       "prop_face_overlays": {},
       "speech_notes": [
         {
-          "text": "Oops—my arms overflowed!",
+          "text": "Oops\u2014my arms overflowed!",
           "target_slot": "character",
           "offset_sec": 0.6,
           "exit_offset_sec": 3.8,
           "tone": "warning"
         }
-      ]
+      ],
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "dizzy_overwhelmed",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none",
+          "micro_emotions": [
+            "shock_lines"
+          ]
+        }
+      ],
+      "layout_payload": {
+        "title": "Planned vs Actual Cans",
+        "media_cards": [
+          {
+            "kind": "mini_stat_chart",
+            "header": "Supermarket Soup Cans",
+            "delta_label": "+133%",
+            "unit": "cans",
+            "offset_sec": 0.15,
+            "rows": [
+              {
+                "label": "Planned",
+                "value": "3 cans",
+                "amount": 3,
+                "highlight": false
+              },
+              {
+                "label": "Actual",
+                "value": "7 cans",
+                "amount": 7,
+                "highlight": true
+              }
+            ]
+          }
+        ],
+        "character": {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "dizzy_overwhelmed",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none",
+          "micro_emotions": [
+            "shock_lines"
+          ]
+        }
+      }
     },
     {
       "scene_number": 3,
@@ -234,46 +302,102 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "impact_text",
+      "layout_template": "flow_diagram_stage",
       "character_pose": "teacher_board",
       "character_expression": "realization",
       "prop_ids": [
-        "brain_bulb",
+        "badge_limit_sign",
+        "brain_gear",
         "clock_timer"
       ],
       "incremental_layers": [
         {
           "offset_sec": 2.2,
-          "layer_type": "kinetic_callout",
-          "description": "Reveal kinetic beat: PRINTED NUMBER",
-          "label": "PRINTED NUMBER",
+          "layer_type": "arrow_rough",
+          "description": "Printed number anchors the next node",
           "anchor_word": "printed"
         },
         {
           "offset_sec": 4.5,
-          "layer_type": "kinetic_callout",
-          "description": "Reveal kinetic beat: SHIFTS TARGET",
-          "label": "SHIFTS TARGET",
+          "layer_type": "stamp",
+          "description": "Double question marks the shifting target",
+          "stamp_id": "double_question",
+          "target_slot": "prop_primary",
           "anchor_word": "target"
         },
         {
           "offset_sec": 6.8,
-          "layer_type": "kinetic_callout",
-          "description": "Reveal kinetic beat: 10s PAUSE BREAKS",
-          "label": "10s PAUSE BREAKS",
+          "layer_type": "stamp",
+          "description": "Check stamp confirms the 10-second filter breaks the pull",
+          "stamp_id": "check",
+          "target_slot": "prop_secondary",
           "anchor_word": "breaks"
         }
       ],
-      "kinetic_callouts": [
-        "NOT WILLPOWER"
-      ],
+      "kinetic_callouts": [],
       "silent_pause_after_sec": 0.0,
       "canvas_style": "clean_white",
       "font_style": "rounded",
       "character_style": "pill_bobble",
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "teacher_board",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ],
+      "layout_payload": {
+        "title": "How One Sign Shifts Your Target",
+        "nodes": [
+          {
+            "id": "printed",
+            "label": "Printed #",
+            "sublabel": "Sees Limit 12",
+            "prop_id": "badge_limit_sign",
+            "tone": "warning",
+            "offset_sec": 0.4
+          },
+          {
+            "id": "shifts",
+            "label": "Shifts Target",
+            "sublabel": "Pulls cart higher",
+            "prop_id": "brain_gear",
+            "tone": "primary",
+            "offset_sec": 2.4
+          },
+          {
+            "id": "filter",
+            "label": "10s Filter",
+            "sublabel": "Breaks the pull",
+            "prop_id": "clock_timer",
+            "tone": "positive",
+            "offset_sec": 6.0
+          }
+        ],
+        "edges": [
+          {
+            "from_index": 0,
+            "to_index": 1,
+            "label": "anchors",
+            "style": "dashed_red",
+            "offset_sec": 1.6
+          },
+          {
+            "from_index": 1,
+            "to_index": 2,
+            "label": "pause",
+            "style": "solid_primary",
+            "offset_sec": 4.8
+          }
+        ]
+      }
     },
     {
       "scene_number": 4,
@@ -285,7 +409,7 @@
         "maya"
       ],
       "motion_tier": "type_A",
-      "layout_template": "character_prop_stage",
+      "layout_template": "media_spotlight",
       "character_pose": "happy_wave",
       "character_expression": "calm",
       "prop_ids": [
@@ -293,34 +417,17 @@
       ],
       "incremental_layers": [
         {
-          "offset_sec": 1.8,
-          "exit_offset_sec": 5.0,
-          "layer_type": "prop_add",
-          "description": "Quick shopping checklist sticker appears for Maya's errand",
-          "prop_id": "checklist_pad",
+          "offset_sec": 4.8,
+          "layer_type": "pose_expression_change",
+          "description": "Maya explains her simple three-can dinner plan",
+          "target_pose": "pointing_explain",
+          "target_expression": "calm",
           "anchor_word": "plan"
         },
         {
-          "offset_sec": 5.5,
-          "exit_offset_sec": 8.8,
-          "layer_type": "prop_add",
-          "description": "Empty grocery basket sticker enters for quick dinner cans",
-          "prop_id": "grocery_basket",
-          "anchor_word": "wants"
-        },
-        {
-          "offset_sec": 6.0,
-          "layer_type": "pose_expression_change",
-          "description": "Maya points ahead to her simple errand plan",
-          "target_pose": "pointing_explain",
-          "target_expression": "calm",
-          "anchor_word": "soup"
-        },
-        {
-          "offset_sec": 9.2,
-          "exit_offset_sec": 11.4,
+          "offset_sec": 8.4,
           "layer_type": "stamp",
-          "description": "Check stamp confirms her modest errand plan",
+          "description": "Check stamp confirms her modest errand",
           "stamp_id": "check",
           "target_slot": "prop_primary",
           "anchor_word": "dinners"
@@ -341,12 +448,61 @@
           "tone": "positive"
         }
       ],
-      "word_by_word_title": {
-        "text": "Three Cans Planned",
-        "start_offset_sec": 0.2,
-        "highlight_word": "Three"
-      },
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "happy_wave",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ],
+      "layout_payload": {
+        "title": "Meet Maya: 3 Cans Planned",
+        "media_cards": [
+          {
+            "kind": "receipt_card",
+            "header": "QUICK DINNER LIST",
+            "total": "3 cans",
+            "stamp": "PLANNED",
+            "offset_sec": 0.15,
+            "rows": [
+              {
+                "label": "Soup cans",
+                "value": "3 planned",
+                "highlight": true
+              },
+              {
+                "label": "Unit price",
+                "value": "$0.79 ea",
+                "highlight": false
+              },
+              {
+                "label": "Est. total",
+                "value": "$2.37",
+                "highlight": false
+              },
+              {
+                "label": "Goal",
+                "value": "Quick dinner",
+                "highlight": false
+              }
+            ]
+          }
+        ],
+        "character": {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "happy_wave",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      }
     },
     {
       "scene_number": 5,
@@ -358,45 +514,82 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "impact_text",
+      "layout_template": "media_spotlight",
       "character_pose": "shocked",
-      "character_expression": "curious",
+      "character_expression": "shocked",
       "prop_ids": [
         "store_shelf"
       ],
       "incremental_layers": [
         {
           "offset_sec": 3.0,
-          "layer_type": "kinetic_callout",
-          "description": "Reveal kinetic beat: BOLD LETTERS",
-          "label": "BOLD LETTERS",
+          "layer_type": "arrow_rough",
+          "description": "Focus draws toward the bold shelf sign",
           "anchor_word": "bold"
         },
         {
           "offset_sec": 6.0,
-          "layer_type": "kinetic_callout",
-          "description": "Reveal kinetic beat: LIMIT 12",
-          "label": "LIMIT 12",
+          "layer_type": "pose_expression_change",
+          "description": "Maya stares in surprise at Limit 12",
+          "target_pose": "shocked",
+          "target_expression": "shocked",
           "anchor_word": "Limit"
-        },
-        {
-          "offset_sec": 9.0,
-          "layer_type": "kinetic_callout",
-          "description": "Reveal kinetic beat: PER CUSTOMER",
-          "label": "PER CUSTOMER",
-          "anchor_word": "customer"
         }
       ],
-      "kinetic_callouts": [
-        "SOUP AISLE SIGN"
-      ],
+      "kinetic_callouts": [],
       "silent_pause_after_sec": 0.0,
       "canvas_style": "clean_white",
       "font_style": "rounded",
       "character_style": "pill_bobble",
       "character_micro_emotions": [],
-      "speech_notes": [],
-      "prop_face_overlays": {}
+      "speech_notes": [
+        {
+          "text": "Whoa, twelve cans?",
+          "target_slot": "character",
+          "offset_sec": 3.4,
+          "exit_offset_sec": 7.6,
+          "tone": "warning"
+        }
+      ],
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none",
+          "micro_emotions": [
+            "shock_lines"
+          ]
+        }
+      ],
+      "layout_payload": {
+        "title": "The Bright Soup Aisle Sign",
+        "media_cards": [
+          {
+            "kind": "retail_aisle_sign",
+            "header": "LIMIT 12 PER CUSTOMER",
+            "subheader": "$0.79 / CAN",
+            "highlight": true,
+            "offset_sec": 0.15
+          }
+        ],
+        "character": {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none",
+          "micro_emotions": [
+            "shock_lines"
+          ]
+        }
+      }
     },
     {
       "scene_number": 6,
@@ -416,20 +609,20 @@
       ],
       "incremental_layers": [
         {
-          "offset_sec": 1.8,
-          "exit_offset_sec": 5.0,
+          "offset_sec": 1.6,
+          "exit_offset_sec": 4.0,
           "layer_type": "prop_add",
-          "description": "Full soup can stack enters beside the aisle shelf",
-          "prop_id": "soup_can_stack",
+          "description": "Grocery basket sits beside the stocked shelf",
+          "prop_id": "grocery_basket",
           "anchor_word": "stocked"
         },
         {
-          "offset_sec": 5.5,
-          "exit_offset_sec": 8.8,
+          "offset_sec": 4.2,
+          "exit_offset_sec": 6.2,
           "layer_type": "prop_add",
-          "description": "Iron anchor sticker swaps in to visualize the unseen pull",
+          "description": "Heavy iron anchor drops in to visualize the unseen pull",
           "prop_id": "iron_anchor",
-          "anchor_word": "reaching"
+          "anchor_word": "buy"
         },
         {
           "offset_sec": 6.0,
@@ -437,6 +630,14 @@
           "description": "Maya switches to thinking pose as her hand keeps reaching",
           "target_pose": "thinking",
           "target_expression": "curious",
+          "anchor_word": "reaching"
+        },
+        {
+          "offset_sec": 6.4,
+          "exit_offset_sec": 11.4,
+          "layer_type": "prop_add",
+          "description": "Soup can stack rises as extra cans land in her basket",
+          "prop_id": "soup_can_stack",
           "anchor_word": "reaching"
         },
         {
@@ -457,7 +658,7 @@
       "character_micro_emotions": [],
       "speech_notes": [
         {
-          "text": "Wait—who moved my arm?",
+          "text": "Wait\u2014who moved my arm?",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -469,7 +670,18 @@
         "start_offset_sec": 0.2,
         "highlight_word": "Pull"
       },
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shrug_confused",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 7,
@@ -678,7 +890,7 @@
       "prop_face_overlays": {},
       "speech_notes": [
         {
-          "text": "Ouch—self-blame again?",
+          "text": "Ouch\u2014self-blame again?",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -740,7 +952,7 @@
             "offset_sec": 2.6
           }
         ],
-        "operator": "≠",
+        "operator": "\u2260",
         "rhs": {
           "label": "SMALLER CART",
           "sublabel": "Shoppers buy MORE",
@@ -856,9 +1068,9 @@
         "mode": "quote",
         "source": "Journal of Marketing Research",
         "date_badge": "1998",
-        "headline": "Campbell's soup displayed at $0.79 per can — roughly 10% off regular shelf price.",
+        "headline": "Campbell's soup displayed at $0.79 per can \u2014 roughly 10% off regular shelf price.",
         "highlight_phrase": "$0.79 per can",
-        "footnote": "Wansink, Kent & Hoch (1998) — U.S. Supermarket Field Experiment"
+        "footnote": "Wansink, Kent & Hoch (1998) \u2014 U.S. Supermarket Field Experiment"
       },
       "character_micro_emotions": [],
       "speech_notes": [],
@@ -999,7 +1211,7 @@
       "character_micro_emotions": [],
       "speech_notes": [
         {
-          "text": "Wait—THAT moved carts?",
+          "text": "Wait\u2014THAT moved carts?",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -1060,7 +1272,7 @@
         "date_badge": "1998",
         "headline": "Adding 'Limit of 12' more than doubled average soup purchases.",
         "highlight_phrase": "more than doubled",
-        "footnote": "Identical $0.79/can price — Journal of Marketing Research",
+        "footnote": "Identical $0.79/can price \u2014 Journal of Marketing Research",
         "chart_type": "bar",
         "chart_points": [
           {
@@ -1147,7 +1359,7 @@
       },
       "speech_notes": [
         {
-          "text": "Same broth! Wait—HOW?",
+          "text": "Same broth! Wait\u2014HOW?",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -1308,7 +1520,7 @@
       "scene_number": 19,
       "block_role": "value_beat_1",
       "duration_sec": 12.0,
-      "narration": "Without a limit sign, your mental math starts at zero. You count upward slowly—one can, two cans, maybe three for the week.",
+      "narration": "Without a limit sign, your mental math starts at zero. You count upward slowly\u2014one can, two cans, maybe three for the week.",
       "stage_spec": "Maya explains calmly beside a balanced scale starting from zero.",
       "characters_in_scene": [
         "maya"
@@ -1601,7 +1813,7 @@
       "scene_number": 23,
       "block_role": "value_beat_2",
       "duration_sec": 12.0,
-      "narration": "Wait a second—there is a second piece to this puzzle. If twelve is just a number, why does the word Limit make it feel so urgent?",
+      "narration": "Wait a second\u2014there is a second piece to this puzzle. If twelve is just a number, why does the word Limit make it feel so urgent?",
       "stage_spec": "Maya scratches her head while a warning stamp and price tag sit side by side.",
       "characters_in_scene": [
         "maya"
@@ -1795,7 +2007,7 @@
       "prop_face_overlays": {},
       "speech_notes": [
         {
-          "text": "Whoa—FOMO kicked in!",
+          "text": "Whoa\u2014FOMO kicked in!",
           "target_slot": "prop_primary",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -1850,7 +2062,7 @@
         "date_badge": "1975",
         "headline": "Two controlled lab experiments tested how perceived scarcity changes value.",
         "highlight_phrase": "perceived scarcity changes value",
-        "footnote": "Worchel, Lee & Adewole (1975) — Commodity Theory Lab Study"
+        "footnote": "Worchel, Lee & Adewole (1975) \u2014 Commodity Theory Lab Study"
       },
       "character_micro_emotions": [],
       "speech_notes": [],
@@ -2131,7 +2343,7 @@
       "character_micro_emotions": [],
       "speech_notes": [
         {
-          "text": "Uh-oh—crowd panic mode!",
+          "text": "Uh-oh\u2014crowd panic mode!",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -2183,7 +2395,7 @@
       "character_style": "pill_bobble",
       "layout_payload": {
         "title": "Honest Evidence Standard",
-        "subtitle": "Worchel, Lee & Adewole (1975) — Verified Scope",
+        "subtitle": "Worchel, Lee & Adewole (1975) \u2014 Verified Scope",
         "show_character": true,
         "character": {
           "character_id": "maya",
@@ -2433,7 +2645,7 @@
       ],
       "speech_notes": [
         {
-          "text": "Careful—famous last words!",
+          "text": "Careful\u2014famous last words!",
           "target_slot": "top_right",
           "offset_sec": 0.6,
           "exit_offset_sec": 3.2,
@@ -2509,7 +2721,7 @@
       },
       "speech_notes": [
         {
-          "text": "Wait—wrong product entirely!",
+          "text": "Wait\u2014wrong product entirely!",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -2679,7 +2891,7 @@
       "character_style": "pill_bobble",
       "layout_payload": {
         "title": "Two Separate Boardwalk Booths",
-        "subtitle": "Nunes & Boatwright (2004) — 60 Passing Visitors",
+        "subtitle": "Nunes & Boatwright (2004) \u2014 60 Passing Visitors",
         "divider_label": "NEXT",
         "left": {
           "title": "Booth 1: Music CD",
@@ -2753,7 +2965,7 @@
         "source": "Nunes & Boatwright (2004)",
         "date_badge": "N = 60",
         "title": "Adjacent Sweatshirt Tag Swapped Every 30 Minutes",
-        "footnote": "Identical music CD — directional lift verified; exact $80 mean not printed",
+        "footnote": "Identical music CD \u2014 directional lift verified; exact $80 mean not printed",
         "chart_type": "line",
         "chart_points": [
           {
@@ -2907,7 +3119,7 @@
       "prop_face_overlays": {},
       "speech_notes": [
         {
-          "text": "Whoa—same CD, higher bid!",
+          "text": "Whoa\u2014same CD, higher bid!",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -3282,7 +3494,7 @@
       "character_style": "pill_bobble",
       "speech_notes": [
         {
-          "text": "Wait—zero bulk discount!",
+          "text": "Wait\u2014zero bulk discount!",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -3382,7 +3594,7 @@
       "scene_number": 48,
       "block_role": "value_beat_3",
       "duration_sec": 11.0,
-      "narration": "Leo hears all three experiments and smiles with confidence. He says, Great—now I know the trick, so next time I will just ignore the sign.",
+      "narration": "Leo hears all three experiments and smiles with confidence. He says, Great\u2014now I know the trick, so next time I will just ignore the sign.",
       "stage_spec": "Leo stands with arms crossed confidently beside a brain bulb and price tag.",
       "characters_in_scene": [
         "leo",
@@ -3913,7 +4125,7 @@
       "character_style": "pill_bobble",
       "speech_notes": [
         {
-          "text": "Round two—ready this time!",
+          "text": "Round two\u2014ready this time!",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -3971,7 +4183,7 @@
       "font_style": "rounded",
       "character_style": "pill_bobble",
       "layout_payload": {
-        "title": "Same Limit 12 Sign — Two Different Frames",
+        "title": "Same Limit 12 Sign \u2014 Two Different Frames",
         "divider_label": "VS",
         "left": {
           "title": "Old Frame",
@@ -4157,7 +4369,7 @@
       ],
       "speech_notes": [
         {
-          "text": "Boom—budget saved!",
+          "text": "Boom\u2014budget saved!",
           "target_slot": "top_right",
           "offset_sec": 0.6,
           "exit_offset_sec": 3.2,
@@ -4409,7 +4621,7 @@
       "character_style": "pill_bobble",
       "layout_payload": {
         "title": "From Store Anchor to Calm Control",
-        "subtitle": "Educational behavioral psychology — not personal advice",
+        "subtitle": "Educational behavioral psychology \u2014 not personal advice",
         "show_character": true,
         "character": {
           "character_id": "maya",

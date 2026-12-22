@@ -96,7 +96,7 @@ def test_bracing_pull_rope_spans_past_split_and_stub_removed() -> None:
     # Scene 1 is thumbnail_mirror; test legacy sticky_academy + bracing_pull rope geometry
     legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
     s1 = dataclasses.replace(
-        ep.scenes[0], character_style="bobble", character_pose="bracing_pull"
+        ep.scenes[0], character_style="bobble", character_pose="bracing_pull", character_cast=()
     )
     assert resolve_layout_variant(s1) == "thumbnail_mirror"
     base_html = _build_base_plate_html(legacy_ep, s1, cfg, colors)
@@ -260,7 +260,17 @@ def test_audit_catches_dropped_base_prop_and_implicit_prop_add() -> None:
 
     mutated = copy.deepcopy(raw)
     # Scene 2 with 2 base props + prop_add -> VIS-DROPPED-BASE-PROP
+    mutated["scenes"][1]["layout_template"] = "character_prop_stage"
+    mutated["scenes"][1].pop("layout_payload", None)
     mutated["scenes"][1]["prop_ids"] = ["scale_balance", "sign_board"]
+    mutated["scenes"][1]["incremental_layers"].append(
+        {
+            "offset_sec": 2.0,
+            "layer_type": "prop_add",
+            "description": "Extra price tag",
+            "prop_id": "price_tag",
+        }
+    )
     # Scene 3 with implicit prop_add (no prop_id) whose description matches base prop 'brain_bulb'
     mutated["scenes"][2]["layout_template"] = "character_prop_stage"
     mutated["scenes"][2]["prop_ids"] = ["brain_bulb", "clock_timer"]
@@ -356,7 +366,7 @@ def test_bracing_pull_back_hand_and_per_prop_rope_anchors() -> None:
     # Legacy base plate + bracing_pull emits back-hand->front-hand path and gripping fists
     legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
     s1_pull = dataclasses.replace(
-        ep.scenes[0], character_style="bobble", character_pose="bracing_pull"
+        ep.scenes[0], character_style="bobble", character_pose="bracing_pull", character_cast=()
     )
     s1_html = _build_base_plate_html(legacy_ep, s1_pull, cfg, colors)
     ra1 = anchor_slots["rope_anchor"]
@@ -465,9 +475,9 @@ def test_zero_pose_expression_change_noops_in_ep12() -> None:
             else:
                 beat_scenes += 1
                 assert "callout-pill.beat-emphasis" in ov_html
-    assert checked == 29
+    assert checked == 31
     assert swap_scenes == 29
-    assert beat_scenes == 0
+    assert beat_scenes == 3
 
 
 def test_left_callout_band_order_dynamic_badge_arrow_js_and_crisp_pose_cut() -> None:
