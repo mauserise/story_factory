@@ -473,6 +473,8 @@ def test_schemas_auditor_and_engine_hygiene_for_pr_a() -> None:
         )
     )
     bad = copy.deepcopy(ep12_raw)
+    bad["scenes"][1]["layout_template"] = "character_prop_stage"
+    bad["scenes"][1].pop("layout_payload", None)
     bad["scenes"][1]["incremental_layers"].append(
         {
             "offset_sec": 1.0,

@@ -329,6 +329,7 @@ def test_sticky_v2_pill_bobble_end_to_end_schema_audit_cache_and_html(tmp_path: 
     assert "assets/svg/characters/pill_bobble/shocked.svg" in cached_paths
 
     colors = resolve_palette_colors(single_ep, cfg)
+    sc = dataclasses.replace(sc, character_cast=())
     base_html = _build_base_plate_html(single_ep, sc, cfg, colors)
     ov_html = _build_overlay_html(single_ep, sc, cfg, colors)
     assert 'data-character-style="pill_bobble"' in base_html

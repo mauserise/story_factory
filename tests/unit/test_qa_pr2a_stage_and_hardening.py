@@ -138,6 +138,7 @@ def test_bobble_4_eyebrow_suppression_and_type_c_hub_spoke_microlife() -> None:
         motion_tier="type_C",
         layout_template="standard",
         character_style="bobble",
+        character_cast=(),
     )
     html_c = _build_type_c_html(type_c_scene, cfg, colors, episode=legacy_ep, duration_sec=6.0)
     assert "__SF_APPLY_BOBBLE_MICROLIFE" in html_c
@@ -155,6 +156,7 @@ def test_bobble_4_eyebrow_suppression_and_type_c_hub_spoke_microlife() -> None:
         ep.scenes[0],
         layout_template="hub_spoke_stage",
         character_style="bobble",
+        character_cast=(),
         prop_ids=(),
         characters_in_scene=("maya",),
         layout_payload=LayoutPayload(title="Hub", center=None),
@@ -166,7 +168,12 @@ def test_word_by_word_title_cadence_multi_char_zero_overlap_and_s01_dedup() -> N
     _, cfg, ep, colors = _load_ep12()
 
     # S04: late narration match ("Three" at 4.8s) must NOT push Word 0 out to 4-6s
-    s4 = ep.scenes[3]
+    s4 = dataclasses.replace(
+        ep.scenes[3],
+        word_by_word_title=WordByWordTitleSpec(
+            text="Three Cans Planned", start_offset_sec=0.2, highlight_word="Three"
+        ),
+    )
     assert s4.word_by_word_title is not None
     late_words = [
         WordTimestamp(word=f"filler{i}", start_sec=i * 0.25, end_sec=i * 0.25 + 0.2, scene_number=4)

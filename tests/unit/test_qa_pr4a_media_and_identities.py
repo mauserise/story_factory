@@ -172,3 +172,32 @@ def test_hygiene_rule_size_and_registration():
     assert text.startswith("---\ntrigger: model_decision\n")
     assert "Visual Routing Canon" in text and "media_cards.py" in CORE_RENDERER_MODULES
     assert load_episode_script(EP012 / "script.json").episode_id == "ep012"
+
+
+def test_media_spotlight_beats_match_rendered_html_and_auditor(cfg, matrix):
+    from scripts.audit_visuals import compute_rendered_beat_offsets_sec
+    from scripts.render.media_cards import compute_media_spotlight_beats
+
+    ep, scene = matrix["sticky_v2_media_aisle_sign"]
+    scene_12s = dataclasses.replace(scene, duration_sec=12.0)
+    plan = compute_media_spotlight_beats(scene_12s, 12.0)
+    assert len(plan["step_beats"]) >= 3
+    audited = compute_rendered_beat_offsets_sec(ep, scene_12s, cfg)
+    assert audited == sorted(set(round(t_ms / 1000.0, 4) for t_ms in plan["all_beats_ms"]))
+    doc = build_media_spotlight_html(
+        ep, scene_12s, cfg, _colors(cfg, ep, scene_12s), duration_sec=12.0, layer_offsets_sec=None
+    )
+    for dom_id, t_ms in plan["step_beats"]:
+        assert f"document.getElementById('{dom_id}')" in doc
+        assert f", ms, {t_ms:.1f}," in doc
+
+
+def test_pose_swap_forwards_hair_style_and_accessory(cfg):
+    from scripts.render.playwright_stage import _build_overlay_html
+
+    ep = load_episode_script(EP012 / "script.json")
+    s1 = ep.scenes[0]
+    overlay_html = _build_overlay_html(ep, s1, cfg, resolve_palette_colors(ep, cfg))
+    assert "identity-overlay" in overlay_html
+    assert "ponytail" in overlay_html or 'fill="#5C3A21"' in overlay_html
+

@@ -142,7 +142,7 @@ def test_section_card_and_impact_text_html_and_layout_resolution() -> None:
         assert "const BEATS =" in sec_html
         assert sc.kinetic_callouts[0].upper() in sec_html
 
-    impact_scenes = [3, 20, 43, 54, 61]
+    impact_scenes = [20, 43, 54, 61]
     for sn in impact_scenes:
         sc = ep.scenes[sn - 1]
         assert resolve_layout_variant(sc) == "impact_text"
@@ -172,7 +172,8 @@ def test_audit_visuals_skips_props_on_typography_cards_and_caps_ratio() -> None:
     # Inject duplicate prop_ids + prop_add on a typography card -> must be skipped
     mutated = copy.deepcopy(raw)
     s3 = mutated["scenes"][2]
-    assert s3["layout_template"] == "impact_text"
+    s3["layout_template"] = "impact_text"
+    s3.pop("layout_payload", None)
     s3["prop_ids"] = ["brain_bulb", "clock_timer", "price_tag"]
     s3["incremental_layers"].append(
         {

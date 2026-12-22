@@ -127,9 +127,82 @@ def _esc(text: str | None) -> str:
     return html.escape((text or "").strip())
 
 
-def _arrow_svg(cls: str) -> str:
+def _card_step_ids(card: MediaCardSpec) -> list[str]:
+    """Return ordered DOM ids for real progressive sub-element reveals inside a card."""
+    if card.kind == "mini_stat_chart":
+        pts = [r for r in card.rows[:4] if r.amount is not None]
+        ids = [f"mc-bar-{idx}" for idx in range(len(pts))]
+        if card.delta_label:
+            ids.append("mc-delta")
+        return ids
+    if card.kind == "receipt_card":
+        ids = [f"mc-rrow-{idx}" for idx in range(len(card.rows[:6]))]
+        if card.total:
+            ids.append("mc-rc-total")
+        if card.stamp:
+            ids.append("mc-rc-stamp")
+        return ids
+    if card.kind == "retail_aisle_sign":
+        ids = ["mc-shelf-top", "mc-sign"]
+        if card.highlight:
+            ids.append("mc-sign-arrow")
+        ids.append("mc-shelf-low")
+        return ids
+    if card.kind == "photo_card":
+        ids = []
+        if card.highlight:
+            ids.append("mc-photo-arrow")
+        if card.caption:
+            ids.append("mc-photo-caption")
+        return ids
+    return []
+
+
+def compute_media_spotlight_beats(scene: Scene, duration_sec: float) -> dict[str, object]:
+    """Single source of truth for rendered reveal timestamps in media_spotlight scenes."""
+    dur = max(0.0, float(duration_sec))
+    payload = scene.layout_payload
+    cards = payload.media_cards if payload is not None else ()
+    if not cards:
+        return {"focal_ms": 0.0, "side_ms": None, "step_beats": [], "all_beats_ms": [0.0]}
+
+    focal_sec = float(cards[0].offset_sec) if cards[0].offset_sec is not None else 0.15
+    focal_sec = max(0.0, min(max(0.0, dur - 0.12), focal_sec))
+    focal_ms = round(focal_sec * 1000.0, 1)
+
+    side_ms: float | None = None
+    if len(cards) > 1:
+        side_default = max(0.4, dur * 0.35)
+        side_sec = float(cards[1].offset_sec) if cards[1].offset_sec is not None else side_default
+        side_sec = max(0.0, min(max(0.0, dur - 0.12), side_sec))
+        side_ms = round(side_sec * 1000.0, 1)
+
+    step_ids = _card_step_ids(cards[0])
+    step_beats: list[tuple[str, float]] = []
+    if step_ids and dur > 3.5:
+        end_sec = max(focal_sec + 0.5, dur - 1.0)
+        span = max(0.0, end_sec - focal_sec)
+        for idx, dom_id in enumerate(step_ids, start=1):
+            t_sec = focal_sec + span * (idx / (len(step_ids) + 1))
+            t_sec = max(focal_sec, min(max(0.0, dur - 0.12), t_sec))
+            step_beats.append((dom_id, round(t_sec * 1000.0, 1)))
+
+    all_ms = [0.0, focal_ms]
+    if side_ms is not None:
+        all_ms.append(side_ms)
+    all_ms.extend(t_ms for _, t_ms in step_beats)
+    return {
+        "focal_ms": focal_ms,
+        "side_ms": side_ms,
+        "step_beats": step_beats,
+        "all_beats_ms": sorted(set(all_ms)),
+    }
+
+
+def _arrow_svg(cls: str, el_id: str = "") -> str:
+    id_attr = f' id="{el_id}"' if el_id else ""
     return (
-        f'<svg class="{cls}" viewBox="0 0 120 80" aria-hidden="true">'
+        f'<svg{id_attr} class="{cls}" viewBox="0 0 120 80" aria-hidden="true">'
         '<path d="M 8 66 Q 50 70 96 22" fill="none" stroke="var(--thumb-red)" '
         'stroke-width="9" stroke-linecap="round"/>'
         '<path d="M 74 18 L 102 14 L 98 42" fill="none" stroke="var(--thumb-red)" '
@@ -140,8 +213,11 @@ def _arrow_svg(cls: str) -> str:
 def build_photo_card_html(card: MediaCardSpec, data_uri: str) -> str:
     if not data_uri.startswith("data:image/"):
         raise ValueError("photo_card requires an embedded local data: URI")
-    caption = f'<div class="mc-caption">{_esc(card.caption)}</div>' if card.caption else ""
-    arrow = _arrow_svg("mc-arrow") if card.highlight else ""
+    caption = (
+        f'<div class="mc-caption" id="mc-photo-caption">{_esc(card.caption)}</div>'
+        if card.caption else ""
+    )
+    arrow = _arrow_svg("mc-arrow", "mc-photo-arrow") if card.highlight else ""
     return (
         '<div class="mc-card mc-photo" data-card-kind="photo_card">'
         f'<div class="mc-photo-frame"><img class="mc-photo-img" alt="" src="{data_uri}">'
@@ -153,29 +229,36 @@ def build_retail_aisle_sign_html(card: MediaCardSpec) -> str:
     header = _esc(card.header or "LIMIT 12 PER CUSTOMER")
     sub = f'<div class="mc-sign-sub">{_esc(card.subheader)}</div>' if card.subheader else ""
     ring = " mc-ring" if card.highlight else ""
-    arrow = _arrow_svg("mc-arrow mc-sign-arrow") if card.highlight else ""
+    arrow = _arrow_svg("mc-arrow mc-sign-arrow", "mc-sign-arrow") if card.highlight else ""
     cans = "".join('<span class="mc-can"></span>' for _ in range(7))
     return (
         '<div class="mc-card mc-aisle" data-card-kind="retail_aisle_sign">'
-        f'<div class="mc-shelf-row">{cans}</div><div class="mc-shelf-lip"></div>'
-        f'<div class="mc-sign{ring}"><div class="mc-sign-head">{header}</div>{sub}</div>'
-        f'{arrow}<div class="mc-shelf-row mc-shelf-low">{cans}</div>'
+        f'<div id="mc-shelf-top"><div class="mc-shelf-row">{cans}</div>'
         '<div class="mc-shelf-lip"></div></div>'
+        f'<div class="mc-sign{ring}" id="mc-sign">'
+        f'<div class="mc-sign-head">{header}</div>{sub}</div>'
+        f'{arrow}<div id="mc-shelf-low"><div class="mc-shelf-row mc-shelf-low">{cans}</div>'
+        '<div class="mc-shelf-lip"></div></div></div>'
     )
 
 
 def build_receipt_card_html(card: MediaCardSpec) -> str:
     rows = []
-    for row in card.rows[:6]:
+    for idx, row in enumerate(card.rows[:6]):
         cls = "mc-rc-row is-hl" if row.highlight else "mc-rc-row"
         rows.append(
-            f'<div class="{cls}"><span>{_esc(row.label)}</span><span>{_esc(row.value)}</span></div>'
+            f'<div class="{cls}" id="mc-rrow-{idx}">'
+            f'<span>{_esc(row.label)}</span><span>{_esc(row.value)}</span></div>'
         )
     total = (
-        f'<div class="mc-rc-total"><span>TOTAL</span><span>{_esc(card.total)}</span></div>'
+        '<div class="mc-rc-total" id="mc-rc-total">'
+        f'<span>TOTAL</span><span>{_esc(card.total)}</span></div>'
         if card.total else ""
     )
-    stamp = f'<div class="mc-rc-stamp">{_esc(card.stamp)}</div>' if card.stamp else ""
+    stamp = (
+        f'<div class="mc-rc-stamp" id="mc-rc-stamp">{_esc(card.stamp)}</div>'
+        if card.stamp else ""
+    )
     return (
         '<div class="mc-card mc-receipt" data-card-kind="receipt_card">'
         f'<div class="mc-rc-head">{_esc(card.header or "STORE RECEIPT")}</div>'
@@ -201,15 +284,18 @@ def build_mini_stat_chart_svg(card: MediaCardSpec) -> str:
         fill = "var(--thumb-red)" if row.highlight else "var(--cobalt)"
         value = _esc(row.value or f"{row.amount:g}{(' ' + card.unit) if card.unit else ''}")
         parts.append(
+            f'<g id="mc-bar-{idx}">'
             f'<rect class="mc-bar" x="{x:.1f}" y="{base_y - bh:.1f}" width="{bar_w:.1f}" '
             f'height="{bh:.1f}" rx="14" fill="{fill}" stroke="var(--ink)" stroke-width="5"/>'
             f'<text x="{x + bar_w / 2:.1f}" y="{base_y - bh - 16:.1f}" text-anchor="middle" '
             f'font-size="40" font-weight="900" fill="var(--ink)">{value}</text>'
             f'<text x="{x + bar_w / 2:.1f}" y="{base_y + 50}" text-anchor="middle" '
             f'font-size="32" font-weight="800" fill="var(--ink)">{_esc(row.label)}</text>'
+            '</g>'
         )
     badge = (
-        f'<div class="mc-delta">{_esc(card.delta_label)}</div>' if card.delta_label else ""
+        f'<div class="mc-delta" id="mc-delta">{_esc(card.delta_label)}</div>'
+        if card.delta_label else ""
     )
     title = f'<div class="mc-chart-title">{_esc(card.header)}</div>' if card.header else ""
     return (
@@ -319,11 +405,21 @@ def build_media_spotlight_html(
         payload.character if payload is not None else None,
         default_style="pill_bobble", default_pose="pointing_explain",
     )
-    focal_ms = 1000.0 * (cards[0].offset_sec if cards[0].offset_sec is not None else 0.15)
-    side_default = max(0.4, duration_sec * 0.35)
-    side_ms = 1000.0 * (
-        cards[1].offset_sec if len(cards) > 1 and cards[1].offset_sec is not None
-        else side_default
+    beat_plan = compute_media_spotlight_beats(scene, duration_sec)
+    focal_ms = float(beat_plan["focal_ms"])
+    side_ms = float(beat_plan["side_ms"]) if beat_plan["side_ms"] is not None else 0.0
+    step_beats: list[tuple[str, float]] = list(beat_plan["step_beats"])
+    step_decls = "\n".join(
+        f"    const stepEl{i} = document.getElementById('{dom_id}');"
+        for i, (dom_id, _) in enumerate(step_beats)
+    )
+    step_reveals = "\n".join(
+        f"      sfRevealEl(stepEl{i}, ms, {t_ms:.1f}, {CARD_POP_MS:.1f}, 0, 0.96);"
+        for i, (_, t_ms) in enumerate(step_beats)
+    )
+    step_css = (
+        "\n".join(f"  #{dom_id} {{ opacity: 0; }}" for dom_id, _ in step_beats)
+        if step_beats else ""
     )
     title = (
         f'<h1 class="media-title">{_esc(payload.title)}</h1>'
@@ -347,9 +443,11 @@ def build_media_spotlight_html(
     {refit_js}
     const focalEl = document.getElementById('media-focal');
     const sideEl = document.getElementById('media-side');
+{step_decls}
     window.__SF_ON_TICK = (ms) => {{
       sfRevealEl(focalEl, ms, {focal_ms:.1f}, {CARD_POP_MS:.1f}, 0, 0.96);
       sfRevealEl(sideEl, ms, {side_ms:.1f}, {CARD_POP_MS:.1f}, 0, 0.96);
+{step_reveals}
     }};
 """
     return sl._wrap_sticky_document(
@@ -362,7 +460,7 @@ def build_media_spotlight_html(
         w=cfg.width,
         h=cfg.height,
         safe=safe,
-        extra_css=_MEDIA_CSS.replace("__WHITE__", white),
+        extra_css=_MEDIA_CSS.replace("__WHITE__", white) + step_css,
         body_html=body_html,
         script_js=script_js,
         rough_js=pw._load_rough_stage_js(cfg),

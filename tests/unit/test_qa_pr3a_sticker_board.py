@@ -259,7 +259,13 @@ def test_zero_continuous_microlife_loops_on_sticky_academy_v2() -> None:
     v2_ep = dataclasses.replace(ep12, visual_preset="sticky_academy_v2")
     legacy_ep = dataclasses.replace(ep12, visual_preset="sticky_academy")
     sc = dataclasses.replace(
-        ep12.scenes[3], character_style="bobble", stage_chrome=None, enable_microlife=None
+        ep12.scenes[3],
+        layout_template="character_prop_stage",
+        layout_payload=None,
+        character_style="bobble",
+        character_cast=(),
+        stage_chrome=None,
+        enable_microlife=None,
     )
     assert renderer._count_live_bobble_characters(v2_ep, sc) == 0
     assert renderer._count_live_bobble_characters(legacy_ep, sc) >= 1

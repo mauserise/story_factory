@@ -316,7 +316,7 @@ def test_bobble_hands_standardized_and_dark_panel_contrast() -> None:
     # Legacy bobble thumbnail_mirror left navy panel enables dark-panel head/neck contrast
     legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
     s1_bobble = dataclasses.replace(
-        ep.scenes[0], character_style="bobble", character_pose="bracing_pull"
+        ep.scenes[0], character_style="bobble", character_pose="bracing_pull", character_cast=()
     )
     s1_base = _build_base_plate_html(legacy_ep, s1_bobble, cfg, colors)
     assert re.search(r'<div class="char-stage[^"]*"[^>]*data-on-dark="true"', s1_base) is not None
@@ -325,7 +325,13 @@ def test_bobble_hands_standardized_and_dark_panel_contrast() -> None:
     assert 'fill="var(--figure-line)"' in s1_base
 
     # Light-panel S04 must not enable data-on-dark on its char-stage element
-    s4_bobble = dataclasses.replace(ep.scenes[3], character_style="bobble")
+    s4_bobble = dataclasses.replace(
+        ep.scenes[3],
+        layout_template="character_prop_stage",
+        layout_payload=None,
+        character_style="bobble",
+        character_cast=(),
+    )
     s4_base = _build_base_plate_html(legacy_ep, s4_bobble, cfg, colors)
     assert re.search(r'<div class="char-stage[^"]*"[^>]*data-on-dark="true"', s4_base) is None
 

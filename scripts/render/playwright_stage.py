@@ -3633,6 +3633,8 @@ def _build_overlay_html(
                     shirt_color=lead["shirt_color"],
                     micro_emotions=lead["micro_emotions"],
                     char_index=0,
+                    hair_style=lead.get("hair_style"),
+                    accessory=lead.get("accessory"),
                 )
                 cx, cy, cw, ch = (
                     char_rect["x"],
