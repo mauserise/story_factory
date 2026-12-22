@@ -29,9 +29,12 @@ from scripts.render.theme_and_assets import (
     STICKER_BOARD_PRESETS,
     VALID_CHARACTER_STYLES,
     VALID_EXPRESSIONS,
+    apply_sub_beat_progression,
     build_post_font_refit_js,
+    compute_sub_beat_active_windows,
     is_static_camera_locked,
     iter_layout_payload_offsets,
+    resolve_scene_sub_beats,
     resolve_scene_theme,
     resolve_tone_foreground,
 )
@@ -3003,6 +3006,7 @@ def compute_sticky_layout_active_windows(
     *,
     duration_sec: float | None = None,
     layer_offsets_sec: list[float] | None = None,
+    episode: EpisodeScript | None = None,
 ) -> list[tuple[float, float]]:
     """Return active animation time windows (ms) so static settled beats can hard-link frames."""
     step_ms = 1000.0 / float(cfg.fps)
@@ -3038,6 +3042,9 @@ def compute_sticky_layout_active_windows(
             ls_ms = float(beats["chart_line_start_ms"])
             ld_ms = float(beats["chart_line_dur_ms"])
             windows.append((ls_ms, ls_ms + ld_ms + step_ms))
+    sub_beats = resolve_scene_sub_beats(episode, scene, duration_sec=dur)
+    if sub_beats:
+        windows.extend(compute_sub_beat_active_windows(sub_beats, cfg.fps))
     return windows
 
 
@@ -3078,7 +3085,7 @@ def build_sticky_layout_html(
 
         builders["media_spotlight"] = build_media_spotlight_html
     builder = builders[scene.layout_template or ""]
-    return builder(
+    html_doc = builder(
         episode,
         scene,
         cfg,
@@ -3088,3 +3095,5 @@ def build_sticky_layout_html(
         speech_duration_sec=eff_speech_dur,
         enable_microlife=eff_microlife,
     )
+    sub_beats = resolve_scene_sub_beats(episode, scene, duration_sec=dur)
+    return apply_sub_beat_progression(html_doc, sub_beats)

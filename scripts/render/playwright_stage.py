@@ -51,8 +51,11 @@ from scripts.render.theme_and_assets import (
     VALID_CHARACTER_STYLES,
     VALID_EXPRESSIONS,
     VALID_POSES,
+    apply_sub_beat_progression,
     build_post_font_refit_js,
+    compute_sub_beat_active_windows,
     format_css_font_family,
+    resolve_scene_sub_beats,
     resolve_scene_theme,
     resolve_tone_foreground,
 )
@@ -5203,6 +5206,7 @@ def compute_overlay_active_windows(
     layer_offsets_sec: list[float] | None = None,
     word_timestamps: Sequence[WordTimestamp] | None = None,
     scene_start_sec: float = 0.0,
+    episode: EpisodeScript | None = None,
 ) -> list[tuple[float, float]]:
     """Return active animation windows (ms) for overlay entrances, exits, and WBW titles."""
     step_ms = 1000.0 / float(cfg.fps)
@@ -5236,6 +5240,9 @@ def compute_overlay_active_windows(
         for beat in wbw_beats:
             t_ms = max(0.0, float(beat["offset_ms"]))
             windows.append((t_ms, t_ms + 260.0 + step_ms))
+    sub_beats = resolve_scene_sub_beats(episode, scene, duration_sec=dur)
+    if sub_beats:
+        windows.extend(compute_sub_beat_active_windows(sub_beats, cfg.fps))
     return windows
 
 
@@ -5780,6 +5787,7 @@ class PlaywrightStageRenderer:
                 self.cfg,
                 duration_sec=dur,
                 layer_offsets_sec=layer_offsets_sec,
+                episode=episode,
             )
         elif force_overlay or scene.motion_tier in {"type_A", "static_layered"}:
             transparent = pw_cfg.omit_background
@@ -5795,6 +5803,10 @@ class PlaywrightStageRenderer:
                 word_timestamps=word_timestamps,
                 scene_start_sec=scene_start_sec,
             )
+            html_doc = apply_sub_beat_progression(
+                html_doc,
+                resolve_scene_sub_beats(episode, scene, duration_sec=dur),
+            )
             active_windows = compute_overlay_active_windows(
                 scene,
                 self.cfg,
@@ -5802,6 +5814,7 @@ class PlaywrightStageRenderer:
                 layer_offsets_sec=layer_offsets_sec,
                 word_timestamps=word_timestamps,
                 scene_start_sec=scene_start_sec,
+                episode=episode,
             )
         elif scene.motion_tier == "type_C":
             transparent = False

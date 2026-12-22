@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterator, Sequence
 
 from scripts.core.contracts import ChannelConfig, EpisodeScript, Scene
 from scripts.render.sticker_library import list_sticker_ids
@@ -370,3 +372,179 @@ def build_post_font_refit_js(refit_fn_name: str, body_js: str) -> str:
         f"  document.fonts.ready.then({refit_fn_name});\n"
         f"}}"
     )
+
+
+DEFAULT_SUB_BEAT_MIN_SEC = 2.5
+DEFAULT_SUB_BEAT_MAX_SEC = 3.5
+DEFAULT_SUB_BEAT_TARGET_SEC = 3.0
+
+SUB_BEAT_STEP_CSS = (
+    '  body[data-sub-beats="enabled"] [data-beat] {\n'
+    "    transition: none !important;\n"
+    "    animation: none !important;\n"
+    "  }\n"
+    '  body[data-sub-beats="enabled"] [data-beat].beat-hidden {\n'
+    "    opacity: 0 !important;\n"
+    "    visibility: hidden !important;\n"
+    "  }"
+)
+
+
+@dataclass(frozen=True)
+class SubBeat:
+    """Deterministic sub-beat slot with exact scene duration conservation."""
+
+    index: int
+    start_sec: float
+    duration_sec: float
+    end_sec: float
+    label: str = ""
+
+
+def compute_sub_beats(
+    duration_sec: float,
+    *,
+    visual_preset: str | None = None,
+    min_beat_sec: float = DEFAULT_SUB_BEAT_MIN_SEC,
+    max_beat_sec: float = DEFAULT_SUB_BEAT_MAX_SEC,
+    target_beat_sec: float = DEFAULT_SUB_BEAT_TARGET_SEC,
+) -> tuple[SubBeat, ...]:
+    """Partition a scene duration into progressive sub-beats for sticky_academy_v2.
+
+    Returns an empty tuple for non-v2 presets or non-positive durations.
+    Guarantees exact duration conservation: ``sum(b.duration_sec) == duration_sec``.
+    """
+    if visual_preset not in STICKER_BOARD_PRESETS:
+        return ()
+    dur = float(duration_sec)
+    if dur <= 0.0:
+        return ()
+    lo = max(0.1, float(min_beat_sec))
+    hi = max(lo, float(max_beat_sec))
+    target = min(hi, max(lo, float(target_beat_sec)))
+
+    if dur <= hi:
+        count = 1
+    else:
+        min_n = max(1, math.ceil(dur / hi - 1e-9))
+        max_n = max(1, math.floor(dur / lo + 1e-9))
+        if min_n <= max_n:
+            desired = max(min_n, min(max_n, int(round(dur / target))))
+            count = desired
+        else:
+            # Edge window (e.g. 3.5s < dur < 5.0s): keep beats <= max_beat_sec
+            # and strictly positive without violating duration conservation.
+            count = min_n
+
+    step = dur / float(count)
+    beats: list[SubBeat] = []
+    acc = 0.0
+    for idx in range(count):
+        start = acc
+        if idx == count - 1:
+            beat_dur = max(0.0, dur - acc)
+            end = dur
+        else:
+            beat_dur = step
+            end = start + beat_dur
+        acc = end
+        beats.append(
+            SubBeat(
+                index=idx,
+                start_sec=start,
+                duration_sec=beat_dur,
+                end_sec=end,
+                label=f"beat_{idx}",
+            )
+        )
+    return tuple(beats)
+
+
+def resolve_scene_sub_beats(
+    episode: EpisodeScript | None,
+    scene: Scene,
+    *,
+    duration_sec: float | None = None,
+    min_beat_sec: float = DEFAULT_SUB_BEAT_MIN_SEC,
+    max_beat_sec: float = DEFAULT_SUB_BEAT_MAX_SEC,
+    target_beat_sec: float = DEFAULT_SUB_BEAT_TARGET_SEC,
+) -> tuple[SubBeat, ...]:
+    """Resolve deterministic sub-beats strictly gated behind sticky_academy_v2."""
+    preset = episode.visual_preset if episode is not None else None
+    if preset not in STICKER_BOARD_PRESETS:
+        return ()
+    dur = float(scene.duration_sec if duration_sec is None else duration_sec)
+    return compute_sub_beats(
+        dur,
+        visual_preset=preset,
+        min_beat_sec=min_beat_sec,
+        max_beat_sec=max_beat_sec,
+        target_beat_sec=target_beat_sec,
+    )
+
+
+def compute_sub_beat_active_windows(
+    sub_beats: Sequence[SubBeat],
+    fps: float,
+) -> list[tuple[float, float]]:
+    """Return crisp single-frame active windows (ms) at each sub-beat boundary."""
+    if not sub_beats:
+        return []
+    step_ms = 1000.0 / max(1.0, float(fps))
+    return [(b.start_sec * 1000.0, b.start_sec * 1000.0 + step_ms) for b in sub_beats]
+
+
+def build_sub_beat_driver_js(sub_beats: Sequence[SubBeat]) -> str:
+    """Build instant state-toggle JS (zero fade, zero shake, zero SFX) for sub-beats."""
+    payload = [
+        {"index": b.index, "startMs": round(b.start_sec * 1000.0, 3)}
+        for b in sub_beats
+    ]
+    beats_json = json.dumps(payload, separators=(",", ":"))
+    return (
+        "(() => {\n"
+        f"  const SF_SUB_BEATS = {beats_json};\n"
+        "  const beatEls = Array.from(document.querySelectorAll('[data-beat]'));\n"
+        "  const applyBeat = (ms) => {\n"
+        "    let active = 0;\n"
+        "    for (let i = 0; i < SF_SUB_BEATS.length; i++) {\n"
+        "      if (ms + 0.001 >= SF_SUB_BEATS[i].startMs) active = SF_SUB_BEATS[i].index;\n"
+        "    }\n"
+        "    if (document.body) {\n"
+        "      document.body.setAttribute('data-active-beat', String(active));\n"
+        "    }\n"
+        "    for (const el of beatEls) {\n"
+        "      const req = parseInt(el.getAttribute('data-beat') || '0', 10);\n"
+        "      const visible = Number.isNaN(req) ? true : active >= req;\n"
+        "      el.classList.toggle('beat-hidden', !visible);\n"
+        "      el.setAttribute('data-beat-visible', visible ? 'true' : 'false');\n"
+        "    }\n"
+        "  };\n"
+        "  const origStep = window.__SF_STEP_TO;\n"
+        "  if (typeof origStep === 'function') {\n"
+        "    window.__SF_STEP_TO = (ms) => {\n"
+        "      applyBeat(ms);\n"
+        "      return origStep(ms);\n"
+        "    };\n"
+        "  }\n"
+        "  applyBeat(0);\n"
+        "})();"
+    )
+
+
+def apply_sub_beat_progression(html_doc: str, sub_beats: Sequence[SubBeat]) -> str:
+    """Inject sticky_academy_v2 sub-beat attributes, step CSS, and driver JS into HTML."""
+    if not sub_beats:
+        return html_doc
+    attr_str = (
+        f' data-sub-beats="enabled" data-sub-beat-count="{len(sub_beats)}"'
+        ' data-active-beat="0"'
+    )
+    out = re.sub(r"<body([^>]*)>", rf"<body\1{attr_str}>", html_doc, count=1)
+    if "</style>" in out:
+        out = out.replace("</style>", f"{SUB_BEAT_STEP_CSS}\n</style>", 1)
+    driver_tag = f"<script>\n{build_sub_beat_driver_js(sub_beats)}\n</script>\n"
+    if "</body>" in out:
+        out = out.replace("</body>", f"{driver_tag}</body>", 1)
+    return out
+
