@@ -64,9 +64,9 @@ Pauses are **not** random breathing gaps; they sit right before punchlines, sect
 
 ---
 
-## 5. `story_factory` Audio Implementation Rules (Kokoro-82M + FFmpeg)
+## 5. `story_factory` Audio Implementation Rules (chatterbox_500m + FFmpeg)
 
-1. **TTS Pacing Target (`Kokoro-82M ONNX`):**
+1. **TTS Pacing Target (`chatterbox_500m`):**
    - Tune narration speed to approximate **`~165–175 WPM` overall** (optionally ~5% brisker inside the `0–30 s` hook, keeping B1 English diction crystal-clear).
 2. **Deterministic Pause Insertion (SSML / Silence Concatenation):**
    - `0.55–0.70 s` before definitions, key numbers, or parallel punchlines.
