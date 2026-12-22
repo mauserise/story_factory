@@ -1745,3 +1745,88 @@ class AudioMasteringConfig:
         )
 
 
+@dataclass(frozen=True)
+class StickerLabelSlot:
+    cx: float
+    cy: float
+    safe_w: float
+    max_px: int
+    min_px: int
+    rotate_deg: float = 0.0
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> StickerLabelSlot:
+        if not isinstance(raw, dict):
+            raise ValueError("label_slot must be an object")
+        for key in ("cx", "cy", "safe_w", "max_px", "min_px"):
+            val = raw.get(key)
+            if isinstance(val, bool) or not isinstance(val, (int, float)):
+                raise ValueError(f"label_slot.{key} must be numeric")
+        safe_w = float(raw["safe_w"])
+        max_px = int(raw["max_px"])
+        min_px = int(raw["min_px"])
+        rot_raw = raw.get("rotate_deg", 0.0)
+        if isinstance(rot_raw, bool) or not isinstance(rot_raw, (int, float)):
+            raise ValueError("label_slot.rotate_deg must be numeric")
+        if safe_w <= 0.0:
+            raise ValueError("label_slot.safe_w must be > 0")
+        if min_px <= 0 or max_px < min_px:
+            raise ValueError("label_slot requires 0 < min_px <= max_px")
+        return cls(
+            cx=float(raw["cx"]),
+            cy=float(raw["cy"]),
+            safe_w=safe_w,
+            max_px=max_px,
+            min_px=min_px,
+            rotate_deg=float(rot_raw),
+        )
+
+
+@dataclass(frozen=True)
+class StickerCatalogEntry:
+    sticker_id: str
+    path: str
+    category: str
+    tags: tuple[str, ...]
+    view_box: str
+    has_label_slot: bool
+    recommended_scale: float
+    license: str
+    label_slot: StickerLabelSlot | None = None
+
+    @classmethod
+    def from_dict(cls, sticker_id: str, raw: dict[str, Any]) -> StickerCatalogEntry:
+        if not isinstance(sticker_id, str) or not sticker_id.strip():
+            raise ValueError("sticker_id must be a non-empty string")
+        if not isinstance(raw, dict):
+            raise ValueError(f"Sticker entry {sticker_id!r} must be an object")
+        for key in ("path", "category", "viewBox", "license"):
+            if not isinstance(raw.get(key), str) or not raw[key].strip():
+                raise ValueError(f"Sticker {sticker_id!r} missing non-empty {key!r}")
+        raw_tags = raw.get("tags", [])
+        if not isinstance(raw_tags, list) or not all(
+            isinstance(t, str) and t.strip() for t in raw_tags
+        ):
+            raise ValueError(f"Sticker {sticker_id!r} tags must be a list of non-empty strings")
+        has_label_slot = raw.get("has_label_slot")
+        if not isinstance(has_label_slot, bool):
+            raise ValueError(f"Sticker {sticker_id!r} has_label_slot must be boolean")
+        scale = raw.get("recommended_scale", 1.0)
+        if isinstance(scale, bool) or not isinstance(scale, (int, float)) or float(scale) <= 0.0:
+            raise ValueError(f"Sticker {sticker_id!r} recommended_scale must be > 0")
+        label_slot: StickerLabelSlot | None = None
+        if raw.get("label_slot") is not None:
+            label_slot = StickerLabelSlot.from_dict(raw["label_slot"])
+        elif has_label_slot:
+            raise ValueError(f"Sticker {sticker_id!r} has_label_slot=true requires label_slot")
+        return cls(
+            sticker_id=sticker_id,
+            path=raw["path"].strip(),
+            category=raw["category"].strip(),
+            tags=tuple(t.strip() for t in raw_tags),
+            view_box=raw["viewBox"].strip(),
+            has_label_slot=has_label_slot,
+            recommended_scale=float(scale),
+            license=raw["license"].strip(),
+            label_slot=label_slot,
+        )

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop sf-sticker" data-prop="percent_badge" data-sticker="percent_badge">
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="210" rx="64" ry="10" fill="#1A1A2E" opacity="0.14"/>
+  <!-- 12-point promo starburst outer shell -->
+  <polygon points="120,24 140,46 169,36 175,65 204,72 195,101 214,120 195,140 204,169 175,175 168,204 139,194 120,214 100,194 71,204 65,175 36,168 46,139 26,120 46,100 36,71 65,65 72,36 101,46" fill="#EF4444" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Bottom-right red shade crescent -->
+  <circle cx="124" cy="124" r="68" fill="#DC2626" opacity="0.55"/>
+  <!-- High-contrast light backing disk centered at (120, 120) -->
+  <circle cx="120" cy="120" r="64" fill="#FEF08A" stroke="#1A1A2E" stroke-width="5"/>
+  <circle cx="120" cy="120" r="56" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="6 5"/>
+  <!-- Dynamic label slot (zero text in default fallback) -->
+  <g data-slot="prop-label">
+    <circle cx="102" cy="100" r="12" fill="#EF4444" stroke="#1A1A2E" stroke-width="4.5"/>
+    <circle cx="138" cy="140" r="12" fill="#EF4444" stroke="#1A1A2E" stroke-width="4.5"/>
+    <line x1="142" y1="94" x2="98" y2="146" stroke="#1A1A2E" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>

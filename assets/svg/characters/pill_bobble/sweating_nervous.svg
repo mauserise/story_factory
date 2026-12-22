@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character sf-pill-bobble-character" data-character-style="pill_bobble" data-pose="sweating_nervous">
+  <!-- Ground shadow -->
+  <ellipse cx="160" cy="436" rx="70" ry="11" fill="var(--ink, #1A1D24)" opacity="0.12"/>
+  <!-- Legs slightly bent nervous stance -->
+  <path d="M 138 324 L 128 378 L 130 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 130 424 L 106 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 182 324 L 192 378 L 190 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 190 424 L 214 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <!-- Arms held nervously upward/inward -->
+  <path d="M 114 222 Q 76 244 82 284" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="84" cy="288" r="11" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <path d="M 206 222 Q 244 236 238 202" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="236" cy="196" r="11" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <!-- Colored Pill Torso -->
+  <rect x="108" y="186" width="104" height="142" rx="52" fill="var(--shirt-color, var(--bobble-shirt-default, #3B82F6))" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5"/>
+  <path d="M 134 214 Q 124 252 132 292" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+  <path d="M 124 300 Q 160 318 196 300" fill="none" stroke="#1A1D24" stroke-width="6" stroke-linecap="round" opacity="0.12"/>
+  <path d="M 140 190 Q 160 206 180 190" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="4.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Warm Skin Big Round Head -->
+  <g class="pill-bobble-head" data-bobble-head="pill_bobble" transform="translate(160, 122)">
+    <circle class="bobble-head-rim" cx="0" cy="0" r="72" fill="none" stroke="var(--bobble-dark-rim, transparent)" stroke-width="6"/>
+    <circle class="bobble-head-shell" cx="0" cy="0" r="68" fill="var(--skin-color, #FDE2C8)" stroke="var(--bobble-head-stroke, var(--figure-line, var(--ink, #1A1D24)))" stroke-width="7"/>
+    <!-- Big blue sweat drop -->
+    <path d="M 48 -42 Q 62 -20 48 -14 Q 34 -20 48 -42 Z" fill="#38BDF8" stroke="var(--ink, #1A1D24)" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="44" cy="-24" rx="2.5" ry="4" fill="#E0F2FE"/>
+    <!-- Worried brows (<= 2 paths) -->
+    <g class="bobble-brows">
+      <path d="M -32 -20 Q -20 -26 -8 -28" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 8 -28 Q 20 -26 32 -20" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+    <!-- Nervous side-glancing eyes -->
+    <circle cx="-18" cy="-4" r="6.5" fill="var(--ink, #1A1D24)"/>
+    <circle cx="-15" cy="-6" r="2" fill="#FFFFFF"/>
+    <circle cx="18" cy="-4" r="6.5" fill="var(--ink, #1A1D24)"/>
+    <circle cx="21" cy="-6" r="2" fill="#FFFFFF"/>
+    <!-- Wavy grimace mouth -->
+    <path d="M -20 26 Q -10 18 0 26 Q 10 34 20 24" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+  </g>
+</svg>

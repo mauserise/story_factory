@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop sf-sticker" data-prop="scales_compare" data-sticker="scales_compare">
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="208" rx="68" ry="10" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Central pillar & base -->
+  <rect x="110" y="54" width="20" height="134" rx="6" fill="#64748B" stroke="#1A1A2E" stroke-width="5.5"/>
+  <rect x="120" y="58" width="7" height="126" rx="3" fill="#475569"/>
+  <path d="M 68 200 Q 68 182 90 182 L 150 182 Q 172 182 172 200 Z" fill="#3B82F6" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+  <line x1="88" y1="190" x2="132" y2="190" stroke="#93C5FD" stroke-width="4" stroke-linecap="round"/>
+  <!-- Tilted crossbar -->
+  <g transform="rotate(-10 120 74)">
+    <rect x="38" y="66" width="164" height="16" rx="8" fill="#FACC15" stroke="#1A1A2E" stroke-width="5.5"/>
+    <circle cx="46" cy="74" r="6" fill="#1A1A2E"/>
+    <circle cx="194" cy="74" r="6" fill="#1A1A2E"/>
+  </g>
+  <!-- Pivot cap -->
+  <circle cx="120" cy="74" r="14" fill="#F59E0B" stroke="#1A1A2E" stroke-width="5.5"/>
+  <circle cx="120" cy="74" r="5" fill="#FEF3C7"/>
+  <!-- Left hanging pan (higher, green coin) -->
+  <line x1="48" y1="88" x2="26" y2="140" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="48" y1="88" x2="70" y2="140" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="48" cy="126" r="14" fill="#22C55E" stroke="#1A1A2E" stroke-width="4.5"/>
+  <path d="M 18 140 L 78 140 Q 72 158 48 158 Q 24 158 18 140 Z" fill="#CBD5E1" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Right hanging pan (lower, heavy red block) -->
+  <line x1="192" y1="62" x2="170" y2="118" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="192" y1="62" x2="214" y2="118" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="176" y="92" width="32" height="26" rx="5" fill="#EF4444" stroke="#1A1A2E" stroke-width="4.5"/>
+  <path d="M 162 118 L 222 118 Q 216 136 192 136 Q 168 136 162 118 Z" fill="#CBD5E1" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+</svg>

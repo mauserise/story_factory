@@ -183,7 +183,7 @@
         "max_per_scene": { "type": "integer", "maximum": 4, "minimum": 1 },
         "distinct_visual_traits_per_character": { "type": "integer", "const": 1 },
         "posture_over_facial_detail": { "type": "boolean", "const": true },
-        "style": { "type": "string", "enum": ["stick", "bobble"] }
+        "style": { "type": "string", "enum": ["stick", "bobble", "pill_bobble"] }
       }
     },
     "motion_tiers": {

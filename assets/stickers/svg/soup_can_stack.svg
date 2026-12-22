@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" class="sf-prop sf-sticker" data-prop="soup_can_stack" data-sticker="soup_can_stack">
+  <!-- Ground shadow -->
+  <ellipse cx="120" cy="208" rx="82" ry="12" fill="#1A1A2E" opacity="0.14"/>
+  <!-- Bottom-left can -->
+  <g>
+    <rect x="38" y="132" width="76" height="68" rx="8" fill="#EF4444"/>
+    <rect x="88" y="132" width="26" height="68" rx="6" fill="#DC2626"/>
+    <rect x="38" y="150" width="76" height="32" fill="#FEF3C7"/>
+    <rect x="88" y="150" width="26" height="32" fill="#FDE68A"/>
+    <rect x="46" y="158" width="44" height="7" rx="3.5" fill="#1A1A2E"/>
+    <rect x="46" y="170" width="30" height="6" rx="3" fill="#DC2626"/>
+    <rect x="38" y="132" width="76" height="68" rx="8" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+    <ellipse cx="76" cy="132" rx="38" ry="11" fill="#CBD5E1" stroke="#1A1A2E" stroke-width="5.5"/>
+    <ellipse cx="76" cy="132" rx="28" ry="6" fill="#E2E8F0"/>
+    <line x1="48" y1="142" x2="48" y2="190" stroke="#FCA5A5" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- Bottom-right can -->
+  <g>
+    <rect x="126" y="132" width="76" height="68" rx="8" fill="#3B82F6"/>
+    <rect x="176" y="132" width="26" height="68" rx="6" fill="#2563EB"/>
+    <rect x="126" y="150" width="76" height="32" fill="#FFFFFF"/>
+    <rect x="176" y="150" width="26" height="32" fill="#DBEAFE"/>
+    <rect x="134" y="158" width="44" height="7" rx="3.5" fill="#1A1A2E"/>
+    <rect x="134" y="170" width="30" height="6" rx="3" fill="#2563EB"/>
+    <rect x="126" y="132" width="76" height="68" rx="8" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+    <ellipse cx="164" cy="132" rx="38" ry="11" fill="#CBD5E1" stroke="#1A1A2E" stroke-width="5.5"/>
+    <ellipse cx="164" cy="132" rx="28" ry="6" fill="#E2E8F0"/>
+    <line x1="136" y1="142" x2="136" y2="190" stroke="#93C5FD" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- Top center can -->
+  <g>
+    <rect x="82" y="60" width="76" height="70" rx="8" fill="#FACC15"/>
+    <rect x="132" y="60" width="26" height="70" rx="6" fill="#EAB308"/>
+    <rect x="82" y="80" width="76" height="32" fill="#FFFFFF"/>
+    <rect x="132" y="80" width="26" height="32" fill="#FEF9C3"/>
+    <circle cx="104" cy="96" r="9" fill="#EF4444" stroke="#1A1A2E" stroke-width="3.5"/>
+    <line x1="120" y1="92" x2="146" y2="92" stroke="#1A1A2E" stroke-width="5.5" stroke-linecap="round"/>
+    <line x1="120" y1="102" x2="139" y2="102" stroke="#EAB308" stroke-width="5" stroke-linecap="round"/>
+    <rect x="82" y="60" width="76" height="70" rx="8" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linejoin="round"/>
+    <ellipse cx="120" cy="60" rx="38" ry="11" fill="#CBD5E1" stroke="#1A1A2E" stroke-width="5.5"/>
+    <ellipse cx="120" cy="60" rx="28" ry="6" fill="#F1F5F9"/>
+    <path d="M 106 58 Q 120 52 134 58" fill="none" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="92" y1="70" x2="92" y2="118" stroke="#FEF08A" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

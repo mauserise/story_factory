@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Iterator
 
 from scripts.core.contracts import ChannelConfig, EpisodeScript, Scene
+from scripts.render.sticker_library import list_sticker_ids
 
 STICKY_STRUCTURED_LAYOUTS = frozenset(
     {
@@ -24,7 +26,7 @@ LAYOUT_INTRINSIC_STICKY_DEFAULTS = STICKY_STRUCTURED_LAYOUTS | frozenset({"rapid
 STICKY_VISUAL_PRESETS = frozenset({"sticky_academy", "sticky_academy_v2"})
 STICKER_BOARD_PRESETS = frozenset({"sticky_academy_v2"})
 
-VALID_CHARACTER_STYLES = frozenset({"stick", "bobble"})
+VALID_CHARACTER_STYLES = frozenset({"stick", "bobble", "pill_bobble"})
 VALID_CANVAS_STYLES = frozenset({"paper", "clean_white"})
 VALID_FONT_STYLES = frozenset({"primary", "rounded"})
 VALID_POSES = frozenset(
@@ -38,9 +40,32 @@ VALID_POSES = frozenset(
         "straining_lift",
     }
 )
+VALID_PILL_BOBBLE_POSES = frozenset(
+    {
+        "thinking",
+        "happy_wave",
+        "shocked",
+        "crying_oops",
+        "sweating_nervous",
+        "facepalm",
+        "shrug_confused",
+        "pointing_explain",
+        "teacher_board",
+        "holding_cart",
+        "confident_arms_crossed",
+        "dizzy_overwhelmed",
+    }
+)
+ALL_VALID_POSES = VALID_POSES | VALID_PILL_BOBBLE_POSES
 VALID_EXPRESSIONS = frozenset(
     {"curious", "worried", "shocked", "realization", "calm", "confident"}
 )
+
+
+def valid_sticker_ids(repo_root: Path | None = None) -> frozenset[str]:
+    """Return all sticker IDs registered in assets/stickers/catalog.json."""
+    return frozenset(list_sticker_ids(repo_root=repo_root))
+
 BUNDLED_FONT_FILES = (
     "Fredoka-SemiBold.woff2",
     "Fredoka-Bold.woff2",

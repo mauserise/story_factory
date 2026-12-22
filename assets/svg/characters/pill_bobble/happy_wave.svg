@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 460" class="sf-character sf-pill-bobble-character" data-character-style="pill_bobble" data-pose="happy_wave">
+  <!-- Ground shadow -->
+  <ellipse cx="160" cy="436" rx="72" ry="11" fill="var(--ink, #1A1D24)" opacity="0.12"/>
+  <!-- Legs & Rounded Feet -->
+  <path d="M 138 324 L 130 378 L 124 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 124 424 L 100 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 182 324 L 190 378 L 196 424" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 196 424 L 222 428" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="8.5" stroke-linecap="round"/>
+  <!-- Left arm relaxed down -->
+  <path d="M 114 222 Q 86 258 84 298" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="84" cy="302" r="11" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <!-- Right arm waving cheerfully high -->
+  <path d="M 206 218 Q 246 196 258 134" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5" stroke-linecap="round"/>
+  <circle cx="260" cy="128" r="12" fill="var(--skin-color, #FDE2C8)" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="5"/>
+  <!-- Static wave motion arcs -->
+  <path d="M 278 106 Q 286 122 278 138" fill="none" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 240 106 Q 232 122 240 138" fill="none" stroke="#94A3B8" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Colored Pill Torso -->
+  <rect x="108" y="186" width="104" height="142" rx="52" fill="var(--shirt-color, var(--bobble-shirt-default, #3B82F6))" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="7.5"/>
+  <path d="M 134 214 Q 124 252 132 292" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+  <path d="M 124 300 Q 160 318 196 300" fill="none" stroke="#1A1D24" stroke-width="6" stroke-linecap="round" opacity="0.12"/>
+  <path d="M 140 190 Q 160 206 180 190" fill="none" stroke="var(--figure-line, var(--ink, #1A1D24))" stroke-width="4.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Warm Skin Big Round Head -->
+  <g class="pill-bobble-head" data-bobble-head="pill_bobble" transform="translate(160, 122)">
+    <circle class="bobble-head-rim" cx="0" cy="0" r="72" fill="none" stroke="var(--bobble-dark-rim, transparent)" stroke-width="6"/>
+    <circle class="bobble-head-shell" cx="0" cy="0" r="68" fill="var(--skin-color, #FDE2C8)" stroke="var(--bobble-head-stroke, var(--figure-line, var(--ink, #1A1D24)))" stroke-width="7"/>
+    <ellipse cx="-32" cy="12" rx="12" ry="7" fill="#F87171" opacity="0.42"/>
+    <ellipse cx="32" cy="12" rx="12" ry="7" fill="#F87171" opacity="0.42"/>
+    <!-- Happy lifted brows (<= 2 paths) -->
+    <g class="bobble-brows">
+      <path d="M -30 -26 Q -18 -34 -6 -26" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 6 -26 Q 18 -34 30 -26" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+    <!-- Cheerful curved eyes -->
+    <path d="M -28 -4 Q -18 -18 -8 -4" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M 8 -4 Q 18 -18 28 -4" fill="none" stroke="var(--ink, #1A1D24)" stroke-width="6" stroke-linecap="round"/>
+    <!-- Big open smile -->
+    <path d="M -22 14 Q 0 14 22 14 Q 18 38 0 38 Q -18 38 -22 14 Z" fill="#1A1D24" stroke="#1A1D24" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M -11 31 Q 0 24 11 31 Q 6 37 0 37 Q -6 37 -11 31 Z" fill="#F87171"/>
+  </g>
+</svg>

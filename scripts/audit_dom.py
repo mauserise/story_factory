@@ -1131,6 +1131,64 @@ def build_synthetic_matrix(cfg: ChannelConfig) -> list[tuple[str, EpisodeScript,
             ),
             "sticky_academy_v2",
         ),
+        (
+            "sticky_v2_pill_bobble_stickers",
+            Scene(
+                scene_number=25,
+                block_role="value_beat_1",
+                duration_sec=6.0,
+                narration="A limit sign nudges shoppers to grab more cans.",
+                stage_spec=(
+                    "Pure clean white Sticker-Board scene with pill_bobble and catalog stickers."
+                ),
+                characters_in_scene=("maya",),
+                motion_tier="type_A",
+                layout_template="character_prop_stage",
+                character_pose="thinking",
+                character_expression="curious",
+                prop_ids=("soup_can_stack",),
+                canvas_style=None,
+                font_style=None,
+                character_style="pill_bobble",
+                stage_chrome=None,
+                enable_microlife=None,
+                word_by_word_title=WordByWordTitleSpec(
+                    text="Limit Twelve Cue",
+                    start_offset_sec=0.2,
+                    highlight_word="Twelve",
+                ),
+                speech_notes=(
+                    SpeechNoteSpec(
+                        text="Why buy twelve?",
+                        target_slot="character",
+                        offset_sec=0.5,
+                        exit_offset_sec=3.0,
+                        tone="ink",
+                    ),
+                ),
+                incremental_layers=(
+                    IncrementalLayerEvent(
+                        offset_sec=0.8,
+                        exit_offset_sec=3.2,
+                        layer_type="prop_add",
+                        description="Show limit placard briefly",
+                        prop_id="badge_limit_sign",
+                        label="LIMIT 12",
+                    ),
+                    IncrementalLayerEvent(
+                        offset_sec=3.4,
+                        exit_offset_sec=5.2,
+                        layer_type="pose_expression_change",
+                        description="Swap to shocked pill_bobble pose",
+                        target_pose="shocked",
+                        target_expression="shocked",
+                    ),
+                ),
+                kinetic_callouts=("SHOULD BE HIDDEN",),
+                silent_pause_after_sec=0.0,
+            ),
+            "sticky_academy_v2",
+        ),
     ]
 
     entries: list[tuple[str, EpisodeScript, Scene]] = []
@@ -1151,6 +1209,7 @@ def build_synthetic_matrix(cfg: ChannelConfig) -> list[tuple[str, EpisodeScript,
         "multi_character": "multi_character",
         "end_screen_safe": "end_screen_safe",
         "sticky_v2_sticker_board": "standard",
+        "sticky_v2_pill_bobble_stickers": "standard",
     }
     for label, _, scene in entries:
         if label in expected_variants:
@@ -1600,7 +1659,9 @@ _DOM_INSPECT_JS = """
       '[data-micro-emotion="brows_raised"] path',
       '[data-micro-emotion="brows_furrowed"] path',
     ].join(', ');
-    const heads = Array.from(document.querySelectorAll('[data-bobble-head="round_base"]'));
+    const heads = Array.from(
+      document.querySelectorAll('[data-bobble-head="round_base"], [data-bobble-head="pill_bobble"]')
+    );
     for (let hi = 0; hi < heads.length; hi++) {
       const browCount = heads[hi].querySelectorAll(browSel).length;
       if (browCount > 2) {
@@ -1754,7 +1815,9 @@ _DOM_INSPECT_JS = """
       outRects.stageEntities.push({ name: el.className || el.id, rect: rectObj(el) });
     }
   }
-  const headSel = '[data-bobble-head="round_base"], [data-slot="head"]';
+  const headSel = (
+    '[data-bobble-head="round_base"], [data-bobble-head="pill_bobble"], [data-slot="head"]'
+  );
   for (const el of document.querySelectorAll(headSel)) {
     if (isEffectivelyVisible(el).vis) {
       const hName = el.getAttribute('data-bobble-head') || 'head';

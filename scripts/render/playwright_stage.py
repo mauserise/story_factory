@@ -28,11 +28,19 @@ from scripts.core.contracts import (
     WordByWordTitleSpec,
     WordTimestamp,
 )
+from scripts.render.sticker_library import (
+    LEGACY_TO_PILL_BOBBLE_POSE,
+    get_sticker_path,
+    load_sticker_catalog,
+    resolve_pill_bobble_pose_svg,
+    resolve_sticker_svg,
+)
 from scripts.render.sticky_layouts import (
     build_sticky_layout_html,
     compute_sticky_layout_active_windows,
 )
 from scripts.render.theme_and_assets import (
+    ALL_VALID_POSES,
     BUNDLED_FONT_FILES,
     STICKER_BOARD_PRESETS,
     STICKY_STRUCTURED_LAYOUTS,
@@ -968,12 +976,31 @@ def _attach_face_overlay_to_prop_svg(
     return f"{prop_svg[:idx]}{overlay_group}{prop_svg[idx:]}"
 
 
+def _is_valid_prop_or_sticker(
+    prop_id: str | None,
+    repo_root: Path | None = None,
+) -> bool:
+    if not prop_id:
+        return False
+    if prop_id in VALID_PROPS:
+        return True
+    return get_sticker_path(prop_id, repo_root=repo_root) is not None
+
+
 def _load_prop_svg(
     cfg: ChannelConfig,
     prop_id: str,
     label_text: str | None = None,
     face_overlay: str | None = None,
 ) -> str:
+    if (
+        prop_id not in VALID_PROPS
+        and get_sticker_path(prop_id, repo_root=cfg.repo_root) is not None
+    ):
+        raw = resolve_sticker_svg(prop_id, label=label_text, repo_root=cfg.repo_root)
+        if face_overlay and face_overlay in VALID_FACE_OVERLAYS:
+            raw = _attach_face_overlay_to_prop_svg(raw, cfg, prop_id, face_overlay)
+        return raw.replace("<svg ", '<svg width="100%" height="100%" ', 1)
     safe_id = prop_id if prop_id in VALID_PROPS else "credit_statement"
     svg_path = _assets_root(cfg) / "svg" / "props" / f"{safe_id}.svg"
     if not svg_path.is_file():
@@ -1294,6 +1321,17 @@ def _build_character_svg(
     micro_emotions: tuple[str, ...] = (),
     char_index: int = 0,
 ) -> str:
+    if style == "pill_bobble":
+        eff_shirt = shirt_color or cfg.visual_style.palette_tokens.get(
+            "bobble_shirt_default", cfg.visual_style.palette_tokens["accent_primary"]
+        )
+        pb_svg = resolve_pill_bobble_pose_svg(
+            pose,
+            shirt_color=eff_shirt,
+            repo_root=cfg.repo_root,
+            fallback_pose=LEGACY_TO_PILL_BOBBLE_POSE.get(pose, "pointing_explain"),
+        )
+        return pb_svg.replace("<svg ", '<svg width="100%" height="100%" ', 1)
     if style == "bobble":
         return _build_bobble_character_svg(
             cfg,
@@ -1621,7 +1659,7 @@ def _resolve_scene_cast(
         else:
             trait_kind, trait_color = _resolve_character_trait(episode, scene, colors)
         style = member.style if member.style in VALID_CHARACTER_STYLES else default_style
-        pose = member.pose if member.pose in VALID_POSES else default_pose
+        pose = member.pose if member.pose in ALL_VALID_POSES else default_pose
         expr = member.expression if member.expression in VALID_EXPRESSIONS else default_expr
         micro = (
             tuple(m for m in member.micro_emotions if m in VALID_MICRO_EMOTIONS)
@@ -1665,7 +1703,7 @@ def _resolve_prop_face_overlay(
 
 
 def _resolve_pose(scene: Scene) -> str:
-    if scene.character_pose in VALID_POSES:
+    if scene.character_pose in ALL_VALID_POSES:
         return scene.character_pose
     text = f"{scene.stage_spec} {scene.block_role}".lower()
     if "pull" in text or "brace" in text or "anchor" in text:
@@ -1759,8 +1797,12 @@ def _resolve_prop_label(
     prop_id: str,
     ev: IncrementalLayerEvent | None = None,
 ) -> str | None:
-    """Pick a concise <=12-char numeric/explicit label for sign_board or price_tag, else None."""
-    if prop_id not in _LABELED_PROPS:
+    """Pick a concise <=12-char numeric/explicit label for labeled props/stickers, else None."""
+    is_labeled = prop_id in _LABELED_PROPS
+    if not is_labeled:
+        entry = load_sticker_catalog().get(prop_id)
+        is_labeled = bool(entry is not None and entry.has_label_slot)
+    if not is_labeled:
         return None
     if ev is not None and ev.label and 0 < len(ev.label.strip()) <= PROP_LABEL_MAX_CHARS:
         return ev.label.strip().upper()
@@ -1773,7 +1815,7 @@ def _resolve_prop_label(
 
 def _resolve_scene_props(episode: EpisodeScript, scene: Scene) -> list[str]:
     if scene.prop_ids:
-        return [p for p in scene.prop_ids if p in VALID_PROPS]
+        return [p for p in scene.prop_ids if _is_valid_prop_or_sticker(p)]
     matched = _match_props_in_text(scene.stage_spec)
     if scene.scene_number == 1:
         for kp in _match_props_in_text(episode.visual_lock.thumb_key_prop):
@@ -1806,7 +1848,7 @@ def _resolve_layer_label(
 
 
 def _resolve_layer_prop(ev: IncrementalLayerEvent, scene_props: list[str]) -> str:
-    if ev.prop_id and ev.prop_id in VALID_PROPS:
+    if ev.prop_id and _is_valid_prop_or_sticker(ev.prop_id):
         return ev.prop_id
     matched = _match_props_in_text(ev.description)
     if matched:
@@ -1840,7 +1882,7 @@ def _resolve_pose_change_target(
     scene: Scene, ev: IncrementalLayerEvent
 ) -> tuple[str, str] | None:
     """Resolve (target_pose, target_expression) for a pose_expression_change event."""
-    target_pose = ev.target_pose if ev.target_pose in VALID_POSES else None
+    target_pose = ev.target_pose if ev.target_pose in ALL_VALID_POSES else None
     target_expr = ev.target_expression if ev.target_expression in VALID_EXPRESSIONS else None
     if not target_pose and not target_expr:
         return None
@@ -4659,7 +4701,7 @@ def _default_column_cards(scene: Scene, max_words: int) -> ColumnCardsSpec:
         if len(scene.kinetic_callouts) > 1
         else "MECHANISM"
     )
-    props = [p for p in scene.prop_ids if p in VALID_PROPS]
+    props = [p for p in scene.prop_ids if _is_valid_prop_or_sticker(p)]
     left_prop = props[0] if len(props) > 0 else "credit_statement"
     right_prop = props[1] if len(props) > 1 else "iron_anchor"
     return ColumnCardsSpec(
