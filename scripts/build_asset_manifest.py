@@ -184,7 +184,12 @@ def _index_svg_groups(
         return
 
     groups: list[tuple[Path, str, str, str]] = [
-        (svg_root / "characters" / "pill_bobble", "character_pill_bobble", "character", "char.pill_bobble"),
+        (
+            svg_root / "characters" / "pill_bobble",
+            "character_pill_bobble",
+            "character",
+            "char.pill_bobble",
+        ),
         (svg_root / "characters" / "bobble", "character_bobble", "character", "char.bobble"),
         (svg_root / "traits", "trait", "trait", "trait"),
         (svg_root / "stamps", "stamp", "stamp", "stamp"),
@@ -289,7 +294,12 @@ def _index_stickers(
         entries.append(record)
 
 
-def _find_orphan_files(bank_dir: Path, indexed_files: set[str], label: str, errors: list[str]) -> None:
+def _find_orphan_files(
+    bank_dir: Path,
+    indexed_files: set[str],
+    label: str,
+    errors: list[str],
+) -> None:
     """Flag unindexed non-JSON, non-.gitkeep files inside a bank directory."""
     if not bank_dir.is_dir():
         return
@@ -431,7 +441,11 @@ def _index_backdrops(
         missing = [
             f
             for f in required_fields
-            if f not in item or item[f] is None or (isinstance(item[f], str) and not item[f].strip())
+            if (
+                f not in item
+                or item[f] is None
+                or (isinstance(item[f], str) and not item[f].strip())
+            )
         ]
         if missing:
             errors.append(f"backdrop entries[{idx}]: missing required fields {missing}")

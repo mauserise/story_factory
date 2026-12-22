@@ -17,7 +17,8 @@ def _write_png(path: Path, width: int, height: int) -> None:
 
     def _chunk(tag: bytes, data: bytes) -> bytes:
         body = tag + data
-        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+        crc = zlib.crc32(body) & 0xFFFFFFFF
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", crc)
 
     png = (
         b"\x89PNG\r\n\x1a\n"
