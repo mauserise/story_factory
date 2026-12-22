@@ -132,6 +132,8 @@ def _card_step_ids(card: MediaCardSpec) -> list[str]:
     if card.kind == "mini_stat_chart":
         pts = [r for r in card.rows[:4] if r.amount is not None]
         ids = [f"mc-bar-{idx}" for idx in range(len(pts))]
+        if len(pts) >= 2:
+            ids.append("mc-val-last")
         if card.delta_label:
             ids.append("mc-delta")
         return ids
@@ -144,9 +146,11 @@ def _card_step_ids(card: MediaCardSpec) -> list[str]:
         return ids
     if card.kind == "retail_aisle_sign":
         ids = ["mc-shelf-top", "mc-sign"]
+        if card.subheader:
+            ids.append("mc-sign-sub")
+        ids.append("mc-shelf-low")
         if card.highlight:
             ids.append("mc-sign-arrow")
-        ids.append("mc-shelf-low")
         return ids
     if card.kind == "photo_card":
         ids = []
@@ -180,12 +184,21 @@ def compute_media_spotlight_beats(scene: Scene, duration_sec: float) -> dict[str
     step_ids = _card_step_ids(cards[0])
     step_beats: list[tuple[str, float]] = []
     if step_ids and dur > 3.5:
-        end_sec = max(focal_sec + 0.5, dur - 1.0)
-        span = max(0.0, end_sec - focal_sec)
-        for idx, dom_id in enumerate(step_ids, start=1):
-            t_sec = focal_sec + span * (idx / (len(step_ids) + 1))
-            t_sec = max(focal_sec, min(max(0.0, dur - 0.12), t_sec))
-            step_beats.append((dom_id, round(t_sec * 1000.0, 1)))
+        end_sec = max(focal_sec + 0.5, dur - 0.6)
+        # Keep the primary focal content visible immediately with the card open (0.0-0.2s)
+        # while spreading remaining real progressive reveals across the scene.
+        immediate_count = 2 if (cards[0].kind == "retail_aisle_sign" and len(step_ids) >= 2) else 1
+        for idx in range(immediate_count):
+            t_sec = min(max(0.0, dur - 0.12), focal_sec + idx * 0.05)
+            step_beats.append((step_ids[idx], round(t_sec * 1000.0, 1)))
+        later_ids = step_ids[immediate_count:]
+        if later_ids:
+            later_start = min(end_sec, focal_sec + (immediate_count - 1) * 0.05)
+            span = max(0.0, end_sec - later_start)
+            for idx, dom_id in enumerate(later_ids, start=1):
+                t_sec = later_start + span * (idx / (len(later_ids) + 1))
+                t_sec = max(later_start, min(max(0.0, dur - 0.12), t_sec))
+                step_beats.append((dom_id, round(t_sec * 1000.0, 1)))
 
     all_ms = [0.0, focal_ms]
     if side_ms is not None:
@@ -227,17 +240,22 @@ def build_photo_card_html(card: MediaCardSpec, data_uri: str) -> str:
 
 def build_retail_aisle_sign_html(card: MediaCardSpec) -> str:
     header = _esc(card.header or "LIMIT 12 PER CUSTOMER")
-    sub = f'<div class="mc-sign-sub">{_esc(card.subheader)}</div>' if card.subheader else ""
+    sub = (
+        f'<div class="mc-sign-sub" id="mc-sign-sub">{_esc(card.subheader)}</div>'
+        if card.subheader else ""
+    )
     ring = " mc-ring" if card.highlight else ""
     arrow = _arrow_svg("mc-arrow mc-sign-arrow", "mc-sign-arrow") if card.highlight else ""
-    cans = "".join('<span class="mc-can"></span>' for _ in range(7))
+    can_cls = ("mc-can-a", "mc-can-b", "mc-can-c")
+    top_cans = "".join(f'<span class="mc-can {can_cls[i % 3]}"></span>' for i in range(7))
+    low_cans = "".join(f'<span class="mc-can {can_cls[(i + 1) % 3]}"></span>' for i in range(7))
     return (
         '<div class="mc-card mc-aisle" data-card-kind="retail_aisle_sign">'
-        f'<div id="mc-shelf-top"><div class="mc-shelf-row">{cans}</div>'
+        f'<div id="mc-shelf-top"><div class="mc-shelf-row">{top_cans}</div>'
         '<div class="mc-shelf-lip"></div></div>'
         f'<div class="mc-sign{ring}" id="mc-sign">'
         f'<div class="mc-sign-head">{header}</div>{sub}</div>'
-        f'{arrow}<div id="mc-shelf-low"><div class="mc-shelf-row mc-shelf-low">{cans}</div>'
+        f'{arrow}<div id="mc-shelf-low"><div class="mc-shelf-row mc-shelf-low">{low_cans}</div>'
         '<div class="mc-shelf-lip"></div></div></div>'
     )
 
@@ -283,11 +301,13 @@ def build_mini_stat_chart_svg(card: MediaCardSpec) -> str:
         x = slot * idx + (slot - bar_w) / 2
         fill = "var(--thumb-red)" if row.highlight else "var(--cobalt)"
         value = _esc(row.value or f"{row.amount:g}{(' ' + card.unit) if card.unit else ''}")
+        val_id = ' id="mc-val-last"' if (len(pts) >= 2 and idx == len(pts) - 1) else ""
         parts.append(
             f'<g id="mc-bar-{idx}">'
             f'<rect class="mc-bar" x="{x:.1f}" y="{base_y - bh:.1f}" width="{bar_w:.1f}" '
             f'height="{bh:.1f}" rx="14" fill="{fill}" stroke="var(--ink)" stroke-width="5"/>'
-            f'<text x="{x + bar_w / 2:.1f}" y="{base_y - bh - 16:.1f}" text-anchor="middle" '
+            f'<text{val_id} x="{x + bar_w / 2:.1f}" y="{base_y - bh - 16:.1f}" '
+            'text-anchor="middle" '
             f'font-size="40" font-weight="900" fill="var(--ink)">{value}</text>'
             f'<text x="{x + bar_w / 2:.1f}" y="{base_y + 50}" text-anchor="middle" '
             f'font-size="32" font-weight="800" fill="var(--ink)">{_esc(row.label)}</text>'
@@ -344,17 +364,23 @@ _MEDIA_CSS = """
   .mc-aisle { justify-content: center; gap: 10px; padding: 22px 26px; }
   .mc-shelf-row { display: flex; gap: 14px; justify-content: center; }
   .mc-can { width: 56px; height: 76px; border-radius: 10px; border: 4px solid var(--ink);
-    background: var(--highlight-soft); }
+    box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.55); }
+  .mc-can-a { background: linear-gradient(to bottom, var(--surface-card-border) 0 17%,
+    var(--thumb-red) 17% 54%, __WHITE__ 54% 83%, var(--surface-card-border) 83% 100%); }
+  .mc-can-b { background: linear-gradient(to bottom, var(--surface-card-border) 0 17%,
+    var(--cobalt) 17% 54%, __WHITE__ 54% 83%, var(--surface-card-border) 83% 100%); }
+  .mc-can-c { background: linear-gradient(to bottom, var(--surface-card-border) 0 17%,
+    var(--thumb-yellow) 17% 54%, __WHITE__ 54% 83%, var(--surface-card-border) 83% 100%); }
   .mc-shelf-lip { height: 16px; border-radius: 8px; background: var(--surface-card-border); }
   .mc-sign { align-self: center; padding: 14px 30px; border-radius: 14px;
     border: 5px solid var(--ink); background: var(--thumb-yellow); text-align: center; }
   .mc-sign.mc-ring { outline: 8px solid var(--thumb-red); outline-offset: 8px; }
   .mc-sign-head { font-size: 50px; font-weight: 900; color: var(--ink); white-space: nowrap; }
   .mc-sign-sub { font-size: 34px; font-weight: 800; color: var(--ink); }
-  .mc-sign-arrow { right: 30px; bottom: auto; top: 44%; }
+  .mc-sign-arrow { right: 20px; bottom: auto; top: 58%; transform: scaleX(-1) rotate(-14deg); }
   .mc-shelf-low { margin-top: 8px; }
-  .mc-receipt { align-self: center; flex: 0 1 auto; width: 74%; height: 100%; padding: 24px 34px;
-    font-variant-numeric: tabular-nums; gap: 10px; }
+  .mc-receipt { align-self: center; flex: 0 1 auto; width: 78%; height: auto; max-height: 100%;
+    padding: 26px 36px 24px 36px; font-variant-numeric: tabular-nums; gap: 14px; }
   .mc-rc-head { font-size: 36px; font-weight: 900; text-align: center; color: var(--ink); }
   .mc-rc-rule { border-top: 4px dashed var(--ink); }
   .mc-rc-row, .mc-rc-total { display: flex; justify-content: space-between; font-size: 30px;
