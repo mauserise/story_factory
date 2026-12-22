@@ -6,8 +6,6 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageEnhance, ImageFilter
-
 from scripts.core.contracts import ChannelConfig
 
 
@@ -174,6 +172,8 @@ def polish_thumbnail(image_path: Path, cfg: ChannelConfig) -> dict[str, Any]:
     """Run automated Pillow + OpenCV S-curve contrast, saturation lift, and Unsharp Mask polish."""
     cv2 = _require_cv2()
     np = _require_np()
+    from PIL import Image, ImageEnhance, ImageFilter
+
     th_cfg = cfg.visual_style.thumbnails
     with Image.open(image_path) as raw_im:
         rgb_im = raw_im.convert("RGB")

@@ -3981,11 +3981,15 @@ def _build_overlay_html(
             "    z-index: 4;\n"
             "  }"
         )
-        narr_clean = " ".join(scene.narration.strip().split())
-        if narr_clean and not callout_band_html:
+        wbw_text = (
+            " ".join(scene.word_by_word_title.text.strip().split())
+            if (scene.word_by_word_title is not None and scene.word_by_word_title.text.strip())
+            else ""
+        )
+        if not callout_band_html:
             floating_narration_html = (
                 '<div id="floating-narration" class="floating-narration" '
-                f'data-band="above-head">{html.escape(narr_clean)}</div>'
+                f'data-band="above-head">{html.escape(wbw_text)}</div>'
             )
     if theme.static_camera_lock:
         ov_body_attrs += ' data-camera-lock="static"'

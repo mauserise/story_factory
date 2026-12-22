@@ -193,7 +193,7 @@ def test_floating_above_head_narration_unboxed_under_open_canvas() -> None:
     cfg, colors, base = _repo_ctx()
     scene = _make_scene(
         layout_template="character_prop_stage",
-        narration="  Look at   the anchor  ",
+        narration="Internal secret narration that must never leak",
         kinetic_callouts=[],
     )
     ep_v2 = _clone_episode(base, "sticky_academy_v2", scene)
@@ -202,7 +202,7 @@ def test_floating_above_head_narration_unboxed_under_open_canvas() -> None:
     assert 'data-open-canvas="true"' in out
     assert 'id="floating-narration"' in out
     assert 'data-band="above-head"' in out
-    assert "Look at the anchor" in out
+    assert "Internal secret narration that must never leak" not in out
     assert ".floating-narration {" in out
     assert "background: transparent;" in out
     assert "border: none;" in out
