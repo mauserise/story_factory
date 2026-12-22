@@ -1549,7 +1549,7 @@ def _build_flow_diagram_stage_html(
         if edge.label:
             arrows_parts.append(
                 f'<text id="{lbl_id}" x="{lx}" y="{ly}" text-anchor="middle" '
-                f'font-size="20" font-weight="800" fill="{stroke_col}" opacity="0">'
+                f'font-size="22" font-weight="800" fill="{stroke_col}" opacity="0">'
                 f"{html.escape(edge.label)}</text>"
             )
         edge_anims.append(
@@ -1604,7 +1604,7 @@ def _build_flow_diagram_stage_html(
     max-width: 100%; overflow: hidden;
   }}
   .flow-node-sub {{
-    font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--ink-muted);
+    font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--ink-muted);
     max-width: 100%; overflow: hidden;
   }}
 """

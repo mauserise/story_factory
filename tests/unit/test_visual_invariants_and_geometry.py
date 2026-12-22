@@ -378,6 +378,7 @@ def test_bracing_pull_back_hand_and_per_prop_rope_anchors() -> None:
         ep.scenes[16],
         character_style="bobble",
         character_pose="bracing_pull",
+        character_cast=(),
         prop_ids=("brain_bulb",),
     )
     s17_html = _build_base_plate_html(legacy_ep, s17_pull, cfg, colors)

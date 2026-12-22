@@ -232,7 +232,7 @@
       "prop_face_overlays": {},
       "speech_notes": [
         {
-          "text": "Oops\u2014my arms overflowed!",
+          "text": "Oops—my arms overflowed!",
           "target_slot": "character",
           "offset_sec": 0.6,
           "exit_offset_sec": 3.8,
@@ -466,7 +466,7 @@
           {
             "kind": "receipt_card",
             "header": "QUICK DINNER LIST",
-            "total": "3 cans",
+            "total": "$2.37",
             "stamp": "PLANNED",
             "offset_sec": 0.15,
             "rows": [
@@ -481,8 +481,8 @@
                 "highlight": false
               },
               {
-                "label": "Est. total",
-                "value": "$2.37",
+                "label": "Items",
+                "value": "3 cans",
                 "highlight": false
               },
               {
@@ -658,7 +658,7 @@
       "character_micro_emotions": [],
       "speech_notes": [
         {
-          "text": "Wait\u2014who moved my arm?",
+          "text": "Wait—who moved my arm?",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -693,12 +693,10 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "media_spotlight",
       "character_pose": "crying_oops",
       "character_expression": "worried",
-      "prop_ids": [
-        "shopping_cart"
-      ],
+      "prop_ids": [],
       "incremental_layers": [
         {
           "offset_sec": 1.8,
@@ -748,6 +746,66 @@
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
           "tone": "warning"
+        }
+      ],
+      "layout_payload": {
+        "title": "Checkout Reality: 7 Cans",
+        "media_cards": [
+          {
+            "kind": "receipt_card",
+            "header": "ACTUAL CHECKOUT",
+            "total": "$5.53",
+            "stamp": "ANCHORED",
+            "offset_sec": 0.15,
+            "rows": [
+              {
+                "label": "Soup cans",
+                "value": "7 bought",
+                "highlight": true
+              },
+              {
+                "label": "Unit price",
+                "value": "$0.79 ea",
+                "highlight": false
+              },
+              {
+                "label": "Planned list",
+                "value": "3 cans ($2.37)",
+                "highlight": false
+              },
+              {
+                "label": "Extra cans",
+                "value": "+4 (+$3.16)",
+                "highlight": false
+              }
+            ]
+          }
+        ],
+        "character": {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "crying_oops",
+          "expression": "worried",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none",
+          "micro_emotions": [
+            "sweat_drop"
+          ]
+        }
+      },
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "crying_oops",
+          "expression": "worried",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none",
+          "micro_emotions": [
+            "sweat_drop"
+          ]
         }
       ]
     },
@@ -814,16 +872,20 @@
           "style": "pill_bobble",
           "pose": "confident_arms_crossed",
           "expression": "confident",
-          "shirt_color": "emerald",
-          "micro_emotions": []
+          "shirt_color": "#F59E0B",
+          "micro_emotions": [],
+          "hair_style": "short_spiky",
+          "accessory": "glasses"
         },
         {
           "character_id": "maya",
           "style": "pill_bobble",
           "pose": "thinking",
           "expression": "curious",
-          "shirt_color": "default",
-          "micro_emotions": []
+          "shirt_color": "#10B981",
+          "micro_emotions": [],
+          "hair_style": "ponytail",
+          "accessory": "none"
         }
       ],
       "prop_face_overlays": {},
@@ -890,11 +952,22 @@
       "prop_face_overlays": {},
       "speech_notes": [
         {
-          "text": "Ouch\u2014self-blame again?",
+          "text": "Ouch—self-blame again?",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
           "tone": "ink"
+        }
+      ],
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "facepalm",
+          "expression": "worried",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
         }
       ]
     },
@@ -952,7 +1025,7 @@
             "offset_sec": 2.6
           }
         ],
-        "operator": "\u2260",
+        "operator": "≠",
         "rhs": {
           "label": "SMALLER CART",
           "sublabel": "Shoppers buy MORE",
@@ -970,7 +1043,27 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shrug_confused",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        },
+        {
+          "character_id": "leo",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "curious",
+          "shirt_color": "#F59E0B",
+          "hair_style": "short_spiky",
+          "accessory": "glasses"
+        }
+      ]
     },
     {
       "scene_number": 11,
@@ -1021,7 +1114,18 @@
       "character_style": "pill_bobble",
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "pointing_explain",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 12,
@@ -1068,13 +1172,24 @@
         "mode": "quote",
         "source": "Journal of Marketing Research",
         "date_badge": "1998",
-        "headline": "Campbell's soup displayed at $0.79 per can \u2014 roughly 10% off regular shelf price.",
+        "headline": "Campbell's soup displayed at $0.79 per can — roughly 10% off regular shelf price.",
         "highlight_phrase": "$0.79 per can",
-        "footnote": "Wansink, Kent & Hoch (1998) \u2014 U.S. Supermarket Field Experiment"
+        "footnote": "Wansink, Kent & Hoch (1998) — U.S. Supermarket Field Experiment"
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "teacher_board",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 13,
@@ -1143,7 +1258,18 @@
         }
       ],
       "character_micro_emotions": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "pointing_explain",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 14,
@@ -1155,12 +1281,10 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "media_spotlight",
       "character_pose": "thinking",
       "character_expression": "curious",
-      "prop_ids": [
-        "badge_limit_sign"
-      ],
+      "prop_ids": [],
       "incremental_layers": [
         {
           "offset_sec": 1.8,
@@ -1211,7 +1335,7 @@
       "character_micro_emotions": [],
       "speech_notes": [
         {
-          "text": "Wait\u2014THAT moved carts?",
+          "text": "Wait—THAT moved carts?",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -1223,7 +1347,39 @@
         "text": "Tiny Card, Big Shift",
         "start_offset_sec": 0.2,
         "highlight_word": "Big"
-      }
+      },
+      "layout_payload": {
+        "title": "Same Shelf, Five Words Added",
+        "media_cards": [
+          {
+            "kind": "retail_aisle_sign",
+            "header": "LIMIT 12 PER PERSON",
+            "subheader": "$0.79 / CAN • SAME PRICE",
+            "highlight": true,
+            "offset_sec": 0.15
+          }
+        ],
+        "character": {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      },
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 15,
@@ -1235,12 +1391,10 @@
         "maya"
       ],
       "motion_tier": "type_C",
-      "layout_template": "evidence_card",
+      "layout_template": "media_spotlight",
       "character_pose": "teacher_board",
       "character_expression": "shocked",
-      "prop_ids": [
-        "product_can"
-      ],
+      "prop_ids": [],
       "incremental_layers": [
         {
           "offset_sec": 2.8,
@@ -1267,31 +1421,60 @@
       "font_style": "rounded",
       "character_style": "pill_bobble",
       "layout_payload": {
-        "mode": "combined",
-        "source": "Wansink, Kent & Hoch",
-        "date_badge": "1998",
-        "headline": "Adding 'Limit of 12' more than doubled average soup purchases.",
-        "highlight_phrase": "more than doubled",
-        "footnote": "Identical $0.79/can price \u2014 Journal of Marketing Research",
-        "chart_type": "bar",
-        "chart_points": [
+        "title": "Wansink 1998: Checkout Data",
+        "media_cards": [
           {
-            "label": "No Limit",
-            "value": 3.3
-          },
-          {
-            "label": "Limit 12",
-            "value": 7.0
+            "kind": "mini_stat_chart",
+            "header": "Avg Soup Cans Bought",
+            "delta_label": "+112%",
+            "unit": "cans",
+            "offset_sec": 0.15,
+            "rows": [
+              {
+                "label": "No Limit",
+                "value": "3.3 cans",
+                "amount": 3.3,
+                "highlight": false
+              },
+              {
+                "label": "Limit 12",
+                "value": "7.0 cans",
+                "amount": 7.0,
+                "highlight": true
+              }
+            ]
           }
         ],
-        "chart_unit": " cans",
-        "start_callout": "3.3 cans",
-        "end_callout": "7.0 cans",
-        "trend_label": ">2x cans"
+        "character": {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none",
+          "micro_emotions": [
+            "shock_lines"
+          ]
+        }
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none",
+          "micro_emotions": [
+            "shock_lines"
+          ]
+        }
+      ]
     },
     {
       "scene_number": 16,
@@ -1359,11 +1542,22 @@
       },
       "speech_notes": [
         {
-          "text": "Same broth! Wait\u2014HOW?",
+          "text": "Same broth! Wait—HOW?",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
           "tone": "warning"
+        }
+      ],
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
         }
       ]
     },
@@ -1438,7 +1632,18 @@
         "text": "Hidden Upward Pull",
         "start_offset_sec": 0.2,
         "highlight_word": "Upward"
-      }
+      },
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "holding_cart",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 18,
@@ -1491,8 +1696,10 @@
           "style": "pill_bobble",
           "pose": "teacher_board",
           "expression": "realization",
-          "shirt_color": "default",
-          "micro_emotions": []
+          "shirt_color": "#10B981",
+          "micro_emotions": [],
+          "hair_style": "ponytail",
+          "accessory": "none"
         },
         "items": [
           {
@@ -1514,13 +1721,24 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "teacher_board",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 19,
       "block_role": "value_beat_1",
       "duration_sec": 12.0,
-      "narration": "Without a limit sign, your mental math starts at zero. You count upward slowly\u2014one can, two cans, maybe three for the week.",
+      "narration": "Without a limit sign, your mental math starts at zero. You count upward slowly—one can, two cans, maybe three for the week.",
       "stage_spec": "Maya explains calmly beside a balanced scale starting from zero.",
       "characters_in_scene": [
         "maya"
@@ -1606,7 +1824,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 20,
@@ -1657,7 +1886,18 @@
       "character_style": "pill_bobble",
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 21,
@@ -1739,7 +1979,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "pointing_explain",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 22,
@@ -1807,13 +2058,24 @@
           "tone": "warning"
         }
       ],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "crying_oops",
+          "expression": "worried",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 23,
       "block_role": "value_beat_2",
       "duration_sec": 12.0,
-      "narration": "Wait a second\u2014there is a second piece to this puzzle. If twelve is just a number, why does the word Limit make it feel so urgent?",
+      "narration": "Wait a second—there is a second piece to this puzzle. If twelve is just a number, why does the word Limit make it feel so urgent?",
       "stage_spec": "Maya scratches her head while a warning stamp and price tag sit side by side.",
       "characters_in_scene": [
         "maya"
@@ -1858,7 +2120,18 @@
       "character_style": "pill_bobble",
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 24,
@@ -1923,16 +2196,20 @@
           "style": "pill_bobble",
           "pose": "confident_arms_crossed",
           "expression": "curious",
-          "shirt_color": "emerald",
-          "micro_emotions": []
+          "shirt_color": "#F59E0B",
+          "micro_emotions": [],
+          "hair_style": "short_spiky",
+          "accessory": "glasses"
         },
         {
           "character_id": "maya",
           "style": "pill_bobble",
           "pose": "thinking",
           "expression": "curious",
-          "shirt_color": "default",
-          "micro_emotions": []
+          "shirt_color": "#10B981",
+          "micro_emotions": [],
+          "hair_style": "ponytail",
+          "accessory": "none"
         }
       ],
       "speech_notes": [
@@ -2007,11 +2284,22 @@
       "prop_face_overlays": {},
       "speech_notes": [
         {
-          "text": "Whoa\u2014FOMO kicked in!",
+          "text": "Whoa—FOMO kicked in!",
           "target_slot": "prop_primary",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
           "tone": "warning"
+        }
+      ],
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "pointing_explain",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
         }
       ]
     },
@@ -2062,11 +2350,22 @@
         "date_badge": "1975",
         "headline": "Two controlled lab experiments tested how perceived scarcity changes value.",
         "highlight_phrase": "perceived scarcity changes value",
-        "footnote": "Worchel, Lee & Adewole (1975) \u2014 Commodity Theory Lab Study"
+        "footnote": "Worchel, Lee & Adewole (1975) — Commodity Theory Lab Study"
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "teacher_board",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 27,
@@ -2134,7 +2433,18 @@
         }
       ],
       "character_micro_emotions": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "happy_wave",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 28,
@@ -2207,7 +2517,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 29,
@@ -2275,7 +2596,18 @@
           "tone": "warning"
         }
       ],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 30,
@@ -2343,14 +2675,25 @@
       "character_micro_emotions": [],
       "speech_notes": [
         {
-          "text": "Uh-oh\u2014crowd panic mode!",
+          "text": "Uh-oh—crowd panic mode!",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
           "tone": "warning"
         }
       ],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "sweating_nervous",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 31,
@@ -2395,15 +2738,17 @@
       "character_style": "pill_bobble",
       "layout_payload": {
         "title": "Honest Evidence Standard",
-        "subtitle": "Worchel, Lee & Adewole (1975) \u2014 Verified Scope",
+        "subtitle": "Worchel, Lee & Adewole (1975) — Verified Scope",
         "show_character": true,
         "character": {
           "character_id": "maya",
           "style": "pill_bobble",
           "pose": "teacher_board",
           "expression": "calm",
-          "shirt_color": "default",
-          "micro_emotions": []
+          "shirt_color": "#10B981",
+          "micro_emotions": [],
+          "hair_style": "ponytail",
+          "accessory": "none"
         },
         "items": [
           {
@@ -2425,7 +2770,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "teacher_board",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 32,
@@ -2505,7 +2861,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "pointing_explain",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 33,
@@ -2566,7 +2933,18 @@
           "tone": "primary"
         }
       ],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shrug_confused",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 34,
@@ -2631,21 +3009,25 @@
           "style": "pill_bobble",
           "pose": "confident_arms_crossed",
           "expression": "confident",
-          "shirt_color": "emerald",
-          "micro_emotions": []
+          "shirt_color": "#F59E0B",
+          "micro_emotions": [],
+          "hair_style": "short_spiky",
+          "accessory": "glasses"
         },
         {
           "character_id": "maya",
           "style": "pill_bobble",
           "pose": "thinking",
           "expression": "curious",
-          "shirt_color": "default",
-          "micro_emotions": []
+          "shirt_color": "#10B981",
+          "micro_emotions": [],
+          "hair_style": "ponytail",
+          "accessory": "none"
         }
       ],
       "speech_notes": [
         {
-          "text": "Careful\u2014famous last words!",
+          "text": "Careful—famous last words!",
           "target_slot": "top_right",
           "offset_sec": 0.6,
           "exit_offset_sec": 3.2,
@@ -2721,11 +3103,22 @@
       },
       "speech_notes": [
         {
-          "text": "Wait\u2014wrong product entirely!",
+          "text": "Wait—wrong product entirely!",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
           "tone": "warning"
+        }
+      ],
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shrug_confused",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
         }
       ]
     },
@@ -2795,7 +3188,18 @@
           "tone": "primary"
         }
       ],
-      "character_micro_emotions": []
+      "character_micro_emotions": [],
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 37,
@@ -2846,7 +3250,18 @@
       "character_style": "pill_bobble",
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "pointing_explain",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 38,
@@ -2891,7 +3306,7 @@
       "character_style": "pill_bobble",
       "layout_payload": {
         "title": "Two Separate Boardwalk Booths",
-        "subtitle": "Nunes & Boatwright (2004) \u2014 60 Passing Visitors",
+        "subtitle": "Nunes & Boatwright (2004) — 60 Passing Visitors",
         "divider_label": "NEXT",
         "left": {
           "title": "Booth 1: Music CD",
@@ -2916,7 +3331,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 39,
@@ -2965,7 +3391,7 @@
         "source": "Nunes & Boatwright (2004)",
         "date_badge": "N = 60",
         "title": "Adjacent Sweatshirt Tag Swapped Every 30 Minutes",
-        "footnote": "Identical music CD \u2014 directional lift verified; exact $80 mean not printed",
+        "footnote": "Identical music CD — directional lift verified; exact $80 mean not printed",
         "chart_type": "line",
         "chart_points": [
           {
@@ -2983,7 +3409,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 40,
@@ -2995,12 +3432,10 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "media_spotlight",
       "character_pose": "happy_wave",
       "character_expression": "calm",
-      "prop_ids": [
-        "price_tag"
-      ],
+      "prop_ids": [],
       "incremental_layers": [
         {
           "offset_sec": 1.8,
@@ -3051,7 +3486,61 @@
         }
       ],
       "character_micro_emotions": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "layout_payload": {
+        "title": "$10 Sweatshirt Next Door",
+        "media_cards": [
+          {
+            "kind": "receipt_card",
+            "header": "STREET BOOTH — $10 SIGN",
+            "total": "$7.29",
+            "stamp": "$10 ANCHOR",
+            "offset_sec": 0.15,
+            "rows": [
+              {
+                "label": "Neighbor tag",
+                "value": "$10 shirt",
+                "highlight": false
+              },
+              {
+                "label": "CD avg bid",
+                "value": "$7.29",
+                "highlight": true
+              },
+              {
+                "label": "Item bid on",
+                "value": "Music CD",
+                "highlight": false
+              },
+              {
+                "label": "Booth setup",
+                "value": "Unrelated item",
+                "highlight": false
+              }
+            ]
+          }
+        ],
+        "character": {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "happy_wave",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      },
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "happy_wave",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 41,
@@ -3119,11 +3608,22 @@
       "prop_face_overlays": {},
       "speech_notes": [
         {
-          "text": "Whoa\u2014same CD, higher bid!",
+          "text": "Whoa—same CD, higher bid!",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
           "tone": "warning"
+        }
+      ],
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
         }
       ]
     },
@@ -3216,7 +3716,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shrug_confused",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 43,
@@ -3266,7 +3777,18 @@
       "character_style": "pill_bobble",
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 44,
@@ -3361,7 +3883,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "dizzy_overwhelmed",
+          "expression": "curious",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 45,
@@ -3373,12 +3906,10 @@
         "maya"
       ],
       "motion_tier": "type_B",
-      "layout_template": "character_prop_stage",
+      "layout_template": "media_spotlight",
       "character_pose": "sweating_nervous",
       "character_expression": "worried",
-      "prop_ids": [
-        "smartphone_app"
-      ],
+      "prop_ids": [],
       "incremental_layers": [
         {
           "offset_sec": 1.8,
@@ -3427,7 +3958,45 @@
         "text": "App Bundle Defaults",
         "start_offset_sec": 0.2,
         "highlight_word": "Defaults"
-      }
+      },
+      "layout_payload": {
+        "title": "Shopping App: Bundle Anchor",
+        "media_cards": [
+          {
+            "kind": "retail_aisle_sign",
+            "header": "MULTI-PACK BUNDLE",
+            "subheader": "PREMIUM ITEM BESIDE IT",
+            "highlight": true,
+            "offset_sec": 0.15
+          }
+        ],
+        "character": {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "sweating_nervous",
+          "expression": "worried",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none",
+          "micro_emotions": [
+            "sweat_drop"
+          ]
+        }
+      },
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "sweating_nervous",
+          "expression": "worried",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none",
+          "micro_emotions": [
+            "sweat_drop"
+          ]
+        }
+      ]
     },
     {
       "scene_number": 46,
@@ -3494,7 +4063,7 @@
       "character_style": "pill_bobble",
       "speech_notes": [
         {
-          "text": "Wait\u2014zero bulk discount!",
+          "text": "Wait—zero bulk discount!",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -3502,7 +4071,18 @@
         }
       ],
       "character_micro_emotions": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 47,
@@ -3555,8 +4135,10 @@
           "style": "pill_bobble",
           "pose": "sweating_nervous",
           "expression": "worried",
-          "shirt_color": "default",
-          "micro_emotions": []
+          "shirt_color": "#10B981",
+          "micro_emotions": [],
+          "hair_style": "ponytail",
+          "accessory": "none"
         },
         "items": [
           {
@@ -3588,13 +4170,24 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "sweating_nervous",
+          "expression": "worried",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 48,
       "block_role": "value_beat_3",
       "duration_sec": 11.0,
-      "narration": "Leo hears all three experiments and smiles with confidence. He says, Great\u2014now I know the trick, so next time I will just ignore the sign.",
+      "narration": "Leo hears all three experiments and smiles with confidence. He says, Great—now I know the trick, so next time I will just ignore the sign.",
       "stage_spec": "Leo stands with arms crossed confidently beside a brain bulb and price tag.",
       "characters_in_scene": [
         "leo",
@@ -3654,16 +4247,20 @@
           "style": "pill_bobble",
           "pose": "confident_arms_crossed",
           "expression": "confident",
-          "shirt_color": "emerald",
-          "micro_emotions": []
+          "shirt_color": "#F59E0B",
+          "micro_emotions": [],
+          "hair_style": "short_spiky",
+          "accessory": "glasses"
         },
         {
           "character_id": "maya",
           "style": "pill_bobble",
           "pose": "dizzy_overwhelmed",
           "expression": "worried",
-          "shirt_color": "default",
-          "micro_emotions": []
+          "shirt_color": "#10B981",
+          "micro_emotions": [],
+          "hair_style": "ponytail",
+          "accessory": "none"
         }
       ],
       "speech_notes": [
@@ -3745,7 +4342,27 @@
         }
       ],
       "character_micro_emotions": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "pointing_explain",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        },
+        {
+          "character_id": "leo",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "curious",
+          "shirt_color": "#F59E0B",
+          "hair_style": "short_spiky",
+          "accessory": "glasses"
+        }
+      ]
     },
     {
       "scene_number": 50,
@@ -3795,7 +4412,18 @@
       "character_style": "pill_bobble",
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "teacher_board",
+          "expression": "realization",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 51,
@@ -3886,7 +4514,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "shocked",
+          "expression": "shocked",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 52,
@@ -3945,6 +4584,17 @@
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
           "tone": "warning"
+        }
+      ],
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "dizzy_overwhelmed",
+          "expression": "worried",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
         }
       ]
     },
@@ -4014,7 +4664,18 @@
           "tone": "warning"
         }
       ],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "sweating_nervous",
+          "expression": "worried",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 54,
@@ -4064,7 +4725,18 @@
       "character_style": "pill_bobble",
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "confident_arms_crossed",
+          "expression": "confident",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 55,
@@ -4125,7 +4797,7 @@
       "character_style": "pill_bobble",
       "speech_notes": [
         {
-          "text": "Round two\u2014ready this time!",
+          "text": "Round two—ready this time!",
           "target_slot": "character",
           "offset_sec": 0.8,
           "exit_offset_sec": 4.0,
@@ -4138,7 +4810,18 @@
         "text": "Back In Aisle Four",
         "start_offset_sec": 0.2,
         "highlight_word": "Aisle"
-      }
+      },
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 56,
@@ -4183,7 +4866,7 @@
       "font_style": "rounded",
       "character_style": "pill_bobble",
       "layout_payload": {
-        "title": "Same Limit 12 Sign \u2014 Two Different Frames",
+        "title": "Same Limit 12 Sign — Two Different Frames",
         "divider_label": "VS",
         "left": {
           "title": "Old Frame",
@@ -4216,7 +4899,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "confident_arms_crossed",
+          "expression": "confident",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 57,
@@ -4228,12 +4922,10 @@
         "maya"
       ],
       "motion_tier": "static_layered",
-      "layout_template": "character_prop_stage",
+      "layout_template": "media_spotlight",
       "character_pose": "pointing_explain",
       "character_expression": "confident",
-      "prop_ids": [
-        "checklist_pad"
-      ],
+      "prop_ids": [],
       "incremental_layers": [
         {
           "offset_sec": 1.8,
@@ -4289,7 +4981,61 @@
         "text": "Own Target Locked First",
         "start_offset_sec": 0.2,
         "highlight_word": "First"
-      }
+      },
+      "layout_payload": {
+        "title": "Pre-Committed: 3 Cans Listed",
+        "media_cards": [
+          {
+            "kind": "receipt_card",
+            "header": "MAYA'S QUICK LIST",
+            "total": "$2.37",
+            "stamp": "LOCKED IN",
+            "offset_sec": 0.15,
+            "rows": [
+              {
+                "label": "Soup cans",
+                "value": "3 planned",
+                "highlight": true
+              },
+              {
+                "label": "Unit price",
+                "value": "$0.79 ea",
+                "highlight": false
+              },
+              {
+                "label": "Store sign",
+                "value": "Limit 12 ignored",
+                "highlight": false
+              },
+              {
+                "label": "Decision",
+                "value": "Before aisle",
+                "highlight": false
+              }
+            ]
+          }
+        ],
+        "character": {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "pointing_explain",
+          "expression": "confident",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      },
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "pointing_explain",
+          "expression": "confident",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 58,
@@ -4355,21 +5101,25 @@
           "style": "pill_bobble",
           "pose": "happy_wave",
           "expression": "confident",
-          "shirt_color": "default",
-          "micro_emotions": []
+          "shirt_color": "#10B981",
+          "micro_emotions": [],
+          "hair_style": "ponytail",
+          "accessory": "none"
         },
         {
           "character_id": "leo",
           "style": "pill_bobble",
           "pose": "pointing_explain",
           "expression": "realization",
-          "shirt_color": "emerald",
-          "micro_emotions": []
+          "shirt_color": "#F59E0B",
+          "micro_emotions": [],
+          "hair_style": "short_spiky",
+          "accessory": "glasses"
         }
       ],
       "speech_notes": [
         {
-          "text": "Boom\u2014budget saved!",
+          "text": "Boom—budget saved!",
           "target_slot": "top_right",
           "offset_sec": 0.6,
           "exit_offset_sec": 3.2,
@@ -4451,7 +5201,18 @@
         }
       ],
       "character_micro_emotions": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 60,
@@ -4503,8 +5264,10 @@
           "style": "pill_bobble",
           "pose": "teacher_board",
           "expression": "confident",
-          "shirt_color": "default",
-          "micro_emotions": []
+          "shirt_color": "#10B981",
+          "micro_emotions": [],
+          "hair_style": "ponytail",
+          "accessory": "none"
         },
         "items": [
           {
@@ -4526,7 +5289,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "teacher_board",
+          "expression": "confident",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 61,
@@ -4576,7 +5350,18 @@
       "character_style": "pill_bobble",
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "thinking",
+          "expression": "calm",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 62,
@@ -4621,15 +5406,17 @@
       "character_style": "pill_bobble",
       "layout_payload": {
         "title": "From Store Anchor to Calm Control",
-        "subtitle": "Educational behavioral psychology \u2014 not personal advice",
+        "subtitle": "Educational behavioral psychology — not personal advice",
         "show_character": true,
         "character": {
           "character_id": "maya",
           "style": "pill_bobble",
           "pose": "teacher_board",
           "expression": "confident",
-          "shirt_color": "default",
-          "micro_emotions": []
+          "shirt_color": "#10B981",
+          "micro_emotions": [],
+          "hair_style": "ponytail",
+          "accessory": "none"
         },
         "items": [
           {
@@ -4658,7 +5445,18 @@
       },
       "character_micro_emotions": [],
       "speech_notes": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "teacher_board",
+          "expression": "confident",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     },
     {
       "scene_number": 63,
@@ -4727,7 +5525,18 @@
         }
       ],
       "character_micro_emotions": [],
-      "prop_face_overlays": {}
+      "prop_face_overlays": {},
+      "character_cast": [
+        {
+          "character_id": "maya",
+          "style": "pill_bobble",
+          "pose": "happy_wave",
+          "expression": "confident",
+          "shirt_color": "#10B981",
+          "hair_style": "ponytail",
+          "accessory": "none"
+        }
+      ]
     }
   ],
   "act3_verification": {
