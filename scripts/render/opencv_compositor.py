@@ -13,6 +13,44 @@ from PIL import Image, ImageEnhance, ImageFilter
 from scripts.core.contracts import ChannelConfig
 
 
+def compute_camera_motion_params(
+    direction: str,
+    progress: float,
+    width: int,
+    height: int,
+    *,
+    static_camera_lock: bool = False,
+    shake_amp: float = 0.0,
+    jitter_amp: float = 0.0,
+) -> dict[str, float]:
+    """Compute subpixel camera motion params, clamped to zero under static_camera_lock."""
+    if static_camera_lock:
+        return {
+            "scale": 1.0,
+            "tx": 0.0,
+            "ty": 0.0,
+            "shake_amp": 0.0,
+            "jitter_amp": 0.0,
+        }
+    p = max(0.0, min(1.0, float(progress)))
+    ease = 3.0 * p * p - 2.0 * p * p * p
+    if direction == "pull_out":
+        scale = 1.08 - 0.08 * ease
+        tx = (-0.012 * width) * (1.0 - ease)
+        ty = (-0.008 * height) * (1.0 - ease)
+    else:
+        scale = 1.0 + 0.08 * ease
+        tx = (-0.012 * width) * ease
+        ty = (-0.008 * height) * ease
+    return {
+        "scale": scale,
+        "tx": tx,
+        "ty": ty,
+        "shake_amp": float(shake_amp),
+        "jitter_amp": float(jitter_amp),
+    }
+
+
 def render_ken_burns_clip(
     base_image_path: Path,
     duration_sec: float,
@@ -22,6 +60,7 @@ def render_ken_burns_clip(
     *,
     direction: str = "push_in",
     num_frames: int | None = None,
+    static_camera_lock: bool = False,
 ) -> Path:
     """Render zero-wobble Type B subpixel Ken Burns via float32 cv2.warpAffine piped to FFmpeg."""
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -68,16 +107,16 @@ def render_ken_burns_clip(
     try:
         for frame_idx in range(frame_total):
             progress = frame_idx / float(max(1, frame_total - 1))
-            # Cubic ease-in-out for smooth subpixel trajectory
-            ease = 3.0 * progress * progress - 2.0 * progress * progress * progress
-            if direction == "pull_out":
-                scale = 1.08 - 0.08 * ease
-                tx = (-0.012 * w) * (1.0 - ease)
-                ty = (-0.008 * h) * (1.0 - ease)
-            else:
-                scale = 1.0 + 0.08 * ease
-                tx = (-0.012 * w) * ease
-                ty = (-0.008 * h) * ease
+            motion = compute_camera_motion_params(
+                direction,
+                progress,
+                w,
+                h,
+                static_camera_lock=static_camera_lock,
+            )
+            scale = motion["scale"]
+            tx = motion["tx"]
+            ty = motion["ty"]
 
             matrix = np.array(
                 [
