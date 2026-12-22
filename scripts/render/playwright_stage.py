@@ -31,6 +31,8 @@ from scripts.core.contracts import (
 from scripts.render.media_cards import is_media_clean_white_opening
 from scripts.render.sticker_library import (
     LEGACY_TO_PILL_BOBBLE_POSE,
+    _inject_root_svg_styles,
+    _normalize_css_color,
     get_sticker_path,
     load_sticker_catalog,
     resolve_pill_bobble_pose_svg,
@@ -164,6 +166,17 @@ BOBBLE_SHIRT_TOKEN_CYCLE = (
     "bobble_shirt_emerald",
     "bobble_shirt_amber",
 )
+STICKY_V2_SHIRT_ROLE_TOKENS: dict[str, str] = {
+    "narrator": "stamp_sweat_blue",
+    "cyan": "stamp_sweat_blue",
+    "teal": "bobble_shirt_emerald",
+    "green": "bobble_shirt_emerald",
+    "blue": "bobble_shirt_default",
+    "pink": "bobble_shirt_coral",
+    "purple": "bobble_shirt_amber",
+}
+WAIST_UP_LAYOUT_TEMPLATES = frozenset({"waist_up", "waist_up_narrator_caption"})
+_COMIC_META_RE = re.compile(r"\[[^\]]*\]|<[^>]*>|\b[a-zA-Z_][a-zA-Z0-9_]*=[^\s]+")
 PROP_FACE_ANCHORS: dict[str, tuple[float, float, float]] = {
     "product_can": (120.0, 126.0, 0.72),
     "wallet": (120.0, 126.0, 0.78),
@@ -395,8 +408,8 @@ def compute_multi_character_slots(
     count: int,
     layout_variant: str = "multi_character",
 ) -> list[dict[str, int]]:
-    """Return non-overlapping ground-aligned pixel rects for 2-4 characters."""
-    n = max(2, min(4, int(count)))
+    """Return non-overlapping ground-aligned pixel rects for 2-5 characters."""
+    n = max(2, min(5, int(count)))
     variant = layout_variant if layout_variant in STAGE_LAYOUT_VARIANTS else "multi_character"
     ground_y = int(round(h * 0.82))
 
@@ -437,12 +450,39 @@ def compute_multi_character_slots(
     ]
 
 
+def compute_waist_up_slot(
+    w: int,
+    h: int,
+    *,
+    safe_x: int | None = None,
+    safe_y: int | None = None,
+    floating_narration_band_h: int | None = None,
+) -> dict[str, int]:
+    """Return a waist-up close-up rect anchored to the bottom edge with narration headroom."""
+    eff_safe_x = int(round(w * 0.05)) if safe_x is None else max(0, int(safe_x))
+    eff_safe_y = int(round(h * 0.05)) if safe_y is None else max(0, int(safe_y))
+    band_h = (
+        int(h * 0.14)
+        if floating_narration_band_h is None
+        else max(0, int(floating_narration_band_h))
+    )
+    headroom_pad = max(16, int(round(h * 0.03)))
+    min_top_y = eff_safe_y + band_h + headroom_pad
+    char_y = max(min_top_y, int(round(h * 0.24)))
+    char_w = min(w - 2 * eff_safe_x, int(round(w * 0.44)))
+    char_h = max(h - char_y + int(round(h * 0.08)), int(round(h * 0.72)))
+    char_x = (w - char_w) // 2
+    return {"x": char_x, "y": char_y, "w": char_w, "h": char_h}
+
+
 def compute_stage_slots(
     w: int,
     h: int,
     layout_variant: str = "standard",
     rope_prop_id: str | None = None,
     character_count: int = 1,
+    *,
+    framing: str | None = None,
 ) -> dict[str, Any]:
     """Return single-source pixel rects and anchor coordinates for a stage layout variant."""
     variant = layout_variant if layout_variant in STAGE_LAYOUT_VARIANTS else "standard"
@@ -451,7 +491,7 @@ def compute_stage_slots(
     end_screen_zone: dict[str, int] | None = None
 
     if variant == "multi_character":
-        eff_count = max(2, min(4, int(character_count)))
+        eff_count = max(2, min(5, int(character_count)))
         char_slots = compute_multi_character_slots(w, h, eff_count, variant)
         character = dict(char_slots[0])
         prim_side = min(int(round(w * 0.13)), int(round(h * 0.24)))
@@ -693,8 +733,15 @@ def compute_stage_slots(
         "char_to_prop_primary": char_route,
     }
 
+    eff_framing = framing if framing == "waist_up" else None
+    if eff_framing == "waist_up":
+        waist_rect = compute_waist_up_slot(w, h)
+        character = dict(waist_rect)
+        char_slots = [waist_rect]
+
     return {
         "layout_variant": variant,
+        "framing": eff_framing,
         "ground_y": ground_y,
         "character": character,
         "character_slots": char_slots,
@@ -1310,6 +1357,161 @@ def _build_bobble_character_svg(
     return rig_svg.replace("<svg ", f'<svg width="100%" height="100%" {style_attr}', 1)
 
 
+def resolve_rig_v2_shirt_color(
+    raw_color: str | None,
+    idx: int,
+    colors: dict[str, str],
+) -> str:
+    """Resolve sticky_academy_v2 shirt role/hex color with safe ChannelConfig fallback."""
+    if raw_color:
+        cleaned = raw_color.strip().lower()
+        token_key = STICKY_V2_SHIRT_ROLE_TOKENS.get(cleaned)
+        if token_key and token_key in colors:
+            return colors[token_key]
+        if cleaned in colors:
+            return colors[cleaned]
+        try:
+            return _normalize_css_color(raw_color.strip())
+        except ValueError:
+            pass
+    cycle_key = BOBBLE_SHIRT_TOKEN_CYCLE[idx % len(BOBBLE_SHIRT_TOKEN_CYCLE)]
+    return colors.get(cycle_key, colors["cobalt"])
+
+
+def apply_rig_v2_params(
+    raw_svg: str,
+    *,
+    shirt_color: str | None = None,
+    trait_color: str | None = None,
+    default_shirt_color: str = "var(--accent-primary)",
+    contour_scale: float = 1.0,
+) -> str:
+    """Inject Rig v2 CSS variables and version marker on root <svg> without mutating disk."""
+    styles: dict[str, str] = {}
+    eff_shirt = default_shirt_color
+    if shirt_color and shirt_color.strip():
+        try:
+            eff_shirt = _normalize_css_color(shirt_color.strip())
+        except ValueError:
+            eff_shirt = default_shirt_color
+    styles["--shirt-color"] = eff_shirt
+    if trait_color and trait_color.strip():
+        try:
+            styles["--trait-color"] = _normalize_css_color(trait_color.strip())
+        except ValueError:
+            pass
+    safe_scale = max(0.75, min(1.5, float(contour_scale)))
+    styles["--rig-contour-scale"] = f"{safe_scale:g}"
+    styled = _inject_root_svg_styles(raw_svg, styles)
+    if "data-rig-version=" in styled.split(">", 1)[0]:
+        return styled
+    return styled.replace("<svg ", '<svg data-rig-version="v2" ', 1)
+
+
+def _sanitize_comic_reaction_text(raw_text: str | None) -> str:
+    if not raw_text:
+        return ""
+    cleaned = _COMIC_META_RE.sub(" ", raw_text)
+    cleaned = " ".join(cleaned.split()).strip()
+    return cleaned
+
+
+def compute_comic_reaction_rect(
+    w: int,
+    h: int,
+    char_rect: dict[str, int],
+    *,
+    safe_x: int,
+    safe_y: int,
+    side: str = "right",
+    floating_narration_band_h: int | None = None,
+) -> dict[str, int]:
+    """Return bounds-clamped rect near target head, strictly below narration headroom."""
+    badge_w = max(84, min(int(round(w * 0.18)), int(round(char_rect["w"] * 0.95))))
+    badge_h = max(48, int(round(h * 0.085)))
+    band_h = (
+        int(h * 0.14)
+        if floating_narration_band_h is None
+        else max(0, int(floating_narration_band_h))
+    )
+    min_y = safe_y + band_h + 8
+    max_y = max(min_y, h - safe_y - badge_h)
+    raw_y = char_rect["y"] + int(round(char_rect["h"] * 0.04)) - badge_h // 2
+    if side == "left":
+        raw_x = char_rect["x"] - badge_w // 2
+    elif side == "above":
+        raw_x = char_rect["x"] + (char_rect["w"] - badge_w) // 2
+        raw_y = char_rect["y"] - badge_h - 8
+    else:
+        raw_x = char_rect["x"] + char_rect["w"] - badge_w // 2
+    max_x = max(safe_x, w - safe_x - badge_w)
+    return {
+        "x": max(safe_x, min(max_x, raw_x)),
+        "y": max(min_y, min(max_y, raw_y)),
+        "w": badge_w,
+        "h": badge_h,
+    }
+
+
+def build_comic_reaction_html(
+    cfg: ChannelConfig,
+    *,
+    char_rect: dict[str, int],
+    safe_x: int,
+    safe_y: int,
+    text: str | None = None,
+    micro_emotion: str | None = None,
+    side: str = "right",
+    open_canvas: bool = True,
+    dom_id: str = "comic-reaction-0",
+    floating_narration_band_h: int | None = None,
+) -> str:
+    """Build comic reaction / micro-emotion overlay anchored cleanly near a character head."""
+    clean_text = _sanitize_comic_reaction_text(text)
+    safe_me = micro_emotion if (micro_emotion in VALID_MICRO_EMOTIONS) else None
+    if not clean_text and not safe_me:
+        return ""
+    rect = compute_comic_reaction_rect(
+        cfg.width,
+        cfg.height,
+        char_rect,
+        safe_x=safe_x,
+        safe_y=safe_y,
+        side=side,
+        floating_narration_band_h=floating_narration_band_h,
+    )
+    parts: list[str] = []
+    if safe_me:
+        me_path = _assets_root(cfg) / "svg" / "characters" / "bobble" / "micro_emotions"
+        me_file = me_path / f"{safe_me}.svg"
+        if me_file.is_file():
+            me_inner = _extract_svg_inner(_read_text_cached(str(me_file.resolve())))
+            parts.append(
+                f'<svg class="comic-reaction-icon" viewBox="0 0 120 120" '
+                f'data-micro-emotion="{safe_me}" aria-hidden="true">{me_inner}</svg>'
+            )
+    if clean_text:
+        parts.append(
+            f'<span class="comic-reaction-text">{html.escape(clean_text)}</span>'
+        )
+    if not parts:
+        return ""
+    kind = "hybrid" if (clean_text and safe_me) else ("micro_emotion" if safe_me else "text")
+    oc_attr = ' data-open-canvas="true"' if open_canvas else ""
+    oc_style = (
+        " background: transparent; border: none; border-radius: 0; box-shadow: none;"
+        if open_canvas
+        else ""
+    )
+    return (
+        f'<div id="{html.escape(dom_id, quote=True)}" class="comic-reaction" '
+        f'data-reaction-kind="{kind}" data-reaction-side="{html.escape(side, quote=True)}"'
+        f'{oc_attr} style="left: {rect["x"]}px; top: {rect["y"]}px; '
+        f'width: {rect["w"]}px; height: {rect["h"]}px;{oc_style}">'
+        f'{"".join(parts)}</div>'
+    )
+
+
 def _build_character_svg(
     cfg: ChannelConfig,
     pose: str,
@@ -1323,11 +1525,13 @@ def _build_character_svg(
     char_index: int = 0,
     hair_style: str | None = None,
     accessory: str | None = None,
+    rig_v2: bool = False,
 ) -> str:
+    default_shirt = cfg.visual_style.palette_tokens.get(
+        "bobble_shirt_default", cfg.visual_style.palette_tokens["accent_primary"]
+    )
     if style == "pill_bobble":
-        eff_shirt = shirt_color or cfg.visual_style.palette_tokens.get(
-            "bobble_shirt_default", cfg.visual_style.palette_tokens["accent_primary"]
-        )
+        eff_shirt = shirt_color or default_shirt
         pb_svg = resolve_pill_bobble_pose_svg(
             pose,
             shirt_color=eff_shirt,
@@ -1336,18 +1540,40 @@ def _build_character_svg(
             hair_style=hair_style,
             accessory=accessory,
         )
-        return pb_svg.replace("<svg ", '<svg width="100%" height="100%" ', 1)
+        out_svg = pb_svg.replace("<svg ", '<svg width="100%" height="100%" ', 1)
+        if rig_v2:
+            return apply_rig_v2_params(
+                out_svg,
+                shirt_color=eff_shirt,
+                trait_color=trait_color,
+                default_shirt_color=default_shirt,
+            )
+        return out_svg
     if style == "bobble":
-        return _build_bobble_character_svg(
+        eff_bobble_shirt = shirt_color or default_shirt
+        if rig_v2:
+            try:
+                eff_bobble_shirt = _normalize_css_color(eff_bobble_shirt.strip())
+            except ValueError:
+                eff_bobble_shirt = default_shirt
+        out_svg = _build_bobble_character_svg(
             cfg,
             pose,
             expression,
             trait_kind,
             trait_color,
-            shirt_color=shirt_color,
+            shirt_color=eff_bobble_shirt,
             micro_emotions=micro_emotions,
             char_index=char_index,
         )
+        if rig_v2:
+            return apply_rig_v2_params(
+                out_svg,
+                shirt_color=eff_bobble_shirt,
+                trait_color=trait_color,
+                default_shirt_color=default_shirt,
+            )
+        return out_svg
     safe_pose = pose if pose in VALID_POSES else "standing_explain"
     safe_expr = expression if expression in VALID_EXPRESSIONS else "curious"
     char_dir = _assets_root(cfg) / "svg" / "characters"
@@ -1636,17 +1862,19 @@ def _resolve_scene_cast(
     cfg: ChannelConfig,
     colors: dict[str, str],
 ) -> list[dict[str, Any]]:
-    """Resolve 1-4 character render specs, preserving classic single-lead stick scenes."""
-    default_style = resolve_scene_theme(episode, scene, cfg).character_style
+    """Resolve 1-5 character render specs (1-4 legacy), preserving classic single-lead stick."""
+    theme = resolve_scene_theme(episode, scene, cfg)
+    default_style = theme.character_style
+    max_cast = 5 if theme.open_canvas else 4
     default_pose = _resolve_pose(scene)
     default_expr = _resolve_expression(scene)
     multi = _is_multi_character_scene(scene, cfg, episode=episode)
 
     entries: list[CharacterCastMember]
     if scene.character_cast:
-        entries = list(scene.character_cast[:4])
+        entries = list(scene.character_cast[:max_cast])
     elif multi:
-        ids = list(scene.characters_in_scene[:4]) or [
+        ids = list(scene.characters_in_scene[:max_cast]) or [
             c.character_id for c in episode.characters.core_recurring[:2]
         ]
         entries = [CharacterCastMember(character_id=cid) for cid in ids]
@@ -1675,7 +1903,11 @@ def _resolve_scene_cast(
                 else ()
             )
         )
-        shirt_color = _resolve_shirt_color(member.shirt_color, idx, colors)
+        shirt_color = (
+            resolve_rig_v2_shirt_color(member.shirt_color, idx, colors)
+            if theme.open_canvas
+            else _resolve_shirt_color(member.shirt_color, idx, colors)
+        )
         cast_specs.append(
             {
                 "character_id": member_id or f"char_{idx}",
@@ -3052,12 +3284,18 @@ def _build_base_plate_html(
     stage_props = resolve_stage_props(episode, scene)
     primary_prop_id: str | None = stage_props["primary"]
     secondary_prop_id: str | None = stage_props["secondary"]
+    eff_framing = (
+        "waist_up"
+        if (theme.open_canvas and scene.layout_template in WAIST_UP_LAYOUT_TEMPLATES)
+        else None
+    )
     slots = compute_stage_slots(
         w,
         h,
         layout_variant,
         rope_prop_id=primary_prop_id,
         character_count=len(cast_specs),
+        framing=eff_framing,
     )
     char_slots = slots["character_slots"]
 
@@ -3070,6 +3308,8 @@ def _build_base_plate_html(
 
     char_divs: list[str] = []
     for idx, member in enumerate(cast_specs):
+        if idx >= len(char_slots):
+            break
         rect = char_slots[idx]
         eff_flip = slots["char_flip_x"] if member["flip_x"] is None else bool(member["flip_x"])
         cls = "char-stage flipped" if eff_flip else "char-stage"
@@ -3087,6 +3327,7 @@ def _build_base_plate_html(
             char_index=idx,
             hair_style=member.get("hair_style"),
             accessory=member.get("accessory"),
+            rig_v2=theme.open_canvas,
         )
         char_divs.append(
             f'<div class="{cls}" {on_dark_attr}data-character-index="{idx}" '
@@ -3297,6 +3538,16 @@ def _build_base_plate_html(
         base_body_attrs += ' data-open-canvas="true"'
     if theme.static_camera_lock:
         base_body_attrs += ' data-camera-lock="static"'
+    if eff_framing == "waist_up":
+        base_body_attrs += ' data-framing="waist_up"'
+        base_lock_css += (
+            '\n  body[data-framing="waist_up"] {\n'
+            "    overflow: hidden;\n"
+            "  }\n"
+            '  body[data-framing="waist_up"] .char-stage {\n'
+            "    transform-origin: center bottom;\n"
+            "  }"
+        )
 
     return f"""<!doctype html>
 <html>
@@ -3450,12 +3701,18 @@ def _build_overlay_html(
     scene_props = stage_props["scene_props"]
     pose = lead["pose"]
     layout_variant = resolve_layout_variant(scene, pose)
+    eff_framing = (
+        "waist_up"
+        if (theme.open_canvas and scene.layout_template in WAIST_UP_LAYOUT_TEMPLATES)
+        else None
+    )
     slots = compute_stage_slots(
         w,
         h,
         layout_variant,
         rope_prop_id=stage_props["primary"],
         character_count=len(cast_specs),
+        framing=eff_framing,
     )
     char_rect = slots["character_slots"][0]
     p2_rect = slots["prop_secondary"]
@@ -3953,6 +4210,8 @@ def _build_overlay_html(
     floating_narration_html = ""
     if theme.open_canvas:
         ov_body_attrs += ' data-open-canvas="true"'
+        if eff_framing == "waist_up":
+            ov_body_attrs += ' data-framing="waist_up"'
         ov_v2_css += (
             '\n  body[data-open-canvas="true"] .callout-pill,\n'
             '  body[data-open-canvas="true"] .callout-pill.beat-emphasis {\n'
@@ -3961,6 +4220,22 @@ def _build_overlay_html(
             "    border-radius: 0;\n"
             "    box-shadow: none;\n"
             "    padding: 4px 8px;\n"
+            "  }\n"
+            '  body[data-open-canvas="true"] .comic-reaction {\n'
+            "    position: absolute;\n"
+            "    display: flex; align-items: center; justify-content: center; gap: 6px;\n"
+            "    background: transparent;\n"
+            "    border: none;\n"
+            "    border-radius: 0;\n"
+            "    box-shadow: none;\n"
+            "    pointer-events: none;\n"
+            "    z-index: 5;\n"
+            "  }\n"
+            "  .comic-reaction-icon { width: 44px; height: 44px; flex: 0 0 auto; }\n"
+            "  .comic-reaction-text {\n"
+            f"    font-family: {rounded_font};\n"
+            "    font-size: 30px; font-weight: 800; font-style: italic;\n"
+            "    line-height: 1.05; color: var(--ink);\n"
             "  }\n"
             "  .floating-narration {\n"
             "    position: absolute;\n"
