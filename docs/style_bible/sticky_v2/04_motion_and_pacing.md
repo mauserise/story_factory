@@ -96,7 +96,7 @@ The background scene stays **pixel-locked** while ONE meaningful visual token sw
 ## 5. `story_factory` Implementation Blueprint (Playwright / FFmpeg / Kaggle)
 
 1. **Replace per-scene duration holds (`9–12 s` static state) with `sub_beats[]`:**
-   - Keep `scene_duration` intact for narration grouping, **but** require every scene `> 4.5 s` to emit `2–4` deterministic `sub_beats[]` driven by exact `word_index` / `start_sec` timestamps from Kokoro + `faster-whisper`.
+   - Keep `scene_duration` intact for narration grouping, **but** require every scene `> 4.5 s` to emit `2–4` deterministic `sub_beats[]` driven by exact `word_index` / `start_sec` timestamps from `chatterbox_500m` + `faster-whisper`.
 2. **State-Toggle Visibility Engine (`data-beat` classes):**
    - In HTML/CSS rendered via Playwright, tag every layer with `data-beat="0"`, `"1"`, `"2"`, `"3"` using pure instant toggle (`opacity: 0` → `opacity: 1`, `transition: none`). Zero GPU-heavy blurs, zero shake keyframes, zero CSS easing jitter.
 3. **Preserve `story_factory`'s Clean Bar Chart Animation (Optional Upgrade):**

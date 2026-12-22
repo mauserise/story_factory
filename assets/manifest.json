@@ -1,0 +1,1160 @@
+{
+  "assets": [
+    {
+      "category": "character",
+      "id": "char.bobble.bodies.arms_crossed_skeptic",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/bodies/arms_crossed_skeptic.svg",
+      "safe_zone": "full",
+      "tags": [
+        "arms_crossed_skeptic",
+        "bodies",
+        "character",
+        "character_bobble"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.bodies.bracing_pull",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/bodies/bracing_pull.svg",
+      "safe_zone": "full",
+      "tags": [
+        "bodies",
+        "bracing_pull",
+        "character",
+        "character_bobble"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.bodies.head_scratch",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/bodies/head_scratch.svg",
+      "safe_zone": "full",
+      "tags": [
+        "bodies",
+        "character",
+        "character_bobble",
+        "head_scratch"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.bodies.leaning_inspect",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/bodies/leaning_inspect.svg",
+      "safe_zone": "full",
+      "tags": [
+        "bodies",
+        "character",
+        "character_bobble",
+        "leaning_inspect"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.bodies.pointing_callout",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/bodies/pointing_callout.svg",
+      "safe_zone": "full",
+      "tags": [
+        "bodies",
+        "character",
+        "character_bobble",
+        "pointing_callout"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.bodies.standing_explain",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/bodies/standing_explain.svg",
+      "safe_zone": "full",
+      "tags": [
+        "bodies",
+        "character",
+        "character_bobble",
+        "standing_explain"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.bodies.straining_lift",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/bodies/straining_lift.svg",
+      "safe_zone": "full",
+      "tags": [
+        "bodies",
+        "character",
+        "character_bobble",
+        "straining_lift"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.heads.round_base",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/heads/round_base.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_bobble",
+        "heads",
+        "round_base"
+      ],
+      "viewBox": "-80 -80 160 160"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.micro_emotions.brows_furrowed",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/micro_emotions/brows_furrowed.svg",
+      "safe_zone": "full",
+      "tags": [
+        "brows_furrowed",
+        "character",
+        "character_bobble",
+        "micro_emotions"
+      ],
+      "viewBox": "-80 -80 160 160"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.micro_emotions.brows_raised",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/micro_emotions/brows_raised.svg",
+      "safe_zone": "full",
+      "tags": [
+        "brows_raised",
+        "character",
+        "character_bobble",
+        "micro_emotions"
+      ],
+      "viewBox": "-80 -80 160 160"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.micro_emotions.shock_lines",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/micro_emotions/shock_lines.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_bobble",
+        "micro_emotions",
+        "shock_lines"
+      ],
+      "viewBox": "-80 -80 160 160"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.micro_emotions.sweat_drop",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/micro_emotions/sweat_drop.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_bobble",
+        "micro_emotions",
+        "sweat_drop"
+      ],
+      "viewBox": "-80 -80 160 160"
+    },
+    {
+      "category": "character",
+      "id": "char.bobble.micro_emotions.tear",
+      "layer_type": "character_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/bobble/micro_emotions/tear.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_bobble",
+        "micro_emotions",
+        "tear"
+      ],
+      "viewBox": "-80 -80 160 160"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.confident_arms_crossed",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/confident_arms_crossed.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "confident_arms_crossed"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.crying_oops",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/crying_oops.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "crying_oops"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.dizzy_overwhelmed",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/dizzy_overwhelmed.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "dizzy_overwhelmed"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.facepalm",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/facepalm.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "facepalm"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.happy_wave",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/happy_wave.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "happy_wave"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.holding_cart",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/holding_cart.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "holding_cart"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.pointing_explain",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/pointing_explain.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "pointing_explain"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.shocked",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/shocked.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "shocked"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.shrug_confused",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/shrug_confused.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "shrug_confused"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.sweating_nervous",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/sweating_nervous.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "sweating_nervous"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.teacher_board",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/teacher_board.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "teacher_board"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "character",
+      "id": "char.pill_bobble.thinking",
+      "layer_type": "character_pill_bobble",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/characters/pill_bobble/thinking.svg",
+      "safe_zone": "full",
+      "tags": [
+        "character",
+        "character_pill_bobble",
+        "thinking"
+      ],
+      "viewBox": "0 0 320 460"
+    },
+    {
+      "category": "stamp",
+      "id": "stamp.check",
+      "layer_type": "stamp",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/stamps/check.svg",
+      "safe_zone": "full",
+      "tags": [
+        "check",
+        "stamp"
+      ],
+      "viewBox": "0 0 120 120"
+    },
+    {
+      "category": "stamp",
+      "id": "stamp.cross",
+      "layer_type": "stamp",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/stamps/cross.svg",
+      "safe_zone": "full",
+      "tags": [
+        "cross",
+        "stamp"
+      ],
+      "viewBox": "0 0 120 120"
+    },
+    {
+      "category": "stamp",
+      "id": "stamp.double_question",
+      "layer_type": "stamp",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/stamps/double_question.svg",
+      "safe_zone": "full",
+      "tags": [
+        "double_question",
+        "stamp"
+      ],
+      "viewBox": "0 0 120 120"
+    },
+    {
+      "category": "stamp",
+      "id": "stamp.prohibition",
+      "layer_type": "stamp",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/stamps/prohibition.svg",
+      "safe_zone": "full",
+      "tags": [
+        "prohibition",
+        "stamp"
+      ],
+      "viewBox": "0 0 120 120"
+    },
+    {
+      "category": "stamp",
+      "id": "stamp.sweat_drop",
+      "layer_type": "stamp",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/stamps/sweat_drop.svg",
+      "safe_zone": "full",
+      "tags": [
+        "stamp",
+        "sweat_drop"
+      ],
+      "viewBox": "0 0 120 120"
+    },
+    {
+      "category": "stamp",
+      "id": "stamp.tear",
+      "layer_type": "stamp",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/stamps/tear.svg",
+      "safe_zone": "full",
+      "tags": [
+        "stamp",
+        "tear"
+      ],
+      "viewBox": "0 0 120 120"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": false,
+      "id": "sticker.aisle_shelf",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/aisle_shelf.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "aisle",
+        "promo",
+        "shelf",
+        "supermarket"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": true,
+      "id": "sticker.badge_limit_sign",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/badge_limit_sign.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "anchor",
+        "limit",
+        "promo",
+        "sign"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "money",
+      "has_label_slot": false,
+      "id": "sticker.bank_building",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/bank_building.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "bank",
+        "institution",
+        "vault"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "money",
+      "has_label_slot": false,
+      "id": "sticker.banknote",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/banknote.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "bill",
+        "cash",
+        "currency"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "psychology",
+      "has_label_slot": false,
+      "id": "sticker.brain_bulb",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/brain_bulb.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "bias",
+        "brain",
+        "idea"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "psychology",
+      "has_label_slot": false,
+      "id": "sticker.brain_gear",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/brain_gear.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "brain",
+        "gear",
+        "heuristic",
+        "system"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "psychology",
+      "has_label_slot": false,
+      "id": "sticker.brain_icon",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/brain_icon.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "brain",
+        "cognition",
+        "mind"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "time",
+      "has_label_slot": true,
+      "id": "sticker.calendar_card",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/calendar_card.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "calendar",
+        "date",
+        "deadline",
+        "schedule"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "research",
+      "has_label_slot": false,
+      "id": "sticker.chart_bars_up",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/chart_bars_up.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "bars",
+        "chart",
+        "data",
+        "growth"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "research",
+      "has_label_slot": false,
+      "id": "sticker.checklist_pad",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/checklist_pad.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "audit",
+        "checklist",
+        "rules"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "time",
+      "has_label_slot": false,
+      "id": "sticker.clock_timer",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/clock_timer.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "clock",
+        "decay",
+        "urgency"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "money",
+      "has_label_slot": false,
+      "id": "sticker.coin_stack",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/coin_stack.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "coins",
+        "interest",
+        "savings"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "money",
+      "has_label_slot": false,
+      "id": "sticker.credit_card",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/credit_card.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "card",
+        "credit",
+        "payment"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "money",
+      "has_label_slot": false,
+      "id": "sticker.credit_statement",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/credit_statement.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "balance",
+        "bill",
+        "statement"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "money",
+      "has_label_slot": false,
+      "id": "sticker.gold_coin",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/gold_coin.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "coin",
+        "gold",
+        "value"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": false,
+      "id": "sticker.grocery_basket",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/grocery_basket.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "basket",
+        "grocery",
+        "shopping"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "time",
+      "has_label_slot": false,
+      "id": "sticker.hourglass",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/hourglass.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "deadline",
+        "time",
+        "waiting"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "money",
+      "has_label_slot": false,
+      "id": "sticker.house_home",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/house_home.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "home",
+        "house",
+        "mortgage"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "psychology",
+      "has_label_slot": false,
+      "id": "sticker.iron_anchor",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/iron_anchor.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "anchor",
+        "bias",
+        "weight"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "psychology",
+      "has_label_slot": false,
+      "id": "sticker.lightbulb_idea",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/lightbulb_idea.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "aha",
+        "idea",
+        "insight"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "research",
+      "has_label_slot": false,
+      "id": "sticker.magnifying_glass",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/magnifying_glass.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "data",
+        "inspect",
+        "study"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "marketing",
+      "has_label_slot": false,
+      "id": "sticker.megaphone",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/megaphone.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "broadcast",
+        "hype",
+        "promo"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "marketing",
+      "has_label_slot": true,
+      "id": "sticker.percent_badge",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/percent_badge.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "badge",
+        "discount",
+        "percent",
+        "sale"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "money",
+      "has_label_slot": false,
+      "id": "sticker.piggy_bank",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/piggy_bank.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "coin",
+        "habit",
+        "piggy",
+        "savings"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": true,
+      "id": "sticker.price_tag",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/price_tag.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "discount",
+        "price",
+        "tag"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": false,
+      "id": "sticker.product_can",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/product_can.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "can",
+        "grocery",
+        "soup"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": false,
+      "id": "sticker.receipt",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/receipt.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "checkout",
+        "receipt",
+        "total"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "psychology",
+      "has_label_slot": false,
+      "id": "sticker.scale_balance",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/scale_balance.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "compare",
+        "scale",
+        "tradeoff"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "psychology",
+      "has_label_slot": false,
+      "id": "sticker.scales_compare",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/scales_compare.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "bias",
+        "compare",
+        "scales",
+        "tradeoff"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": false,
+      "id": "sticker.shopping_cart",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/shopping_cart.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "cart",
+        "checkout",
+        "grocery"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": true,
+      "id": "sticker.sign_board",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/sign_board.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "banner",
+        "limit",
+        "sign"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "tech",
+      "has_label_slot": false,
+      "id": "sticker.smartphone",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/smartphone.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "mobile",
+        "phone",
+        "screen"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "tech",
+      "has_label_slot": false,
+      "id": "sticker.smartphone_app",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/smartphone_app.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "app",
+        "buy",
+        "checkout",
+        "mobile"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": false,
+      "id": "sticker.soup_can_stack",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/soup_can_stack.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "anchor",
+        "cans",
+        "quantity",
+        "soup"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": false,
+      "id": "sticker.store_shelf",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/store_shelf.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "aisle",
+        "display",
+        "shelf"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": false,
+      "id": "sticker.storefront",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/storefront.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "retail",
+        "shop",
+        "store"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "retail",
+      "has_label_slot": false,
+      "id": "sticker.subscription_box",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/subscription_box.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "box",
+        "renew",
+        "subscription"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "money",
+      "has_label_slot": false,
+      "id": "sticker.wallet",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/wallet.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "cash",
+        "spend",
+        "wallet"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "alert",
+      "has_label_slot": false,
+      "id": "sticker.warning_stamp",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/props/warning_stamp.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "alert",
+        "trap",
+        "warning"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "alert",
+      "has_label_slot": false,
+      "id": "sticker.warning_triangle",
+      "layer_type": "sticker",
+      "license": "repo-original-cc0",
+      "path": "assets/stickers/svg/warning_triangle.svg",
+      "recommended_scale": 1.0,
+      "safe_zone": "full",
+      "tags": [
+        "caution",
+        "trap",
+        "warning"
+      ],
+      "viewBox": "0 0 240 240"
+    },
+    {
+      "category": "trait",
+      "id": "trait.glasses",
+      "layer_type": "trait",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/traits/glasses.svg",
+      "safe_zone": "full",
+      "tags": [
+        "glasses",
+        "trait"
+      ],
+      "viewBox": "-48 -24 96 48"
+    },
+    {
+      "category": "trait",
+      "id": "trait.hat",
+      "layer_type": "trait",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/traits/hat.svg",
+      "safe_zone": "full",
+      "tags": [
+        "hat",
+        "trait"
+      ],
+      "viewBox": "-64 -92 128 64"
+    },
+    {
+      "category": "trait",
+      "id": "trait.scarf",
+      "layer_type": "trait",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/traits/scarf.svg",
+      "safe_zone": "full",
+      "tags": [
+        "scarf",
+        "trait"
+      ],
+      "viewBox": "-44 -14 88 76"
+    },
+    {
+      "category": "trait",
+      "id": "trait.tie",
+      "layer_type": "trait",
+      "license": "repo-original-cc0",
+      "path": "assets/svg/traits/tie.svg",
+      "safe_zone": "full",
+      "tags": [
+        "tie",
+        "trait"
+      ],
+      "viewBox": "-24 -8 48 96"
+    }
+  ],
+  "counts": {
+    "backdrops": 0,
+    "by_layer_type": {
+      "character_bobble": 13,
+      "character_pill_bobble": 12,
+      "stamp": 6,
+      "sticker": 40,
+      "trait": 4
+    },
+    "media_bank": 0,
+    "total": 75
+  },
+  "schema_version": "1.0.0"
+}
