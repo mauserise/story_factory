@@ -92,11 +92,8 @@ Treat this repository as a **compiler**, never a prompt-edited script folder. En
 │   ├── TEST_CONTRACT.md                           # Unit, integration & hygiene test contract
 │   ├── unit/                                      # Fast pure-Python schema, invariant, hygiene, contract tests
 │   └── integration/test_smoke_pipeline.py         # End-to-end 10s smoke render in Ubuntu CI
-├── docs/                                          # On-demand reference playbooks (loaded only when needed)
-│   ├── antigravity_cloud_playbook.md
-│   ├── ypp_policy_appeals_mla_guide.md
-│   ├── script_templates_and_act3_examples.md
-│   └── pipeline_architecture_and_bootstrap.md
+├── docs/                                          # On-demand reference playbooks (archived ops/compliance docs live in mauserise/story_factory_vault)
+│   └── script_templates_and_act3_examples.md
 └── .github/workflows/ci-gate.yml
 ```
 
@@ -120,9 +117,7 @@ Do **not** read bulky references upfront. Load exact targets on demand:
   - Editorial / Hook / Pacing Audit: @.agents/rules/08_critic_audit.md
   - YPP 2026–2027 / EU AI Act / MLA Compliance Gate: @.agents/rules/09_compliance_monetization_gate.md
 - **Operator Manuals & Contracts:**
-  - Antigravity Cloud VM / Slash Commands / Quotas / MCP: @docs/antigravity_cloud_playbook.md
-  - YPP Policy, 2027 Thresholds, Appeal Video Playbook & MLA Rollout: @docs/ypp_policy_appeals_mla_guide.md
-  - Thin-Client Bootstrap & Anti-Patterns: @docs/pipeline_architecture_and_bootstrap.md
+  - Archived Ops, YPP/MLA Compliance, Bootstrap & Historical Reference Docs: `mauserise/story_factory_vault` (see `INDEX.md`)
   - CLI / Validator / Test Contracts: @scripts/PIPELINE_SPEC.md and @tests/TEST_CONTRACT.md
 
 ---
