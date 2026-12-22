@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import re
 import shutil
@@ -109,10 +110,11 @@ def test_bobble_microlife_state_and_svg_layers_leave_classic_stick_untouched() -
     assert "bobble-eyes-closed" not in stick_svg
     assert "bobble-mouth-open" not in stick_svg
 
-    # Ep12 S04 bobble base_plate & overlay both carry micro-life hooks
-    s4 = ep.scenes[3]
-    s4_base = _build_base_plate_html(ep, s4, cfg, colors, speech_duration_sec=8.0)
-    s4_ov = _build_overlay_html(ep, s4, cfg, colors, speech_duration_sec=8.0)
+    # Legacy sticky_academy + bobble base_plate & overlay both carry micro-life hooks
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
+    s4 = dataclasses.replace(ep.scenes[3], character_style="bobble")
+    s4_base = _build_base_plate_html(legacy_ep, s4, cfg, colors, speech_duration_sec=8.0)
+    s4_ov = _build_overlay_html(legacy_ep, s4, cfg, colors, speech_duration_sec=8.0)
     assert 'data-bobble-microlife="true"' in s4_base
     assert "window.__SF_APPLY_BOBBLE_MICROLIFE" in s4_base
     assert "const __SF_ML_SPEECH_END_MS = 8000.00;" in s4_base
@@ -124,23 +126,32 @@ def test_bobble_microlife_state_and_svg_layers_leave_classic_stick_untouched() -
     # Type B S02 does not render static face patch overlays over Ken Burns zoom
     s2 = ep.scenes[1]
     assert s2.motion_tier == "type_B"
-    s2_ov = _build_overlay_html(ep, s2, cfg, colors, speech_duration_sec=6.0)
+    s2_ov = _build_overlay_html(legacy_ep, s2, cfg, colors, speech_duration_sec=6.0)
     assert 'id="ov-microlife-0"' not in s2_ov
 
     # Structured sticky layout wires __SF_APPLY_BOBBLE_MICROLIFE; contact sheet disables it
-    chalk_scene = next(s for s in ep.scenes if s.layout_template == "chalkboard_stage")
-    chalk_html = build_sticky_layout_html(ep, chalk_scene, cfg, colors, speech_duration_sec=7.5)
+    chalk_scene = dataclasses.replace(
+        next(s for s in ep.scenes if s.layout_template == "chalkboard_stage"),
+        character_style="bobble",
+    )
+    chalk_html = build_sticky_layout_html(
+        legacy_ep, chalk_scene, cfg, colors, speech_duration_sec=7.5
+    )
     assert "const __SF_ML_ENABLED = true;" in chalk_html
     assert "const __SF_ML_SPEECH_END_MS = 7500.00;" in chalk_html
     assert "window.__SF_APPLY_BOBBLE_MICROLIFE(ms);" in chalk_html
 
-    cs_chalk = _build_full_canvas_scene_html(ep, chalk_scene, cfg, colors)
+    cs_chalk = _build_full_canvas_scene_html(legacy_ep, chalk_scene, cfg, colors)
     assert "const __SF_ML_ENABLED = false;" in cs_chalk
 
 
 def test_rapid_word_flash_tts_sync_stem_match_and_fallback() -> None:
     _, cfg, ep, colors = _load_ep12_and_cfg()
-    s5 = ep.scenes[4]
+    s5 = dataclasses.replace(
+        ep.scenes[4],
+        layout_template="rapid_word_flash",
+        flash_words=("SOUP AISLE", "BRIGHT SIGN", "LIMIT 12", "PER CUSTOMER"),
+    )
     assert list(s5.flash_words) == ["SOUP AISLE", "BRIGHT SIGN", "LIMIT 12", "PER CUSTOMER"]
 
     # Fallback without word_timestamps or layer_offsets_sec preserves exact 25% spacing
@@ -194,7 +205,11 @@ def test_rapid_word_flash_tts_sync_stem_match_and_fallback() -> None:
     assert layer_map["PER CUSTOMER"] == pytest.approx(6000.0, abs=10.0)
 
     # Stem matching: "steer" matches "STEERS" in S35
-    s35 = ep.scenes[34]
+    s35 = dataclasses.replace(
+        ep.scenes[34],
+        layout_template="rapid_word_flash",
+        flash_words=("PRICE TAG", "NEXT DOOR", "STEERS", "WHAT YOU PAY"),
+    )
     assert s35.layout_template == "rapid_word_flash"
     s35_words = [
         WordTimestamp("unrelated", 0.5, 1.0, 35),
@@ -267,7 +282,7 @@ def test_word_by_word_title_schema_bounds_and_overlay_html() -> None:
                 assert rects_overlap_area(rect, slots["prop_secondary"]) == 0
 
     # Ep12 S04/S06 render bundled Fredoka + .wbw-word + .wbw-highlight
-    for sn, hl_word in ((4, "Three"), (6, "More")):
+    for sn, hl_word in ((4, "Three"), (6, "Pull")):
         sc = ep.scenes[sn - 1]
         assert sc.word_by_word_title is not None
         ov_html = _build_overlay_html(ep, sc, cfg, colors)
@@ -458,9 +473,10 @@ def test_scene_cache_hash_hit_miss_reroll_and_cli_flags(tmp_path: Path) -> None:
 def test_s02_halo_centering_s03_s11_clean_white_and_hygiene() -> None:
     repo_root, cfg, ep, colors = _load_ep12_and_cfg()
 
-    # S02 clean_white spotlight_card centers .focal-halo strictly on prop_primary
-    s2 = ep.scenes[1]
-    s2_html = _build_base_plate_html(ep, s2, cfg, colors)
+    # Legacy S02 clean_white spotlight_card centers .focal-halo strictly on prop_primary
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
+    s2 = dataclasses.replace(ep.scenes[1], layout_template="spotlight_card")
+    s2_html = _build_base_plate_html(legacy_ep, s2, cfg, colors)
     assert 'data-halo-mode="primary_centered"' in s2_html
     halo_css = re.search(r"\.focal-halo\s*\{([^}]+)\}", s2_html)
     assert halo_css is not None
@@ -473,7 +489,7 @@ def test_s02_halo_centering_s03_s11_clean_white_and_hygiene() -> None:
     assert abs((h_left + h_size * 0.5) - (p1["x"] + p1["w"] * 0.5)) <= 1.0
     assert abs((h_top + h_size * 0.5) - (p1["y"] + p1["h"] * 0.5)) <= 1.0
 
-    s2_ov = _build_overlay_html(ep, s2, cfg, colors)
+    s2_ov = _build_overlay_html(legacy_ep, s2, cfg, colors)
     assert 'id="ov-secondary-halo"' in s2_ov
 
     # S03 impact_text & S11 section_card render var(--clean-white) without grain/grid

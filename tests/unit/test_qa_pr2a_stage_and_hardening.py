@@ -64,7 +64,11 @@ def test_rapid_word_flash_zero_blank_frame0_and_balanced_holds() -> None:
     _, cfg, ep, colors = _load_ep12()
 
     # S05 HTML renders Beat 0 immediately at opacity 1 and subsequent transitions >= 0.85
-    s5 = ep.scenes[4]
+    s5 = dataclasses.replace(
+        ep.scenes[4],
+        layout_template="rapid_word_flash",
+        flash_words=("SOUP AISLE", "BRIGHT SIGN", "LIMIT 12", "PER CUSTOMER"),
+    )
     html_s5 = _build_rapid_word_flash_html(ep, s5, cfg, colors, duration_sec=4.6)
     assert "wordEl.style.opacity = '1';" in html_s5
     assert "const op = 0.85 + 0.15 * ease;" in html_s5
@@ -86,8 +90,16 @@ def test_rapid_word_flash_zero_blank_frame0_and_balanced_holds() -> None:
     assert holds_s5[2] >= 1.0  # focal LIMIT 12 >= 1.0s
 
     # Extreme skew on S16 (4.54s vs 0.71s) and S35 (4.84s vs 0.35s)
-    s16 = ep.scenes[15]
-    s35 = ep.scenes[34]
+    s16 = dataclasses.replace(
+        ep.scenes[15],
+        layout_template="rapid_word_flash",
+        flash_words=("HIGH ANCHOR", "SHIFTS", "REFERENCE", "POINT"),
+    )
+    s35 = dataclasses.replace(
+        ep.scenes[34],
+        layout_template="rapid_word_flash",
+        flash_words=("PRICE TAG", "NEXT DOOR", "STEERS", "WHAT YOU PAY"),
+    )
     for sc, dur in ((s16, 5.25), (s35, 5.19)):
         beats = _resolve_rapid_word_flash_beats(
             sc,
@@ -119,19 +131,20 @@ def test_bobble_4_eyebrow_suppression_and_type_c_hub_spoke_microlife() -> None:
     )
     assert '<g class="bobble-brows"></g>' not in svg_plain
 
-    # type_C wires bobble micro-life JS and _count_live_bobble_characters counts it
+    # type_C on legacy sticky_academy wires bobble micro-life JS and counts it
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
     type_c_scene = dataclasses.replace(
         ep.scenes[0],
         motion_tier="type_C",
         layout_template="standard",
         character_style="bobble",
     )
-    html_c = _build_type_c_html(type_c_scene, cfg, colors, episode=ep, duration_sec=6.0)
+    html_c = _build_type_c_html(type_c_scene, cfg, colors, episode=legacy_ep, duration_sec=6.0)
     assert "__SF_APPLY_BOBBLE_MICROLIFE" in html_c
     assert 'data-bobble-microlife="true"' in html_c
 
     renderer = PlaywrightStageRenderer(cfg)
-    assert renderer._count_live_bobble_characters(ep, type_c_scene) == 1
+    assert renderer._count_live_bobble_characters(legacy_ep, type_c_scene) == 1
 
     classic_ep = dataclasses.replace(ep, visual_preset="classic_stick")
     classic_c = dataclasses.replace(type_c_scene, character_style=None)
@@ -141,11 +154,12 @@ def test_bobble_4_eyebrow_suppression_and_type_c_hub_spoke_microlife() -> None:
     hub_fallback = dataclasses.replace(
         ep.scenes[0],
         layout_template="hub_spoke_stage",
+        character_style="bobble",
         prop_ids=(),
         characters_in_scene=("maya",),
         layout_payload=LayoutPayload(title="Hub", center=None),
     )
-    assert renderer._count_live_bobble_characters(ep, hub_fallback) == 1
+    assert renderer._count_live_bobble_characters(legacy_ep, hub_fallback) == 1
 
 
 def test_word_by_word_title_cadence_multi_char_zero_overlap_and_s01_dedup() -> None:
@@ -199,15 +213,17 @@ def test_word_by_word_title_cadence_multi_char_zero_overlap_and_s01_dedup() -> N
         assert rects_overlap_area(rect, mc_slots["prop_secondary"]) == 0
         assert rects_overlap_area(rect, mc_slots["character"]) == 0
 
-    # S01 sign_board prop-label dedup suppresses initial "LIMIT 12" callout pill
+    # Legacy S01 sign_board prop-label dedup suppresses initial "LIMIT 12" callout pill
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
     s1 = ep.scenes[0]
-    ov_s1 = _build_overlay_html(ep, s1, cfg, colors)
+    ov_s1 = _build_overlay_html(legacy_ep, s1, cfg, colors)
     assert '<div id="callout-banner" class="callout-pill"></div>' in ov_s1
     assert "if (!activeLabel.trim())" in ov_s1
 
 
 def test_universal_focal_halo_centering_and_dead_js_removed() -> None:
     _, cfg, ep, colors = _load_ep12()
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
     base_scene = ep.scenes[0]
     variants = ("standard", "mirrored", "thumbnail_mirror", "end_screen_safe", "spotlight_card")
     for variant in variants:
@@ -218,7 +234,7 @@ def test_universal_focal_halo_centering_and_dead_js_removed() -> None:
             canvas_style="clean_white",
             incremental_layers=(),
         )
-        html_doc = _build_base_plate_html(ep, sc, cfg, colors)
+        html_doc = _build_base_plate_html(legacy_ep, sc, cfg, colors)
         assert 'data-halo-mode="primary_centered"' in html_doc
         assert "__SF_HALO_EXPAND_MS" not in html_doc
 
@@ -238,7 +254,7 @@ def test_universal_focal_halo_centering_and_dead_js_removed() -> None:
             ),
         ),
     )
-    ov_add = _build_overlay_html(ep, sc_add, cfg, colors)
+    ov_add = _build_overlay_html(legacy_ep, sc_add, cfg, colors)
     assert 'id="ov-secondary-halo"' in ov_add
 
 
@@ -418,7 +434,9 @@ def test_pr70_hardening_cli_muxer_cache_and_audit(tmp_path: Path) -> None:
     )
     td_names = {p.name for p in collect_scene_asset_paths(ep, td_scene, cfg)}
     assert "iron_anchor.svg" in td_names
-    cb_scene = dataclasses.replace(ep.scenes[0], layout_template="chalkboard_list")
+    cb_scene = dataclasses.replace(
+        ep.scenes[0], layout_template="chalkboard_list", character_style="bobble"
+    )
     cb_names = {p.name for p in collect_scene_asset_paths(ep, cb_scene, cfg)}
     assert "pointing_callout.svg" in cb_names
 
@@ -426,6 +444,7 @@ def test_pr70_hardening_cli_muxer_cache_and_audit(tmp_path: Path) -> None:
     bad_scene = dataclasses.replace(
         ep.scenes[0],
         layout_template="standard",
+        character_style="bobble",
         character_cast=(
             CharacterCastMember(
                 character_id="maya",

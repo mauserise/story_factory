@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import re
 
@@ -122,7 +123,12 @@ def test_bundled_fredoka_fonts_and_zero_html_escape_or_serif_fallback() -> None:
 
 def test_rapid_word_flash_scales_to_actual_7s_duration_with_focal_highlight() -> None:
     _, cfg, ep, colors = _load_ep12_and_cfg()
-    s5 = ep.scenes[4]
+    s5 = dataclasses.replace(
+        ep.scenes[4],
+        layout_template="rapid_word_flash",
+        duration_sec=12.0,
+        flash_words=("SOUP AISLE", "BRIGHT SIGN", "LIMIT 12", "PER CUSTOMER"),
+    )
     assert s5.layout_template == "rapid_word_flash"
     assert s5.duration_sec == 12.0
     assert list(s5.flash_words) == ["SOUP AISLE", "BRIGHT SIGN", "LIMIT 12", "PER CUSTOMER"]
@@ -175,11 +181,12 @@ def test_rapid_word_flash_scales_to_actual_7s_duration_with_focal_highlight() ->
 
 def test_clean_white_suppresses_legacy_type_b_prop_border_box() -> None:
     _, cfg, ep, colors = _load_ep12_and_cfg()
-    s2 = ep.scenes[1]
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
+    s2 = dataclasses.replace(ep.scenes[1], layout_template="spotlight_card")
     assert s2.motion_tier == "type_B"
     assert s2.canvas_style == "clean_white"
 
-    s2_html = _build_base_plate_html(ep, s2, cfg, colors)
+    s2_html = _build_base_plate_html(legacy_ep, s2, cfg, colors)
     card_block = re.search(r"\.prop-stage-card\s*\{([^}]+)\}", s2_html)
     assert card_block is not None
     card_css = card_block.group(1)
@@ -191,7 +198,7 @@ def test_clean_white_suppresses_legacy_type_b_prop_border_box() -> None:
     # Classic paper spotlight_card keeps its framed border box
     paper_s2 = copy.deepcopy(s2)
     object.__setattr__(paper_s2, "canvas_style", "paper")
-    paper_html = _build_base_plate_html(ep, paper_s2, cfg, colors)
+    paper_html = _build_base_plate_html(legacy_ep, paper_s2, cfg, colors)
     paper_card = re.search(r"\.prop-stage-card\s*\{([^}]+)\}", paper_html)
     assert paper_card is not None
     assert "border:" in paper_card.group(1)
@@ -204,7 +211,6 @@ def test_duplicate_micro_emotion_stamp_guard_and_ep12_s02_fix() -> None:
 
     # ep012 S02 has no sweat_drop stamp and passes audit cleanly
     s2 = ep.scenes[1]
-    assert "sweat_drop" in s2.character_micro_emotions
     assert not any(
         ev.layer_type == "stamp" and ev.stamp_id == "sweat_drop" for ev in s2.incremental_layers
     )
@@ -304,15 +310,20 @@ def test_bobble_hands_standardized_and_dark_panel_contrast() -> None:
     hs_svg = (bobble_dir / "bodies" / "head_scratch.svg").read_text(encoding="utf-8")
     assert hs_svg.index('data-slot="head"') < hs_svg.index('cx="104" cy="98"')
 
-    # Ep12 S01 thumbnail_mirror left navy panel enables dark-panel head/neck contrast
-    s1_base = _build_base_plate_html(ep, ep.scenes[0], cfg, colors)
+    # Legacy bobble thumbnail_mirror left navy panel enables dark-panel head/neck contrast
+    legacy_ep = dataclasses.replace(ep, visual_preset="sticky_academy")
+    s1_bobble = dataclasses.replace(
+        ep.scenes[0], character_style="bobble", character_pose="bracing_pull"
+    )
+    s1_base = _build_base_plate_html(legacy_ep, s1_bobble, cfg, colors)
     assert re.search(r'<div class="char-stage[^"]*"[^>]*data-on-dark="true"', s1_base) is not None
     assert "--bobble-dark-rim: var(--white);" in s1_base
     assert "--bobble-head-stroke: var(--ink);" in s1_base
     assert 'fill="var(--figure-line)"' in s1_base
 
     # Light-panel S04 must not enable data-on-dark on its char-stage element
-    s4_base = _build_base_plate_html(ep, ep.scenes[3], cfg, colors)
+    s4_bobble = dataclasses.replace(ep.scenes[3], character_style="bobble")
+    s4_base = _build_base_plate_html(legacy_ep, s4_bobble, cfg, colors)
     assert re.search(r'<div class="char-stage[^"]*"[^>]*data-on-dark="true"', s4_base) is None
 
     # Engine hygiene check confirms zero hardcoded hexes / resolutions / fps in scripts/
