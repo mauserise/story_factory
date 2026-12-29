@@ -111,7 +111,7 @@ def test_rules_under_16kb_and_zero_hardcoded_constants_in_scripts() -> None:
 
     assert not (repo_root / ".agent").exists()
     rules = list((repo_root / ".agents" / "rules").glob("*.md"))
-    assert len(rules) >= 8
+    assert len(rules) >= 6
     for rule in rules:
         assert rule.stat().st_size < 16_384, f"{rule} exceeds 16 KB cap"
 

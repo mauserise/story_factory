@@ -1,6 +1,6 @@
 ---
 name: scene-compiler
-description: Compiles validated story_factory episode JSON timelines into headless Playwright 2D incremental layers (Type A/C/D), OpenCV subpixel Ken Burns clips (Type B), and stream-copied FFmpeg MP4 renders on Ubuntu Linux or Kaggle T4. Don't use for script writing (use 01_writer_hook.md) or TTS synthesis/loudness mastering (use tts-adapter instead).
+description: Compiles validated story_factory episode JSON timelines into headless Playwright 2D incremental layers (Type A/C/D), OpenCV subpixel Ken Burns clips (Type B), and stream-copied FFmpeg MP4 renders on Ubuntu Linux or Kaggle T4. Don't use for script writing (use RULES.md) or TTS synthesis/loudness mastering (use tts-adapter instead).
 license: MIT
 compatibility: Python 3.12+, Ubuntu 24.04 Linux / Kaggle T4 x2, Playwright 1.58.0 Chromium, OpenCV, Pillow, FFmpeg
 metadata:
