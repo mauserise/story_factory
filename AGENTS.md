@@ -24,8 +24,9 @@ Load exact targets on demand — do **not** read bulky references upfront:
 - **Research & Roadmap:** @config/study_bank/index.json and @config/topic_roadmap/defaults.json, then ONLY the matching shard (`studies_0X.json`, `ep001_ep013.json`, `ep014_ep025.json`).
 - **Declarative Configs:** Read via `ChannelConfig` from @config/channel_profile.json, @config/visual_style.json, @config/visual_invariants.json, @config/voice_profile.json, @config/audio_mastering.json, @config/pacing_rules.json.
 - **Visual QA & Hardening:** @scripts/audit_visuals.py, @scripts/audit_dom.py, @.agents/skills/visual-qa/SKILL.md, @.agents/skills/bug-to-invariant/SKILL.md.
-- **Role Rules:** Writing @.agents/rules/01_writer_hook.md (+ @docs/script_templates_and_act3_examples.md); Storyboard @.agents/rules/02_storyboard_visuals.md; Audio @.agents/rules/03_audio_tts_mastering.md; Packaging @.agents/rules/06_youtube_packager.md; Kaggle/CI @.agents/rules/10_kaggle_ci_render_ops.md; Customization Hygiene @.agents/rules/11_agent_customization_hygiene.md.
-- **Binary PASS/FAIL Audits (`@rules:`):** Editorial @.agents/rules/08_critic_audit.md; Compliance @.agents/rules/09_compliance_monetization_gate.md.
+- **Scriptwriting Rules:** @RULES.md (single active rule file for all scripts; legacy v1 writing/packaging/critic rules archived in `archive/legacy_v1/`).
+- **Role Rules:** Storyboard @.agents/rules/02_storyboard_visuals.md; Audio @.agents/rules/03_audio_tts_mastering.md; Kaggle/CI @.agents/rules/10_kaggle_ci_render_ops.md; Customization Hygiene @.agents/rules/11_agent_customization_hygiene.md.
+- **Binary PASS/FAIL Audits (`@rules:`):** Compliance @.agents/rules/09_compliance_monetization_gate.md.
 - **Contracts & Vault:** @scripts/PIPELINE_SPEC.md, @tests/TEST_CONTRACT.md; archived ops/compliance docs live in `mauserise/story_factory_vault` (`INDEX.md`).
 
 ## 4. Non-Negotiable Core Invariants
